@@ -1,13 +1,19 @@
 const renderPrototypeVersionLinks = (() => {
   const root = new URL('../', document.currentScript.src);
-  const current = new URL(document.referrer || location.href).pathname.replace(/(?:index\.html)?\/?$/, '/');
-  const versions = ['3.2.0', '3.3.0'];
+  const current = new URL(document.referrer || location.href);
+  const currentPath = current.pathname.replace(/(?:index\.html)?\/?$/, '/');
+  const versions = [
+    ['Redesign Home', '3.2.0/?scenario=redesign-home'],
+    ['3.2.0', '3.2.0/'],
+    ['3.3.0', '3.3.0/'],
+  ];
 
   return () => `<div class="pgroup"><h2>Version</h2>
     <nav class="version-links" aria-label="Prototype version">
-      ${versions.map(version => {
-        const url = new URL(version + '/', root);
-        return `<a href="${url.pathname}" target="_top"${url.pathname === current ? ' aria-current="page"' : ''}>${version}</a>`;
+      ${versions.map(([label, path]) => {
+        const url = new URL(path, root);
+        const selected = url.pathname === currentPath && url.searchParams.get('scenario') === current.searchParams.get('scenario');
+        return `<a href="${url.pathname}${url.search}" target="_top"${selected ? ' aria-current="page"' : ''}>${label}</a>`;
       }).join('')}
     </nav>
   </div>`;

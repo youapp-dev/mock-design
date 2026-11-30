@@ -190,12 +190,20 @@ const rankOf = p => { const b = board(p); const i = b.findIndex(r => r.k === 'me
 
 /* ---------- 1. Merchants list ---------- */
 const FLT = [['all','All'],['food','Food'],['cafe','Café'],['shopping','Shopping'],['beauty','Beauty'],['cb','% Cashback'],['hot','Most check-ins']];
+searchNearbyMerchants = query => {
+  const results = PLACES.filter(place => [place.name, place.type, place.addr].join(' ').toLowerCase().includes(query));
+  if (!results.length) return stateBlock('search', 'No merchants found', 'Try another name, category or address.');
+  return `<div class="pad16">${results.map(place => `<button class="srow" data-act="mxOpen" data-id="${place.id}" data-rec="${esc(place.name)}">
+    ${img(place.img, '', 'loc')}<span><b>${esc(place.name)}</b><span class="subtle">${esc(place.addr)}</span></span>
+    ${place.cb ? `<small class="mx-cb">${place.cb}% back</small>` : ''}
+  </button>`).join('')}</div>`;
+};
 merchantBody = function(c){
   const f = MX.flt, srt = MX.sort, ar = AREA(MX.area), km = MX.km;
   let list = ar.cnt[km] ? PLACES.map(p => ({...p, m: p.m + ar.off})).filter(p => p.m <= km * 1000) : [];
   list = list.filter(p => f === 'all' || f === 'hot' || (f === 'cb' ? p.cb > 0 : p.cat === f));
   list = f === 'hot' ? [...list].sort((a, b) => b.today - a.today) : srt === 'top' ? [...list].sort((a, b) => b.rating - a.rating) : [...list].sort((a, b) => a.m - b.m);
-  const head = `<button class="search mx-search" data-act="openSearch" data-k="merchants">${ic('search')}Search shops, food and places</button>
+  const head = `${redesignHome ? '' : `<button class="search mx-search" data-act="openSearch" data-k="merchants">${ic('search')}Search shops, food and places</button>`}
     <div class="mx-near"><span class="mx-areaw"><button class="mx-area" data-act="mxArea" aria-label="Change area: ${ar.gps ? 'Near you, ' : ''}${esc(ar.short)}">${SV.pin}<span>${ar.gps ? '<i class="mx-ny">Near you · </i>' : ''}<b>${esc(ar.short)}</b></span>${SV.chevd}</button>${ar.gps ? '' : `<button class="mx-areax" data-act="mxAreaReset" aria-label="Back to near you">${SV.close}</button>`}</span>
       <button class="mx-sort" data-act="mxSort" aria-label="Sort: ${srt === 'top' ? 'Top rated' : 'Nearest'}">${SV.sort}${srt === 'top' ? 'Top rated' : 'Nearest'}</button></div>
     <div class="mx-flt" role="tablist" aria-label="Filter places">${FLT.map(([k, t]) => `<button role="tab" aria-selected="${f === k}" data-act="mxFlt" data-k="${k}">${k === 'hot' ? SV.flame : ''}${t}</button>`).join('')}</div>`;
@@ -504,7 +512,7 @@ V.merWho = () => `<div class="screen mxw">${statusBar()}${topBar('Who checks in 
 
 /* ---------- actions ---------- */
 Object.assign(A, {
-  mxOpen: el => { if (isGuest()) { openSheet('loginGuest'); return; } S.mer = el.dataset.id; S.mxShareVariant = el.dataset.preview || ''; MX.hours = null; go('mer'); },
+  mxOpen: el => { if (isGuest()) { openSheet('loginGuest'); return; } if (el.dataset.rec) pushRecent('merchants', el.dataset.rec); S.mer = el.dataset.id; S.mxShareVariant = el.dataset.preview || ''; MX.hours = null; go('mer'); },
   mxSharedOpen: el => {
     if (scen.network === 'offline') return toast('No internet connection. Try again when connected.', 'err');
     if (!placeById(el.dataset.id)) return toast('This merchant is unavailable.', 'err');

@@ -7,7 +7,7 @@
 | App 3.0 registered renderer keys | 152 | 165 | |
 | Wallet 2.0 registered renderer keys | 127 | 127 | |
 | Total registered renderer keys | 279 | 292 | |
-| Distinct product screens verified in emulator | | | 33 |
+| Distinct product screens observed in prior emulator walkthroughs | | | 43 |
 | Distinct typed Compose destination expressions found in main source | | | 126 |
 | Final distinct product screen total | Pending | Pending | Pending |
 
@@ -120,19 +120,50 @@ Four new full-screen destinations were observed. Merchant detail tabs and the ma
 | Increase guests from one to two | Guest count changed to two. The total stayed at RM300. | App 3.0 schedule guest state |
 | Increase duration from two to three hours | The total increased to RM450. | App 3.0 schedule duration state |
 
-### Booking request and chat
+The 25 November emulator walkthrough submitted Reserve and opened the booking chat with the card marked Requested. Progress Detail showed Waiting for Confirmation. Modify opened Re-schedule meeting. These two destinations bring the cumulative Android inventory to 33. Payment and host acceptance remain unverified.
 
-Submitted the existing staging selection for Erica on 28 November 2026, 12:00?15:00, with two guests and RM450 displayed on Schedule. Android opened Erica's existing chat with a new system message and a Service card marked Requested. No payment screen appeared during submission. The HTML renderer contains a separate booking payment view.
+## Page mismatch count
 
-| Android entry or control | Observed result |
-| --- | --- |
-| Schedule Reserve | Created a request and opened Erica's chat. |
-| Service card expand/collapse | Collapsed and reopened the booking card. |
-| Service card progress control | Opened Progress Detail. It showed Waiting for Confirmation and stated that the host must confirm. |
-| Chat Add | Opened Gallery, Camera, Document, Location, and GIF choices. Individual actions were not exercised. |
-| Service card Modify | Opened Re-schedule meeting. The form initially showed two hours, one guest, and 0 MYR with no start time selected. No modification was submitted. |
+**Three provisional screen mismatches** have evidence from the prior Android walkthrough and the HTML route implementation. The final total is open. OTP and service checkout use the recorded 25 November Android run and HTML source. On 30 November the Pixel 9 emulator was restarted and the same Android version and build code were confirmed. The hosted Claude artifact hit browser verification, so this rerun used the local HTML 3.2.0 baseline.
 
-Erica's chat and Re-schedule meeting add two full-screen destinations beyond Host detail and Schedule. The HTML chat candidate is App 3.0 bchat. The reschedule pairing remains open. The emulator is on Re-schedule meeting. Acceptance, payment, and later booking states remain pending host confirmation or a staged fixture for those states.
+| Screen | HTML 3.2.0 implementation | Android 3.1.0 staging observation |
+| --- | --- | --- |
+| Email OTP | A full-screen OTP view follows the email login step. | OTP appeared in a dialog over the sign-in flow. |
+| Service booking checkout | Reserve leads to a separate booking payment screen in the approved-identity scenario. | Reserve created a request and opened chat immediately. Checkout did not appear at this point. |
+| Wallet Top Up | The local browser route starts with Which money? and a list of currencies. | YouPage Top Up opened a top-up amount form with Pay With and stablecoin guidance. |
+
+Count each discrepant screen once. Record multiple differences on the same screen under that row. A missing or relocated screen qualifies when the equivalent path has been exercised. Pending pairs remain unassessed. The 43 Android observations and 279 HTML view registrations measure inventory, not mismatch coverage. Text, spacing, and illustration parity still require same-scenario captures.
+
+## 30 November rerun
+
+Pixel_9_API_37.2 booted as emulator-5554, 1080 x 2424 px at density 420. The installed com.youapp.you_app.uat package was version 3.1.0, code 280. The prior session opened an existing direct chat. View Group opened a group chat, and the pinned-message control opened Pinned messages. Both add destinations to the cumulative inventory. The Android emulator was left on Pinned messages.
+
+The local 3.2.0 root entry and scenario routes rendered in headless Chrome with a 412 x 923 window. The run inspected rendered text for YouApp Products group chat, Discover, YouPage, Settings, Scan to pay, and Top up. Account content and fixtures varied. This run did not measure alignment, spacing, or typography. The hosted Claude artifact could not be rendered during the run.
+
+## Group Chat and Red Packet control checks
+
+Android 3.1.0 staging, emulator-5554, existing verified account with Group Baru admin access. Observations use the live app UI hierarchy. Eight additional full-screen destinations were exercised. Sheets, menus and tabs are recorded under their parent.
+
+| Entry or control | Observed result | Status |
+| --- | --- | --- |
+| Pinned messages list, first row | Tap left the list visible. Jump-to-message behavior is unverified. | Needs retest |
+| Group chat header | Opened Group info. | Exercised |
+| Group info, Media & files | Opened Media with a populated grid and a Files tab. | Exercised |
+| Group info, Search | Opened Search messages. A query returned matching results. Header Back returned to Group info. | Exercised |
+| Group info, Invite | Opened a sheet with Share to chat and Share invite link. Android Back closed it. | Exercised |
+| Group options, Edit group | Opened Edit group with group name, description, members, and Save Changes. Back returned to Group info. | Exercised |
+| Group info, Add member | Opened Add Members and showed searchable candidates. | Exercised |
+| Group options, Invite link | Opened the same invitation sheet. | Exercised |
+| Group info, Red packet | Opened the Red Packet chooser with an empty active list. | Exercised |
+| Create new red packet | Opened Create packet with group recipients. | Exercised |
+| Create packet, Birthday | Tapped theme. UI hierarchy text stayed the same. Visual selection remains unverified. | Needs visual check |
+| Create packet, Equal split | Changed amount label from Total to Each person gets and exposed recipient count controls. | Exercised |
+| Create packet, Change | Opened Change wallet with YouWallet and MetaMask. Back returned to the form. | Exercised |
+| Create packet, My Red Packets | Opened My Red Packet with Sent history. | Exercised |
+| My Red Packet, Received and Sent | Received showed the empty state. Sent restored history. | Exercised |
+| My Red Packet, existing Awaiting funding row | Opened Red Packet details with Pay and Cancel draft. | Exercised |
+
+The emulator remains on Red Packet details for an existing draft. No group membership changes, messages, red packet funding, or draft cancellation were submitted. Remaining group controls include Files, media preview, mute, member actions, invite sharing, and administration. Remaining packet controls include other themes, split options, validation, funding, claim, and draft cancellation.
 
 ## Registered HTML keys
 

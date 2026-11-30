@@ -1,7 +1,20 @@
 (function(){
   const F = {a30: document.getElementById('a30'), w2: document.getElementById('w2')};
-  const launchApp30 = new URLSearchParams(location.search).get('app') === 'app30';
-  const launchJump = launchApp30 ? new URLSearchParams(location.search).get('jump') : null;
+  const params = new URLSearchParams(location.search);
+  const redesignHome = params.get('scenario') === 'redesign-home' &&
+    new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version') === '3.2.0';
+  const launchApp30 = redesignHome || params.get('app') === 'app30';
+  const launchJump = launchApp30 ? (params.get('jump') || (redesignHome ? 'discover' : null)) : null;
+
+  if (redesignHome) {
+    const links = document.querySelector('.version-links');
+    links.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    links.querySelector('[href$="scenario=redesign-home"]').setAttribute('aria-current', 'page');
+    const src = new URL(F.a30.dataset.src, document.baseURI);
+    src.searchParams.set('scenario', 'redesign-home');
+    F.a30.dataset.src = src.href;
+    document.querySelector('[data-j="discover"] small').textContent = 'Hosts, activities, merchants';
+  }
   let active = 'a30';
   const loaded = new Set();
   let started = false;
