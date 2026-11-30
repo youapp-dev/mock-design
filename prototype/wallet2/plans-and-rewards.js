@@ -72,7 +72,7 @@ const ckN = () => S.ck && S.ck.period==='m' ? Math.min(VIP_MAX_M, Math.max(1, S.
 const ckInfo = () => { const c = S.ck; const svip = c.plan==='svip'; const n = ckN(); const amt = svip ? SVIP_P() : c.period==='m' ? 10*n : 120;
   return {amt, n, title: svip ? 'SVIP' : 'VIP '+(c.period==='m'?'Monthly':'Yearly'), sub: svip ? 'Once · permanent' : c.period==='m' ? `${n} month${n>1?'s':''} · no auto-renew` : '12 months · RM20 back to your wallet'}; };
 const pmName = k => PM.find(p=>p.k===k).name;
-function ckFinish(){ S.ck.busy=false; S.ck.result = scen.payRes; if (scen.payRes==='ok') { scen.tier = S.ck.plan; if (S.ck.plan==='svip') scen.svip='none'; saveScen(); } S.screen='ckResult'; render(); }
+function ckFinish(){ S.ck.busy=false; S.ck.result = scen.payRes; if (scen.payRes==='ok') { scen.tier = S.ck.plan; if (S.ck.plan === 'vip' || scen.vipEnd === 'expired') scen.vipEnd = 'far'; if (S.ck.plan==='svip') scen.svip='none'; saveScen(); } S.screen='ckResult'; render(); }
 
 V.checkout = () => { const c = S.ck; const i = ckInfo(); const sv = c.plan==='svip'; const p = PM.find(x=>x.k===c.method);
   const low = c.method==='wallet' && bal() < i.amt; const s = S.sub; const pOn = s.promoOk===true; const typed = s.promo.trim();

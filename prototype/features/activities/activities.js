@@ -458,14 +458,14 @@ try { render(); } catch(e) {}
     const act = S.seg === 'activities';
     let h = _disc();
     /* header: Locals (Hosts + Activities) | Merchants */
-    h = h.replace(/<div class="htabs" role="tablist">[\s\S]*?<\/div>/, `<div class="htabs" role="tablist" aria-label="Locals or Merchants"><button role="tab" aria-selected="${S.seg !== 'merchants'}" data-act="browseTab" data-k="locals">Locals</button><button role="tab" aria-selected="${S.seg === 'merchants'}" data-act="browseTab" data-k="merchants">Merchants</button></div>`);
+    if (!redesignHome) h = h.replace(/<div class="htabs" role="tablist">[\s\S]*?<\/div>/, `<div class="htabs" role="tablist" aria-label="Locals or Merchants"><button role="tab" aria-selected="${S.seg !== 'merchants'}" data-act="browseTab" data-k="locals">Locals</button><button role="tab" aria-selected="${S.seg === 'merchants'}" data-act="browseTab" data-k="merchants">Merchants</button></div>`);
     if (act) {
       /* Activities are free (PRD 6.5): no price on the cards, Activity naming in the empty state */
       h = h.replace(/<span class="csub">From RM[\d.]+\/pax<\/span>/g, '<span class="csub act-free">Free · owner approves</span>')
         .replace('No available experience', 'No activities yet')
         .replace(/No available experiences yet in ([^<.]+)\./, 'There are no activities in $1 yet. Try another country.');
       /* PRD 6.6.2: Manage Activity floating button, logged-in users only (Host role not needed) */
-      if (!isGuest()) {
+      if (!redesignHome && !isGuest()) {
         h = h.replace('<div class="scroll" id="mainScroll">', '<div class="scroll act-fabpad" id="mainScroll">');
         const i = h.lastIndexOf('<nav class="bnav"');
         if (i > 0) h = h.slice(0, i) + `<button class="act-fab" data-act="actManage">${ic('cal')}<span>Manage Activity</span></button>` + h.slice(i);
@@ -473,10 +473,14 @@ try { render(); } catch(e) {}
     }
     return h; };
   A.actManage = () => { if (isGuest()) { openSheet('loginGuest'); return; } S.actTab = 'event'; go('actmine'); };
+  if (redesignHome) {
+    A.discoverCategory = selectDiscoverCategory;
+    A.searchActivityCategory = searchActivityCategory;
+  }
   /* Locals keeps the last Hosts / Activities choice; Merchants opens the merchant list */
   A.browseTab = el => { const k = el.dataset.k === 'merchants' ? 'merchants' : (S.lastLocal || 'locals'); S.htab = 'discover'; S.seg = k; S.merCat = S.merCat || 'Nightlife'; S.menu = false; render(); const sc = document.querySelector('#phone .scroll'); if (sc) sc.scrollTop = 0; };
   A.seg = (orig => el => { S.lastLocal = el.dataset.k; orig(el); })(A.seg);
-  META.discover = Object.assign({}, META.discover, {rules:['Top tabs: Locals and Merchants. Locals has a Hosts | Activities switch under the search (PRD Activity V3 6.9)','Top-right Inbox button with unread badge, same as Trips','Activities: country picker, categories, activity cards (Free, Fully Booked)']});
+  META.discover = Object.assign({}, META.discover, {rules:redesignHome ? ['Tabs: Hosts, Activities, Merchants. Search follows the selected tab.', 'Activities: country picker, available listings first, and a signed-in management action.'] : ['Top tabs: Locals and Merchants. Locals has a Hosts | Activities switch under the search (PRD Activity V3 6.9)','Top-right Inbox button with unread badge, same as Trips','Activities: country picker, categories, activity cards (Free, Fully Booked)']});
   try { render(); } catch(e) {}
 })();
 

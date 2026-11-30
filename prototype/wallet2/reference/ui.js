@@ -242,7 +242,23 @@
     nav(frame, '.scanbtn', 'scan');
     renderHomeActions(frame);
     const refs = referralState();
-    $(frame, '.invc').classList.add('wr-home-referral');
+    const referral = $(frame, '.invc');
+    referral.classList.add('wr-home-referral');
+    const vipExpired = T().key === 'free' && scen.vipEnd === 'expired';
+    if (vipExpired || vipSoon()) {
+      const title = vipExpired ? 'Your VIP subscription has expired' : 'Your VIP subscription ends in 3 days';
+      const description = vipExpired
+        ? 'You are on the Free plan. Resubscribe to get lower payment fees and higher limits again.'
+        : 'Renew to keep your lower payment fees and higher limits.';
+      referral.insertAdjacentHTML('beforebegin', `<section class="wr-vip-reminder" aria-labelledby="wr-vip-reminder-title">
+        <div>
+          <h2 id="wr-vip-reminder-title">${title}</h2>
+          <p>${description}</p>
+        </div>
+        <div class="wr-vip-reminder-art" aria-hidden="true"><span>${ic('crown')}</span></div>
+        ${btn(vipExpired ? 'Resubscribe to VIP' : 'Renew VIP', 'walletVipPlans')}
+      </section>`);
+    }
     set(frame, '.ih b', `Invite friends, earn ${T().ref}%`);
     set(frame, '.ih small', 'Earn when friends pay. They pay nothing extra.');
     nav(frame, '.ih', 'invite');
@@ -1140,6 +1156,10 @@
     walletReferencePlan: el => {
       if (P() < 3) { A.upgrade(); return; }
       S.sub.sel = el.dataset.key || 'svip';
+      go('subscribe');
+    },
+    walletVipPlans: () => {
+      S.sub.sel = 'vip';
       go('subscribe');
     },
     walletPlanSelect: el => {

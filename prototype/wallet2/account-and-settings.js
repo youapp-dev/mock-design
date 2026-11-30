@@ -823,7 +823,7 @@ function renderPanel(){ const m = META[S.screen] || META.home;
     ${segCtl('Release live','phase',[['1','1'],['2','2'],['3','3'],['4','4']],'Product release (screens switched on). Not the same as the fee phase below.')}
     ${segCtl('Fee phase','fph',[['1','Phase 1'],['2','Phase 2']],'Fee docs: Phase 2 opens Elite 1-3, the own fee rebate and the transaction pool.')}
     ${segCtl('Account tier','tier',[['free','Free'],['vip','VIP'],['svip','SVIP']])}
-    ${segCtl('VIP end date','vipEnd',[['far','20 Nov'],['soon','In 3 days']],'Only for VIP. In 3 days shows the renew reminder on the You page.')}
+    ${segCtl('VIP end date','vipEnd',[['far','20 Nov'],['soon','In 3 days'],['expired','Expired']],'In 3 days shows the reminder for active VIP. Expired previews a former VIP member on Free.')}
     ${segCtl('KYC','kyc',[['none','Not started'],['review','In review'],['passed','Passed'],['rejected','Rejected']])}
     ${segCtl('KYC result','kycOut',[['pass','Pass'],['reject','Reject']],'What happens at the end of the verify flow.')}
     ${segCtl('Wallet balance','bal',[['enough','RM1,240.50'],['low','RM12.40']])}

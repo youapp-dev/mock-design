@@ -990,7 +990,22 @@ Object.assign(A, {
   hostTog: () => { S.hostOn = !S.hostOn; render(); toast(S.hostOn?'You\'re accepting guests. Your profile shows on Discover.':'You\'ve stopped accepting guests. Your profile is hidden from Discover.'); },
   floatGo: () => { scen.float='ok'; saveScen(); S.sheet=null; render(); toast('Float topped up by RM'+(S.tu||250)+'. Cashback is on.'); },
   /* panel */
-  scen: el => { scen[el.dataset.k] = el.dataset.v; if (el.dataset.k==='sh' && el.dataset.v==='active' && scen.tier!=='svip') scen.tier='svip'; if (el.dataset.k==='sh' && el.dataset.v==='revoked') scen.tier='free'; saveScen(); render(); },
+  scen: el => {
+    const {k, v} = el.dataset;
+    scen[k] = v;
+    if (k === 'vipEnd' && (v === 'soon' || v === 'expired')) {
+      scen.tier = v === 'expired' ? 'free' : 'vip';
+      if (scen.sh === 'active') {
+        scen.sh = 'none';
+        scen.lvl = '0';
+      }
+    }
+    if (k === 'sh' && v === 'active') scen.tier = 'svip';
+    if (k === 'sh' && v === 'revoked') scen.tier = 'free';
+    if (scen.tier !== 'free' && scen.vipEnd === 'expired') scen.vipEnd = 'far';
+    saveScen();
+    render();
+  },
   jump: el => { const to = el.dataset.to; const ph = META[to].ph; if (P() < ph) scen.phase = String(ph);
     if (['confirm','done','pin','processing'].includes(to) && !S.pay) S.pay = {id:'kopi', amt:'30'};
     if (['confirm','done','pin','processing'].includes(to)) scen.kyc = 'passed';

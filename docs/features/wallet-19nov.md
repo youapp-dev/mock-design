@@ -92,3 +92,44 @@ Local Windows Chrome checks passed for 3.2.0 at 320 px and 3.3.0 at 375 px. Cove
 - **Passed in Chrome on desktop and at 375 px.** AC-01 through AC-06 were exercised by clicking through the prototype, including retrying an incorrect PIN successfully, using a personal QR code, testing an invalid QR image, and opening the same receipt from History in both YouPage and Settings.
 - **Simulated.** The scanner, top-ups, and settlement in this flow are simulated. Payment records live in the prototype session.
 - **Native builds are untested.** The camera, native PIN flow, transaction contracts, backend idempotency, and app lifecycle when returning from the gateway need verification on iOS and Android.
+
+## Expired VIP on YouPage
+
+App Review reported that the reviewer could not access the subscription purchase flow and requested a demo account with an expired subscription. The YouPage design gives former VIP members a place to see their status and resubscribe.
+
+- **State and placement.** An approved member on Free with an expired VIP subscription sees an illustrated card immediately above Invite Friends. Free members without expired VIP history and active VIP or SVIP members do not see it.
+- **Resubscribe.** The card explains the move to Free and the return of lower fees and higher limits. **Resubscribe to VIP** opens the existing plan picker on VIP. Successful checkout restores VIP and removes the card.
+- **Preview.** In prototype controls, select **VIP end date → Expired**, then open **YouPage**. The scenario sets the account to Free.
+- **QA.** Chrome passed in shell 3.2.0 at a 1440 px browser viewport and 3.3.0 at 375 px. Checks covered visibility by state, placement, card width, entry to VIP, cancelling the period picker, and successful simulated monthly checkout. Native subscription behavior and demo-account access remain unverified.
+
+### Three-day VIP reminder
+
+Active VIP members see an illustrated renewal reminder above Invite Friends three days before expiry. **Renew VIP** opens the VIP plan picker. A successful simulated renewal clears the reminder. Preview it by selecting **VIP end date → In 3 days** before opening YouPage.
+
+## Membership lifecycle design handoff
+
+**Status** Draft for product and design review. **Decision owner** YouApp Product Lead (proposed). This covers the YouPage reminder, plan selection, checkout and recovery, and the downstream effects of a tier change.
+
+| Effective account state | YouPage treatment | Action and outcome |
+| --- | --- | --- |
+| Free without VIP history | Existing Free plan treatment | Existing plan discovery |
+| Active VIP with more than three days left | Existing VIP treatment | Renewal remains available from plan details |
+| Active VIP in the final three days | Illustrated reminder above Invite Friends. Show the actual end date and use a day count that updates through the last day | **Renew VIP** opens VIP plan selection. A successful renewal extends from the existing end date |
+| Former VIP, now on Free | Illustrated expiry card in the same position. Explain the current tier and the benefits of returning | **Resubscribe to VIP** opens VIP plan selection. Successful purchase starts a new VIP period |
+| Active paid SVIP | Existing SVIP treatment. Show permanent membership in plan details | Lifetime purchase has no renewal date |
+| Active Elite-granted SVIP | Existing SVIP treatment while the grant is effective | Elite status is managed through the existing Elite flow |
+| Elite grant revoked | Existing Elite cancellation notice and **Contact Admin**. YouPage reflects the resulting effective tier | If a paid tier is still valid, retain it, subject to PRD question Q11. Show a VIP reminder only if restored VIP is within the three-day window. Confirm the expiry-card eligibility for previously paid VIP that expired during the grant |
+
+Use the same illustrated card and position for both timed VIP states. The plan picker, tier details, checkout, and result should agree on the effective tier, expiry date and whether the action extends an active period or starts a new one. Back and Cancel preserve the current membership and return to the prior screen. Interrupted, pending or failed purchases preserve the last confirmed entitlement and provide the checkout flow's recovery action. Keep Top Up available when funds are insufficient and refresh the balance before retrying. For paid SVIP applicants, keep the existing in-review, declined with retry, and approved with Continue to Payment states. If a renewal crosses the expiry boundary, refresh the entitlement and confirm the applicable terms before charging if the terms changed.
+
+| Acceptance criteria | Verification |
+| --- | --- |
+| Check VIP at D-4, D-3, D-2, D-1 and the local expiry boundary, including reopening the app | Prototype covers D-3 and expired scenarios. The server-driven dates, intermediate countdown and native reminder delivery need verification |
+| Complete or cancel VIP renewal and resubscription. Exercise pending, failed and retried purchases | Prototype covers cancellation and simulated success. Verify native entitlement refresh, charged terms and duplicate-order handling |
+| Verify active paid SVIP, Elite-granted SVIP, and grant revocation with paid VIP, paid SVIP, and no valid paid tier | Verify effective tier, displayed status and available actions. Grant fallback needs product confirmation under Q11 |
+| Verify effective tier changes are reflected in the badge, plan picker, payment fees and limits, and referral rates. Check existing payment-limit entry points | Pending cross-flow and native verification |
+| Sign in with the expired VIP demo account and reach the native purchase sheet from YouPage | Pending iOS build verification and App Review Information credentials |
+
+If SVIP is moving to a fixed term, the Product Lead needs to confirm which purchases or grants expire, whether existing lifetime purchases are grandfathered, and which tier and benefits apply afterward. Design can then define its reminder, expiry and repurchase states.
+
+**Prototype gaps found in review.** The Tier Benefits sheet labels all SVIP as permanent, including Elite grants. The Elite revoke scenario always switches to Free. The Tier Benefits renewal shortcut opens checkout directly, while the YouPage card opens the picker. Review the sheet copy by entitlement source and align the renewal entry points so the user chooses a period before checkout.

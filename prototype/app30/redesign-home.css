@@ -1,0 +1,233 @@
+.discover-redesign {
+  background: var(--wallet-balance-gradient) top / 100% 258px no-repeat var(--a-indigo);
+  overflow: hidden;
+}
+
+.discover-redesign::before {
+  content: "";
+  position: absolute;
+  top: 104px;
+  left: 39%;
+  width: min(184px, 48%);
+  height: 235px;
+  box-sizing: border-box;
+  border: 30px solid rgba(255, 255, 255, .045);
+  border-radius: 45% 55% 50% 50%;
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+.discover-redesign .status,
+.discover-redesign .appbar,
+.discover-redesign .appbar .tp-inbox {
+  color: white;
+}
+
+.discover-redesign .status > span:first-child {
+  color: #21103d;
+}
+
+.discover-redesign .appbar {
+  position: relative;
+  height: 56px;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+}
+
+.discover-redesign .appbar h1 {
+  grid-column: 2;
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.discover-redesign .appbar .avatar {
+  width: 36px;
+  height: 36px;
+  border: 2px solid rgba(255, 255, 255, .45);
+}
+
+.discover-redesign .appbar .tp-inbox {
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+}
+
+.discover-redesign .tp-inbox i {
+  top: 6px;
+  right: 1px;
+  background: #de599f;
+}
+
+.discover-redesign .htabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .24);
+}
+
+.discover-redesign .htabs button {
+  display: flex;
+  min-height: 67px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #f2ebff;
+  font-size: 13px;
+}
+
+.discover-redesign .htabs button .ico {
+  width: 25px;
+  height: 25px;
+}
+
+.discover-redesign .htabs button[aria-selected="true"] {
+  color: #fff;
+  font-weight: 700;
+}
+
+.discover-redesign .htabs button[aria-selected="true"]::after {
+  inset: auto 18% -1px;
+  height: 3px;
+  background: #fff;
+}
+
+.discover-redesign button:focus-visible {
+  outline: 2px solid var(--a-indigo);
+  outline-offset: -2px;
+}
+
+.discover-redesign .htabs button:focus-visible,
+.discover-redesign .appbar button:focus-visible {
+  outline-color: #fff;
+}
+
+.discover-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.discover-panel > .search {
+  flex: none;
+  height: 50px;
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+
+.discover-panel .scroll {
+  background: white;
+  border-radius: 28px 28px 0 0;
+  padding-bottom: 16px;
+}
+
+.discover-panel .hscroll {
+  scroll-padding-inline: 16px;
+}
+
+.discover-panel .sec-title {
+  margin: 0;
+  color: var(--a-ink);
+  font-size: 19px;
+  font-weight: 700;
+  padding-top: 27px;
+  padding-bottom: 12px;
+}
+
+.discover-panel .discover-section-link {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.discover-section-link .ico {
+  color: var(--a-indigo);
+}
+
+.discover-panel .banner {
+  margin: 20px 16px 0;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.discover-panel .banner img {
+  aspect-ratio: 358 / 125;
+  object-fit: cover;
+}
+
+.discover-panel .fhost {
+  flex: 0 0 116px;
+  width: 116px;
+  min-height: 158px;
+  padding: 14px 12px;
+  border-radius: 20px;
+  background: var(--a-indigo-50, #f1ebfa);
+}
+
+.discover-panel .fhost img {
+  width: 66px;
+  height: 66px;
+  border-color: #fff;
+  margin-bottom: 8px;
+}
+
+.discover-panel .fhost span {
+  color: var(--a-ink-2);
+}
+
+.discover-bookings {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 12px 16px 0;
+}
+
+.discover-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--a-indigo);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.discover-action .ico {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.discover-redesign .act-fab,
+.discover-redesign .bnav .scanbtn .fab {
+  background: var(--a-indigo);
+}
+
+.discover-redesign .bnav .scanbtn .fab {
+  border: 4px solid white;
+  box-sizing: content-box;
+  border-radius: 50%;
+  top: -26px;
+}
+
+.discover-redesign .act-fab {
+  left: calc(50% + 8px);
+  z-index: 4;
+}
+
+.discover-panel .tag-full {
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 14px;
+}
