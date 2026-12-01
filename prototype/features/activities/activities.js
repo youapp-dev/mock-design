@@ -474,7 +474,15 @@ try { render(); } catch(e) {}
     return h; };
   A.actManage = () => { if (isGuest()) { openSheet('loginGuest'); return; } S.actTab = 'event'; go('actmine'); };
   if (redesignHome) {
-    A.discoverCategory = selectDiscoverCategory;
+    A.discoverCategory = button => {
+      const picker = button.closest('.discover-tab-picker');
+      if (picker && S.seg === button.dataset.k) {
+        picker.open = false;
+        picker.querySelector('summary').focus({preventScroll:true});
+        return;
+      }
+      selectDiscoverCategory(button.dataset.k, {compact:!!picker, focus:true});
+    };
     V.discoverHostSection = redesignHostSection;
     A.discoverHostSection = button => { S.cat = button.dataset.cat; go('discoverHostSection'); };
   }
