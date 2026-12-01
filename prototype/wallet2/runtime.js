@@ -152,9 +152,28 @@ const FB = {F1:'Email instead of phone number at sign-up', F2:'VIP verified by K
 const V = {}, A = {};
 const go = (to, o={}) => { if (!o.replace) S.hist.push(S.screen); S.screen = to; S.sheet = null; render(); document.querySelector('#phone .scroll')?.scrollTo(0,0); };
 const back = () => { S.sheet=null; S.screen = S.hist.pop() || 'home'; render(); };
-let tt; function toast(text, kind='info'){ S.toast={text,kind}; renderToast(); clearTimeout(tt); tt=setTimeout(()=>{ S.toast=null; renderToast(); }, 2600); }
-function renderToast(){ const ph=document.getElementById('phone'); ph.querySelector('.toast')?.remove(); if(!S.toast) return;
-  ph.insertAdjacentHTML('beforeend', `<div class="toast ${S.toast.kind==='err'?'err':''}" role="status">${ic(S.toast.kind==='err'?'xcircle':'check')}<span>${esc(S.toast.text)}</span></div>`); }
+let tt;
+function dismissToast(){
+  clearTimeout(tt);
+  S.toast = null;
+  renderToast();
+}
+function toast(text, kind='info'){
+  clearTimeout(tt);
+  S.toast = {text, kind};
+  renderToast();
+  tt = setTimeout(dismissToast, 2600);
+}
+function renderToast(){
+  const ph = document.getElementById('phone');
+  ph.querySelector('.toast')?.remove();
+  if (!S.toast) return;
+  const banner = S.toast.kind === 'convert-error';
+  const error = banner || S.toast.kind === 'err';
+  const close = banner ? '<button type="button" aria-label="Dismiss notification">&times;</button>' : '';
+  ph.insertAdjacentHTML('beforeend', `<div class="toast ${error ? 'err' : ''}${banner ? ' toast-error-banner' : ''}" role="${banner ? 'alert' : 'status'}">${ic(error ? 'xcircle' : 'check')}<span>${esc(S.toast.text)}</span>${close}</div>`);
+  if (banner) ph.querySelector('.toast button').addEventListener('click', dismissToast);
+}
 const needPhase = n => P() < n;
 
 /* ---------- screens ---------- */

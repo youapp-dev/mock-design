@@ -18,6 +18,10 @@ Tokens, components and brand assets for YouApp, built from the **YouApp System A
 | `assets/Social` | 9 social login logos |
 | `assets/Flags` | 260 round flags (numbered in Figma order) |
 
+## Mobile scrolling
+
+Keep native scrollbar tracks hidden in mobile app layouts. Preserve touch, wheel, and keyboard scrolling. Where more content is available, use a partially visible row or a subtle edge fade that disappears at the end.
+
 ## Use it
 
 ```html

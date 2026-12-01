@@ -165,6 +165,15 @@ Android 3.1.0 staging, emulator-5554, existing verified account with Group Baru 
 
 The emulator remains on Red Packet details for an existing draft. No group membership changes, messages, red packet funding, or draft cancellation were submitted. Remaining group controls include Files, media preview, mute, member actions, invite sharing, and administration. Remaining packet controls include other themes, split options, validation, funding, claim, and draft cancellation.
 
+## Top Up parity recheck (2026-12-01)
+
+| Step | Local HTML 3.2.0 | Android 3.1.0 staging, code 280 |
+| --- | --- | --- |
+| YouPage Top Up | Opens a currency and payment method selection screen. | Opens the amount form immediately with MYRT selected and a Pay With control. |
+| Stablecoin choice | Stablecoins opens a token picker and demo Ethereum deposit QR/address screen. | Pay With opens held and external stablecoin options. Selecting held USDT opened Convert with a live quote to MYRT, rate, gas fee, and Confirm Swap. |
+
+Chrome used the local root entry, opened the YouPage scenario, and clicked the YouPage Top Up and Stablecoins controls. The emulator used the signed-in verified account and the normal YouPage entry. The hosted Claude artifact was outside this rerun. No deposit, swap, card payment, or other top-up transaction was submitted. These differences belong to the existing Top Up mismatch row.
+
 ## Registered HTML keys
 
 

@@ -180,7 +180,7 @@
     walletScanRetry: () => {
       const tx = walletScanRecord();
       if (tx?.status !== 'Failed') return;
-      S.pay = {id:tx.merchantId, amt:tx.amount.toFixed(2), source:tx.funding ? {wallet:tx.funding.wallet, key:tx.funding.key} : null};
+      S.pay = {id:tx.merchantId, amt:tx.amount.toFixed(2), source:tx.funding ? {wallet:tx.funding.wallet, key:tx.funding.key} : null, expires:tx.expires};
       S.payYa = !tx.funding;
       S.txId = null;
       go('confirm', {replace:true});
@@ -230,7 +230,9 @@ function walletScanHistory() {
     t:`Top up · ${tx.method}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.value, ic:'plus', kind:'top'}));
   let redPackets = [];
   try { redPackets = window.parent.YouAppPrototypeWallet?.redPacketHistory?.() || []; } catch (error) {}
-  return [...payments, ...topUps, ...redPackets].sort((a,b) => b.at - a.at);
+  const conversions = (S.walletConversions || []).map(tx => ({id:tx.id, m:month(tx.at), at:tx.at,
+    t:`Swap ${tx.from} to ${tx.to}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.credit * RATE[tx.to], ic:'wallet2', kind:'convert'}));
+  return [...payments, ...topUps, ...conversions, ...redPackets].sort((a,b) => b.at - a.at);
 }
 
 window.__walletScanHistory = walletScanHistory;

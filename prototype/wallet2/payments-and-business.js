@@ -601,11 +601,14 @@ SHEETS.tierInfo = () => { const t = T(); const nx = t.key!=='svip' ? TIERS[NEXT[
   const rows = [['pct','Payment fee', x=>x.fee.toFixed(2)+'%'],
     ['card','Per payment', x=>tmRM(x.per)], ['cal','Monthly limit', x=>tmRM(x.mon)], ['userplus','Referral rewards', x=>x.ref+'%']];
   const sub = t.key==='vip' ? `Your current plan · ends ${vipEndTxt()}` : t.key==='svip' ? 'Your current plan · Permanent' : 'Your current plan';
-  const cta = t.key==='svip' ? btn('Close','closeSheet',{kind:'btn-secondary'})
-    : vipSoon() ? btn('Renew VIP','renewVip') + `<button class="tm-link" data-act="upgrade">Upgrade to SVIP instead</button>`
+  const expired = t.key === 'free' && scen.vipEnd === 'expired';
+  const cta = expired ? btn('Resubscribe to VIP', 'walletVipPlans')
+    : t.key==='svip' ? btn('Close','closeSheet',{kind:'btn-secondary'})
+    : vipSoon() ? btn('Renew VIP','walletVipPlans') + `<button class="tm-link" data-act="upgrade">Upgrade to SVIP instead</button>`
     : `<p class="tm-price">${nx.name} ${nx.key==='vip'?'from RM10 a month':'is '+SVIP_RM()+' once, no renewals'}</p>`+btn(`Upgrade to ${nx.name}`,'upgrade') + `<button class="tm-link" data-act="upgrade">Compare all plans</button>`;
   return `<button class="tm-x" data-act="closeSheet" aria-label="Close">${ic('close')}</button>
   <div class="tm-hd ${t.key}"><span class="tm-crown">${ic('crown')}</span><h2>${t.key==='free'?'Free Tier':t.name} Benefits</h2><p>${sub}</p></div>
+  ${expired ? `<div class="tm-warn">${ic('clock')}<span>Your VIP has expired. Your plan is now Free.</span></div>` : ''}
   ${vipSoon()?`<div class="tm-warn">${ic('clock')}<span>VIP doesn’t renew on its own. After ${vipEndTxt()} you move back to Free.</span></div>`:''}
   <div class="tm-list">${rows.map(([i,l,f])=>`<div class="tm-b"><span class="tm-bi">${ic(i)}</span><span class="tm-bt"><small>${l}</small><b>${f(t)}</b></span>${nx?`<span class="tm-up">${ic('trend7')}<span><b>${f(nx)}</b><small>with ${nx.name}</small></span></span>`:''}</div>`).join('')}</div>
   <div class="tm-cta">${cta}</div>`; };
@@ -993,6 +996,7 @@ Object.assign(A, {
   scen: el => {
     const {k, v} = el.dataset;
     scen[k] = v;
+    if (k === 'vipEnd' || k === 'tier') S.dismissedVipReminder = null;
     if (k === 'vipEnd' && (v === 'soon' || v === 'expired')) {
       scen.tier = v === 'expired' ? 'free' : 'vip';
       if (scen.sh === 'active') {
@@ -1075,6 +1079,11 @@ Object.assign(SHEETS, {
 const spTotal = () => spFees(+S.pay.amt||0).total;
 function spProceed(){
   if (S.busy || !S.pay || !kycOk()) return;
+  if (S.pay.expires != null && Date.now() >= S.pay.expires) {
+    if (S.screen !== 'confirm') go('confirm', {replace:true});
+    else render();
+    return;
+  }
   const merchant = MERCH[S.pay.id];
   const amount = Number(S.pay.amt);
   const tier = T();
@@ -1113,7 +1122,7 @@ function spProceed(){
     const paidAt = new Date();
     const tx = {
       id:'scan-' + paidAt.getTime(), merchantId:merchant.id, merchant:merchant.name,
-      amount, fee, rebate:reb, totalCents, paidAt, status, tier:tier.name, cashback, funding,
+      amount, fee, rebate:reb, totalCents, paidAt, status, tier:tier.name, cashback, funding, expires:payment.expires,
     };
     S.scanTopUpCents = (S.scanTopUpCents || 0) + topUpCents;
     (S.scanPayments ||= []).unshift(tx);

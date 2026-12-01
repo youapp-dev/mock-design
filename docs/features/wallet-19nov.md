@@ -1,5 +1,14 @@
 # Wallet refresh 19 Nov
 
+## Wallet Swap in 3.3.0
+
+Douglas requested conversion between currencies on December 1, 2026. The follow-up confirmed that each payment debits one balance and that conversion and payment settle in two stages.
+
+- **YouPage → Swap** opens the asset selectors, amount entry, quote review, and swap receipt. Swap is also available in My money, YouApp Wallet details and from Top Up for the selected currency. The demo supports both directions between assets with configured rates, including pairs without MYRT.
+- **Scan & Pay** offers Swap & Pay or Top Up when the selected YouApp balance cannot cover the payment. Swap fills the Ringgit shortfall. After the swap, the user reviews and pays the full amount from Ringgit. Top Up can fund Ringgit directly or another asset to swap after the user returns to payment. A failed payment leaves the swapped funds available. A pending payment is checked through its original record. An expired QR requires a new scan.
+- **Windows Chrome QA** passed from the local 3.3.0 shell on desktop and at 375 px. The checks covered USDT to USDC, precision validation, quote refresh, History, single-balance funding, failed and pending Pay after Swap, Top Up to Swap, and expired QR recovery. Run the focused suite with `node tools/qa-wallet-reference.cjs --convert <Chrome executable>`. The full wallet suite stopped at its external-wallet transfer-action assertion.
+- Quotes, card top-up, authorization outcomes on the existing Pay flow, and settlement use prototype data. Swap records and balances are session data. Live providers, external-wallet conversion, native authorization, and recovery across app restarts require separate verification.
+
 Status **Prototype review**  
 Design source **Design_update_19nov**, November 19, 2026
 
@@ -133,3 +142,7 @@ Use the same illustrated card and position for both timed VIP states. The plan p
 If SVIP is moving to a fixed term, the Product Lead needs to confirm which purchases or grants expire, whether existing lifetime purchases are grandfathered, and which tier and benefits apply afterward. Design can then define its reminder, expiry and repurchase states.
 
 **Prototype gaps found in review.** The Tier Benefits sheet labels all SVIP as permanent, including Elite grants. The Elite revoke scenario always switches to Free. The Tier Benefits renewal shortcut opens checkout directly, while the YouPage card opens the picker. Review the sheet copy by entitlement source and align the renewal entry points so the user chooses a period before checkout.
+
+### Compact reminder placement
+
+The latest design uses a floating notice near the bottom of YouPage for both VIP states. It sits outside the scroll content. The balance, payment actions and Invite Friends retain their original order and spacing. The member can dismiss it or open VIP plans directly. They can return to the same action from the tier badge. In the prototype, dismissal lasts for the session and changing the tier or VIP end-date scenario resets it.

@@ -7,7 +7,7 @@ const {spawn} = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'youapp-wallet-qa-'));
-const chrome = process.argv[2] || path.join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe');
+const chrome = process.argv.slice(2).find(arg => !arg.startsWith('--')) || path.join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe');
 const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml'};
 const mount = '/mock-design/';
 const server = http.createServer((request, response) => {
@@ -175,6 +175,147 @@ let ws;
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Browser.grantPermissions', {origin:new URL(address).origin, permissions:['clipboardReadWrite', 'clipboardSanitizedWrite']});
+  if (process.argv.includes('--convert')) {
+    const ready = () => until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
+    await cdp('Page.navigate', {url:address + '3.3.0/'});
+    await ready();
+    await click('[data-s="kyc"][data-v="approved"]', 'shell');
+    await click('[data-s="wallet"][data-v="active"]', 'shell');
+    await click('[data-s="tier"][data-v="free"]', 'shell');
+    await jump('home');
+    await frame('youlong');
+    assert.equal(await wallet(`(() => {
+      const previous = S.walletTopUpAssets;
+      S.walletTopUpAssets = {USDT:-55, DAI:-23};
+      try { return A.walletPaymentFunding({wallet:'ya', key:'USD'}, 10); }
+      finally { S.walletTopUpAssets = previous; }
+    })()`), null, 'Two USD tokens cannot be combined to fund one payment');
+    const setField = (id, value, event) => wallet(`(() => { const el = document.getElementById('${id}'); el.value = '${value}'; el.dispatchEvent(new Event('${event}', {bubbles:true})); })()`);
+    await click('.wr-qa6 [data-act="walletConvertOpen"]');
+    await state('walletConvert');
+    await act('back');
+    await act('walletMoneyOpen');
+    await act('walletConvertOpen');
+    await state('walletConvert');
+    const pickToken = async (field, token) => {
+      await click('#wr-convert-' + field);
+      await setField('wr-swap-search', token, 'input');
+      await click(`[data-act="walletConvertPick"][data-token="${token}"]`);
+    };
+    await pickToken('from', 'USDT');
+    await pickToken('to', 'USDC');
+    await setField('wr-convert-amount', '4.0000001', 'input');
+    await act('walletConvertReview');
+    assert.match(await wallet('document.querySelector(".toast-error-banner[role=alert]").textContent'), /valid amount/);
+    await click('.toast-error-banner button');
+    assert.equal(await wallet('!!document.querySelector(".toast-error-banner")'), false);
+    await setField('wr-convert-amount', '4', 'input');
+    assert.equal(await wallet('document.querySelector("[data-convert-estimate]").textContent'), '4');
+    await act('walletConvertReview');
+    await state('walletConvertReview');
+    await wallet('S.walletConvertDraft.quote.expires = 0');
+    await act('walletConvertConfirm');
+    assert.equal(await wallet('S.walletConversions?.length || 0'), 0);
+    await act('walletConvertReview');
+    await act('walletConvertConfirm');
+    await state('walletConvertReceipt');
+    assert.equal(await wallet('W_ALL.ya.tok.USDT'), 53);
+    assert.equal(await wallet('W_ALL.ya.tok.USDC'), 4);
+    await click('.wr-convert .w2foot button');
+    await act('walletScanHistory');
+    await act('txOpen', '[data-id^="convert-"]');
+    await state('walletConvertReceipt');
+    await jump('home');
+    await frame('youlong');
+
+    const scan = async digits => {
+      await act('nav', '[data-to="scan"]');
+      await act('sheet', '[data-s="scanSim"]');
+      await act('scanAs', '[data-k="duit"]');
+      for (const key of digits) await act('kp', `[data-k="${key}"]`);
+    };
+    const lowerBalance = () => wallet('S.scanTopUpCents = (S.scanTopUpCents || 0) + Math.round((5 - bal()) * 100); render()');
+    await lowerBalance();
+    await scan('25');
+    await act('walletPaymentConvert');
+    await state('walletConvert');
+    await act('walletConvertReview');
+    await screenshot('convert-pay-review.png');
+    await act('walletConvertConfirm');
+    await state('walletConvertReceipt');
+    assert.equal(await wallet('S.scanPayments?.length || 0'), 0);
+    await act('walletConvertContinue');
+    await state('confirm');
+    const credited = await wallet('bal()');
+    assert.ok(credited >= 26.5);
+    await wallet("scen.scanResult = 'fail'");
+    await act('walletPaymentGo');
+    await state('scanReceipt');
+    assert.equal(await wallet('walletScanRecord().status'), 'Failed');
+    assert.equal(await wallet('bal()'), credited);
+    await wallet("scen.scanResult = 'pending'");
+    await act('walletScanRetry');
+    await act('walletPaymentGo');
+    await state('scanReceipt');
+    assert.equal(await wallet('walletScanRecord().status'), 'Pending');
+    await act('walletScanCheck');
+    assert.equal(await wallet('walletScanRecord().status'), 'Completed');
+    assert.equal(await wallet('S.walletConversions.length'), 2);
+    assert.equal(await wallet('bal()'), Math.round((credited - 26.5) * 100) / 100);
+    await jump('home');
+    await lowerBalance();
+    await scan('25');
+    await act('walletPaymentTopUp');
+    await state('walletTopUp');
+    await act('walletTopUpCurrency', '[data-key="USD"]');
+    await act('walletTopUpMethod', '[data-method="card"]');
+    await frame('topcard');
+    assert.ok(await wallet('Number(S.walletTopUp.amount) > 0'));
+    await act('sheet', '[data-s="walletTopUpConfirm"]');
+    await act('walletTopUpConfirm');
+    await state('walletTopUpDone');
+    await act('walletReferenceTopUpDone');
+    await act('walletPaymentConvert');
+    await pickToken('from', 'USDC');
+    await act('walletConvertReview');
+    await act('walletConvertConfirm');
+    await state('walletConvertReceipt');
+    await wallet('S.pay.expires = 0; render()');
+    await act('walletPaymentRescan');
+    await state('scan');
+    assert.equal(await wallet('S.walletConversions.length'), 3);
+    assert.equal(await wallet('S.scanPayments.length'), 2);
+    await jump('home');
+    await frame('youlong');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:375,height:850,deviceScaleFactor:1,mobile:true});
+    await act('walletMoneyOpen');
+    await act('walletConvertOpen');
+    await screenshot('wallet-convert-375.png');
+    await click('#wr-convert-from');
+    await screenshot('wallet-token-picker-375.png');
+    assert.equal(await wallet(`(() => {
+      const [held, other] = document.querySelectorAll('.wr-swap-group');
+      const values = group => Array.from(group.querySelectorAll('[data-token]'), row => {
+        const token = row.dataset.token;
+        return (wToks(W_ALL.ya).find(([asset]) => asset === token)?.[1] || 0) * RATE[token];
+      });
+      const balances = values(held);
+      return balances.length > 1 && balances.every((value, index) => value > 0 && (!index || balances[index - 1] >= value))
+        && values(other).every(value => value <= 0);
+    })()`), true);
+    await setField('wr-swap-search', 'no matching token', 'input');
+    assert.equal(await wallet('document.querySelector("[data-swap-empty]").hidden'), false);
+    await act('walletConvertPickerClose');
+    assert.equal(await wallet('document.activeElement.id'), 'wr-convert-from');
+    assert.ok(await wallet(`(() => {
+      const content = document.querySelector('.wr-convert-content');
+      return content.scrollWidth <= content.clientWidth && document.querySelector('#wr-convert-from').offsetHeight >= 44;
+    })()`));
+    assert.deepEqual(errors, []);
+    console.log(`PASS 3.3.0 Convert, one-balance funding, quote expiry, History, failed and pending payments, Top Up to Convert, expired QR and 375px layout. Screenshots: ${temp}`);
+    return;
+  }
+
   await cdp('Page.navigate', {url:address});
   const ready = () => until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
   await ready();
