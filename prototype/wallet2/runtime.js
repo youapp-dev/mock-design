@@ -56,7 +56,9 @@ const fresh = () => ({screen:'home', hist:[], sheet:null, toast:null, rtab:'all'
 let S = fresh();
 const T = () => TIERS[scen.tier];
 const P = () => +scen.phase;
-const fiatWalletEnabled = new URLSearchParams(location.search).get('version') !== '3.2.0';
+const fiatWalletEnabled = ['3.3.0', '3.4.0'].includes(new URLSearchParams(location.search).get('version') || '3.4.0');
+const fiatWalletActive = () => scen.ew === 'on';
+const fiatWalletBalance = () => scen.ewBalance === 'funded' ? 125.50 : S.ewBal || 0;
 const isFiatWalletScreen = screen => /^(?:bills?|mreload|ewallet|bill[A-Z]\w*|ew[A-Z]\w*)$/.test(screen);
 const kycOk = () => scen.kyc === 'passed';
 const walletCashBaseCents = () => {

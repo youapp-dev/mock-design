@@ -105,6 +105,8 @@
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
   const openSwap = document.getElementById('openSwap');
+  const openFiatWallet = document.getElementById('openFiatWallet');
+  const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
   const swapButtons = [...(swapScenarios?.querySelectorAll('[data-swap-preview]') || [])];
   function closeFeatureDrawer() {
@@ -117,6 +119,12 @@
     win('w2').__swapPreview.clear();
     if (active !== 'w2' || ctxOf('w2').screen !== 'home') jump('home');
     win('w2').__swapPreview.open();
+    status();
+    closeFeatureDrawer();
+  });
+  openFiatWallet?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    jump('fiatWallet');
     status();
     closeFeatureDrawer();
   });
@@ -150,6 +158,11 @@
   function status(){
     updateDemoInputs();
     const st = ctxOf(active);
+    if (fiatWalletScenarios) {
+      const visible = active === 'w2' && st.fiatWalletContext;
+      if (!visible && fiatWalletScenarios.contains(document.activeElement)) openFiatWallet.focus();
+      fiatWalletScenarios.hidden = !visible;
+    }
     if (swapScenarios) {
       const visible = active === 'w2' && st.screen === 'walletConvert';
       if (!visible && !swapScenarios.hidden && swapScenarios.contains(document.activeElement)) openSwap.focus();
@@ -162,7 +175,7 @@
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
     document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
-    const cur = {txb:w.txb||'none', ew:w.ew||'off', ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
+    const cur = {txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     for (const key of ['pplLiked', 'pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }

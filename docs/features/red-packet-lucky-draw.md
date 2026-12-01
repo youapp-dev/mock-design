@@ -67,7 +67,7 @@ Open **Red Packet → Create → Lucky draw**. To test as a recipient, open **Lu
 
 ## Packet Testing group
 
-Open **Locals → Group → Packet Testing** in 3.2.0 or **Inbox → Group → Packet Testing** in 3.3.0. Use **KYC Approved** and **Wallet Active** for the standard claims.
+Open **Locals → Group → Packet Testing** in 3.2.0 and 3.3.0, or **Inbox → Group → Packet Testing** in 3.4.0. Use **KYC Approved** and **Wallet Active** for the standard claims.
 
 Red, Raya, Deepavali, Birthday, and YouApp each have the same twelve cards. The four interactive claim cases are Lucky draw, Random, Equal split with the last slot, and Lucky draw with a 1.20 MYRT budget that closes after a 1 MYRT payout. The remaining cards cover already opened, fully claimed, expired, cancelled, invalid link, simulated sign-in, simulated verification, and the sender details view.
 

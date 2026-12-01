@@ -6,6 +6,7 @@ const renderPrototypeVersionLinks = (() => {
     ['Redesign Home', '3.2.0/?scenario=redesign-home'],
     ['3.2.0', '3.2.0/'],
     ['3.3.0', '3.3.0/'],
+    ['3.4.0', '3.4.0/'],
   ];
 
   return () => `<div class="pgroup"><h2>Version</h2>

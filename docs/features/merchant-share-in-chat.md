@@ -6,7 +6,7 @@ Decision owner &nbsp; Merchant and Chat product owners for native handoff.
 ## Scope and entry points
 
 - Open **Discover → Merchants → Kedai Kopi Lima → Share**, select one or more people, and tap Send. A single selection opens the direct chat immediately. Multiple selections receive one card each, and the first selected chat opens. Blocked contacts are excluded.
-- Open **Locals → Group → YouApp Merchants** in 3.2.0 or **Inbox → Group → YouApp Merchants** in 3.3.0. Scroll through the seeded cards to inspect each state.
+- Open **Locals → Group → YouApp Merchants** in 3.2.0 and 3.3.0, or **Inbox → Group → YouApp Merchants** in 3.4.0. Scroll through the seeded cards to inspect each state.
 - The same card renders in direct and group conversations, using the chat’s sender, timestamp, and delivery patterns. Selecting **View merchant** opens the listing. Back returns to the conversation.
 - A shared merchant URL opens its public web listing directly. Guests can read merchant details and get directions. In either prototype version, open **Merchant web app** from the scenarios menu or open the shared URL in the **YouApp Merchant** showcase group. The web listing’s **Open in YouApp** action leads to the selected prototype version.
 - The public listing uses the merchant prototype’s sample data for the 30-day and all-time leaderboard, visitor periods, reviews and rating breakdown, photos, and nine aggregate check-in charts. Aggregate charts appear at 50 or more check-ins. Check-in, payment, and review writing open the merchant in the prototype.

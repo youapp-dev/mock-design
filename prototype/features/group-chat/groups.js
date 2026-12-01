@@ -63,7 +63,7 @@ function merchantGroupText(message) {
     if (!filename.endsWith('.html') || !Object.hasOwn(catalog.items, filename.slice(0, -5))) continue;
     const destination = new URL(filename, localBase);
     const version = url.searchParams.get('version');
-    destination.searchParams.set('version', ['3.2.0', '3.3.0'].includes(version) ? version : tripsEnabled ? '3.3.0' : '3.2.0');
+    destination.searchParams.set('version', ['3.2.0', '3.3.0', '3.4.0'].includes(version) ? version : prototypeVersion);
     html += esc(text.slice(offset, match.index));
     html += '<a class="merchant-chat-link" href="' + esc(destination.href) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate) + '</a>';
     offset = match.index + candidate.length;

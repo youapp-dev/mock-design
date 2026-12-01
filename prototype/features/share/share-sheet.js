@@ -38,7 +38,7 @@
   const merchantPreview = key => {
     const catalog = window.YouAppMerchantPreviews;
     const supportedKey = Object.hasOwn(catalog.items, key) ? key : 'invalid';
-    const version = tripsEnabled ? '3.3.0' : '3.2.0';
+    const version = prototypeVersion;
     const local = new URL(`../../share/merchant/${supportedKey}.html`, location.href);
     const external = new URL(`${supportedKey}.html`, catalog.publicBase);
     for (const link of [local, external]) link.searchParams.set('version', version);

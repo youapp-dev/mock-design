@@ -6,18 +6,21 @@ Source: the "YouApp Trips tab" design board (31 screens). Prototype code: [`prot
 
 3.2.0 is the default prototype. Its bottom **Locals** tab opens messages, and Discover has no top-right Inbox shortcut. The Discover **Locals** browse tab remains available.
 
-3.3.0 preserves the Trips prototype below. Use [the 3.3.0 entry point](../../3.3.0/index.html) to review Trips, Leaderboard, Plans, and the Inbox shortcuts.
+Leadership deferred Trips from 3.3.0. Its bottom **Locals** tab opens messages and uses the same navigation as 3.2.0. The **Locals → Group** entry is available from the scenario panel, and old Trips links fall back to Discover.
+
+3.4.0 preserves the former 3.3.0 prototype, including Trips and the Inbox shortcuts. Use [the 3.4.0 entry point](../../3.4.0/index.html) to review Trips, Leaderboard, and Plans.
 
 ## Prototype verification
 
 Passed in headless Chrome on Windows at 1440 × 1024 using a local static server mounted at `/mock-design/`.
 
 - 3.2.0: root redirect preserves the deep link and fragment. Locals opens messages, conversation Back returns to Locals, Group scenarios work, and Trips jumps fall back to Discover. Unverified users can continue via Maybe later, and guests see the Locals login page.
-- 3.3.0: Trips and Leaderboard open, and the Inbox Back button returns to the screen that opened it from Discover or Trips.
+- 3.3.0: Locals messaging and Group open, Discover omits the Inbox shortcut, the Add a trip deep link falls back to Discover, and SWAP opens normally.
+- 3.4.0: Trips and Leaderboard open, and Inbox Back returns to Discover or Trips as appropriate. The SWAP Success preset opens its receipt with a transaction hash.
 
 ## Claude artifact handoff
 
-Use the repository versions as the behavior reference for the Claude prototype. In Claude, keep the current Trips build as 3.3.0, then apply the 3.2.0 navigation and access rules in the version decision above. Repeat the browser scenarios in the edited artifact before sharing it.
+Use the repository versions as the behavior reference for the Claude prototype. Retain Trips and Inbox in 3.4.0 and use the Locals navigation and access rules in 3.3.0.
 
 ## Status
 

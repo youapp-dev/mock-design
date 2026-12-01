@@ -35,7 +35,7 @@
 
   /* app links: the same merchant page in the prototype, version from ?version= */
   const version = new URLSearchParams(location.search).get('version');
-  const base = new URL(['3.2.0', '3.3.0'].includes(version) ? `../../${version}/` : '../../', location.href);
+  const base = new URL(['3.2.0', '3.3.0', '3.4.0'].includes(version) ? `../../${version}/` : '../../', location.href);
   const appUrl = jump => { const u = new URL(base.href); u.search = `?app=app30&jump=${encodeURIComponent(jump)}`; return u.href; };
   const placeUrl = appUrl(`merchantPlace:${id === 'px-thread-no-photo' ? 'px-thread' : id}`);
   const appLink = (label, cls, icon = '') => `<a class="btn ${cls}" href="${esc(placeUrl)}" target="_blank" rel="noopener">${icon}${label}</a>`;

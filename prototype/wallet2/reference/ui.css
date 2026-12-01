@@ -134,7 +134,63 @@
 .wallet-reference .wr-money .wx::-webkit-scrollbar { display: none; }
 .wallet-reference .wr-money .wx .wcs { width: max-content; min-width: 100%; overflow: visible; }
 .wallet-reference .wr-money .wc { min-height: 44px; }
+.wallet-reference .wr-provider-logo { background: #fff; }
+.wallet-reference .wr-provider-logo img { display: block; width: 87%; height: 87%; object-fit: contain; }
+.wallet-reference .wr-money .cwal .cb { min-height: 44px; max-width: 100%; }
+.wallet-reference .wr-money button.wc { background: transparent; text-align: left; }
+.wallet-reference .wr-money button.wc:active { background: var(--lav); }
+@media (hover: hover) {
+  .wallet-reference .wr-money button.wc:hover { background: var(--lav); }
+}
+.wallet-reference .wr-fiat-badge { color: var(--deep); background: var(--lav); }
+.wallet-reference .wr-fiat-badge svg { width: 16px; height: 16px; }
+.wallet-reference .wr-money .bar {
+  position: relative;
+  height: 24px;
+  margin-block: 7px -7px;
+  overflow: visible;
+}
 .wallet-reference .wr-money .bar[hidden] { display: none; }
+.wallet-reference .wr-balance-part {
+  flex: var(--share) 1 0;
+  min-width: 24px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.wallet-reference .wr-balance-part::before {
+  content: '';
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--wallet-color);
+}
+.wallet-reference .wr-balance-part:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+}
+.wallet-reference .wr-money .wr-balance-part span {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 12px/16px Inter, sans-serif;
+  pointer-events: none;
+}
+.wallet-reference .wr-balance-part[aria-pressed="true"] span { display: block; }
+@media (hover: hover) {
+  .wallet-reference .bar:has(.wr-balance-part:hover) .wr-balance-part:not(:hover) span { display: none; }
+  .wallet-reference .wr-balance-part:hover span { display: block; }
+}
 .wallet-reference .wr-money .grp { margin-inline: 10px; }
 .wallet-reference .wr-money .cr > :first-child { flex: none; }
 .wallet-reference .wr-money .cr .rt { white-space: nowrap; }
@@ -182,6 +238,7 @@
 .wallet-reference .wr-asset-estimate { display: block; margin-top: 4px; color: #f3eaff; font: 600 13px/1.4 Inter, sans-serif; }
 .wallet-reference .wr-asset-estimate span { margin-left: 3px; font-weight: 500; }
 .wallet-reference .wr-asset-holdings { display: grid; gap: 12px; margin: 16px 16px 0; }
+.wallet-reference .wr-fiat-detail > .scroll { padding-bottom: 20px; }
 .wallet-reference .wr-asset-wallet { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
 .wallet-reference .wr-asset-wallet header {
   display: flex;
