@@ -31,18 +31,35 @@
     return S.pplSub === 'me' ? visiblePeople('pplScannedMe', s.scannedMe) : visiblePeople('pplMine', s.iScanned);
   };
   const sortOptions = {default:'Default', name:'Name A–Z'};
+  const likedSortOptions = {date:'Date liked · Newest first', name:'Name A–Z'};
+  const isLikedTab = () => (S.pplTab || 'liked') === 'liked';
+  const sortChoices = () => isLikedTab() ? likedSortOptions : sortOptions;
+  const sortOrder = () => isLikedTab() ? S.pplLikedSort || 'date' : S.pplSort || 'default';
   const ppResults = () => {
     const query = (S.pplQuery || '').trim().toLowerCase();
     const matches = peopleList().filter(k => {
       const person = HOSTS[k];
       return person && `${person.name} ${person.title || ''}`.toLowerCase().includes(query);
     });
-    if (S.pplSort === 'name') matches.sort((a,b) => HOSTS[a].name.localeCompare(HOSTS[b].name, 'en'));
+    const order = sortOrder();
+    if (order === 'name') matches.sort((a,b) => HOSTS[a].name.localeCompare(HOSTS[b].name, 'en'));
+    if (order === 'date') matches.sort((a,b) => (D.profileLikedAt?.[b] || 0) - (D.profileLikedAt?.[a] || 0));
     return matches.length ? grid(matches) : empty('search', 'No results', 'Try another name or service.');
   };
-  const ppList = () => `<div class="pp-search">${ic('search')}<input type="search" class="pp-query" aria-label="Search people" placeholder="Search" value="${esc(S.pplQuery || '')}"><button data-act="pplClear" class="pp-clear" aria-label="Clear search"${S.pplQuery ? '' : ' hidden'}>${ic('close')}</button></div>
-    <label class="pp-sort"><span aria-hidden="true">Sorted by <b>${sortOptions[S.pplSort] || sortOptions.default}</b></span>${ic('sliders')}<select aria-label="Sort people">${Object.entries(sortOptions).map(([key,label]) => `<option value="${key}"${(S.pplSort || 'default') === key ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
-    <div class="pp-results" aria-live="polite">${ppResults()}</div>`;
+  const search = () => `<div class="pp-search">${ic('search')}<input type="search" class="pp-query" aria-label="Search people" placeholder="Search" value="${esc(S.pplQuery || '')}"><button data-act="pplClear" class="pp-clear" aria-label="Clear search"${S.pplQuery ? '' : ' hidden'}>${ic('close')}</button></div>`;
+  const sort = () => {
+    const liked = isLikedTab();
+    const order = sortOrder();
+    const current = sortChoices()[order];
+    return `<button type="button" class="${liked ? 'pp-liked-sort' : 'pp-sort-icon'}" data-act="pplSortOpen" aria-haspopup="dialog" aria-label="Sort people, current order: ${current}">${liked ? `<span>Sorted by <b>${order === 'date' ? 'Date liked' : current}</b></span>` : ''}${ic('sliders')}</button>`;
+  };
+  const results = () => `<div class="pp-results" aria-live="polite">${ppResults()}</div>`;
+  const scanDirection = (sub, mine, scannedMe) => {
+    const options = [['mine', 'I scanned', mine.length], ['me', 'Scanned me', scannedMe.length]];
+    const [, label, count] = options[sub === 'me' ? 1 : 0];
+    return `<details class="pp-direction"><summary>${label} (${count}) ${ic('chevdown')}</summary>
+      <div class="pp-direction-options" role="group" aria-label="Scan direction">${options.map(([key, name, total]) => `<button type="button" aria-pressed="${sub === key}" data-act="pplSub" data-k="${key}"><span>${name}</span><span>${total}</span></button>`).join('')}</div></details>`;
+  };
 
   V.people = () => { const s = store(); const tab = S.pplTab || 'liked'; const sub = S.pplSub || 'mine';
     const likedHosts = visiblePeople('pplLiked', liked());
@@ -54,9 +71,9 @@
         <div class="scanbar"><span class="roundbtn pp-ghost" aria-hidden="true"></span>${btn(`${ic('qr')}My QR`, 'pplMyQr')}<button class="roundbtn" data-act="pplUpload" aria-label="Upload a photo of a QR">${ic('image')}</button></div>
         <p class="t-caption subtle pp-note">Scan a YouApp profile QR to see the person and start a chat. Tap the camera to simulate a scan.</p></div>`;
     else if (tab === 'scanned') { const list = sub === 'mine' ? mine : scannedMe;
-      body = `<div class="pp-sub" role="tablist" aria-label="Scanned">${[['mine', `${mine.length} Who I scanned`], ['me', `${scannedMe.length} Who scanned you`]].map(([k, t]) => `<button role="tab" aria-selected="${sub === k}" data-act="pplSub" data-k="${k}">${t}</button>`).join('')}</div>
-        ${list.length ? ppList() : sub === 'mine' ? empty('scan', 'You haven’t scanned anyone yet', 'Scan a YouApp profile QR and the person shows up here.', 'pplToScan', 'Scan QR') : empty('qr', 'No one has scanned your QR yet', 'Show your QR so people can find you.', 'pplMyQr', 'Show my QR')}`; }
-    else body = likedHosts.length ? ppList() : empty('heart', 'No liked hosts yet', 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
+      body = `${list.length ? search() : ''}<div class="pp-scanned-tools">${scanDirection(sub, mine, scannedMe)}${list.length ? sort() : ''}</div>
+        ${list.length ? results() : sub === 'mine' ? empty('scan', 'You haven’t scanned anyone yet', 'Scan a YouApp profile QR and the person shows up here.', 'pplToScan', 'Scan QR') : empty('qr', 'No one has scanned your QR yet', 'Show your QR so people can find you.', 'pplMyQr', 'Show my QR')}`; }
+    else body = likedHosts.length ? `${search()}${sort()}${results()}` : empty('heart', 'No liked hosts yet', 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
     return `<div class="screen pp-screen">${statusBar()}<div class="topbar pp-head"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><h1 class="t-headline">People</h1></div>${tabs}<div class="scroll pad16 pp-body">${body}</div></div>`; };
 
   function updateSearch(input) {
@@ -68,13 +85,23 @@
   document.addEventListener('input', e => {
     if (e.target.matches('.pp-query')) updateSearch(e.target);
   });
-  document.addEventListener('change', e => {
-    if (!e.target.matches('.pp-sort select')) return;
-    S.pplSort = e.target.value;
-    const screen = e.target.closest('.pp-screen');
-    screen.querySelector('.pp-sort b').textContent = sortOptions[S.pplSort];
-    screen.querySelector('.pp-results').innerHTML = ppResults();
+  document.addEventListener('click', e => {
+    const dropdown = document.querySelector('.pp-direction[open]');
+    if (dropdown && !dropdown.contains(e.target)) dropdown.open = false;
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const dropdown = e.target.closest('.pp-direction[open]');
+    if (!dropdown) return;
+    e.preventDefault();
+    dropdown.open = false;
+    dropdown.querySelector('summary').focus();
   });
+  const closeSort = () => {
+    S.sheet = null;
+    render();
+    document.querySelector('[data-act="pplSortOpen"]')?.focus({preventScroll:true});
+  };
 
   const setScenario = window.__set;
   window.__set = (key, value) => {
@@ -104,8 +131,23 @@
   Object.assign(A, {
     pplOpen: guard(() => { S.pplTab = 'liked'; S.pplSub = 'mine'; S.pplQuery = ''; S.pplSort = 'default'; go('people'); }),
     pplTab: el => { S.pplTab = el.dataset.k; S.pplQuery = ''; render(); },
-    pplSub: el => { S.pplSub = el.dataset.k; S.pplQuery = ''; render(); },
+    pplSub: el => {
+      if ((S.pplSub || 'mine') !== el.dataset.k) S.pplQuery = '';
+      S.pplSub = el.dataset.k;
+      render();
+      document.querySelector('.pp-direction summary')?.focus({preventScroll:true});
+    },
     pplClear: el => { const input = el.closest('.pp-search').querySelector('input'); input.value = ''; updateSearch(input); input.focus(); },
+    pplSortOpen: () => {
+      openSheet('pplSort');
+      document.querySelector('.ya-sort-options [aria-pressed="true"]')?.focus({preventScroll:true});
+    },
+    pplSortClose: closeSort,
+    pplSortPick: el => {
+      if (isLikedTab()) S.pplLikedSort = el.dataset.v;
+      else S.pplSort = el.dataset.v;
+      closeSort();
+    },
     pplToScan: () => { S.pplTab = 'scan'; render(); },
     pplFind: () => { S.hist = ['discover']; go('discover', {replace:true}); },
     pplChat: el => { const h = HOSTS[el.dataset.h]; if (h) openConvFor(h.name, h.av); },
@@ -133,19 +175,26 @@
   #phone .pp-vft{position:absolute; left:0; right:0; bottom:14px; display:flex; align-items:center; justify-content:center; gap:8px; color:rgba(255,255,255,.85); font:500 13px/18px Inter, sans-serif}
   #phone .pp-vft .spin{width:14px; height:14px}
   #phone .pp-body{padding-top:12px; padding-bottom:24px}
-  #phone .pp-sub{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:8px; margin-bottom:12px}
-  #phone .pp-sub button{min-height:40px; padding:4px 6px; border:1px solid var(--a-line); border-radius:10px; background:white; color:var(--a-ink); font:600 12px/1.25 Inter,sans-serif}
-  #phone .pp-sub button[aria-selected="true"]{background:var(--a-indigo-100); border-color:var(--a-indigo-100); color:var(--a-indigo)}
+  #phone .pp-scanned-tools{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0 10px}
+  #phone .pp-direction{position:relative; flex:none}
+  #phone :is(.pp-direction summary,.pp-liked-sort){min-height:44px; color:var(--a-ink); font:700 16px/1.25 Inter,sans-serif}
+  #phone .pp-direction summary{display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer}
+  #phone .pp-direction summary::-webkit-details-marker{display:none}
+  #phone .pp-direction summary .ico{width:16px; height:16px; color:var(--a-indigo)}
+  #phone .pp-direction[open] summary .ico{transform:rotate(180deg)}
+  #phone .pp-direction-options{position:absolute; z-index:2; top:100%; left:0; width:240px; padding:6px; border:1px solid var(--a-line); border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(30,16,80,.14)}
+  #phone .pp-direction-options button{display:flex; align-items:center; justify-content:space-between; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:transparent; color:var(--a-ink); font:600 14px/1.25 Inter,sans-serif; cursor:pointer}
+  #phone .pp-direction-options button[aria-pressed="true"]{background:var(--a-indigo-100); color:var(--a-indigo)}
+  #phone .pp-sort-icon{display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--a-indigo); cursor:pointer}
+  #phone :is(.pp-sort-icon,.pp-liked-sort) .ico{width:20px; height:20px; color:var(--a-indigo)}
   #phone .pp-search{display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border:1px solid transparent; border-radius:12px; color:var(--a-indigo); background:var(--a-indigo-100)}
   #phone .pp-search:focus-within{border-color:var(--a-indigo)}
   #phone .pp-query{flex:1; min-width:0; padding:8px 0; border:0; outline:0; background:none; color:var(--a-ink); font:400 14px Inter,sans-serif}
   #phone .pp-query::-webkit-search-cancel-button{display:none}
   #phone .pp-clear{width:32px; height:40px; padding:0; border:0; background:none; color:var(--a-indigo)}
   #phone .pp-clear .ico{width:16px; height:16px}
-  #phone .pp-sort{position:relative; display:flex; align-items:center; justify-content:space-between; min-height:44px; margin:6px 0; color:var(--a-ink); font-size:14px}
-  #phone .pp-sort .ico{width:20px; height:20px; color:var(--a-indigo)}
-  #phone .pp-sort select{position:absolute; inset:0; width:100%; opacity:0; cursor:pointer}
-  #phone .pp-sort:focus-within{outline:2px solid var(--a-indigo); outline-offset:2px; border-radius:8px}
+  #phone .pp-liked-sort{display:flex; align-items:center; justify-content:space-between; width:100%; padding:0 12px 0 0; margin:6px 0 10px; border:0; border-radius:8px; background:none; text-align:left; cursor:pointer}
+  #phone .pp-liked-sort:focus-visible{outline:2px solid var(--a-indigo); outline-offset:2px}
   #phone .pp-grid{display:grid; gap:12px; margin:0; padding:0; list-style:none}
   #phone .pp-card{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px}
   #phone .pp-pic{display:flex; align-items:center; gap:10px; min-width:0; min-height:56px; padding:0; border:0; background:none; cursor:pointer}
@@ -178,7 +227,17 @@
   document.head.appendChild(css);
 
   const _ov = overlayHTML;
-  overlayHTML = () => { if (S.sheet !== 'pplQr') return _ov(); const me = HOSTS.elsa;
+  overlayHTML = () => {
+    if (S.sheet === 'pplSort') {
+      const current = sortOrder();
+      const anim = S.sheetAnim ? 'anim' : '';
+      return `<div class="scrim ${anim}" data-act="pplSortClose"></div><div class="sheet ya-sort-sheet ${anim}" role="dialog" aria-modal="true" aria-labelledby="pp-sort-title">
+        <div class="grab" aria-hidden="true"></div><header><h2 id="pp-sort-title">Sort People</h2><button class="iconbtn" data-act="pplSortClose" aria-label="Close sort options">${ic('close')}</button></header>
+        <div class="ya-sort-options" role="group" aria-label="People order">${Object.entries(sortChoices()).map(([key, label]) => `<button type="button" data-act="pplSortPick" data-v="${key}" aria-pressed="${key === current}">${label}${key === current ? ic('check') : ''}</button>`).join('')}</div>
+      </div>`;
+    }
+    if (S.sheet !== 'pplQr') return _ov();
+    const me = HOSTS.elsa;
     return `<div class="scrim ${S.sheetAnim ? 'anim' : ''}" data-act="closeSheet2"></div><div class="sheet ${S.sheetAnim ? 'anim' : ''}" role="dialog" aria-label="My QR"><div class="grab" aria-hidden="true"></div>
       <b class="t-headline" style="display:block; text-align:center">My QR</b><p class="t-body muted" style="margin:4px 0 14px; text-align:center">People scan this to see your profile and chat with you.</p>
       <div class="pp-qr">${profileQr(ME_QR)}<span class="pp-qrme">${img('avatar', '', 'av32')}<span><b>${esc(me.name)}</b><small>${esc(me.handle)}</small></span></span></div>

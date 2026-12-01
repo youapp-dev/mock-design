@@ -1158,7 +1158,16 @@ Object.assign(A, {
   profTab: el => { S.profTab = el.dataset.t; render(); },
   profChat: guard(() => stub('Chat with '+HOSTS[S.prof].name,'Phase 6',['Chatroom with this local'])),
   profQr: guard(() => toast(`${HOSTS[S.prof].name}’s QR code opens here.`)),
-  profLike: guard(() => { const k='u-'+S.prof; D.likes[k] = !D.likes[k]; render(); if (D.likes[k]) toast(`You liked ${HOSTS[S.prof].name}.`); }),
+  profLike: guard(() => {
+    const id = S.prof;
+    const key = 'u-' + id;
+    D.likes[key] = !D.likes[key];
+    D.profileLikedAt ??= {};
+    if (D.likes[key]) D.profileLikedAt[id] = Date.now();
+    else delete D.profileLikedAt[id];
+    render();
+    if (D.likes[key]) toast(`You liked ${HOSTS[id].name}.`);
+  }),
   searchStub: () => A.openSearch({dataset:{k:S.seg}}),
 });
 function refreshSearch(){ const b = document.getElementById('searchBody'); if (b) b.innerHTML = searchBody(); else render(); renderPanel(); }
@@ -5375,6 +5384,11 @@ if (!tripsEnabled) {
     pinset: () => A.openPinset(),
     hosttab: () => go('hosttab'),
     hostStart: () => A.becomeHost(),
+    earningsHostStart: () => {
+      if (kyc()==='approved') return A.becomeHost();
+      S.gateFrom = 'host';
+      go('gate');
+    },
     welcome: () => { S.hist = []; go('welcome', {replace:true}); },
     language: () => { S.langDraft = S.lang; go('language'); },
   };
@@ -5402,6 +5416,10 @@ if (!tripsEnabled) {
     if (!fiatWalletEnabled && ['bill','billin','billpay','bdone7'].includes(route)) return openScreen('discover', context);
     const enter = appEntryRoutes[route];
     return enter ? enter(openScreen, context, variant) : openScreen(screen, context);
+  };
+  window.__hostProgress = () => {
+    const labels = {done:'Done', review:'Pending', pending:'Pending', draft:'Draft', rejected:'Rejected'};
+    return {host:isHost(), identity:kyc()==='approved', service:labels[D.h?.svc], verification:labels[D.h?.vh]};
   };
   window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no'});
   window.__walletProfile = () => {

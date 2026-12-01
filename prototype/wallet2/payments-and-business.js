@@ -247,6 +247,20 @@ const bzHostBecome = () => { const idOk = kycOk(); const chip = d => `<span clas
   return `<div class="pad16 hbk"><div class="hb-ill">${HOST_ILL}</div><h2>Become a host</h2><p class="hb-sub">Only few steps. Most people finish in ten minutes.</p>
     <div class="hb-box">${row('verify','Identity verified','Done when you verified your identity',idOk)}${row('cal','Create your first Service','A service by the hour, or an event with a date and price',false)}${row('person','Verify as a host','Host terms and a quick video intro',false)}</div>
     <div class="hb-get"><b>What you get</b><span>Paid in RM the moment a session ends · YouApp fee 30% · guests are all verified · no-shows recorded on both sides.</span></div></div>`; };
+
+const earningsHostIntro = progress => {
+  const row = (icon, title, detail, status = 'Not started') => `<li class="hb-row"><span class="hb-ic" aria-hidden="true">${ic(icon)}</span><span class="hb-t"><b>${title}</b><small>${detail}</small></span><span class="hb-chip${status === 'Done' ? ' ok' : status === 'Pending' ? ' hb-pending' : ''}">${status}</span></li>`;
+  return `<section class="pad16 hbk tx-host-intro">
+    <div class="hb-ill">${HOST_ILL}</div>
+    <h1>Become a Host</h1><p class="hb-sub">Set up your first service and verify your host profile.</p>
+    <ol class="hb-box" aria-label="Host setup checklist">
+      ${row('verify','Identity verification',progress.identity ? 'Your identity is verified.' : 'Verify your identity to get started.',progress.identity ? 'Done' : undefined)}
+      ${row('cal','Create your first service','Offer an hourly service or a dated event.',progress.service)}
+      ${row('person','Verify as a host','Review the host terms and record a short video intro.',progress.verification)}
+    </ol>
+    <div class="hb-get"><h2>What you get</h2><p>Get paid when a session ends. YouApp takes a 30% fee. Guests are verified, and no-shows are recorded for hosts and guests.</p></div>
+  </section>`;
+};
 { const _hostV = V.business;
   V.business = () => { const role = S.bizRole || 'host';
     const seg = `<div class="hs-pad bz-rseg"><div class="seg" role="tablist" aria-label="Business role">${[['host','Host'],['elite','Elite'],['merchant','Merchant']].map(([k,l])=>`<button role="tab" aria-selected="${role===k}" data-act="bizRole" data-k="${k}">${l}</button>`).join('')}</div></div>`;

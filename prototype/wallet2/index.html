@@ -3912,7 +3912,30 @@ div.sp-fr{cursor:pointer} .sp-fr .rf-chat{margin-left:auto}
 .tu-ring{width:140px; height:140px; border-radius:50%; border:6px solid var(--a-indigo-200); border-top-color:#7f57e5; display:grid; place-items:center; margin:8px 0 14px; animation:obSpin 1.4s linear infinite}
 .tu-ring span{width:90px; height:90px; animation:obSpin 1.4s linear infinite reverse}
 .tu-pb{width:130px; height:8px; border-radius:999px; background:var(--a-line); overflow:hidden} .tu-pb i{display:block; height:100%; background:var(--a-indigo); transition:width .5s}
-.tx-tabs{flex:1; display:flex; justify-content:center; gap:40px} .tx-tabs button{border:0; background:none; font-size:17px; font-weight:600; color:var(--a-ink-3)} .tx-tabs button.on{color:var(--a-indigo)}
+.tx-history .topbar{gap:8px; padding-inline:12px}
+.tx-history .topbar .iconbtn,.tx-header-spacer{flex:0 0 44px; width:44px; height:44px}
+.tx-history .topbar .iconbtn{color:var(--a-indigo)}
+.tx-tabs{flex:1; display:flex; justify-content:center; align-self:stretch; min-width:0}
+.tx-tabs button{position:relative; flex:1; max-width:112px; border:0; background:none; padding:0 4px; font:600 16px/1.25 Inter,sans-serif; color:var(--a-ink-2); cursor:pointer}
+.tx-tabs button[aria-pressed="true"]{color:var(--a-indigo)}
+.tx-tabs button[aria-pressed="true"]::after{content:""; position:absolute; inset:auto 0 0; height:2px; background:var(--a-indigo)}
+.tx-tabs button:active,.tx-history .topbar .iconbtn:active{background:var(--a-indigo-100)}
+.tx-history button:focus-visible{outline:2px solid var(--a-indigo); outline-offset:-2px}
+.tx-bank span{display:block; width:24px; height:24px; background:currentColor; mask:url('../../design-system/assets/Icons/bank.svg') center/contain no-repeat}
+.tx-host-intro{padding-block:clamp(20px,4.5vh,40px) 16px}
+.tx-host-intro .hb-ill{margin:0 0 20px}
+.tx-host-intro .hostill{width:clamp(104px,15vh,122px); height:auto}
+.tx-host-intro h1{margin:0; font-size:24px; line-height:1.25}
+.tx-host-intro .hb-sub{margin:8px 0 24px; line-height:1.45; text-wrap:balance}
+.tx-host-intro .hb-box{margin:0; padding:0 14px; list-style:none}
+.tx-host-intro .hb-row{cursor:inherit; gap:10px; padding-block:14px}
+.tx-host-intro .hb-t small{color:var(--a-ink-2)}
+.tx-host-intro .hb-chip.ok{color:#17643d}
+.tx-host-intro .hb-pending{background:#fff3df; color:#855010}
+.tx-host-intro .hb-get{margin-top:16px}
+.tx-host-intro .hb-get h2{font-size:16px}
+.tx-host-intro .hb-get p{margin:0; font-size:14px; line-height:1.5; color:var(--a-ink-2)}
+.w2foot.tx-host-foot{border:0; padding-bottom:max(26px,env(safe-area-inset-bottom))}
 .tx-bal{position:relative; overflow:hidden; border:1px solid var(--a-line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:6px}
 .tx-bal>small{display:flex; align-items:center; gap:6px; color:var(--a-ink-2); font-size:14px} .tx-bal>small .ico{width:22px; height:22px; padding:3px; border-radius:6px; background:var(--a-indigo-100); color:var(--a-indigo)}
 .tx-bal>b{font-size:32px; font-weight:700} .tx-ms{border-top:1px solid var(--a-line); padding-top:10px; margin-top:6px; text-align:right; display:flex; flex-direction:column} .tx-ms small{font-size:11px; color:var(--a-ink-3)}
@@ -4178,8 +4201,8 @@ div.sp-fr{cursor:pointer} .sp-fr .rf-chat{margin-left:auto}
 <script src="../transaction-scenes.js"></script>
 <script src="runtime.js"></script>
 <script src="plans-and-rewards.js"></script>
-<script src="payments-and-business.js?v=youpage-tabs"></script>
-<script src="account-and-settings.js?v=rp-receipt"></script>
+<script src="payments-and-business.js?v=earnings-onboarding"></script>
+<script src="account-and-settings.js?v=earnings-onboarding"></script>
 <script src="linked-features.js?v=send-recipient"></script>
 <script src="registration.js"></script>
 <script src="wallets.js"></script>

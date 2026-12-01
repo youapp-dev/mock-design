@@ -258,16 +258,19 @@ const TXS = [
   {id:'t6', m:'Sep 2026', t:'Kopi Hutan', d:'12 Sep 2026, 7:45 AM', v:-14.00, st:'Completed', ic:'store', kind:'pay'},
 ];
 V.txHist = () => { const f = S.txF||'all'; const tab = S.txTab||'tx';
+  const earn = tab === 'earn';
+  const hostProgress = earn ? (window.parent.YouAppPrototypeWallet?.hostProgress?.() || {host:isHostRole(), identity:kycOk()}) : null;
+  const onboarding = earn && !!window.parent.__bridge && !hostProgress.host;
   const rows = [...walletScanHistory(), ...TXS].filter(x=>f==='all'||x.st===f); const ms = [...new Set(rows.map(x=>x.m))];
-  return `<div class="screen bz">${statusBar()}<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><div class="tx-tabs"><button class="${tab==='tx'?'on':''}" data-act="txTab" data-k="tx">Transaction</button><button class="${tab==='earn'?'on':''}" data-act="txTab" data-k="earn">Earning</button></div><span style="width:32px"></span></div>
-  <div class="scroll" style="padding-bottom:20px"><div class="pad16 stack" style="gap:12px; padding-top:4px">
-    ${tab==='earn' ? `<section class="tx-bal"><small>${ic('wallet2')} Host earnings</small><b>MYRT 0.00</b><div class="tx-ms"><small>THIS MONTH</small><b>MYRT 0.00</b></div></section>${stateBlock('wallet2','No earnings yet','Earnings from your services and experiences show here.')}`
+  return `<div class="screen bz tx-history${earn?' tx-earn':''}">${statusBar()}<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><div class="tx-tabs" role="group" aria-label="History view"><button aria-pressed="${!earn}" data-act="txTab" data-k="tx">Transaction</button><button aria-pressed="${earn}" data-act="txTab" data-k="earn">Earnings</button></div>${earn && window.parent.__bridge ? '<button class="iconbtn tx-bank" data-act="nav" data-to="hbanks" aria-label="Bank Accounts"><span aria-hidden="true"></span></button>' : '<span class="tx-header-spacer"></span>'}</div>
+  ${onboarding ? `<div class="scroll">${earningsHostIntro(hostProgress)}</div><div class="w2foot tx-host-foot">${btn('Become a Host','nav',{data:'data-to="earningsHostStart"'})}</div>` : `<div class="scroll" style="padding-bottom:20px"><div class="pad16 stack" style="gap:12px; padding-top:4px">
+    ${earn ? `<section class="tx-bal"><small>${ic('wallet2')} Host earnings</small><b>MYRT 0.00</b><div class="tx-ms"><small>THIS MONTH</small><b>MYRT 0.00</b></div></section>${stateBlock('wallet2','No earnings yet','Earnings from your services and experiences show here.')}`
     : `<section class="tx-bal"><small>${ic('wallet2')} Total Travel Balance</small><b>MYRT ${myrt(bal())}</b><div class="tx-ms"><small>MONTHLY SPEND</small><b>MYRT 15.48</b></div></section>
     <h2 class="hs-h3" style="margin:6px 0 0; font-size:17px">Transaction History</h2>
      <div class="bl-chips">${[['all','All Status'],['Completed','Completed'],['Pending','Pending'],['Failed','Failed'],['Cancelled','Cancelled']].map(([k,l])=>`<button aria-selected="${f===k}" data-act="txF" data-k="${k}">${l}</button>`).join('')}</div>
     ${rows.length?ms.map(m=>`<h3 class="rw-m" style="margin:4px 0 0">${m}</h3>${rows.filter(x=>x.m===m).map(x=>`<button class="tx-row" data-act="txOpen" data-id="${x.id}"><span class="tx-ic">${ic(x.ic)}</span><span class="rf-col"><b>${x.t}</b><small>${x.d}</small></span><span class="tx-r"><small class="${x.st==='Cancelled'?'neg':x.st==='Pending'?'pend':''}">${x.st}</small><b>${x.v>0?'+':'-'} MYRT ${myrt(Math.abs(x.v))}</b></span></button>`).join('')}`).join('')
       : stateBlock('receipt','No transactions','Nothing with this status yet.')}`}
-  </div></div></div>`; };
+  </div></div>`}</div>`; };
 V.txReceipt = () => { const x = TXS.find(t=>t.id===S.txId)||TXS[0]; const top = x.kind==='top'; const a = Math.abs(x.v);
   return `<div class="screen bz">${statusBar()}${topBar('Receipt')}
   <div class="scroll" style="padding-bottom:20px"><div class="success" style="padding-top:0">${x.st==='Completed'?cele():''}<b class="bl-ok">${x.st!=='Completed'?x.st:top?'Topped Up':'Paid'}</b><b class="sp-big">RM${myrt(a)}</b><span class="t-body subtle">${top?'MYRT '+myrt(a)+' added to your wallet':'to '+x.t}</span></div>
@@ -620,7 +623,13 @@ Object.assign(A, {
   tuDoneGo: () => { S.hist=['discover']; S.screen='home'; render(); },
   myQr: () => go('myQr'),
   txHist: () => { S.txF='all'; S.txTab='tx'; go('txHist'); },
-  txF: el => { S.txF = el.dataset.k; render(); }, txTab: el => { S.txTab = el.dataset.k; render(); },
+  txF: el => { S.txF = el.dataset.k; render(); }, txTab: el => {
+    if (S.txTab === el.dataset.k) return;
+    const restoreFocus = el.matches(':focus-visible');
+    S.txTab = el.dataset.k;
+    render();
+    if (restoreFocus) document.querySelector('.tx-tabs [aria-pressed="true"]')?.focus();
+  },
   txOpen: el => {
     if ((el.dataset.id || '').startsWith('ap-')) { S.txId = el.dataset.id; go('apReceipt'); return; }
     const fromWalletHistory = S.screen === 'scanHistory';
@@ -692,7 +701,7 @@ Object.assign(META, {
   tuSend:{name:'Top Up · Send to address', ph:1, rules:['Ethereum address QR with Copy Address. Send Exactly, Network, Total Receive. Cancel or I’ve Sent It.']},
   tuProc:{name:'Top Up · Processing / Landed', ph:1, rules:['Processing on Ethereum with confirmations (x of 12). Turns into Landed with the amount once 12 of 12.']},
   myQr:{name:'My QR (Get Paid)', ph:1, rules:['My Ethereum QR with address, copy and Share QR. ERC-20 USDT, USDC and MYRT accepted, YouApp fee 0%.']},
-  txHist:{name:'Transaction History', ph:1, rules:['Transaction | Earning tabs. Balance card with monthly spend. Filter: All Status, Completed, Pending, Cancelled. Grouped by month.']},
+  txHist:{name:'Transaction History', ph:1, rules:['Transaction shows the balance, monthly spend and status filters. Rows are grouped by month.','Earnings shows the host setup checklist for non-hosts and the earnings balance for hosts.']},
   txReceipt:{name:'Receipt', ph:1, rules:['Transaction details (reference, tx hash, type, timestamp, confirmations) and payment detail with total. Download and Share.']},
   settings:{name:'Settings', ph:1, rules:['Referral code row: Add (no referrer, no payment yet), Referred by X (linked, read-only), or locked “Codes can only be added before your first payment.”','Invite link: a signed-up user with no referrer and no payment yet who opens a friend’s invite link gets “Link Scarlette as your referrer?” (Link / Not now). Already linked or already paid: the link just opens that person’s profile. Demo: panel action “Open Scarlette’s invite link”.','From the 3.0 Figma Settings. Account, Wallet (Transaction, PIN setting, Travel card, Limits, Payment threshold, Wallet address, Export Wallet, Refer a friend), Security, Privacy toggles, Preference, Support, Log out.','Rows not built in this prototype show a short message.']},
   pinCur:{name:'Change PIN', ph:1, rules:['Current PIN (000000 shows the wrong-PIN error), then new PIN, confirm, success. Forgot PIN sends an email OTP (demo 123456) and goes to new PIN.']},
@@ -935,7 +944,7 @@ Object.assign(A, {
     kycIntro: () => toActivate() ? 'activate' : 'gate', kycPhone:'gate', kycPhotos:'gate', kycOtp:'gate', kycVerifying:'gate', kycConfirmed:'gate', kycActive:'gate',
     createExp:'cexp', servicePlans:'hsplans', bookingDetail:'hsplans', expPlan:'hxplans', availability:'hset', listingDetail:'hexps',
     pinCur:'pinset', hostSet:'settings', lang:'language', locals:'locals', splash:'welcome', guestScan:'welcome', guestLogin:'welcome',
-    business: () => null, becomeHost: 'hostStart',
+    business: () => null, becomeHost: 'hostStart', earningsHostStart: 'earningsHostStart', hbanks: 'hbanks',
   };
   const SIGN = new Set(['signup', 'otp', 'obName', 'obDob', 'obGender', 'obRef']);
   let last = {screen:S.screen, len:S.hist.length};
@@ -961,7 +970,7 @@ Object.assign(A, {
     if (t) {
       if (S.hist.length === last.len + 1 && S.hist[S.hist.length-1] === last.screen) S.hist.pop();
       S.screen = last.screen; S.sheet = null;
-      hand(t, extra); return;
+      hand(t, ['earningsHostStart','hbanks'].includes(t) ? {kyc:undefined} : extra); return;
     }
     last = {screen:S.screen, len:S.hist.length};
     const out = _r.apply(this, arguments); actCopy(); return out;

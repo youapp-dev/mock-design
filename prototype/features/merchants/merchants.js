@@ -404,10 +404,10 @@ const RVS = [['new','Newest'],['high','Highest'],['low','Lowest']];
 function reviewSortSheet() {
   const current = MX.rvs || 'new';
   return `<div class="scrim ${S.sheetAnim ? 'anim' : ''}" data-act="mxRvSortClose"></div>
-    <div class="sheet mx-review-sort-sheet ${S.sheetAnim ? 'anim' : ''}" role="dialog" aria-modal="true" aria-labelledby="mx-review-sort-title">
+    <div class="sheet ya-sort-sheet ${S.sheetAnim ? 'anim' : ''}" role="dialog" aria-modal="true" aria-labelledby="mx-review-sort-title">
       <div class="grab" aria-hidden="true"></div>
       <header><h2 id="mx-review-sort-title">Sort reviews</h2><button type="button" class="iconbtn" data-act="mxRvSortClose" aria-label="Close sort options">${ic('close')}</button></header>
-      <div class="mx-review-sort-options" role="group" aria-label="Review order">
+      <div class="ya-sort-options" role="group" aria-label="Review order">
         ${RVS.map(([key, label]) => `<button type="button" data-act="mxRvSortPick" data-k="${key}" aria-pressed="${key === current}">${label}${key === current ? ic('check') : ''}</button>`).join('')}
       </div>
     </div>`;
@@ -422,7 +422,7 @@ V.merReviews = () => { const p = placeById(S.mer) || PLACES[0]; const f = MX.rvf
     <div class="mx-rsum"><div><b>${p.rating}</b>${starRow(p.rating, 'sm')}<small>${fmt(total)} reviews</small></div><div class="mx-bars">${ratings.map(([s2, v]) => `<span><em>${s2}</em><i><b style="width:${v * 100}%"></b></i></span>`).join('')}</div></div>
     <div class="mx-flt mx-rvflt" role="tablist" aria-label="Filter reviews">${RVF.map(([k, t]) => `<button role="tab" aria-selected="${f === k}" data-act="mxRvF" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="mx-rvbar"><p class="mx-rvcnt">${list.length ? `${fmt(count)} review${count === 1 ? '' : 's'}${f === 'g' ? ' from Google' : f === 'ya' ? ' from YouApp' : f === 'ph' ? ' with photos' : ''}` : ''}</p>
-      <button type="button" class="mx-review-sort" data-act="mxRvS" aria-haspopup="dialog">${SV.sort}<span><small>Sort by</small><b>${RVS.find(x => x[0] === so)[1]}</b></span>${ic('chevdown')}</button></div>
+      <button type="button" class="ya-sort" data-act="mxRvS" aria-haspopup="dialog">${SV.sort}<span><small>Sort by</small><b>${RVS.find(x => x[0] === so)[1]}</b></span>${ic('chevdown')}</button></div>
     ${shown.length ? `<div class="mx-review-list">${shown.map(revCard).join('')}</div>` : `<div class="mx-rve"><b>No reviews here yet</b><span>Try another filter.</span></div>`}
     ${list.length > n ? `<button class="mx-all" data-act="mxRvMore">Show more reviews</button>` : shown.length ? '<p class="mx-fine">That’s all for now.</p>' : ''}
     <p class="mx-attr">Google reviews are shown as written. YouApp reviews come from people who checked in.</p></div>
@@ -551,12 +551,12 @@ Object.assign(A, {
   mxRvF: el => { MX.rvf = el.dataset.k; MX.rvn = 12; render(); },
   mxRvS: () => {
     openSheet('mxReviewSort');
-    document.querySelector('.mx-review-sort-options [aria-pressed="true"]')?.focus({preventScroll:true});
+    document.querySelector('.ya-sort-options [aria-pressed="true"]')?.focus({preventScroll:true});
   },
   mxRvSortClose: () => {
     S.sheet = null;
     render();
-    document.querySelector('.mx-review-sort')?.focus({preventScroll:true});
+    document.querySelector('.ya-sort')?.focus({preventScroll:true});
   },
   mxRvSortPick: el => {
     MX.rvs = el.dataset.k;
@@ -802,19 +802,19 @@ document.head.insertAdjacentHTML('beforeend', `<style id="mx-css">
 .mx-rvflt{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr)) minmax(0,1.35fr);gap:8px;margin-top:12px;padding:0;overflow:visible}
 .mx-rvflt button{justify-content:center;min-height:44px;height:auto;padding:6px 12px;text-align:center;line-height:1.2}
 .mx-rvbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
-.mx-review-sort{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 10px;border:1px solid #E2DAF1;border-radius:12px;background:#fff;color:#4B2A9E;text-align:left;cursor:pointer}
-.mx-review-sort > svg,.mx-review-sort > .ico{width:16px;height:16px;flex:none}
-.mx-review-sort > span:not(.ico){display:grid;gap:2px}
-.mx-review-sort small{font:600 10px/1.2 Inter,sans-serif;color:#6E6688}
-.mx-review-sort b{font:700 13px/1.2 Inter,sans-serif;color:#1E1050}
-.mx-review-sort:active{background:#FAF8FF}
-.mx-review-sort-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:#1E1050}
-.mx-review-sort-sheet h2{margin:0;font:700 18px Inter,sans-serif}
-.mx-review-sort-sheet header .iconbtn{width:44px;height:44px;margin:0}
-.mx-review-sort-options{display:grid;gap:4px}
-.mx-review-sort-options button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:#fff;color:#1E1050;text-align:left;font:600 14px Inter,sans-serif;cursor:pointer}
-.mx-review-sort-options button[aria-pressed="true"],.mx-review-sort-options button:active{background:#F4EFFF;color:#4B2A9E}
-.mx-review-sort-options .ico{width:18px;height:18px}
+.ya-sort{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 10px;border:1px solid #E2DAF1;border-radius:12px;background:#fff;color:#4B2A9E;text-align:left;cursor:pointer}
+.ya-sort > svg,.ya-sort > .ico{width:16px;height:16px;flex:none}
+.ya-sort > span:not(.ico){display:grid;gap:2px}
+.ya-sort small{font:600 10px/1.2 Inter,sans-serif;color:#6E6688}
+.ya-sort b{font:700 13px/1.2 Inter,sans-serif;color:#1E1050}
+.ya-sort:active{background:#FAF8FF}
+.ya-sort-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:#1E1050}
+.ya-sort-sheet h2{margin:0;font:700 18px Inter,sans-serif}
+.ya-sort-sheet header .iconbtn{width:44px;height:44px;margin:0}
+.ya-sort-options{display:grid;gap:4px}
+.ya-sort-options button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:#fff;color:#1E1050;text-align:left;font:600 14px Inter,sans-serif;cursor:pointer}
+.ya-sort-options button[aria-pressed="true"],.ya-sort-options button:active{background:#F4EFFF;color:#4B2A9E}
+.ya-sort-options .ico{width:18px;height:18px}
 .mx-review-list{display:grid;gap:12px}
 .mx-review-list .mx-rv{padding:14px;gap:10px}
 .mx-review-list .mx-rvh{align-items:flex-start}
