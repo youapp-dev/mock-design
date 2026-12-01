@@ -106,12 +106,13 @@ const ROLE_CHIP = {owner:'<span class="gchip own">Owner</span>', admin:'<span cl
 const ROLE_CHIP2 = {owner:' <span class="gchip own">Owner</span>', admin:' <span class="gchip adm">Admin</span>'};
 const gNeedKyc = () => { if (kyc()!=='approved') { S.gateFrom='group'; go('gate'); return true; } return false; };
 
-const GEMPTY_ART = `<svg class="gempty-svg" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="100" rx="38" ry="5" fill="#ece6f7"/>
+const groupEmptyArt = (badge = '') => `<svg class="gempty-svg" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="100" rx="38" ry="5" fill="#ece6f7"/>
 <circle cx="18" cy="22" r="3" fill="#b79be6"/><circle cx="101" cy="20" r="2.5" fill="#e0569b"/><circle cx="22" cy="86" r="3" fill="#18a76b"/><circle cx="103" cy="80" r="2" fill="#b79be6"/>
 <path d="M14 92c0-14 8-22 20-22s20 8 20 22z" fill="#b48fe0"/><circle cx="34" cy="56" r="11" fill="#f6c9a6"/><path d="M22 54c0-9 6-14 12-14s12 5 12 14c-3-4-7-6-12-6s-9 2-12 6z" fill="#3a1d86"/>
 <path d="M66 92c0-14 8-22 20-22s20 8 20 22z" fill="#b48fe0"/><circle cx="86" cy="56" r="11" fill="#f6c9a6"/><path d="M74 54c0-9 6-14 12-14s12 5 12 14c-3-4-7-6-12-6s-9 2-12 6z" fill="#3a1d86"/>
 <path d="M34 98c0-20 11-31 26-31s26 11 26 31z" fill="#4b23a8"/><circle cx="60" cy="46" r="15" fill="#f6c9a6"/><path d="M44 44c0-12 7-19 16-19s16 7 16 19c-4-6-9-8-16-8s-12 2-16 8z" fill="#3a1d86"/>
-<circle cx="60" cy="82" r="10" fill="#18a76b"/><path d="M60 77v10M55 82h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+${badge}</svg>`;
+const GEMPTY_ART = groupEmptyArt('<circle cx="60" cy="82" r="10" fill="#18a76b"/><path d="M60 77v10M55 82h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>');
 /* Locals tabs: All / Host / Group */
 const _chatsV = V.chats;
 V.chats = () => { const c = gStore();
