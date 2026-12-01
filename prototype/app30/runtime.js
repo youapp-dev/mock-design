@@ -420,7 +420,7 @@ function finishOnb(){ S.hist=[]; S.session='user'; go('discover',{replace:true})
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  if (e.target.closest('a.merchant-chat-link')) return;
+  if (e.target.closest('a.merchant-chat-link, a.chat-location-directions')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = A[el.dataset.act] || P[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); }
 });
@@ -3656,6 +3656,8 @@ const conv = () => C6().convs.find(c=>c.id===S.conv) || C6().convs[0];
 const fmtDur = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const nid = () => ++C6().seq;
 const preview = m => !m ? '' : m.del ? 'This message was deleted' : m.t==='voice' ? `${ic('mic')}Voice message (${fmtDur(m.dur)})` : m.t==='img' ? `${ic('image')}${m.cap?esc(m.cap):'Photo'}` : m.t==='video' ? `${ic('play')}Video` : m.sys ? esc(m.text.replace(/<[^>]+>/g,'')) : esc(m.text);
+const locationDirections = place => 'https://www.google.com/maps/dir/?api=1&destination=' +
+  encodeURIComponent(place.n + ', ' + place.a);
 const copy6 = (txt, msg) => { try { navigator.clipboard.writeText(txt).catch(()=>{}); } catch(e){} toast(msg); };
 
 /* ---------- Locals: chat list ---------- */
@@ -3694,6 +3696,9 @@ function msgHTML(m, c, idx){
   else if (m.t==='voice') { const p = pl ? S.vplay.p : 0; body = `<span class="vn"><button class="vplay" data-act="vPlay" data-id="${m.id}" aria-label="${pl&&!S.vplay.paused?'Pause':'Play'} voice message">${ic(pl&&!S.vplay.paused?'pause':'play')}</button><span class="wave">${Array.from({length:26},(_,i)=>`<i class="${i/26<p?'on':''}" style="height:${6+((i*37)%13)}px"></i>`).join('')}</span></span><span class="vmeta">${fmtDur(pl?Math.floor(p*m.dur):m.dur)}</span>`; }
   else if (m.t==='img' || m.t==='video') body = `<span class="mimg">${img(m.img,'Photo')}${m.t==='video'?`<span class="vbadge">${ic('play')}0:12</span>`:''}${m.st==='up'?`<span class="upov"><span class="spin"></span></span>`:''}</span>${m.cap?`<span class="mcap">${esc(m.cap)}</span>`:''}`;
   else if (m.t==='merchant') body = m.merchant ? window.MX.renderChatShare(m.merchant) : window.YouAppMerchantShare.card(m);
+  else if (m.t==='location' && m.place) body = `<span class="chat-location-card">
+    <span class="chat-location-icon">${ic('pin')}</span><span class="chat-location-copy"><b>${esc(m.place.n)}</b><small>${esc(m.place.a)}</small></span></span>
+    <a class="link chat-location-directions" href="${esc(locationDirections(m.place))}" target="_blank" rel="noopener noreferrer">Get Directions</a>`;
   else body = c.group && m.t === 'text' && window.YouAppMerchantPreviews
     ? merchantGroupText(m.text)
     : esc(m.text);

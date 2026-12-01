@@ -548,7 +548,6 @@ const RP_ICON = `<svg viewBox="0.75 0.9 22 22" width="30" height="30" aria-hidde
     const b = document.querySelector('[data-act="gRepSend"]'); if (b) { if (gRepReady(S.gRep)) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); } });
   /* paperclip toggles the panel */
   A.cAttach = (orig => () => { if (S.sheet === 'cAttach') { closeSheet(); return; } S.cattNote = null; orig(); })(A.cAttach);
-  A.cxLoc = () => { S.sheet = null; toast('Shares your current location in the chat.'); };
   /* close when tapping outside the panel (chat, header, the message box) without re-rendering, so typing still works */
   const PANELS = ['cAttach', 'cVoiceOff'];
   const shut = () => { if (!PANELS.includes(S.sheet)) return; S.sheet = null; document.getElementById('cAttPanel')?.remove(); document.querySelector('[data-act="cAttach"]')?.setAttribute('aria-expanded', 'false'); };
@@ -587,4 +586,89 @@ const RP_ICON = `<svg viewBox="0.75 0.9 22 22" width="30" height="30" aria-hidde
   @media (max-width:340px){ #phone:has(.catt.has-note) .cfoot{padding-bottom:384px} }
   @media (max-width:340px){ #phone .catt{left:8px; right:8px; padding:14px 4px 12px; gap:2px} #phone .catt-ic{width:50px; height:50px} #phone .catt-l{font-size:11.5px; line-height:14px} #phone:has(.catt) .cfoot{padding-bottom:156px} }`;
   document.head.appendChild(css);
+})();
+
+/* The chat picker uses the same sample places and map artwork as Feed. */
+(() => {
+  const places = FLOC7.filter(place => place.a.includes('Semarang'));
+  const current = places.find(place => place.cur);
+  const rows = () => {
+    const {query, selected} = S.chatLocation;
+    const matches = places.filter(place => !place.cur &&
+      (place.n + ' ' + place.a).toLowerCase().includes(query.trim().toLowerCase()));
+    const row = (place, icon, title, subtitle) => `<button type="button" class="chat-location-row" data-act="chatLocationPick" data-place="${esc(place.n)}" aria-pressed="${place === selected}">
+      <span class="chat-location-icon">${ic(icon)}</span><span class="chat-location-copy"><b>${esc(title)}</b><small>${esc(subtitle)}</small></span>
+      ${place === selected ? ic('check') : ''}</button>`;
+    return row(current, 'locate7', 'Share Current Location', 'Simulated current location') +
+      '<h2 class="t-body">Other locations</h2>' +
+      (matches.length ? matches.map(place => row(place, 'pin', place.n, place.a)).join('') :
+        '<p class="t-body muted" role="status">No matching places. Try a different search.</p>');
+  };
+
+  V.chatLocation = () => {
+    const {query, selected} = S.chatLocation;
+    const pinY = selected.y * 4.8;
+    const mapTop = Math.min(240, Math.max(0, pinY - 120));
+    const map = MAP7.replace('0 0 400 480', `0 ${mapTop} 400 240`);
+    return `<div class="screen chat-location">${statusBar()}${topBar('Send Location')}
+      <div class="scroll pad16">
+        <label class="search chat-location-search">${ic('search')}<input id="chatLocationSearch" type="search" aria-label="Search for a place" placeholder="Search for a place" value="${esc(query)}" autocomplete="off"></label>
+        <div class="fmap7 chat-location-map" aria-hidden="true">${map}
+          <span class="fpin7" style="left:${selected.x}%; top:${(pinY - mapTop) / 2.4}%">${ic('mpin7')}<i></i></span>
+        </div>
+        <div class="chat-location-preview"><b class="t-body">${esc(selected.n)}</b>
+          <a class="link" href="${esc(locationDirections(selected))}" target="_blank" rel="noopener noreferrer">Navigate</a></div>
+        <div id="chatLocationPlaces">${rows()}</div>
+      </div>
+      <div class="cta">${btn('Send Location', 'chatLocationSend')}</div>
+    </div>`;
+  };
+
+  const returnToChat = sent => {
+    const {scrollTop} = S.chatLocation;
+    S.chatLocation = null;
+    back();
+    const chat = document.getElementById('chatScroll');
+    if (sent) scrollChat();
+    else if (chat) {
+      chat.scrollTop = scrollTop;
+      document.querySelector('[data-act="cAttach"]')?.focus({preventScroll:true});
+    }
+  };
+  A.cxLoc = () => {
+    S.chatLocation = {query:'', selected:current, messages:curChat().msgs,
+      scrollTop:document.getElementById('chatScroll')?.scrollTop || 0};
+    go('chatLocation');
+    document.querySelector('.chat-location [data-act="back"]')?.focus({preventScroll:true});
+  };
+  A.chatLocationPick = el => {
+    const selected = places.find(place => place.n === el.dataset.place);
+    if (!selected) return;
+    const scrollTop = document.querySelector('.chat-location .scroll').scrollTop;
+    S.chatLocation.selected = selected;
+    render();
+    document.querySelector('.chat-location .scroll').scrollTop = scrollTop;
+    document.querySelector('.chat-location-row[aria-pressed="true"]')?.focus({preventScroll:true});
+  };
+  A.chatLocationSend = () => {
+    if (S.screen !== 'chatLocation') return;
+    const {selected, messages} = S.chatLocation;
+    const message = {id:nid(), me:true, t:'location', text:`Location: ${selected.n}`,
+      place:{n:selected.n, a:selected.a}, at:nowHM()};
+    if (S.creply) message.reply = S.creply;
+    S.creply = null;
+    addMsg(messages, message);
+    returnToChat(true);
+  };
+  A.back = (original => el => S.screen === 'chatLocation' ? returnToChat(false) : original(el))(A.back);
+  document.addEventListener('input', e => {
+    if (S.screen !== 'chatLocation' || e.target.id !== 'chatLocationSearch') return;
+    S.chatLocation.query = e.target.value;
+    document.getElementById('chatLocationPlaces').innerHTML = rows();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.screen === 'chatLocation' && !e.target.closest('.panel')) returnToChat(false);
+  });
+
+  META.chatLocation = {name:'Send Location', group:'Chat', rules:['Search sample places or pick the simulated current location', 'Send shares one location with the open chat']};
 })();

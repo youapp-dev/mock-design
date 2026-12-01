@@ -30,8 +30,8 @@
         <div class="scanbar"><span class="roundbtn pp-ghost" aria-hidden="true"></span>${btn(`${ic('qr')}My QR`, 'pplMyQr')}<button class="roundbtn" data-act="pplUpload" aria-label="Upload a photo of a QR">${ic('image')}</button></div>
         <p class="t-caption subtle pp-note">Scan a YouApp profile QR to see the person and start a chat. Tap the camera to simulate a scan.</p></div>`;
     else if (tab === 'scanned') { const list = sub === 'mine' ? s.iScanned : s.scannedMe;
-      body = `<div class="pp-sub" role="tablist" aria-label="Scanned">${[['mine', 'Who I scanned'], ['me', 'Who scanned you']].map(([k, t]) => `<button role="tab" aria-selected="${sub === k}" data-act="pplSub" data-k="${k}">${t}</button>`).join('')}</div>
-        ${list.length ? grid(list) : sub === 'mine' ? empty('scan', 'You haven’t scanned anyone yet', 'Scan a YouApp profile QR and the person shows up here.', 'pplToScan', 'Scan QR') : empty('qr', 'No one has scanned your QR yet', 'Show your QR so people can find you.', 'pplMyQr', 'Show my QR')}`; }
+      body = `<div class="pp-scanned"><div class="htabs pp-sub" role="tablist" aria-label="Scanned">${[['mine', 'Who I scanned'], ['me', 'Who scanned you']].map(([k, t]) => `<button role="tab" aria-selected="${sub === k}" data-act="pplSub" data-k="${k}">${t}</button>`).join('')}</div>
+        ${list.length ? grid(list) : sub === 'mine' ? empty('scan', 'You haven’t scanned anyone yet', 'Scan a YouApp profile QR and the person shows up here.', 'pplToScan', 'Scan QR') : empty('qr', 'No one has scanned your QR yet', 'Show your QR so people can find you.', 'pplMyQr', 'Show my QR')}</div>`; }
     else { const list = liked();
       body = list.length ? grid(list) : empty('heart', 'No liked hosts yet', 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts'); }
     return `<div class="screen">${statusBar()}${topBar('People')}<div class="pad16 pp-head">${tabs}</div><div class="scroll pad16 pp-body">${body}</div></div>`; };
@@ -66,13 +66,14 @@
   #phone .pp-vft{position:absolute; left:0; right:0; bottom:14px; display:flex; align-items:center; justify-content:center; gap:8px; color:rgba(255,255,255,.85); font:500 13px/18px Inter, sans-serif}
   #phone .pp-vft .spin{width:14px; height:14px}
   #phone .pp-body{padding-top:8px; padding-bottom:24px}
-  #phone .pp-sub{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 0 14px; border-radius:12px; background:var(--a-indigo-100)}
-  #phone .pp-sub button{height:36px; border:0; border-radius:9px; background:none; font:600 13px/1 Inter, sans-serif; color:var(--a-ink)}
-  #phone .pp-sub button[aria-selected="true"]{background:#fff; color:var(--a-indigo); box-shadow:0 1px 3px rgba(30,16,80,.12)}
+  #phone .pp-sub{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin:0 0 16px; border-bottom:1px solid var(--a-line)}
+  #phone .pp-sub button{min-height:44px; font-size:14px}
+  #phone .pp-sub button[aria-selected="true"]::after{left:0; right:0; bottom:-1px}
   #phone .pp-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 12px; margin:0; padding:0; list-style:none}
   #phone .pp-card{display:grid; gap:8px; min-width:0}
   #phone .pp-pic{position:relative; display:block; aspect-ratio:4/5; padding:0; border:0; border-radius:16px; overflow:hidden; background:var(--a-indigo-100); cursor:pointer}
   #phone .pp-pic .pp-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 35%; transform:scale(1.45); transform-origin:50% 40%}
+  #phone .pp-scanned .pp-pic .pp-img{transform:none}
   #phone .pp-pic::after{content:""; position:absolute; inset:45% 0 0; background:linear-gradient(180deg, rgba(20,10,50,0), rgba(20,10,50,.78))}
   #phone .pp-meta{position:absolute; left:10px; right:10px; bottom:10px; z-index:1; display:grid; gap:2px; text-align:left; color:#fff}
   #phone .pp-meta b{display:flex; align-items:center; gap:4px; min-width:0; font:700 14px/18px Inter, sans-serif}
@@ -81,6 +82,7 @@
   #phone .pp-meta small{font:500 12px/16px Inter, sans-serif; opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   #phone .pp-chat{display:flex; align-items:center; justify-content:center; gap:6px; height:40px; border:0; border-radius:999px; background:var(--a-grad); color:#fff; font:600 14px/1 Inter, sans-serif; cursor:pointer}
   #phone .pp-chat .ico{width:18px; height:18px}
+  #phone .pp-scanned .pp-chat{min-height:44px}
   #phone .pp-chat:active{transform:scale(.98)}
   #phone .pp-empty{display:grid; justify-items:center; gap:6px; padding:40px 16px; text-align:center}
   #phone .pp-eic{display:grid; place-items:center; width:72px; height:72px; margin-bottom:6px; border-radius:50%; background:var(--a-indigo-100); color:var(--a-indigo)}
