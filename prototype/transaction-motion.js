@@ -1,23 +1,25 @@
 /* Present transaction motion without owning balances, settlement, or receipts. */
 let transactionPreview;
 
-function runTransactionPreview(label, complete) {
+function runTransactionPreview(label, complete, {type, duration = 650, hold = false} = {}) {
   if (transactionPreview?.session === S) return;
-  const pending = {session:S, screen:S.screen, sheet:S.sheet, label};
+  const pending = {session:S, screen:S.screen, sheet:S.sheet, label, type, duration};
   transactionPreview = pending;
   render();
+  if (hold) return;
   setTimeout(() => {
     if (transactionPreview !== pending) return;
     transactionPreview = undefined;
     if (S !== pending.session || S.screen !== pending.screen || S.sheet !== pending.sheet) return;
     complete();
-  }, 650);
+  }, duration);
 }
 
 (() => {
   const walletRenderer = typeof walletScanRecord === 'function';
   const stages = {
     payment: ['Send', 'Confirmed', 'MYR', 'Paid'],
+    swap: ['Send', 'Confirmed', 'Swap', 'Receive'],
     topup: ['Send', 'Confirmed', 'MYRT', 'Landed'],
     transfer: ['Send', 'Confirmed', 'Transfer', 'Landed'],
     purchase: ['Send', 'Confirmed', 'Checking', 'Paid'],
@@ -139,7 +141,7 @@ function runTransactionPreview(label, complete) {
 
   function originalActions(phone) {
     const screen = phone.querySelector('.screen');
-    const footer = screen?.querySelector('.w2foot, .cta, .wdd-ft, .ta-cta, .fix');
+    const footer = screen?.querySelector('.w2foot, .cta, .wdd-ft, .ta-cta, .fix, .tr-actions');
     return [...(footer?.querySelectorAll('[data-act]') || [])].filter(el => el.dataset.act !== 'noop'
       && !el.disabled && el.getAttribute('aria-disabled') !== 'true').map(el => ({
       act:el.dataset.act, label:el.textContent.trim() || el.getAttribute('aria-label'), data:{...el.dataset},
@@ -192,7 +194,7 @@ function runTransactionPreview(label, complete) {
     clearInterval(animationTimer);
     const pending = transactionPreview?.session === S && transactionPreview.screen === S.screen
       && transactionPreview.sheet === S.sheet ? transactionPreview : undefined;
-    const model = pending ? flow(pending.label.includes('top up') ? 'topup' : 'transfer', pending.label, {duration:650})
+    const model = pending ? flow(pending.type || (pending.label.includes('top up') ? 'topup' : 'transfer'), pending.label, {duration:pending.duration})
       : walletRenderer ? walletMotion() : appMotion();
     const phone = document.getElementById('phone');
     phone.classList.remove('tx-active');

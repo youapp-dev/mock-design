@@ -344,6 +344,10 @@
   V.billDone = () => { const b = S.bill; if (b && !b.ewLogged) { b.ewLogged = true; const B = bl(b.id);
       ewTx().unshift({id:'ew-in-' + Date.now(), t:'Converted from MYRT', v:+b.amt, at:now()});
       ewTx().unshift({id:'ew-' + Date.now(), t:`${B.kind === 'phone' ? 'Mobile reload' : 'Bill payment'} · ${B.name}`, v:-(+b.amt), at:now()}); }
+    if (b?.receipt) {
+      const source = b.receipt.payment.find(row => row?.[0] === 'Paid with');
+      if (source) source[1] = 'Fiat Wallet · from MYRT';
+    }
     return _done(); };
 
   /* history: the opening fee shows as −RM50 */
@@ -353,8 +357,17 @@
       t:'Fiat Wallet opening fee', d:fmtD(S.ewFeeAt), st:'Completed', v:-FEE, ic:'wallet2', kind:'ew'});
     return list.sort((a, b) => b.at - a.at); };
   window.__walletScanHistory = walletScanHistory;
-  const _tx = A.walletReferenceTx;
-  A.walletReferenceTx = el => { if ((el.dataset.id || '').startsWith('ew-')) { go(on() ? 'ewDetail' : 'wallets'); return; } return _tx ? _tx(el) : undefined; };
+  V.ewFeeReceipt = () => transactionReceipt({
+    status:'Paid', currency:'RM', amount:myrt(FEE), subtitle:'Fiat Wallet opening fee',
+    payment:[{label:'Total paid', value:RM(FEE), total:true}, ['Paid with', 'YouApp Wallet · MYRT']],
+    reference:S.ewRef, time:S.ewFeeAt && fmtD(S.ewFeeAt),
+  });
+  walletEntryRoutes.ewFeeReceipt = () => S.ewFeeAt ? 'ewFeeReceipt' : 'txHist';
+  const openFeeReceipt = () => go('ewFeeReceipt');
+  const openReferenceTx = A.walletReferenceTx;
+  A.walletReferenceTx = el => el.dataset.id === 'ew-fee' ? openFeeReceipt() : openReferenceTx(el);
+  const openHistoryTx = A.txOpen;
+  A.txOpen = el => el.dataset.id === 'ew-fee' ? openFeeReceipt() : openHistoryTx(el);
 
   Object.assign(A, {
     ewGate: el => gate(el?.dataset.n || null),

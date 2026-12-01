@@ -18,6 +18,7 @@ Run the prototype through `index.html` on a static HTTP server. The GitHub Pages
 ## Integration rules
 
 - Register a new scenario panel route with its owning renderer. Add a shell route mapping when the entry needs a Wallet 2.0 screen, an alias, or a specific destination for Back.
+- Starting with 3.3.0, each release shell lists its new features directly below Version. Feature entries invoke the renderer's normal opening action. The main shell uses the active renderer and screen to reveal contextual scenario controls. For SWAP, Wallet 2.0 runs presets in a disposable wallet session and owns their transitions, timers, and data. See the [SWAP scenario panel spec](features/wallet-19nov.md#swap-scenario-panel) for the first example.
 - Keep renderer script order explicit. Existing view, overlay, and action extensions still compose in that order. When replacing an extension, verify the entry points it shares with other features before retiring it.
 - Red Packet writes each wallet movement when a transition succeeds. Wallet 2.0 reads the base balance and the committed delta through the shell. Scheduled expiry refreshes the active wallet if the refund changed its balance. Movement data is a browser-session simulation.
 - Keep product decisions and handoff rules in the feature specs. See the [artifact baseline](../ARTIFACT_BASELINE.md) for startup and scenario decisions and the [Lucky draw spec](features/red-packet-lucky-draw.md) for claim and payout rules.

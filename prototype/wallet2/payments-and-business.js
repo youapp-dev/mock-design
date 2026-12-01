@@ -893,30 +893,25 @@ V.billDone = () => { const b = S.bill; const B = bl(b.id); const amt = +b.amt; c
     <button class="link" style="align-self:center" data-act="nav" data-to="billReceipt">View Receipt</button></div></div>
   <div class="w2foot">${btn('Done','blDone')}${btn('Share this moment','shrBill',{kind:'btn-secondary'})}</div></div>`; };
 
-V.billReceipt = () => { const b = S.bill; const B = bl(b.id); const amt = +b.amt;
-  return `<div class="screen bz">${statusBar()}${topBar('Receipt')}
-  <div class="scroll" style="padding-bottom:20px"><div class="success" style="padding-top:0">${cele()}<small class="sp-paid">RM</small><b class="bl-rc">${blFmt(amt)}</b><span class="t-body subtle">${B.name} · ${B.kind==='phone'?'+60 ':''}${b.acct}</span></div>
-  <div class="pad16 stack" style="gap:16px">
-    <section><h2 class="bl-cap">Transaction details</h2><div class="kvbox sp-box">
-      <div class="kv"><span>Reference</span><b>YA-2610-0417 <button class="iconbtn sm" data-act="copy" data-v="YA-2610-0417" aria-label="Copy reference">${ic('copy')}</button></b></div>
-      <div class="kv"><span>Transaction type</span><b>${B.kind==='acct'?'Bill payment':'Reload'} · ${B.name}</b></div>
-      <div class="kv"><span>${B.kind==='phone'?'Phone number':B.kind==='card'?'Card number':'Account number'}</span><b>${B.kind==='phone'?'+60 ':''}${b.acct}</b></div>
-      <div class="kv"><span>Timestamp</span><b>26 Oct 2026, 11:42 am</b></div></div></section>
-    <section><h2 class="bl-cap">Payment detail</h2><div class="kvbox sp-box">
-      <div class="kv"><span>Payment</span><b>${RM(amt)}</b></div>
-      <div class="kv"><span>YouApp fee</span><b>RM0.00</b></div>
-      ${b.topped?`<div class="kv"><span>Topped up first</span><b>${RM(b.topped)} · Card</b></div>`:''}
-      <div class="kv"><span>Payment method</span><b>YouWallet · MYRT</b></div>
-      <div class="kv total"><span>Total</span><b>${RM(amt)}</b></div></div></section>
-    <div class="bl-rcact"><button data-act="toast" data-msg="Saves the receipt as a PDF.">${ic('download')}Download</button><button data-act="toast" data-msg="Opens the share sheet.">${ic('share')}Share</button></div>
-  </div></div></div>`; };
+V.billReceipt = () => renderWalletRecordedReceipt(S.bill?.receipt);
 
 let blTimer = null;
 const blTick = () => { clearInterval(blTimer); blTimer = setInterval(() => { if (S.screen!=='billConfirm') { clearInterval(blTimer); return; }
   S.blQt = (S.blQt??25) - 1; if (S.blQt < 0) { S.blQt = 30; toast('Quote refreshed. The amount hasn’t changed.'); }
   const el = document.getElementById('blq'); if (el) el.textContent = '00:'+String(S.blQt).padStart(2,'0'); }, 1000); };
 const blPayGo = (topped=0) => { const b = S.bill; if (b.busy) return; b.busy = true; render();
-  setTimeout(() => { b.busy = false; b.topped = topped; b.after = Math.max(0, bal() + topped - (+b.amt)); go('billDone',{replace:true}); }, 1100); };
+  setTimeout(() => { b.busy = false; b.topped = topped; b.after = Math.max(0, bal() + topped - (+b.amt));
+    const biller = bl(b.id);
+    const type = biller.kind === 'acct' ? 'Bill payment' : 'Reload';
+    b.receipt = recordWalletReceipt('bill', {
+      subtitle:`${biller.name} · ${type}`, amount:+b.amt, icon:'receipt',
+      payment:[['Payment', RM(+b.amt)], ['YouApp fee', RM(0)], topped && ['Topped up first', `${RM(topped)} · Card`],
+        {label:'Total paid', value:RM(+b.amt), total:true},
+        ['Paid with', b.ewLogged ? 'Fiat Wallet · from MYRT' : 'YouApp Wallet · MYRT']],
+      details:[[biller.kind === 'phone' ? 'Phone number' : biller.kind === 'card' ? 'Card number' : 'Account number',
+        `${biller.kind === 'phone' ? '+60 ' : ''}${b.acct}`]],
+    });
+    go('billDone',{replace:true}); }, 1100); };
 let PIN_NEXT = null;
 
 Object.assign(A, {

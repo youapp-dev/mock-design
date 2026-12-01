@@ -281,11 +281,14 @@ function apTx(type, a, cents, title, recv){ try { W().myrt = Math.round((W().myr
   addTxn({type, title, sub:'YouApp Red Packet', amt:cents/100, status:'Completed', apTok:a.token, apRecv:!!recv}); } catch(e) {} }
 TXIC7.angpao = 'apGift'; TXIC7.angpaoRefund = 'refresh';
 A.openRcpt = (orig => el => { const t = W().txns.find(x => x.id === el.dataset.id);
-  if (el.dataset.id?.startsWith('scan-') && typeof window.parent.__bridge === 'function') {
-    window.parent.__bridge('a30', 'scanReceipt', {txId:el.dataset.id});
-    return;
+  if (t?.apTok && window.parent.__bridge) {
+    const kind = t.type === 'angpaoRefund' ? 'r' : t.apRecv ? 'c' : 's';
+    const receipt = window.__apHistory().find(row => row.apTok === t.apTok && row.ap.k === kind);
+    if (receipt) { window.parent.__bridge('a30', 'scanReceipt', {txId:receipt.id}); return; }
   }
-  if (t && t.apTok) { S.apTok = t.apTok; S.apJust = false; S.apSim = null; go(t.apRecv ? 'aprecv' : 'apdet'); return; } orig(el); })(A.openRcpt);
+  if (t?.apTok) { S.apTok = t.apTok; S.apJust = false; S.apSim = null; go(t.apRecv ? 'aprecv' : 'apdet'); return; }
+  orig(el);
+})(A.openRcpt);
 
 /* Random packets highlight only the highest allocation. Opening speed is irrelevant. */
 const PDI = {

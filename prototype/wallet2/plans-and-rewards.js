@@ -72,7 +72,28 @@ const ckN = () => S.ck && S.ck.period==='m' ? Math.min(VIP_MAX_M, Math.max(1, S.
 const ckInfo = () => { const c = S.ck; const svip = c.plan==='svip'; const n = ckN(); const amt = svip ? SVIP_P() : c.period==='m' ? 10*n : 120;
   return {amt, n, title: svip ? 'SVIP' : 'VIP '+(c.period==='m'?'Monthly':'Yearly'), sub: svip ? 'Once · permanent' : c.period==='m' ? `${n} month${n>1?'s':''} · no auto-renew` : '12 months · RM20 back to your wallet'}; };
 const pmName = k => PM.find(p=>p.k===k).name;
-function ckFinish(){ S.ck.busy=false; S.ck.result = scen.payRes; if (scen.payRes==='ok') { scen.tier = S.ck.plan; if (S.ck.plan === 'vip' || scen.vipEnd === 'expired') scen.vipEnd = 'far'; if (S.ck.plan==='svip') scen.svip='none'; saveScen(); } S.screen='ckResult'; render(); }
+function ckFinish(){
+  const c = S.ck;
+  if (!c?.busy) return;
+  c.busy = false;
+  c.result = scen.payRes;
+  if (c.result === 'ok') {
+    const info = ckInfo();
+    const validUntil = c.plan === 'vip' ? vipDates(c.renew, c.period, ckN()).end : null;
+    c.receipt = recordWalletReceipt('sub', {
+      subtitle:info.title, amount:info.amt, icon:'crown',
+      payment:[['Plan', info.title], ['Duration', info.sub],
+        {label:'Total paid', value:RM(info.amt), total:true}, ['Paid with', pmName(c.method === 'newcard' ? 'card' : c.method)]],
+      details:[['Valid until', validUntil]],
+    });
+    scen.tier = c.plan;
+    if (c.plan === 'vip' || scen.vipEnd === 'expired') scen.vipEnd = 'far';
+    if (c.plan === 'svip') scen.svip = 'none';
+    saveScen();
+  }
+  S.screen = 'ckResult';
+  render();
+}
 
 V.checkout = () => { const c = S.ck; const i = ckInfo(); const sv = c.plan==='svip'; const p = PM.find(x=>x.k===c.method);
   const low = c.method==='wallet' && bal() < i.amt; const s = S.sub; const pOn = s.promoOk===true; const typed = s.promo.trim();
@@ -101,19 +122,13 @@ V.checkout = () => { const c = S.ck; const i = ckInfo(); const sv = c.plan==='sv
   </div></div>
   <div class="w2foot">${btn(c.busy?'Processing…':(sv?'Pay for SVIP Membership':c.renew?'Renew VIP Membership':'Subscribe for VIP Membership'), c.busy||low?'noop':'ckPay', {loading:c.busy, disabled:c.busy||low})}</div></div>`; };
 
-V.ckResult = () => { const c = S.ck; const i = ckInfo(); const ok = c.result==='ok'; const t = TIERS[c.plan];
+V.ckResult = () => { const c = S.ck; const ok = c.result==='ok'; const t = TIERS[c.plan];
   if (!ok) return `<div class="screen">${statusBar()}${topBar(t.name+' Upgrade')}
     <div class="scroll"><div class="success"><span class="big err">${ic('xcircle')}</span><b class="t-headline">Payment failed</b><span class="t-body muted">${c.method==='wallet'?'We couldn\'t take the payment from your wallet.':'Your bank declined the payment.'} You weren't charged. You're still on ${TIERS[scen.tier].name}.</span></div></div>
     <div class="w2foot">${btn('Try Again','ckRetry')}${btn('Back to YouPage','ckDone',{kind:'btn-tertiary'})}</div></div>`;
-  return `<div class="screen">${statusBar()}${topBar(t.name+' Upgrade')}
-  <div class="scroll"><div class="success" style="padding-top:8px">${cele()}<b class="cele-title">${c.renew?'VIP renewed':'You\'re on '+t.name}</b><span class="t-body subtle">${c.renew?`Your VIP now runs until ${vipDates(true, c.period, ckN()).end}. Your 1.85% fee stays the same.`:`Your new fee is ${t.fee.toFixed(2)}%${t.floor?'':' with no minimum'}, and you can pay up to ${RMs(t.per)} per payment.`}</span></div>
-  <div class="pad16 stack" style="padding-top:12px"><div class="kvbox">
-    <div class="kv"><span>Plan</span><b>${i.title}</b></div>
-    <div class="kv"><span>Paid</span><b>${RM(i.amt)}</b></div>
-    <div class="kv"><span>Paid with</span><b>${pmName(c.method==='newcard'?'card':c.method)}</b></div>
-    ${c.plan==='vip'?`<div class="kv"><span>Valid until</span><b>${vipDates(c.renew, c.period, ckN()).end}</b></div>`:''}
-    <div class="kv"><span>Reference</span><b>SUB2610201807</b></div></div></div></div>
-  <div class="w2foot">${btn('Done','ckDone')}${btn('Share This Moment','shareMoment',{kind:'btn-secondary'})}</div></div>`; };
+  return renderWalletRecordedReceipt(c.receipt, btn('Done', 'ckDone')
+    + btn('Share This Moment', 'shareMoment', {kind:'btn-tertiary'}));
+};
 
 const svFiles = () => S.files.length ? S.files : [{n:'Payslip_Jul_2026.pdf',st:'ok'},{n:'Payslip_Aug_2026.pdf',st:'ok'},{n:'Payslip_Sep_2026.pdf',st:'ok'}];
 const incTxt = () => RM(+S.income || 2800);

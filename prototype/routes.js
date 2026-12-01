@@ -29,6 +29,8 @@ const YouAppPrototypeRoutes = (() => {
     },
     label(screen, tripsEnabled) {
       if (screen === 'chats' && tripsEnabled === false) return 'Locals';
+      if (screen === 'walletConvert') return 'Swap';
+      if (screen === 'walletConvertReceipt') return 'Swap receipt';
       return Object.hasOwn(screenNames, screen) ? screenNames[screen] : screen || '…';
     },
   };
