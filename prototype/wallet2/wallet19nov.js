@@ -221,6 +221,24 @@ function walletScanRecord() {
   return (S.scanPayments || []).find(tx => tx.id === S.txId);
 }
 
+function walletRecordedReceipts() {
+  return S.walletReceipts || [];
+}
+function recordWalletReceipt(kind, info) {
+  const at = new Date();
+  const tx = {...info, id:`${kind}-${at.getTime()}`, kind, at};
+  (S.walletReceipts ||= []).unshift(tx);
+  return tx;
+}
+function renderWalletRecordedReceipt(tx, actions) {
+  if (!tx) return V.txHist();
+  return transactionReceipt({...tx, status:'Paid', currency:'RM', amount:myrt(tx.amount),
+    reference:tx.id.toUpperCase(), time:receiptDate(tx.at), actions});
+}
+const receiptDate = date => date.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'}).replace(/\b(am|pm)$/i, period => period.toUpperCase());
+V.walletRecordedReceipt = () => renderWalletRecordedReceipt(walletRecordedReceipts().find(tx => tx.id === S.txId));
+META.walletRecordedReceipt = {name:'Receipt', ph:1, rules:['Shows the original payment details from Transaction History.']};
+
 function walletScanHistory() {
   const month = date => date.toLocaleDateString('en-MY', {month:'short', year:'numeric'});
   const formatDate = tx => tx.paidAt.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'});
@@ -232,7 +250,9 @@ function walletScanHistory() {
   try { redPackets = window.parent.YouAppPrototypeWallet?.redPacketHistory?.() || []; } catch (error) {}
   const conversions = (S.walletConversions || []).map(tx => ({id:tx.id, m:month(tx.at), at:tx.at,
     t:`Swap ${tx.from} to ${tx.to}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.credit * RATE[tx.to], ic:'wallet2', kind:'convert'}));
-  return [...payments, ...topUps, ...conversions, ...redPackets].sort((a,b) => b.at - a.at);
+  const recorded = walletRecordedReceipts().map(tx => ({id:tx.id, at:tx.at, m:month(tx.at),
+    t:tx.subtitle, d:receiptDate(tx.at), st:'Completed', v:-tx.amount, ic:tx.icon, kind:tx.kind}));
+  return [...payments, ...topUps, ...conversions, ...recorded, ...redPackets].sort((a,b) => b.at - a.at);
 }
 
 window.__walletScanHistory = walletScanHistory;

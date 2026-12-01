@@ -595,8 +595,9 @@
     walletReferenceTx: el => {
       if ((el.dataset.id || '').startsWith('ap-')) { A.txOpen(el); return; }
       S.txId = el.dataset.id;
-      if (S.walletConversions?.some(tx => tx.id === S.txId)) { go('walletConvertReceipt'); return; }
       S.scanReceiptFrom = 'history';
+      if (S.walletConversions?.some(tx => tx.id === S.txId)) { go('walletConvertReceipt'); return; }
+      if (walletRecordedReceipts().some(tx => tx.id === S.txId)) { go('walletRecordedReceipt'); return; }
       go(S.walletTopUps?.some(tx => tx.id === S.txId) ? 'walletTopUpReceipt' : walletScanRecord() ? 'scanReceipt' : 'scanArchiveReceipt');
     },
     walletConnectProvider: el => {
@@ -925,41 +926,42 @@
     return screen(frame);
   };
 
+
   V.scanReceipt = () => {
     const tx = walletScanRecord();
-    if (!tx || tx.status !== 'Completed') return original.scanReceipt();
-    const frame = reference('done');
-    click(frame, '.top .tb:first-child', 'walletScanClose', {}, 'Back');
-    setHTML(frame, '.ramt', `<span>RM</span>${format(tx.amount)}`);
-    set(frame, '.rto', `to ${tx.merchant} · DuitNow QR`);
-    const [payment, details] = $$(frame, '.rcp');
+    if (!tx) return original.scanReceipt();
+    const paid = tx.status === 'Completed';
+    const pending = tx.status === 'Pending';
     const funding = tx.funding;
-    const paidWith = funding ? `${moneyIn(funding.key, funding.units)} · ${funding.name}` : 'Ringgit · YouApp Wallet';
-    const row = (label, value, cls = '') => `<div class="${cls}"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
-    payment.innerHTML = row('Recipient gets', RM(tx.amount)) + row(`Payment fee · ${tx.tier}`, RM(tx.fee))
-      + (tx.rebate ? row('Fee rebate', `−${RM(tx.rebate)}`) : '') + (funding?.app ? row('Network fee', `Paid in ${funding.app}`) : '')
-      + row('Total', RM(tx.totalCents / 100), 'tt') + row('Paid with', paidWith)
-      + (funding && funding.key !== 'MYR' ? row('Rate', `${moneyIn(funding.key, 1)} ≈ ${RM(funding.rate)}`) : '');
-    details.innerHTML = row('Reference', tx.id.toUpperCase()) + row('Time', dateOf(tx))
-      + (funding ? row('Sent as', funding.parts.map(part => `${format(part.units)} ${part.token}`).join(' + ')) : '')
-      + (tx.cashback ? row('Cashback', RM(tx.cashback)) : '');
-    click(details, 'div:first-child', 'walletScanCopy', {}, 'Copy reference');
-    click(frame, '.fix > :first-child', 'walletReceiptDownload');
-    click(frame, '.fix > :last-child', 'walletScanShare');
-    const footer = $(frame, '.fix');
-    footer.insertAdjacentHTML('afterend', `<div class="wr-tools">${naturalButton('Done', 'walletScanClose', 'check')}</div>`);
-    return screen(frame);
-  };
-
-  A.walletReceiptDownload = () => {
-    const tx = walletScanRecord();
-    if (!tx || tx.status !== 'Completed') return;
-    const content = ['YouApp · Payment Receipt', tx.merchant, `Recipient gets ${RM(tx.amount)}`, `Fee ${RM(tx.fee)}`,
-      `Total ${RM(tx.totalCents / 100)}`, tx.id.toUpperCase(), dateOf(tx)].join('\n');
-    const url = URL.createObjectURL(new Blob([content], {type:'text/plain'}));
-    const anchor = Object.assign(document.createElement('a'), {href:url, download:`${tx.id}.txt`});
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const fundingAsset = funding?.parts?.length === 1 ? funding.parts[0].token : funding?.key;
+    const fundingAmount = funding && assetAmount(fundingAsset, funding.units);
+    const paidWith = funding ? `${fundingAmount} · ${funding.name}` : 'YouApp Wallet · MYRT';
+    const tokenIcon = fundingAsset && window.XS_TOKW?.[fundingAsset];
+    const provider = funding && Object.values(W_ALL).find(wallet => wallet.app === funding.app);
+    const tier = Object.values(TIERS).find(plan => plan.name === tx.tier);
+    const feeHint = tier ? `${tx.tier} plan · ${tier.fee}%${tier.floor ? `, min ${RM(tier.floor)}` : ''}` : tx.tier;
+    return transactionReceipt({
+      status:paid ? 'Paid' : tx.status, tone:receiptTone(tx.status), currency:'RM',
+      amount:format(tx.amount), subtitle:`to ${tx.merchant} · DuitNow QR`,
+      back:paid ? 'walletScanClose' : 'back',
+      notice:pending ? 'Your payment is still processing. Check its status before paying again.'
+        : paid ? '' : 'The payment did not go through. The payment amount and fee were not debited.',
+      payment:[
+        [paid ? 'Shop gets' : 'Requested amount', RM(tx.amount)],
+        {label:'Payment fee', value:RM(tx.fee), hint:feeHint},
+        tx.rebate && ['Fee rebate', `−${RM(tx.rebate)}`],
+        funding?.app && ['Network fee', `Paid in ${funding.app}`],
+        {label:paid ? 'Total' : 'Quoted total', value:RM(tx.totalCents / 100), total:true},
+        {label:paid ? 'Paid with' : 'Funding source', value:paidWith, html:
+          `<span class="tr-funding">${tokenIcon ? `<img src="${esc(tokenIcon)}" alt="">` : ''}${funding ? `${esc(fundingAmount)} · ${provider ? walletBadge(provider, 18) : ''}${esc(funding.name)}` : esc(paidWith)}</span>`},
+        funding && funding.key !== 'MYR' && funding.rate && ['Rate', `1 ${fundingAsset} = ${RM(funding.rate)}`],
+      ],
+      reference:tx.id.toUpperCase(), time:receiptDate(tx.paidAt), hash:tx.hash || tx.txHash, explorerUrl:tx.explorerUrl,
+      details:[funding?.parts?.length > 1 && ['Sent as', funding.parts.map(part => assetAmount(part.token, part.units)).join(' + ')],
+        paid && tx.cashback && ['Cashback', RM(tx.cashback)]],
+      actions:pending ? btn('Check Payment Status', 'walletScanCheck') : paid ? ''
+        : btn('Try Again', 'walletScanRetry') + btn('Back to Wallet', 'walletScanHome', {kind:'btn-tertiary'}),
+    });
   };
 
   const topUpAssets = {MYR:'MYRT', USD:'USDC', SGD:'XSGD', JPY:'JPYC', GBP:'TGBP'};
@@ -1019,8 +1021,23 @@
     return `<span class="wr-swap-logo" aria-hidden="true">${logo ? `<img src="${esc(logo)}" alt="">` : esc(token.slice(0, 2))}</span>`;
   }
 
+  const swapTokenRegions = {
+    AED:'United Arab Emirates', ARS:'Argentina', AUD:'Australia', BRL:'Brazil', CAD:'Canada',
+    CHF:'Switzerland', CLP:'Chile', CNH:'China', COP:'Colombia', EUR:'Euro area',
+    GBP:'United Kingdom', HKD:'Hong Kong', IDR:'Indonesia', JPY:'Japan', KRW:'South Korea',
+    MXN:'Mexico', MYR:'Malaysia', NGN:'Nigeria', NZD:'New Zealand', PEN:'Peru',
+    PHP:'Philippines', SGD:'Singapore', THB:'Thailand', TRY:'Turkey', USD:'United States', ZAR:'South Africa',
+  };
+  const swapCurrencyAliases = {XIDR:'IDR', ZCHF:'CHF', NZDS:'NZD', HKDR:'HKD', THBX:'THB', PHPC:'PHP', KRWB:'KRW', CNHT:'CNH'};
+
+  function swapTokenChip(token) {
+    const currency = seraTokenCurrencies[token] || swapCurrencyAliases[token] || currencyFor(token);
+    const region = swapTokenRegions[currency] || (token === 'XAUT' || token === 'PAXG' ? 'Gold' : '');
+    return `${convertTokenLogo(token)}<span class="wr-swap-token-copy"><b>${esc(token)}</b>${region ? `<small>${esc(region)}</small>` : ''}</span>`;
+  }
+
   function convertTokenButton(field, token) {
-    return `<button class="wr-swap-token" id="wr-convert-${field}" type="button" data-act="walletConvertPicker" data-field="${field}" aria-haspopup="dialog" aria-label="${field === 'from' ? 'Token to pay' : 'Token to receive'}, ${esc(token)}">${convertTokenLogo(token)}<span>${esc(token)}</span><span class="wr-swap-chevron" aria-hidden="true"></span></button>`;
+    return `<button class="wr-swap-token" id="wr-convert-${field}" type="button" data-act="walletConvertPicker" data-field="${field}" aria-haspopup="dialog" aria-label="${field === 'from' ? 'Token to pay' : 'Token to receive'}, ${esc(token)}">${swapTokenChip(token)}<span class="wr-swap-chevron" aria-hidden="true"></span></button>`;
   }
 
   SHEETS.walletConvertTokens = () => {
@@ -1062,74 +1079,161 @@
   const showConvertError = message => toast(message, 'convert-error');
   const convertSteps = current => `<ol class="wr-convert-steps" aria-label="Payment steps"><li${current === 'convert' ? ' aria-current="step"' : ''}>Swap</li><li${current === 'pay' ? ' aria-current="step"' : ''}>Pay</li></ol>`;
 
+  const swapQuoteExpired = draft => draft.quote && Date.now() >= draft.quote.expires;
+
+  const SWAP_QUOTE_TTL = 120000;
+
+  function swapQuoteCountdown(draft) {
+    if (swapQuoteExpired(draft)) return 'This quote has expired. Refresh it to continue.';
+    const seconds = Math.ceil((draft.quote.expires - Date.now()) / 1000);
+    const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const remainder = String(seconds % 60).padStart(2, '0');
+    return `This quote expires in ${minutes}:${remainder}.`;
+  }
+
+  function swapQuoteDetails(draft) {
+    if (draft.loadingQuote) return `<div class="wr-swap-rate" role="status">Getting quote&hellip;</div>
+      <dl class="wr-convert-summary" aria-busy="true">${['Swap fee', 'Wallet'].map(label =>
+        `<div><dt>${label}</dt><dd><span class="wr-swap-skeleton" aria-hidden="true"></span></dd></div>`).join('')}</dl>`;
+    if (draft.quoteError) return `<p role="alert">${esc(draft.quoteError)}</p>`;
+    const quote = draft.quote;
+    return `<div class="wr-swap-rate">1 ${draft.from} &asymp; ${assetAmount(draft.to, quote?.rate ?? conversionRate(draft))}</div>
+      <dl class="wr-convert-summary">
+        <div><dt>Swap fee</dt><dd>None (demo)</dd></div>
+        <div><dt>Wallet</dt><dd>YouApp Wallet</dd></div>
+      </dl>`;
+  }
+
+  function swapFooter(draft) {
+    if (draft.payment && paymentExpired()) return btn('Scan again', 'walletPaymentRescan');
+    if (draft.payment && !paymentShortfall()) return btn('Continue to payment', 'walletConvertContinue');
+    const refresh = swapQuoteExpired(draft) || draft.quoteError;
+    return btn(refresh ? 'Refresh quote' : draft.executionError ? 'Retry swap' : 'Confirm swap', refresh ? 'walletSwapQuote' : 'walletConvertConfirm',
+      {disabled:!refresh && (!draft.quote || draft.loadingQuote || Boolean(conversionError(draft)))})
+      + (draft.payment ? btn('Top up instead', 'walletPaymentTopUp', {kind:'btn-tertiary'}) : '');
+  }
+
+  let swapQuoteTimer;
+  let swapExpiryTimer;
+  function stopSwapQuoteTimers() {
+    clearTimeout(swapQuoteTimer);
+    clearInterval(swapExpiryTimer);
+  }
+
+  function settleSwapQuote(draft) {
+    const session = S;
+    draft.loadingQuote = false;
+    draft.error = draft.payment || draft.amount.trim() !== '' ? conversionError(draft) : '';
+    if (!draft.error && (draft.payment || draft.amount.trim() !== '')) {
+      const debit = conversionDebit(draft);
+      draft.quote = {from:draft.from, to:draft.to, debit, credit:conversionCredit(draft, debit),
+        rate:conversionRate(draft), expires:Date.now() + SWAP_QUOTE_TTL, paymentTotal:draft.payment ? spTotal() : null};
+      swapExpiryTimer = setInterval(() => {
+        if (S !== session || S.walletConvertDraft !== draft || S.screen !== 'walletConvert' || swapQuoteExpired(draft)) {
+          clearInterval(swapExpiryTimer);
+          if (S === session) updateSwapQuote(draft);
+          return;
+        }
+        const validity = document.querySelector('[data-swap-validity]');
+        if (validity) validity.textContent = swapQuoteCountdown(draft);
+      }, 1000);
+    }
+    updateSwapQuote(draft);
+    if (draft.error && S.screen === 'walletConvert') showConvertError(draft.error);
+  }
+
+  function updateSwapQuote(draft) {
+    if (S.screen !== 'walletConvert' || S.walletConvertDraft !== draft) return;
+    const quote = document.querySelector('.wr-swap-quote');
+    const output = document.querySelector('[data-convert-estimate]');
+    const footer = document.querySelector('.wr-convert .w2foot');
+    if (!quote || !output || !footer) return;
+    quote.innerHTML = swapQuoteDetails(draft);
+    const validity = document.querySelector('[data-swap-validity]');
+    if (validity) {
+      validity.hidden = !draft.quote;
+      validity.textContent = draft.quote ? swapQuoteCountdown(draft) : '';
+    }
+    output.textContent = draft.loadingQuote ? '—' : draft.quote ? assetAmount(draft.to, draft.quote.credit).split(' ')[0] : '0';
+    const hadFocus = footer.contains(document.activeElement);
+    footer.innerHTML = swapFooter(draft);
+    if (hadFocus) footer.querySelector('button')?.focus({preventScroll:true});
+  }
+
+  function requestSwapQuote(draft) {
+    const session = S;
+    stopSwapQuoteTimers();
+    draft.quote = null;
+    draft.error = '';
+    draft.quoteError = '';
+    draft.executionError = '';
+    draft.loadingQuote = true;
+    if (S.toast?.kind === 'convert-error') dismissToast();
+    updateSwapQuote(draft);
+    swapQuoteTimer = setTimeout(() => {
+      if (S === session && S.walletConvertDraft === draft && S.screen === 'walletConvert') settleSwapQuote(draft);
+    }, 500);
+  }
+
   V.walletConvert = () => {
     const draft = S.walletConvertDraft;
     if (!draft || !convertAccess()) return convertScreen('Swap', '<p class="wr-convert-label">An active YouApp Wallet is required.</p>', btn('Back', 'back'));
     const balance = S.balHide ? 'Balance hidden' : `Available ${assetAmount(draft.from, walletAvailable(draft.from))}`;
-    const footer = draft.payment && paymentExpired() ? btn('Scan again', 'walletPaymentRescan')
-      : btn('Review swap', 'walletConvertReview') + (draft.payment ? btn('Top up instead', 'walletPaymentTopUp', {kind:'btn-tertiary'}) : '');
-    const credit = conversionCredit(draft, conversionDebit(draft));
-    const receive = Number.isFinite(credit) && credit > 0 ? assetAmount(draft.to, credit) : '0';
+    const receive = draft.loadingQuote ? '&mdash;' : draft.quote ? assetAmount(draft.to, draft.quote.credit).split(' ')[0] : '0';
     return convertScreen(draft.payment ? 'Swap & Pay' : 'Swap', `
       ${draft.payment ? convertSteps('convert') : ''}
       ${draft.payment ? convertRows([['Pay to', MERCH[draft.payment.id].name], ['Payment total', RM(spTotal())], ['Ringgit needed', RM(paymentShortfall())]]) : ''}
       <div class="wr-swap-panel">
         <div class="wr-swap-pair">
           <section class="wr-convert-card wr-swap-card" aria-label="You pay">
-            <div class="wr-swap-meta">
-              <span class="wr-convert-label">You pay</span>
-              ${draft.payment ? '' : '<button type="button" data-act="walletConvertMax">Max</button>'}
-            </div>
             <div class="wr-swap-value">
+              <span class="wr-convert-label">You pay</span>
               ${convertTokenButton('from', draft.from)}
+            </div>
+            <div class="wr-swap-amount">
               ${draft.payment ? `<strong>${assetAmount(draft.from, conversionDebit(draft)).split(' ')[0]}</strong>`
                 : `<input id="wr-convert-amount" data-convert-field="amount" inputmode="decimal" maxlength="14" value="${esc(draft.amount)}" placeholder="0" aria-label="Amount to swap">`}
             </div>
-            <small>${esc(balance)}</small>
+            <div class="wr-swap-balance"><small>${esc(balance)}</small>
+              ${draft.payment ? '' : '<button type="button" data-act="walletConvertMax">Max</button>'}
+            </div>
           </section>
           ${draft.payment ? '' : '<button class="wr-convert-reverse" type="button" data-act="walletConvertReverse" aria-label="Reverse asset pair"><span aria-hidden="true"><i class="wr-swap-arrows"></i></span></button>'}
           <section class="wr-convert-card wr-swap-card" aria-label="You receive">
-            <span class="wr-convert-label">You receive</span>
             <div class="wr-swap-value">
-              ${draft.payment ? `<span class="wr-swap-token">${convertTokenLogo('MYRT')}MYRT</span>` : convertTokenButton('to', draft.to)}
-              <output data-convert-estimate aria-label="Estimated amount received" aria-live="polite">${receive.split(' ')[0]}</output>
+              <span class="wr-convert-label">You receive</span>
+              ${draft.payment ? `<span class="wr-swap-token">${swapTokenChip('MYRT')}</span>` : convertTokenButton('to', draft.to)}
             </div>
-            <small>Estimated amount</small>
+            <div class="wr-swap-amount">
+              <output data-convert-estimate aria-label="Estimated amount received" aria-live="polite">${receive}</output>
+            </div>
+            <small class="wr-swap-estimate-note">Estimated amount</small>
           </section>
         </div>
-        <div class="wr-swap-quote">
-          <div class="wr-swap-rate">1 ${draft.from} ≈ ${assetAmount(draft.to, conversionRate(draft))}</div>
-          ${convertRows([['Swap fee', 'None (demo)'], ['Wallet', 'YouApp Wallet']])}
+        <div>
+          <div class="wr-swap-quote">${swapQuoteDetails(draft)}</div>
+          <p class="wr-swap-validity" data-swap-validity${draft.quote ? '' : ' hidden'}>${draft.quote ? swapQuoteCountdown(draft) : ''}</p>
+          ${draft.executionError ? `<p role="alert">${esc(draft.executionError)}</p>` : ''}
         </div>
       </div>`,
-    footer);
-  };
-
-  V.walletConvertReview = () => {
-    const draft = S.walletConvertDraft;
-    const quote = draft?.quote;
-    if (!quote) return V.walletConvert();
-    const expiredPayment = draft.payment && paymentExpired();
-    return convertScreen('Review swap', `
-      ${draft.payment ? convertSteps('convert') : ''}
-      ${convertRows([['You send', assetAmount(draft.from, quote.debit)], ['You receive', assetAmount(draft.to, quote.credit)],
-        ['Rate', `1 ${draft.from} ≈ ${assetAmount(draft.to, quote.rate)}`], ['Swap fee', 'None · demo'], ['Quote valid for', '30 seconds']])}
-      ${draft.payment ? '<p class="wr-convert-label">Review the payment after the swap completes.</p>' : ''}`,
-    (expiredPayment ? btn('Scan again', 'walletPaymentRescan')
-      : btn(draft.error ? 'Refresh quote' : 'Confirm swap', draft.error ? 'walletConvertReview' : 'walletConvertConfirm'))
-      + btn('Cancel', 'back', {kind:'btn-tertiary'}));
+    swapFooter(draft));
   };
 
   V.walletConvertReceipt = () => {
     const tx = S.walletConversions?.find(item => item.id === S.txId);
     if (!tx) return V.wallets();
-    const resume = S.walletConvertDraft?.result === tx.id && S.walletConvertDraft.payment === S.pay && S.hist.includes('confirm');
-    return convertScreen('Swap complete', `
-      ${resume ? convertSteps('pay') : ''}
-      <div class="wr-convert-result"><span>${ic('check')}</span><h1>${assetAmount(tx.to, tx.credit)}</h1><p>Added to your YouApp Wallet</p></div>
-      ${convertRows([['Swapped from', assetAmount(tx.from, tx.debit)], ['Swap fee', 'None · demo'], ['Reference', tx.id]])}`,
-    btn(resume ? paymentExpired() ? 'Scan again' : 'Continue to payment' : 'Done',
-      resume ? paymentExpired() ? 'walletPaymentRescan' : 'walletConvertContinue' : 'back'));
+    const resume = S.walletConvertDraft?.result === tx.id && S.walletConvertDraft.payment === S.pay && S.hist.includes('confirm') && S.scanReceiptFrom !== 'history';
+
+    return transactionReceipt({
+      status:'Swapped', currency:tx.to, amount:assetAmount(tx.to, tx.credit).split(' ')[0], compact:true,
+      subtitle:'Added to your YouApp Wallet',
+      payment:[['Swapped from', assetAmount(tx.from, tx.debit)], ['Swap fee', 'None'],
+        {label:'Received', value:assetAmount(tx.to, tx.credit), total:true}],
+      reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}), hash:tx.hash || tx.txHash,
+      explorerUrl:tx.explorerUrl, demoHash:tx.demoHash,
+      actions:resume ? btn(paymentExpired() ? 'Scan again' : 'Continue to payment',
+        paymentExpired() ? 'walletPaymentRescan' : 'walletConvertContinue') : '',
+    });
   };
 
   document.addEventListener('input', event => {
@@ -1137,10 +1241,7 @@
     if (event.target.dataset.convertField !== 'amount' || !draft) return;
     draft.amount = event.target.value;
     draft.error = '';
-    const output = document.querySelector('[data-convert-estimate]');
-    if (!output) return;
-    const credit = conversionCredit(draft, conversionDebit(draft));
-    output.textContent = Number.isFinite(credit) && credit > 0 ? assetAmount(draft.to, credit).split(' ')[0] : '0';
+    requestSwapQuote(draft);
   });
 
   function updateSwapScrollHint(list) {
@@ -1198,12 +1299,14 @@
       const from = wToks(W_ALL.ya).find(([asset]) => asset !== to && RATE[asset])?.[0] || (to === 'USDC' ? 'MYRT' : 'USDC');
       S.walletConvertDraft = {from, to, amount:''};
       go('walletConvert');
+      requestSwapQuote(S.walletConvertDraft);
     },
     walletPaymentConvert: () => {
       if (!convertAccess() || S.busy || paymentExpired() || !paymentShortfall()) return;
       const from = paymentConversionSources()[0] || wToks(W_ALL.ya).find(([asset]) => asset !== 'MYRT' && RATE[asset])?.[0] || 'USDC';
       S.walletConvertDraft = {from, to:'MYRT', payment:S.pay};
       go('walletConvert');
+      requestSwapQuote(S.walletConvertDraft);
     },
     walletPaymentRinggit: () => {
       if (!convertAccess() || S.busy) return;
@@ -1240,6 +1343,7 @@
       if (draft.from === draft.to) draft[field === 'from' ? 'to' : 'from'] = previous;
       draft.error = '';
       A.walletConvertPickerClose();
+      requestSwapQuote(draft);
     },
     walletConvertReverse: () => {
       const draft = S.walletConvertDraft;
@@ -1249,6 +1353,7 @@
       draft.error = '';
       render();
       document.querySelector('.wr-convert-reverse')?.focus();
+      requestSwapQuote(draft);
     },
     walletConvertMax: () => {
       const draft = S.walletConvertDraft;
@@ -1257,49 +1362,170 @@
       draft.error = '';
       render();
       document.getElementById('wr-convert-amount')?.focus();
+      requestSwapQuote(draft);
     },
-    walletConvertReview: () => {
-      const draft = S.walletConvertDraft;
-      draft.error = conversionError(draft);
-      if (draft.error) {
-        if (S.screen === 'walletConvertReview') back();
-        showConvertError(draft.error);
-        return;
-      }
-      if (S.toast?.kind === 'convert-error') dismissToast();
-      const debit = conversionDebit(draft);
-      draft.quote = {debit, credit:conversionCredit(draft, debit), rate:conversionRate(draft), expires:Date.now() + 30000,
-        paymentTotal:draft.payment ? spTotal() : null};
-      if (S.screen === 'walletConvertReview') render();
-      else go('walletConvertReview');
+    walletSwapQuote: () => {
+      if (S.screen === 'walletConvert') requestSwapQuote(S.walletConvertDraft);
     },
-    walletConvertConfirm: () => {
-      const draft = S.walletConvertDraft;
-      const quote = draft?.quote;
-      if (S.screen !== 'walletConvertReview' || !quote || draft.result) return;
-      const validate = () => conversionError(draft) || (quote.debit !== conversionDebit(draft) || Date.now() >= quote.expires ||
-        (draft.payment && quote.paymentTotal !== spTotal())
-        ? 'The quote expired or the payment amount changed. Review an updated quote.' : '');
-      draft.error = validate();
-      if (draft.error) { render(); showConvertError(draft.error); return; }
-      runTransactionPreview('Swapping tokens', () => {
-        draft.error = validate();
-        if (draft.error) { render(); showConvertError(draft.error); return; }
-        changeAssetBalance(draft.from, -quote.debit);
-        changeAssetBalance(draft.to, quote.credit);
-        const tx = {id:`convert-${Date.now()}`, at:new Date(), from:draft.from, to:draft.to, debit:quote.debit, credit:quote.credit};
-        (S.walletConversions ||= []).unshift(tx);
-        S.txId = draft.result = tx.id;
-        if (draft.payment) {
-          S.pay.source = null;
-          S.payYa = true;
-        }
-        S.hist.pop();
-        go('walletConvertReceipt', {replace:true});
-      });
-    },
+    walletConvertConfirm: () => confirmSwap(),
     walletConvertContinue: returnToPayment,
   });
+
+  function confirmSwap({hold = false, immediate = false} = {}) {
+    const draft = S.walletConvertDraft;
+    const quote = draft?.quote;
+    if (S.screen !== 'walletConvert' || !quote || draft.result || transactionPreview?.session === S) return;
+    const validate = () => conversionError(draft) || (quote.from !== draft.from || quote.to !== draft.to || quote.debit !== conversionDebit(draft) || swapQuoteExpired(draft) ||
+      (draft.payment && quote.paymentTotal !== spTotal())
+      ? 'The quote expired or the payment amount changed. Review an updated quote.' : '');
+    const showValidation = () => {
+      if (!conversionError(draft)) quote.expires = 0;
+      render();
+      showConvertError(draft.error);
+    };
+    draft.error = validate();
+    if (draft.error) { showValidation(); return; }
+    draft.executionError = '';
+    const complete = () => {
+      if (S.walletConvertDraft !== draft) return;
+      draft.error = validate();
+      if (draft.error) { showValidation(); return; }
+      if (draft.failOnce) {
+        draft.failOnce = false;
+        draft.executionError = 'Swap failed. Your balance is unchanged.';
+        render();
+        return;
+      }
+      changeAssetBalance(draft.from, -quote.debit);
+      changeAssetBalance(draft.to, quote.credit);
+      const hash = '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
+      const tx = {id:`convert-${Date.now()}`, at:new Date(), from:draft.from, to:draft.to, debit:quote.debit, credit:quote.credit, hash, demoHash:true};
+      (S.walletConversions ||= []).unshift(tx);
+      S.txId = draft.result = tx.id;
+      S.scanReceiptFrom = null;
+      if (draft.payment) {
+        S.pay.source = null;
+        S.payYa = true;
+      }
+      go('walletConvertReceipt', {replace:true});
+    };
+    if (immediate) complete();
+    else runTransactionPreview('Swapping tokens', complete, {type:'swap', duration:1800, hold});
+  }
+
+  let swapPreview;
+  const swapPreviewAmounts = {precision:'4.0000001', 'too-small':'0', 'low-balance':'9999999'};
+  const swapPreviewPaymentScreens = new Set([
+    'confirm', 'walletPaymentSource', 'walletTopUp', 'walletTopUpAmount', 'walletTopUpStable',
+    'walletTopUpDone', 'walletTopUpReceipt', 'walletPin', 'scanReceipt', 'scanArchiveReceipt', 'done',
+  ]);
+
+  function clearSwapPreview({restoreNavigation = true} = {}) {
+    if (!swapPreview) return;
+    const {original, session} = swapPreview;
+    swapPreview = null;
+    stopSwapQuoteTimers();
+    if (transactionPreview?.session === session) transactionPreview = undefined;
+    if (S !== session) return;
+    if (!restoreNavigation) {
+      original.screen = session.screen;
+      original.hist = session.hist;
+      original.sheet = null;
+    }
+    S = original;
+  }
+
+  function selectSwapPreview(id) {
+    if (S.screen !== 'walletConvert') return;
+    clearSwapPreview();
+    stopSwapQuoteTimers();
+    const original = S;
+    // Keep all balance movements and records created by the preview in a disposable session.
+    S = structuredClone(original);
+    swapPreview = {id, original, session:S};
+    S.sheet = null;
+    S.toast = null;
+    const draft = S.walletConvertDraft = {
+      from:'USDT', to:'USDC', amount:swapPreviewAmounts[id] ?? '4',
+    };
+    changeAssetBalance('USDT', 57 - walletAvailable('USDT'));
+
+    if (id.startsWith('payment')) {
+      S.pay = {id:'kopi', amt:'25', expires:id === 'payment-expired' ? 0 : Date.now() + 300000};
+      S.payYa = false;
+      const ringgit = id === 'payment-funded' ? 50 : 5;
+      changeAssetBalance('MYRT', ringgit - bal());
+      draft.to = 'MYRT';
+      draft.payment = S.pay;
+      if (!S.hist.includes('confirm')) S.hist.push('confirm');
+    }
+    if (['default', 'picker', 'no-results', 'reverse'].includes(id)) draft.amount = '';
+    if (id === 'invalid-pair') draft.to = draft.from;
+    if (id === 'loading') draft.loadingQuote = true;
+    if (id === 'quote-error') draft.quoteError = 'Could not get a quote. Refresh the quote to try again.';
+
+    render();
+    if (!convertAccess() || draft.loadingQuote || draft.quoteError) return;
+    if (id === 'picker' || id === 'no-results') {
+      A.walletConvertPicker({dataset:{field:'from'}});
+      if (id === 'no-results') {
+        const search = document.getElementById('wr-swap-search');
+        search.value = 'no-matching-token';
+        search.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+      return;
+    }
+    if (id === 'reverse') { A.walletConvertReverse(); return; }
+    if (id === 'max') { A.walletConvertMax(); return; }
+    settleSwapQuote(draft);
+    if (id === 'expired') {
+      draft.quote.expires = 0;
+      stopSwapQuoteTimers();
+      updateSwapQuote(draft);
+    }
+    if (id === 'changed') {
+      draft.quote.debit += 1;
+      confirmSwap({immediate:true});
+    }
+    if (id === 'payment-top-up') A.walletPaymentTopUp();
+    if (id === 'processing') confirmSwap({hold:true});
+    if (id === 'success' || id === 'swap-error') {
+      draft.failOnce = id === 'swap-error';
+      confirmSwap({immediate:true});
+    }
+  }
+
+  if (convertEnabled) {
+    const renderWallet = render;
+    render = function() {
+      if (swapPreview) {
+        const payment = swapPreview.id.startsWith('payment');
+        const inScope = ['walletConvert', 'walletConvertReceipt', 'scanHistory'].includes(S.screen)
+          || (payment && swapPreviewPaymentScreens.has(S.screen));
+        if (S !== swapPreview.session || !inScope) clearSwapPreview({restoreNavigation:false});
+      }
+      return renderWallet();
+    };
+    window.__swapPreview = {
+      open() {
+        if (transactionPreview?.session === S && transactionPreview.screen === 'walletConvert') {
+          transactionPreview = undefined;
+        }
+        if (convertAccess()) A.walletConvertOpen();
+        else {
+          S.walletConvertDraft = null;
+          go('walletConvert');
+        }
+      },
+      select:selectSwapPreview,
+      selected:() => swapPreview?.id,
+      clear() {
+        if (!swapPreview) return;
+        clearSwapPreview();
+        render();
+      },
+    };
+  }
 
   function topUpOptions(frame, choices, selected, action, label) {
     const group = $(frame, '.ccs');
@@ -1462,7 +1688,7 @@
       runTransactionPreview('Processing top up', () => {
         const token = topUpAssets[currency];
         changeAssetBalance(token, quote.value);
-        (S.walletTopUps ||= []).unshift({key:currency, units:quote.value, method:quote.method[1], at:new Date(), value:quote.subtotal,
+        (S.walletTopUps ||= []).unshift({key:currency, units:quote.value, method:quote.method[1], at:new Date(), value:quote.subtotal, fee:quote.fee, total:quote.total,
           id:`scan-topup-${Date.now()}`});
         go('walletTopUpDone', {replace:true});
       });
@@ -1600,7 +1826,14 @@
   V.walletTopUpReceipt = () => {
     const tx = S.walletTopUps?.find(row => row.id === S.txId);
     if (!tx) return V.scanHistory();
-    return `<div class="screen">${statusBar()}${topBar('Top up receipt')}<div class="scroll wp19-content"><div class="wp19-hero">${cele()}<h1 class="wp19-amount"><small>Added to YouApp Wallet</small>${moneyIn(tx.key, tx.units)}</h1></div><div class="wp19-summary"><div class="kv"><span>Method</span><b>${esc(tx.method)}</b></div><div class="kv"><span>Reference</span><b>${esc(tx.id.toUpperCase())}</b></div><div class="kv"><span>Date</span><b>${dateOf({paidAt:tx.at})}</b></div></div></div></div>`;
+
+    return transactionReceipt({
+      status:'Topped up', currency:currencyInfo(tx.key)[1].trim(), amount:format(tx.units),
+      subtitle:'Added to YouApp Wallet', reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}),
+      payment:[['Amount added', moneyIn(tx.key, tx.units)], ['Top-up fee', tx.fee == null ? null : RM(tx.fee)],
+        tx.total != null && {label:'Total paid', value:RM(tx.total), total:true}, ['Paid with', tx.method]],
+      hash:tx.hash || tx.txHash, explorerUrl:tx.explorerUrl,
+    });
   };
 
   const share = (value, title) => {
@@ -1848,10 +2081,13 @@
   walletEntryRoutes.walletTopUp = () => {
     S.walletTopUp = null;
   };
+
   walletEntryRoutes.scanReceipt = ({txId}) => {
-    if (!S.walletTopUps?.some(tx => tx.id === txId)) return;
-    S.txId = txId;
-    return 'walletTopUpReceipt';
+    if (!txId) return;
+    if (txId.startsWith('ap-') && apReceiptRow(txId)) { S.txId = txId; return 'apReceipt'; }
+    if (S.walletTopUps?.some(tx => tx.id === txId)) { S.txId = txId; return 'walletTopUpReceipt'; }
+    if (S.walletConversions?.some(tx => tx.id === txId)) { S.txId = txId; S.scanReceiptFrom = 'history'; return 'walletConvertReceipt'; }
+    if (walletRecordedReceipts().some(tx => tx.id === txId)) { S.txId = txId; return 'walletRecordedReceipt'; }
   };
 
   Object.assign(META, {

@@ -4,10 +4,42 @@
 
 Douglas requested conversion between currencies on December 1, 2026. The follow-up confirmed that each payment debits one balance and that conversion and payment settle in two stages.
 
-- **YouPage → Swap** opens the asset selectors, amount entry, quote review, and swap receipt. Swap is also available in My money, YouApp Wallet details and from Top Up for the selected currency. The demo supports both directions between assets with configured rates, including pairs without MYRT.
+- **YouPage → Swap** opens token selection, amount entry, and the quote on one screen. After amount or token changes, the quote section shows skeletons until the demo quote is ready. Quotes expire after two minutes, with a countdown below the quote and a refresh action on expiry. Confirm swap plays the shared transaction animation before the receipt. Swap is also available in My money, YouApp Wallet details and from Top Up for the selected currency. The demo supports both directions between assets with configured rates, including pairs without MYRT.
 - **Scan & Pay** offers Swap & Pay or Top Up when the selected YouApp balance cannot cover the payment. Swap fills the Ringgit shortfall. After the swap, the user reviews and pays the full amount from Ringgit. Top Up can fund Ringgit directly or another asset to swap after the user returns to payment. A failed payment leaves the swapped funds available. A pending payment is checked through its original record. An expired QR requires a new scan.
 - **Windows Chrome QA** passed from the local 3.3.0 shell on desktop and at 375 px. The checks covered USDT to USDC, precision validation, quote refresh, History, single-balance funding, failed and pending Pay after Swap, Top Up to Swap, and expired QR recovery. Run the focused suite with `node tools/qa-wallet-reference.cjs --convert <Chrome executable>`. The full wallet suite stopped at its external-wallet transfer-action assertion.
 - Quotes, card top-up, authorization outcomes on the existing Pay flow, and settlement use prototype data. Swap records and balances are session data. Live providers, external-wallet conversion, native authorization, and recovery across app restarts require separate verification.
+
+### SWAP scenario panel
+
+Open the [3.3.0 prototype](../../3.3.0/) and select **Features → SWAP**. This opens the same form as **YouPage → Swap**. The **SWAP scenarios** section follows the active Swap form, including Swap & Pay, the token picker, and processing. It hides on receipts, History, payment review, and other screens. On narrow screens, a selection closes the drawer.
+
+| Preset | Setup and expected behavior | Recovery or next action |
+| --- | --- | --- |
+| Default | USDT to USDC with no amount. Confirmation is disabled. | Enter an amount. |
+| Token picker / No tokens found | Open the source picker with a blank search or a query with zero matches. | Select a token, clear the query, or close the picker. |
+| Reverse pair / Invalid pair | Reverse swaps the displayed assets and empties the amount. Invalid pair seeds the same asset on both sides and blocks confirmation. | Select distinct supported assets. |
+| Wallet required | Open the existing **Activate Wallet** screen on **Identity Confirmed!** with Create YouApp wallet selected. Opening the screen leaves the current demo wallet status intact. | Choose an activation option or use Back to return to Swap. |
+| Invalid decimals / Amount too small / Insufficient balance / Max amount | Try `4.0000001` USDT, `0`, an amount above the 57 USDT preview balance, or the full available balance. The first three block confirmation. Max requests a quote. | Correct the amount or select an asset with sufficient balance. |
+| Quote loading / Quote ready | Hold the quote skeleton or show a valid quote and two-minute countdown. | Edit the amount to request a fresh quote or confirm the valid quote. |
+| Quote expired / Quote changed | Seed an expired quote or reject a stale quote at confirmation. Neither makes a balance movement. | Select **Refresh quote**. |
+| Quote failed | Simulate a failed quote request with an inline error and refresh action. | Select **Refresh quote** to try again. |
+| Processing | Hold the Swap transaction animation without settlement. | Reopen the panel and select another preset or reopen SWAP for the regular form. |
+| Success | Settle a 4 USDT to 4 USDC preview. The receipt shows a copyable demo transaction hash under Details. The full hash is included when downloading or sharing the receipt. | Use Back, Download, or Share. Real-session demo swaps remain accessible from regular wallet History. |
+| Swap failed | Simulate one execution failure with the same balances and History count. | Select **Retry swap** while the quote is valid, or refresh it after expiry. |
+| Ringgit shortfall / Top up instead | Seed an RM25 merchant payment with RM5 in the wallet. Swap covers the shortfall including applicable fees, or the Top Up preset opens the existing funding flow. | Continue to payment from the Swap receipt, or return from Top Up. |
+| Ringgit covers payment / QR expired | Seed sufficient MYRT, or an expired QR that blocks the swap. | Select **Continue to payment** or **Scan again**, respectively. |
+
+The panel uses a disposable copy of the wallet session for each preset. It retains preview balances and records on the associated receipt, History, or payment continuation. Reopening SWAP, switching presets or routes, or resetting restores the normal demo data. The quote and execution failures are browser simulations. Existing Pay controls cover downstream failed and pending payments.
+
+| Acceptance check | Environment and result |
+| --- | --- |
+| Open SWAP from Features and YouPage, apply all presets, retry errors, inspect and copy the receipt hash, check balance isolation and Back | Pass in local headless Windows Chrome at 1440 × 1024. |
+| Match the supplied Activate Wallet and Swap receipt references, with the demo hash under Details and Download and Share in the receipt footer | Checked in local headless Windows Chrome at 352 × 769 with the prototype controls dock. |
+| Open from the drawer, apply a quote preset, verify drawer dismissal and focus, reset, and switch to 3.2.0 | Pass in local headless Windows Chrome at 375 × 844. The 3.2.0 panel omits the SWAP entry. |
+| Exercise the ordinary swap and payment paths, including failure, pending, top-up, and rescan | Pass in the focused `--convert` suite on local Windows Chrome at desktop and 375 px. |
+| Verify live quote providers, settlement, and native behavior | Untested on iOS and Android. |
+
+Run the panel checks with `node tools/qa-wallet-reference.cjs --swap-scenarios <Chrome executable>`.
 
 Status **Prototype review**  
 Design source **Design_update_19nov**, November 19, 2026
@@ -156,3 +188,10 @@ If SVIP is moving to a fixed term, the Product Lead needs to confirm which purch
 ### Compact reminder placement
 
 The latest design uses a floating notice near the bottom of YouPage for both VIP states. It sits outside the scroll content. The balance, payment actions and Invite Friends retain their original order and spacing. The member can dismiss it or open VIP plans directly. They can return to the same action from the tier badge. In the prototype, dismissal lasts for the session and changing the tier or VIP end-date scenario resets it.
+
+
+## Transaction receipt layout
+
+- **Decision.** Use the supplied Scan to Pay receipt as the shared layout for transaction details in both prototype renderers. Keep the status and amount above the Payment and Details sections, with Download and Share at the bottom. Show the rows recorded for each transaction and keep existing recovery and follow-up actions available.
+- **History.** Successful bill and membership payments add records to the prototype history, retaining the amounts and payment methods used at checkout. Top-up records created before this change can still open, with fee and total shown when recorded. A full transaction hash opens the configured explorer in a new tab and can be copied separately. Placeholder and abbreviated hashes are omitted.
+- **Chrome prototype QA.** The 393 px receipt check opens Scan, Top Up, Swap, Bill, VIP, Red Packet and booking details through history, including returning from Wallet 2.0 to App 3.0 history. It checks the full explorer URL with a seeded hash, copies the hash, and downloads the receipt as text. The swap suite separately exercises payment recovery and the 375 px layout. Native builds and the native share sheet were not exercised.

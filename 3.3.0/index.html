@@ -68,6 +68,11 @@ button{font:inherit; color:inherit; cursor:pointer}
 .jumps a{color:inherit; text-decoration:none}
 .jumps :is(button,a) small{color:var(--text-3); font-size:11px}
 .jumps :is(button,a):hover{border-color:var(--accent)}
+.feature-controls button{min-height:44px; justify-content:center}
+.feature-controls button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.feature-controls button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
+.feature-controls fieldset{min-width:0; border:0; padding:0; margin:0 0 10px}
+.feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .ctl{margin-bottom:10px}
 .merchant-loading-control{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; align-items:center; gap:8px; color:var(--text-2); font-size:12.5px}
 .merchant-loading-control input{width:100%; min-height:36px; padding:6px 8px; border:1px solid var(--rule); border-radius:8px; color:var(--text); background:var(--surface); font:inherit}
@@ -163,6 +168,46 @@ button{font:inherit; color:inherit; cursor:pointer}
       </nav>
     </div>
 
+    <section class="grp feature-controls" aria-labelledby="featuresTitle">
+      <h2 id="featuresTitle">Features</h2>
+      <div class="jumps"><button type="button" id="openSwap">SWAP</button></div>
+    </section>
+    <section class="grp feature-controls" id="swapScenarios" aria-labelledby="swapScenariosTitle" hidden>
+      <h2 id="swapScenariosTitle">SWAP scenarios</h2>
+      <fieldset><legend>Form and token</legend><div class="jumps">
+        <button type="button" data-swap-preview="default">Default</button>
+        <button type="button" data-swap-preview="picker">Token picker</button>
+        <button type="button" data-swap-preview="no-results">No tokens found</button>
+        <button type="button" data-swap-preview="reverse">Reverse pair</button>
+        <button type="button" data-swap-preview="invalid-pair">Invalid pair</button>
+        <button type="button" data-swap-preview="unavailable">Wallet required</button>
+      </div></fieldset>
+      <fieldset><legend>Amount and balance</legend><div class="jumps">
+        <button type="button" data-swap-preview="precision">Invalid decimals</button>
+        <button type="button" data-swap-preview="too-small">Amount too small</button>
+        <button type="button" data-swap-preview="low-balance">Insufficient balance</button>
+        <button type="button" data-swap-preview="max">Max amount</button>
+      </div></fieldset>
+      <fieldset><legend>Quote</legend><div class="jumps">
+        <button type="button" data-swap-preview="loading">Quote loading</button>
+        <button type="button" data-swap-preview="ready">Quote ready</button>
+        <button type="button" data-swap-preview="expired">Quote expired</button>
+        <button type="button" data-swap-preview="changed">Quote changed</button>
+        <button type="button" data-swap-preview="quote-error">Quote failed</button>
+      </div></fieldset>
+      <fieldset><legend>Transaction</legend><div class="jumps">
+        <button type="button" data-swap-preview="processing">Processing</button>
+        <button type="button" data-swap-preview="success">Success</button>
+        <button type="button" data-swap-preview="swap-error">Swap failed</button>
+      </div></fieldset>
+      <fieldset><legend>Swap &amp; Pay</legend><div class="jumps">
+        <button type="button" data-swap-preview="payment">Ringgit shortfall</button>
+        <button type="button" data-swap-preview="payment-top-up">Top up instead</button>
+        <button type="button" data-swap-preview="payment-funded">Ringgit covers payment</button>
+        <button type="button" data-swap-preview="payment-expired">QR expired</button>
+      </div></fieldset>
+    </section>
+
     <div class="grp"><h2>Jump to</h2>
       <div class="jumps">
         <button data-j="start">Start over<small>Splash, guest</small></button>
@@ -253,7 +298,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/features/red-packet/rates.js"></script>
 <script src="prototype/routes.js"></script>
 <script src="prototype/forms-webview.js"></script>
-<script src="prototype/shell.js?v=people-scenarios"></script>
+<script src="prototype/shell.js?v=swap-receipt"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

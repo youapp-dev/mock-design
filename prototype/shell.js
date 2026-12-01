@@ -29,7 +29,13 @@
       if (active === 'w2') win('w2').__refresh?.();
     },
   };
-  function show(k){ active = k; F.a30.classList.toggle('on', k==='a30'); F.w2.classList.toggle('on', k==='w2'); status(); }
+  function show(k){
+    if (active === 'w2' && k !== 'w2') win('w2').__swapPreview?.clear();
+    active = k;
+    F.a30.classList.toggle('on', k==='a30');
+    F.w2.classList.toggle('on', k==='w2');
+    status();
+  }
   if (launchApp30) { F.a30.classList.add('on'); F.w2.classList.remove('on'); }
   window.__bridge = function(from, screen, ctx){
     const to = from==='a30' ? 'w2' : 'a30';
@@ -39,6 +45,7 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name) {
+    win('w2').__swapPreview?.clear();
     const {renderer, screen, backTo} = YouAppPrototypeRoutes.resolve(name);
     if (renderer === 'w2') {
       const {kyc, wallet, host} = ctxOf('a30');
@@ -96,6 +103,34 @@
   document.getElementById('resetAll').addEventListener('click', () => { try { localStorage.removeItem('w2scen'); localStorage.removeItem('ya-proto-scen'); localStorage.removeItem('youapp-artifact-benchmark'); localStorage.removeItem(YouAppLuckyDraw.storageKey); } catch(e){} location.reload(); });
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
+  const openSwap = document.getElementById('openSwap');
+  const swapScenarios = document.getElementById('swapScenarios');
+  const swapButtons = [...(swapScenarios?.querySelectorAll('[data-swap-preview]') || [])];
+  function closeFeatureDrawer() {
+    if (!matchMedia('(max-width: 760px)').matches) return;
+    closeP();
+    document.getElementById('fab').focus();
+  }
+  openSwap?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    win('w2').__swapPreview.clear();
+    if (active !== 'w2' || ctxOf('w2').screen !== 'home') jump('home');
+    win('w2').__swapPreview.open();
+    status();
+    closeFeatureDrawer();
+  });
+  swapButtons.forEach(button => button.addEventListener('click', () => {
+    if (active !== 'w2' || ctxOf('w2').screen !== 'walletConvert') return;
+    if (button.dataset.swapPreview === 'unavailable') {
+      win('w2').__swapPreview.clear();
+      win('a30').__open('activate', {swapPreview:true});
+      show('a30');
+    } else {
+      win('w2').__swapPreview.select(button.dataset.swapPreview);
+    }
+    status();
+    closeFeatureDrawer();
+  }));
   document.getElementById('fab').addEventListener('click', () => { panel.classList.add('open'); scrim.classList.add('open'); });
   scrim.addEventListener('click', closeP);
 
@@ -114,6 +149,13 @@
   function status(){
     updateDemoInputs();
     const st = ctxOf(active);
+    if (swapScenarios) {
+      const visible = active === 'w2' && st.screen === 'walletConvert';
+      if (!visible && !swapScenarios.hidden && swapScenarios.contains(document.activeElement)) openSwap.focus();
+      swapScenarios.hidden = !visible;
+      const preview = visible && win('w2').__swapPreview?.selected();
+      swapButtons.forEach(button => button.setAttribute('aria-pressed', String(preview === button.dataset.swapPreview)));
+    }
     document.querySelector('.stage').classList.toggle('has-preview-dock', active==='w2' || st.screen==='apform' || st.screen==='activate');
     document.getElementById('nowTag').textContent = active==='a30' ? '3.0' : 'Wallet 2.0';
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
@@ -129,7 +171,9 @@
     hookFrame(key);
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
-      if (active === key) updateDemoInputs();
+      if (active !== key) return;
+      if (swapScenarios) status();
+      else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);
     if (started || loaded.size !== Object.keys(F).length) return;

@@ -1407,7 +1407,8 @@ const mainWalletForReconnect = () => {
   return getMainWallet ? getMainWallet() : {name:'YouApp Wallet', ext:false};
 };
 V.activate = () => {
-  const reconnect = scen.wallet === 'reconnect';
+  const swapPreview = S.actFrom === 'swapPreview';
+  const reconnect = scen.wallet === 'reconnect' && !swapPreview;
   const mainWallet = reconnect ? mainWalletForReconnect() : null;
   const pk = S.actPick || 'ya';
   const cardContent = (title, description, chips, badge) => `<span class="actc-h"><b>${esc(title)}</b>${badge?`<span class="okchip">${badge}</span>`:''}</span><span class="actc-d">${esc(description)}</span><span class="actc-chips">${chips.map(chip=>`<em>${esc(chip)}</em>`).join('')}</span>`;
@@ -1415,9 +1416,9 @@ V.activate = () => {
   const reconnectCard = mainWallet ? `<div class="actc">${cardContent(mainWallet.name,
     mainWallet.ext ? `Approve the reconnection in ${mainWallet.app}.` : 'Confirm your PIN to reconnect.',
     [mainWallet.ext ? mainWallet.address : 'YouApp PIN'], 'Main wallet')}</div>` : '<p class="t-body muted">We couldn’t find your Main wallet.</p>';
-  return `<div class="screen">${statusBar()}${topBar(reconnect ? 'Reconnect Wallet' : 'Activate Wallet')}
+  return `<div class="screen${swapPreview ? ' swap-activation' : ''}">${statusBar()}${topBar(reconnect ? 'Reconnect Wallet' : 'Activate Wallet')}
   <div class="scroll pad16">
-    <img src="${IMG.kycIdentity}" alt="" style="width:180px; max-width:100%; margin:6px auto 10px; display:block">
+    <img src="${IMG.kycIdentity}" alt="" style="width:${swapPreview ? 160 : 180}px; max-width:100%; margin:6px auto 10px; display:block">
     <h1 class="t-title-lg" style="margin:0 0 6px; text-align:center">${reconnect ? 'Wallet Session Expired' : 'Identity Confirmed!'}</h1>
     <p class="t-body-lg" style="margin:0 0 14px; text-align:center">${reconnect ? 'Reconnect your Main wallet to access your balance and make payments.' : 'How do you want to hold your money? You can add more wallets later and pick one as Main.'}</p>
     ${reconnect ? reconnectCard : `<div class="actcs" role="group" aria-label="Wallet options">
@@ -1560,32 +1561,28 @@ V.bchat = () => { const b = bkById(S.txn) || D.bookings[0]; const h = HOSTS[b.ho
   <div class="cbar"><input class="cinput" id="bchatIn" placeholder="Message..." maxlength="500"><button class="iconbtn" data-act="sendBchat" aria-label="Send" style="color:var(--a-indigo); margin:0">${ic('send')}</button></div></div>`; };
 
 /* ---------- Transaction detail ---------- */
-V.txn = () => { const b = bkById(S.txn) || D.bookings[0]; const h = HOSTS[b.host];
-  const chip = {pending:['Waiting for Host','pend'], accepted:['Booking Accepted','acc'], completed:['Transaction Completed','done'], refunded:['Transaction Refunded','ref']}[b.status];
+V.txn = () => {
+  const b = bkById(S.txn) || D.bookings[0];
+  const h = HOSTS[b.host];
   const r = b.review;
-  return `<div class="screen">${statusBar()}${topBar(`${b.kind==='service'?'Services':'Experience'} by ${h.name}`)}
-  <div class="scroll pad16" style="padding-bottom:20px">
-    <div class="row-between" style="margin:4px 0 12px"><span class="t-body">Transaction ${b.txn} <button class="iconbtn" style="width:28px; height:28px; display:inline-grid; vertical-align:middle; margin:0" data-act="copyTxn" aria-label="Copy transaction number">${ic('link')}</button></span><span class="stchip ${chip[1]}">${chip[0]}</span></div>
-    <div class="boxcard" style="gap:12px"><div style="display:flex; gap:12px">${img(b.img,b.title,'thumb80')}<div style="min-width:0"><b>${esc(b.title)}</b>
-      <span class="t-caption muted" style="display:flex; gap:6px; align-items:center; margin-top:4px">with ${img(h.av,'','mini')}<b style="color:var(--a-ink)">${esc(h.name)}</b> ${vbadge()}</span>
-      <span class="t-caption" style="display:flex; gap:6px; align-items:center; margin-top:4px">${ic('cal')}${b.when}, ${b.time}</span>
-      ${b.kind==='experience'?`<span class="t-caption" style="display:flex; gap:6px; align-items:center; margin-top:2px">${ic('person')}${b.guests} Pax</span>`:''}</div></div>
-      <button class="btn btn-secondary btn-sm" data-act="openBkChat">${ic('chat')}Send Message</button></div>
+  const status = {pending:'Waiting for host', accepted:'Booking accepted', completed:'Paid', refunded:'Refunded', cancelled:'Cancelled'}[b.status];
+  const extra = `<div class="tr-booking"><button class="btn btn-secondary" data-act="openBkChat">${ic('chat')}Send Message</button>
     ${b.status==='completed' ? `<div style="text-align:center; margin:22px 0 4px"><b class="t-headline" style="font-size:16px">My Review</b>
       ${r ? `<div class="stars big">${[1,2,3,4,5].map(i=>`<span class="ico ${i<=r.stars?'on':''}">${SVG.star}</span>`).join('')}</div><p style="color:var(--a-indigo); font-weight:600; margin:4px 0 0">${REVIEW_LABELS[r.stars-1]}</p>${r.text?`<p class="t-body muted" style="margin:6px 0 0">“${esc(r.text)}”</p>`:''}${r.anon?'<p class="t-caption subtle" style="margin:4px 0 0">Sent as anonymous</p>':''}`
       : `<button class="stars big" data-act="openReview" aria-label="Give a review">${[1,2,3,4,5].map(()=>`<span class="ico">${SVG.star}</span>`).join('')}</button><p class="t-caption subtle" style="margin:4px 0 0">Give this host a review, tell us your feedback!</p>`}</div>`
     : b.status==='refunded' ? `<div class="notice" style="background:var(--a-error-surface); color:var(--a-error)">${ic('info')}<span>${b.kind==='experience'?'This experience is fully booked, so the host declined your request.':'The host declined your request.'} ${rm(b.total)} has been refunded to your Booking Balance.</span></div>`
     : `<div class="notice">${ic('clock')}<span>${b.status==='pending'?'Waiting for the host to accept. You can review the host after the session is completed.':'The host accepted. You can review the host after the session is completed.'}</span></div>`}
-    <h2 class="t-headline" style="font-size:16px; margin:22px 0 10px">Payment Detail</h2>
-    <div class="kv"><span>Payment Status</span><b>${b.status==='refunded'?'Refunded':'Paid'}</b></div>
-    <div class="kv"><span>Transaction Datetime</span><b>${b.paidAt}</b></div>
-    <div class="kv"><span>Payment Method</span><b>${b.methodLabel}</b></div>
-    <div class="kv"><span>${b.kind==='service'?'Price/hour':'Price/pax'}</span><b>${b.unit}</b></div>
-    <div class="kv"><span>Sub Total Price</span><b>${rm(b.sub)}</b></div>
-    <div class="kv"><span>Promo</span><b>${b.promo?'-'+rm(b.promo):'-'}</b></div>
-    <div class="kv total"><span>Total Payment</span><b>${rm(b.total)}</b></div>
-    ${b.status==='refunded'?`<div class="kv"><span>Refunded to</span><b>Booking Balance</b></div>`:''}
-  </div></div>`; };
+  </div>`;
+  return transactionReceipt({
+    status, tone:b.status === 'pending' ? 'pending' : receiptTone(status), currency:'RM', amount:fmt2(b.total),
+    subtitle:`${b.title} · ${h.name}`, reference:b.txn, time:b.paidAt,
+    payment:[[b.kind === 'service' ? 'Price per hour' : 'Price per person', b.unit], ['Subtotal', rm(b.sub)],
+      b.promo && ['Promo', '−' + rm(b.promo)], {label:'Total', value:rm(b.total), total:true},
+      ['Paid with', b.methodLabel], b.status === 'refunded' && ['Refunded to', 'Booking Balance']],
+    details:[['Booking', `${b.when}, ${b.time}`], b.kind === 'experience' && ['Guests', b.guests]],
+    hash:b.hash || b.txHash, explorerUrl:b.explorerUrl, extra,
+  });
+};
 
 /* ---------- Service / Experience Plans ---------- */
 V.plans = () => { const kind = S.plansKind||'service'; const tab = S.plansTab||'pending';
@@ -2083,27 +2080,36 @@ V.whist = () => { const w = W(); const f = S.hf || 'All Status'; const bal = S.h
     ${bal==='travel' ? (list.length ? months.map(m=>`<p class="t-caption subtle pad16" style="margin:16px 0 4px; font-weight:600">${m}</p><div class="pad16">${list.filter(t=>t.mon===m).map(t=>txRow(t)).join('')}</div>`).join('') : stateBlock('receipt','No transaction yet', f==='All Status'?'You don’t have any transaction yet.':`No ${f.toLowerCase()} transactions.`))
       : (bks.length ? `<div class="pad16" style="margin-top:12px">${bks.map(b=>`<button class="txrow" data-act="openTxn" data-id="${b.id}"><span class="txic">${ic(b.kind==='service'?'person':'cal')}</span><span class="txm"><b>${b.kind==='service'?'Service':'Experience'} : ${esc(b.title)}</b><small>${b.paidAt}</small></span><span class="txr"><small class="st-${STATUS[b.status][1]==='acc'?'done':STATUS[b.status][1]}">${STATUS[b.status][0]}</small><b class="${b.status==='refunded'?'pos':'neg'}">${b.status==='refunded'?'+ ':''}${RM(b.total)}</b></span></button>`).join('')}</div>` : stateBlock('receipt','No booking payments yet','Bookings you pay for show up here.'))}
   </div></div>`; };
-V.wrcpt = () => { const t = W().txns.find(x=>x.id===S.rcpt) || W().txns[0]; const d = t.det || {};
-  const hdr = {scan:{Completed:'Paid', Pending:'Pending', Failed:'Failed', Refunded:'Refunded'}[t.status]||t.status, topup:'Topped Up', bank:'Topped Up', cashback:'Cashback', convert:'Converted', transfer:'Transferred', bill:'Paid'}[t.type];
-  const rows = [];
-  if (t.type==='scan' || t.type==='bill') {
-    rows.push(['Payment details', [['Paid with','MYRT'],['MYRT debited', MY((d.rm||0)+(d.gas||0))],['Gas Fee', MY(d.gas||0)],['Cashback', d.cb?'+ '+MY(d.cb):'-'],['Total', RM(d.rm||Math.abs(t.amt))]]]);
-    rows.push([t.type==='bill'?'Bill details':'DuitNow details', [[t.type==='bill'?'Biller':'DuitNow reference', t.type==='bill'?t.title:(d.failed?'-':'DN'+t.id.slice(-8).toUpperCase())],['MCash transaction no.', d.failed?'-':'MC-'+t.id.slice(-6).toUpperCase()],['Paid on', d.failed?'-':t.date]]]);
-    rows.push(['MYRT details', [['Tx Hash','0x9c4e…b71a'], ...(t.status==='Refunded'?[['Refund Tx Hash','0x51d0…3e9c'],['Refunded on', t.date]]:[])]]);
-  } else if (t.type==='bank') rows.push(['Top up details', [['Method', d.method||'Online Banking'],['Top up amount', RM(t.amt)],['Reload charge', RM(d.charge||0)],['You paid', RM(t.amt+(d.charge||0))],['MYRT received', MY(t.amt)],['MCash transaction no.','MC-'+t.id.slice(-6).toUpperCase()],['Date', t.date]]]);
-  else if (t.type==='topup') rows.push(['Top up details', [['You sent', d.sent||'-'],['Exchange rate', d.rate||'1 MYRT = 1 MYR'],['Gas fee', d.gas||'-'],['Converted by', d.by||'Sera'],['Confirmations','12 of 12'],['Tx Hash','0x9c4e…b71a'],['Date', t.date]]]);
-  else if (t.type==='convert') rows.push(['Convert details', [['You converted', d.sent],['Rate', d.rate],['Gas fee','0.001 '+(d.sym||'USDT')],['Converted by','Sera'],['Date', t.date]]]);
-  else if (t.type==='transfer') rows.push(['Transfer details', [['To', d.to],['Network','Ethereum'],['Gas fee', MY(GAS)],['Tx Hash','0x7be2…90af'],['Date', t.date]]]);
-  else rows.push(['Details', [['From', t.sub],['Date', t.date]]]);
-  return `<div class="screen">${statusBar()}${topBar('Receipt')}
-  <div class="scroll pad16" style="text-align:center; padding-bottom:16px">
-    <img src="${IMG.kycActive}" alt="" style="width:220px; margin:0 auto; display:block; ${t.status==='Failed'||t.status==='Refunded'?'filter:grayscale(1); opacity:.6':''}">
-    <p class="t-headline" style="color:${t.status==='Failed'?'var(--a-error)':'var(--a-indigo)'}; margin:6px 0 2px">${hdr}</p>
-    <p class="t-display" style="font-size:32px; margin:0">${t.type==='scan'||t.type==='bill'?RM(Math.abs(t.amt)):MY(Math.abs(t.amt))}</p>
-    <p class="t-body subtle" style="margin:4px 0 0">${esc(t.title)}${t.type==='scan'?' · DuitNow QR':''}</p>
-    ${rows.map(([h,r])=>`<p class="kicker2" style="text-align:left; margin:20px 0 6px; color:var(--a-ink-3)">${h}</p><div class="boxcard" style="padding:6px 14px; text-align:left">${r.map(([k,v])=>`<div class="kv">${k}${k.includes('Hash')?`<button class="link" data-act="copyHash" style="font-size:13px">${v} ${ic('copy')}</button>`:`<b>${esc(String(v))}</b>`}</div>`).join('')}</div>`).join('')}
-    <div style="display:flex; justify-content:space-around; margin-top:20px"><button class="link" data-act="toast" data-msg="Receipt saved as PDF.">${ic('download')} Download</button><button class="link" data-act="extShare">${ic('share')} Share</button></div>
-  </div></div>`; };
+V.wrcpt = () => {
+  const t = W().txns.find(tx => tx.id === S.rcpt);
+  if (!t) return V.whist();
+  const d = t.det || {};
+  const amount = Math.abs(t.amt);
+  const retail = ['scan', 'bill'].includes(t.type);
+  const total = (label, value) => ({label, value, total:true});
+  const payment = {
+    scan:[['Shop gets', RM(d.rm ?? amount)], ['Network fee', d.gas != null ? MY(d.gas) : null],
+      total('Total', MY((d.rm ?? amount) + (d.gas || 0))), ['Paid with', 'MYRT']],
+    bill:[['Payment', RM(d.rm ?? amount)], total('Total', RM(d.rm ?? amount)), ['Paid with', 'MYRT']],
+    bank:[['Amount added', MY(amount)], ['Reload charge', RM(d.charge || 0)],
+      total('Total paid', RM(amount + (d.charge || 0))), ['Paid with', d.method || 'Online Banking']],
+    topup:[['Sent', d.sent], ['Rate', d.rate], ['Network fee', d.gas], total('Amount added', MY(amount))],
+    convert:[['Swapped from', d.sent], ['Rate', d.rate], total('Received', MY(amount))],
+    transfer:[['Sent', MY(amount)], ['Network fee', MY(GAS)]],
+    cashback:[['Amount received', MY(amount)]],
+  }[t.type] || [];
+  const status = t.status === 'Completed' ? ({
+    scan:'Paid', bill:'Paid', bank:'Topped up', topup:'Topped up', convert:'Swapped', transfer:'Sent', cashback:'Received',
+  }[t.type] || t.status) : t.status;
+  return transactionReceipt({
+    status, tone:receiptTone(status), currency:retail ? 'RM' : 'MYRT', amount:fmt2(amount),
+    subtitle:[t.title, t.type === 'scan' ? 'DuitNow QR' : t.sub].filter(Boolean).join(' · '),
+    payment, reference:d.ref || t.id.toUpperCase(), time:t.date, hash:d.hash || d.txHash || t.hash || t.txHash,
+    explorerUrl:d.explorerUrl || t.explorerUrl,
+    details:[['Account', d.acct], ['To', d.to], ['Converted by', d.by],
+      ['Cashback', d.cb ? MY(d.cb) : null]],
+  });
+};
 
 /* ---------- generic processing / success / result ---------- */
 V.wproc = () => { const p = S.proc || {}; const c = p.conf||0;
@@ -3190,12 +3196,19 @@ V.hwd = () => { const h = H(); const un = h.earn.filter(e=>e.kind!=='withdraw' &
     ${un.length ? un.map(e=>`<label class="wdrow"><input type="checkbox" ${sel[e.id]?'checked':''} data-act="wPick" data-id="${e.id}"><span style="flex:1; min-width:0"><b>${esc(e.title)}</b><small>${e.date}</small></span><b>${RM(earn(e.gross))}</b></label>`).join('') : stateBlock('receipt','You do not have any transaction currently.','')}
   </div>
   <div class="cta">${err?`<p class="err-text" role="alert" style="margin:0 0 8px">${err}</p>`:''}<div class="row-between" style="margin-bottom:8px"><span class="muted">Withdrawal Amount</span><b>MYR ${fmt2(amt)}</b></div>${btn('Withdraw','wGo',{disabled:!amt||!!err||!bank})}</div></div>`; };
-V.hwdd = () => { const w = H().earn.find(e=>e.id===S.wdd);
-  return `<div class="screen">${statusBar()}${topBar('Withdraw Detail')}
-  <div class="scroll pad16"><div class="boxcard" style="padding:4px 14px"><div class="kv">Date and Time<b>${w.date}</b></div><div class="kv">Status<b class="st-${w.status==='Completed'?'done':w.status==='Pending'?'pend':'ref'}">${w.status}</b></div><div class="kv">Bank account<b>${esc(w.bankTxt||'Maybank ••4412')}</b></div></div>
-    <h2 class="t-headline" style="font-size:16px; margin:16px 0 8px">Transaction list</h2>
-    <div class="boxcard" style="padding:4px 14px">${(w.items.length?w.items:[{title:'Service : Earlier sessions', gross:600}]).map(i=>`<div class="kv">${esc(i.title)}<b>${RM(earn(i.gross))}</b></div>`).join('')}<div class="kv total">Total amount<b>${RM(-w.amt)}</b></div></div>
-    ${w.status==='Pending'?`<div class="notice">${ic('clock')}<span>Withdrawals are usually reviewed within 1–3 working days. Use the panel to approve or reject.</span></div>`:''}</div></div>`; };
+V.hwdd = () => {
+  const tx = H().earn.find(entry => entry.id === S.wdd);
+  if (!tx) return V.whist();
+  const amount = Math.abs(tx.amt);
+  return transactionReceipt({
+    status:tx.status, tone:receiptTone(tx.status), currency:'RM', amount:fmt2(amount),
+    subtitle:'Withdrawal to bank account', reference:tx.id.toUpperCase(), time:tx.date,
+    payment:[...tx.items.map(item => [item.title, RM(earn(item.gross))]),
+      {label:'Total', value:RM(amount), total:true}],
+    details:[['Bank account', tx.bankTxt || 'Maybank ••4412']],
+    notice:tx.status === 'Pending' ? 'Withdrawals are usually reviewed within 1–3 working days.' : '',
+  });
+};
 V.hbanks = () => { const h = H();
   return `<div class="screen">${statusBar()}${topBar('Bank Account List')}
   <div class="scroll pad16">${h.banks.length ? `<div style="display:grid; gap:10px">${h.banks.map(b=>`<button class="savedcard" data-act="pickBank" data-id="${b.id}">${ic('briefcase')}<span style="flex:1; min-width:0; text-align:left"><b>${esc(b.bank)}</b><small>••${b.acct.slice(-4)} · ${esc(b.region)}</small></span><span class="stchip ${b.st==='verified'?'acc':b.st==='failed'?'ref':'pend'}">${{verified:'Verified',verifying:'Verifying',failed:'Failed'}[b.st]}</span></button>`).join('')}</div>`
@@ -4996,26 +5009,6 @@ V.bdone7 = () => { const d = S.done || {};
   </div>
   <div class="cta" style="border:0">${btn('Done','doneMain')}<button class="btn btn-secondary" style="margin-top:10px" data-act="shrDone">Share this moment</button></div></div>`; };
 
-const _wrcpt7 = V.wrcpt;
-V.wrcpt = () => { const t = W().txns.find(x=>x.id===S.rcpt) || W().txns[0]; if (!t || t.type!=='bill') return _wrcpt7();
-  const d = t.det||{}; const b = BILLERS.find(x=>x.id===d.bid) || BILLERS.find(x=>x.name===t.title) || {name:t.title, init:(t.title||'B')[0], col:'#4b2a99'};
-  const phone = d.kind==='phone'; const rm = d.rm||Math.abs(t.amt); const acct = d.acct ? (phone?'+60 '+blFmtPh7(d.acct):d.acct) : (t.sub||'').split('· ').pop();
-  const row = (k,v) => `<div class="kv">${k}<b>${v}</b></div>`;
-  return `<div class="screen">${statusBar()}${topBar('Receipt')}
-  <div class="scroll pad16" style="padding-bottom:16px">
-    <img src="${IMG.kycActive}" alt="" class="blill7">
-    <p class="blrc7"><small>RM</small>${fmt2(rm)}</p><p class="blds7" style="text-align:center">${esc(b.name)} · ${esc(acct)}</p>
-    <p class="blrh7">Transaction details</p>
-    <div class="boxcard blrb7">
-      <div class="kv">Referral ID<button class="link" data-act="copyHash">${'2378'+t.id.replace(/\D/g,'').slice(-9)} ${ic('copy')}</button></div>
-      <div class="kv">Tx Hash<button class="link u" data-act="copyHash">0x9c4e…b71a ${ic('copy')}</button></div>
-      <div class="kv sep">Transaction Type<b class="blty7">${blLogo7(b,'xs')}${phone?'Prepaid Reload':'Bill Payment'}</b></div>
-      ${row('Timestamp', t.date)}
-    </div>
-    <p class="blrh7">Payment detail</p>
-    <div class="boxcard blrb7">${row('Payment', RM(rm))}${row('YouApp Fee', RM(0))}${d.cb?row('Cashback', '+ '+MY(d.cb)):''}${row('Payment method','YouWallet (MYRT)')}<div class="kv total">Total<b>${RM(rm)}</b></div></div>
-    <div class="bldl7"><button class="link" data-act="toast" data-msg="Receipt saved as PDF.">${ic('download')} Download</button><button class="link" data-act="extShare">${ic('share')} Share</button></div>
-  </div></div>`; };
 Object.assign(A, {
   bPick: el => { const b = BILLERS.find(x=>x.id===el.dataset.id); S.bl = {id:b.id, acct: b.id==='netflix'?'089237718929':'', err:'', amt: b.kind==='phone'?'30':0}; go('billin'); },
   blKey7: el => { const b = blB7(); if (S.bl.loading) return; let d = (S.bl.acct||'').replace(/\D/g,''); const k = el.dataset.k;
@@ -5354,6 +5347,12 @@ if (!tripsEnabled) {
     return _r.apply(this, arguments);
   };
   /* Limits is a sheet in 3.0; in the full app it is the Wallet 2.0 Limits page */
+  const openAppReceipt = A.openRcpt;
+  A.openRcpt = el => {
+    const {id} = el.dataset;
+    if (walletScanRows().some(tx => tx.id === id)) hand(id === 'ew-fee' ? 'ewFeeReceipt' : 'scanReceipt', {txId:id});
+    else openAppReceipt(el);
+  };
   A.openLimits = () => hand('limits');
   A.limMore = () => { S.sheet = null; render(); hand('subscribe'); };
 
@@ -5366,7 +5365,12 @@ if (!tripsEnabled) {
     whist: () => A.openHist(),
     topup: () => A.openTopup(),
     gate: () => { S.gateFrom = 'wallet'; go('gate'); },
-    activate: c => { S.actFrom = c.reconnectTo || 'youpage'; go('activate'); if (c.reconnectPreview) S.hist = ['discover']; },
+    activate: c => {
+      S.actFrom = c.swapPreview ? 'swapPreview' : c.reconnectTo || 'youpage';
+      if (c.swapPreview) S.actPick = 'ya';
+      go('activate');
+      if (c.reconnectPreview) S.hist = ['discover'];
+    },
     cexp: () => A.startCx(),
     hsplans: () => A.openHsplans(),
     hxplans: () => { S.hxt = 'event'; go('hxplans'); },
@@ -5590,7 +5594,7 @@ appEntryRoutes.walletReconnected = finishWalletReconnect;
 Object.assign(A, {
   actPick: el => { S.actPick = el.dataset.k; render(); },
   actPickGo: () => {
-    if (scen.wallet === 'reconnect') {
+    if (scen.wallet === 'reconnect' && S.actFrom !== 'swapPreview') {
       const wallet = mainWalletForReconnect();
       if (!wallet || kyc() !== 'approved' || S.sheet) return;
       if (scen.network === 'offline') { toast('Check your connection and try again.', 'err'); return; }
