@@ -211,6 +211,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp" id="fiatWalletScenarios" aria-labelledby="fiatWalletScenariosTitle" hidden>
       <h2 id="fiatWalletScenariosTitle">Fiat Wallet scenarios</h2>
+      <div class="ctl"><span>Fiat Wallet balance</span><div class="seg" role="group" aria-label="Fiat Wallet balance" style="grid-template-columns:repeat(2,1fr)"><button data-s="ewBalance" data-v="default">Default</button><button data-s="ewBalance" data-v="funded">RM125.50</button></div></div>
       <div class="ctl"><span>Fiat Wallet</span><div class="seg" role="group" aria-label="Fiat Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="ew" data-v="off">Not activated</button><button data-s="ew" data-v="on">Active</button><button data-s="ew" data-v="fail">Fails next</button></div></div>
       <div class="ctl"><span>Prior successful MYRT activity</span><div class="seg" role="group" aria-label="Prior successful MYRT activity" style="grid-template-columns:repeat(3,1fr)"><button data-s="ewMyrtActivity" data-v="none">None</button><button data-s="ewMyrtActivity" data-v="threshold">RM100</button><button data-s="ewMyrtActivity" data-v="eligible">RM100.01</button></div></div>
       <div class="ctl"><span>MYRT balance</span><div class="seg" role="group" aria-label="MYRT balance" style="grid-template-columns:repeat(2,1fr)"><button data-s="bal" data-v="enough">RM50 or more</button><button data-s="bal" data-v="low">Below RM50</button></div></div>
@@ -299,7 +300,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/features/red-packet/rates.js"></script>
 <script src="prototype/routes.js"></script>
 <script src="prototype/forms-webview.js"></script>
-<script src="prototype/shell.js?v=fiat-wallet"></script>
+<script src="prototype/shell.js?v=fiat-wallet-balance"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

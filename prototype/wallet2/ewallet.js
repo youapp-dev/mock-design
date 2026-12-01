@@ -16,11 +16,10 @@
     eligible: [{status:'Completed', cents:6000}, {status:'Completed', cents:4001}],
   };
   const ACCT = '8812 0045 7731';
-  const on = () => scen.ew === 'on';
+  const on = fiatWalletActive;
   const NEXT = {bills:['Pay bills', 'bills'], mreload:['Reload a number', 'mreload'], ewRecv:['Receive money', 'ewRecv']};
   const ewTx = () => S.ewTx || (S.ewTx = []);
-  const ewBal = () => S.ewBal || 0;
-  const ewIc = () => `<span class="wr-currency-icon ew-ic" aria-hidden="true">${ic('wallet2')}</span>`;
+  const ewBal = fiatWalletBalance;
   const now = () => new Date();
   /* brand illustration: wallet + RM coin + the three things it unlocks (receive, bills, reload) */
   const ART = (w = 168) => `<svg class="ew-art" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
@@ -58,10 +57,6 @@
   /* ---------- styles (reuse wallet tokens; only layout for the new pieces) ---------- */
   const css = document.createElement('style');
   css.textContent = `
-  .ew-ic{display:grid; place-items:center; color:#4B2A9E; background:#F4EFFF}
-  .ew-ic svg{width:20px; height:20px}
-  .cr.ew-row .ew-activate{font-weight:700; color:#5E35B8}
-  .cr.ew-row small.ew-sub{display:block; font-weight:500; color:#6E6688; margin-top:2px}
   .ew-unlock{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0; padding:0; list-style:none}
   .ew-unlock li{display:grid; justify-items:center; gap:6px; padding:12px 6px; border-radius:16px; background:#F8F5FF; text-align:center}
   .ew-unlock li > span{display:grid; place-items:center; width:36px; height:36px; border-radius:12px; background:#fff; color:#4B2A9E}
@@ -108,7 +103,6 @@
   .wr-qa6-ic{display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#F4EFFF; color:#4B2A9E; transition:transform .12s, background .12s} .wr-qa6-ic .ico, .wr-qa6-ic svg{width:22px; height:22px}
   .wr-qa6-b:active .wr-qa6-ic{transform:scale(.94); background:#E9DFF8}
   .wr-qa6-b:focus-visible{outline:none} .wr-qa6-b:focus-visible .wr-qa6-ic{outline:2px solid #5E35B8; outline-offset:2px}
-  .ew-lst .grp{text-transform:none}
   `;
   document.head.appendChild(css);
 
@@ -141,19 +135,11 @@
     return;
   }
 
-  /* ---------- My money: Fiat Wallet section ---------- */
-  const _wallets = V.wallets;
+  /* ---------- My money entry ---------- */
   walletEntryRoutes.ewEntry = () => {
     S.moneyWallet = 'all';
     return 'wallets';
   };
-  V.wallets = () => { const h = _wallets(); const t = document.createElement('template'); t.innerHTML = h;
-    const list = t.content.querySelector('.lst'); if (!list) return h;
-    const row = on()
-      ? `<div class="cr ew-row" data-act="nav" data-to="ewDetail" role="button" tabindex="0" aria-label="Fiat Wallet, ${S.balHide ? 'balance hidden' : RM(ewBal())}">${ewIc()}<div><b>Fiat Wallet</b><small class="ew-sub">Ringgit · DuitNow</small></div><div class="rt"><b>${S.balHide ? '••••' : RM(ewBal())}</b></div>${ic('chev')}</div>`
-      : `<div class="cr ew-row" data-act="ewGate" data-n="" role="button" tabindex="0" aria-label="Fiat Wallet, not activated. Activate">${ewIc()}<div><b>Fiat Wallet</b><small class="ew-sub">Receive, pay bills and reload</small></div><div class="rt"><span class="ew-activate">Activate</span></div>${ic('chev')}</div>`;
-    list.insertAdjacentHTML('afterend', `<div class="lst ew-lst"><div class="grp">Fiat Wallet</div>${row}</div>`);
-    return t.innerHTML; };
 
   /* ---------- gate: Bills, Mobile reload, Fiat Wallet Receive ---------- */
   const openingActions = {
@@ -319,10 +305,12 @@
   /* ---------- Fiat Wallet detail + Receive ---------- */
   V.ewDetail = () => { if (!on()) return V.wallets();
     const tx = ewTx();
-    return `<div class="screen bz">${statusBar()}${topBar('Fiat Wallet')}
-    <div class="scroll" style="padding-bottom:20px"><div class="pad16 stack" style="gap:14px; padding-top:4px">
-      <div class="kvbox sp-box"><div class="kv"><span>Balance</span><b class="t-body-lg">${S.balHide ? '••••' : RM(ewBal())}</b></div>
-        <div class="kv"><span>Account number</span><b>${ACCT} <button class="iconbtn sm" data-act="copy" data-v="${ACCT.replace(/ /g,'')}" aria-label="Copy account number">${ic('copy')}</button></b></div>
+    return `<div class="screen bz wallet-reference wr-fiat-detail">${statusBar()}${topBar('Fiat Wallet')}
+    <div class="scroll"><section class="wr-asset-summary" aria-label="Fiat Wallet balance">
+      <div class="wr-asset-summary-top"><small>Balance</small><span>DuitNow</span></div>
+      <strong class="wr-asset-total">${S.balHide ? '••••' : RM(ewBal())}</strong>
+    </section><div class="wr-asset-holdings">
+      <div class="kvbox sp-box"><div class="kv"><span>Account number</span><b>${ACCT} <button class="iconbtn sm" data-act="copy" data-v="${ACCT.replace(/ /g,'')}" aria-label="Copy account number">${ic('copy')}</button></b></div>
         <div class="kv"><span>Account name</span><b>${esc(XS_ME.n)}</b></div></div>
       <div class="ew-tools">${btn(ic('xsDown') + 'Receive', 'nav', {kind:'btn-secondary', data:'data-to="ewRecv"'})}${btn(ic('bill') + 'Pay bills', 'bills', {kind:'btn-secondary'})}</div>
       <section><h2 class="bl-cap">History</h2><div class="kvbox sp-box">${tx.length ? tx.map(x => `<div class="kv"><span>${esc(x.t)}<small class="subtle" style="display:block">${fmtD(x.at)}</small></span><b>${x.v < 0 ? '−' : '+'}${RM(Math.abs(x.v))}</b></div>`).join('') : '<p class="t-body subtle" style="margin:0">No activity yet.</p>'}</div></section>
@@ -423,7 +411,7 @@
   const _set = window.__set; window.__set = (k, v) => { if (k === 'ew' && v === 'off') P.clear(); return _set ? _set(k, v) : undefined; };
   /* panel state + META */
   const _st = window.__state;
-  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
+  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewBalance:scen.ewBalance || 'default', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
   Object.assign(META, {
     ewPhone:{name:'Fiat Wallet · phone number', ph:1, rules:['Shown when paid activation has no saved verified number. Verify the phone before paying','Country field (flag, name) opens Choose country: full screen, A–Z, flag, name and dial code, search from the header; Malaysia by default','Phone number field shows the dial code before the number','Send code enabled once the number has the right length for that country','Number already linked to another Fiat Wallet: error under the field (demo 12-345 0000)']},
     ewCountry:{name:'Fiat Wallet · choose country', ph:1, rules:['A–Z list with flag, name and dial code; the current country is highlighted','Search icon turns the header into a search field (name or code); no match shows No country found','Tap a country to go back with it selected']},
@@ -437,7 +425,7 @@
     ewRecv:{name:'Receive to Fiat Wallet', ph:1, rules:['DuitNow QR and account number with Copy and Share','Crypto wallets keep their own Receive (address QR) without the Fiat Wallet']},
   });
   if (META.home && META.home.rules) META.home.rules.push('Send and Receive tiles (25 Nov) sit below Top up and Rewards, then Bill payment and Mobile reload. Bill payment and Mobile reload use the Fiat Wallet. Verified users with more than RM100 in successful MYRT activity get automatic free opening. Other users see the activation sheet.');
-  if (META.wallets && META.wallets.rules) META.wallets.rules.push('Fiat Wallet section under the currencies: Activate when off, balance when on (opens Fiat Wallet details).');
+  if (META.wallets && META.wallets.rules) META.wallets.rules.push('Fiat Wallet is in Wallets: Activate when off, balance when on. Its active balance contributes to All and the Ringgit total. Hover or tap a balance segment to see its wallet and RM amount.');
   const walletPanel = renderPanel;
   renderPanel = function(){
     walletPanel();

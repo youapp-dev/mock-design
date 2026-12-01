@@ -17,6 +17,8 @@ Receive (in ringgit), Bill payment and Mobile reload run on MYR rails. YouApp ne
 | Receive | Every wallet detail screen has Receive. Crypto wallets (YouApp Wallet, connected MetaMask/OKX) show their address and QR with no Fiat Wallet needed. The Fiat Wallet shows its DuitNow QR and account number and needs activation | Maul |
 | KYC | Existing KYC covers the Fiat Wallet. No extra screens | Maul |
 | Product name | **Fiat Wallet** across the feature. The activation page is **Activate Fiat Wallet** | Leadership feedback, confirmed by Maul |
+| My money | Fiat Wallet appears under **Wallets**. Its active MYR balance counts once in **All**, **Total balance**, and **Ringgit**. The balance bar groups amounts by wallet and shows the wallet name and RM amount on hover or tap. | Maul, 1 Dec 2026 |
+| Wallet navigation | In 3.3.0 and 3.4.0, tapping an active wallet in **My money** opens its own detail page. **All** marks the combined overview, and Back returns to it. Fiat Wallet uses the shared wallet balance card with its DuitNow account information and actions below. | Maul, 1 Dec 2026 |
 | Automatic opening | Starting with 3.3.0, cumulative successful MYRT activity over RM100 waives the fee. Failed, refunded, and pending activity is excluded. Use the existing verified identity and phone details without a prompt or SMS | Leadership feedback and Maul, 24 Nov 2026 |
 | Phone number | Paid activation verifies a phone number by SMS code **before** the RM50 is charged, so a wrong code never costs money. Any country (default Malaysia +60): a Country field opens a full-screen Choose country list (flag, name, dial code, search), like the system phone setup. Profile and Fiat Wallet share the saved verified number. Later paid activation reuses it. Change it in Edit profile › Mobile Number with a new SMS code | Maul, 24 Nov |
 
@@ -35,16 +37,16 @@ The prototype sums its simulated history and available Wallet 2.0 MYRT Scan to P
 5. **Activate Fiat Wallet** screen: the verified phone number, illustration, the three things it unlocks, fee summary, Pay from YouWallet · MYRT. Button: "Pay RM50.00 & activate". If MYRT is below RM50, a "RM{x} short" warning and the top-up picker (Debit or Credit Card; Stablecoins MYRT, USDT, USDC) appear, a line above the button says "Uses MYRT {a} and tops up RM{x} with {method}", and the button reads **"Top up & pay RM50.00"**.
 6. **Fiat Wallet activated**: RM50.00 with “Account opening fee paid.” History shows the −RM50.00 debit. Details include account number (copy), phone number, paid with, reference, date. One button: Done, which returns to where the user started (the Pay bills, Reload a number and Receive money shortcuts were removed on 25 Nov).
 7. Bills and Mobile reload follow the existing W6 flows (biller or network, number, fetched or chosen amount, PIN at RM100+, Paid, Receipt). The confirm screen and receipt show "Paid through Fiat Wallet, funded from YouWallet · MYRT".
-8. **My money** has a Fiat Wallet section under the currencies. Off: "Receive, pay bills and reload" with Activate. On: the Fiat Wallet balance, opening **Fiat Wallet** details (balance, account number and name, Receive, Pay bills, history).
+8. **My money** orders the rail as **All**, **YouApp Wallet**, **Fiat Wallet**, then connected wallets. The inactive Fiat chip says **Activate** and starts the existing activation flow. The active chip shows its balance and opens **Fiat Wallet** details (balance, account number and name, Receive, Pay bills, history). With no external wallets connected, the **Connect a wallet** card below the rail shows the MetaMask, OKX, and TokenPocket logos.
 9. **Receive to Fiat Wallet**: DuitNow QR, account number with Copy, Share QR.
 
 ## States
 
 | State | Behavior |
 | --- | --- |
-| Not activated | Section shows Activate. Eligible verified users open automatically from an activation trigger. Other users see the existing activation sheet |
+| Not activated | The Fiat Wallet chip shows Activate and contributes RM0 to All. Eligible verified users open automatically from an activation trigger. Other users see the existing activation sheet |
 | Activating | Button shows "Opening your Fiat Wallet…" and is disabled |
-| Active | Section shows the balance. Bills and Reload open directly |
+| Active | The Fiat Wallet chip shows the balance, including RM0.00. Bills and Reload open directly |
 | Opening failed | Free path: no charge, Try again or Back. Paid path: the fee goes back if taken, with Try again or Not now |
 | MYRT short | Warning plus card top-up on the activation screen; Top Up & Pay on bills (existing) |
 
@@ -63,7 +65,7 @@ The prototype sums its simulated history and available Wallet 2.0 MYRT Scan to P
 | 10 | Wrong SMS code | Error with tries left, boxes clear; 5 wrong codes lock for 10 minutes |
 | 11 | Back from the payment step after verifying | Closes activation and keeps the verified number. Reopening paid activation goes straight to payment |
 | 12 | Change the verified phone number | Edit profile › Mobile Number saves the new number after SMS verification. Fiat Wallet uses the updated number |
-| 8 | User outside Malaysia | Not built yet. W6 says Bills and Reload are Malaysia only; the Fiat Wallet section and tiles should follow |
+| 8 | User outside Malaysia | Not built yet. W6 says Bills and Reload are Malaysia only; the Fiat Wallet entry and tiles should follow |
 
 ## Open questions (Kevon) — prototype assumptions
 
@@ -81,13 +83,24 @@ The prototype sums its simulated history and available Wallet 2.0 MYRT Scan to P
 
 ## Prototype controls
 
-Open **Features → Fiat Wallet** in [3.3.0](../../3.3.0/) or **Jump to → Fiat Wallet** in [3.4.0](../../3.4.0/) to reach **My money**. Select its Fiat Wallet row to reach activation or wallet details. **Fiat Wallet scenarios** appears in My money and while the activation, details, bills, reload, or Receive flow is active.
+Open **Features → Fiat Wallet** in [3.3.0](../../3.3.0/) or **Jump to → Fiat Wallet** in [3.4.0](../../3.4.0/) to reach **My money**. Select the Fiat Wallet chip under **Wallets** to reach activation or wallet details. **Fiat Wallet scenarios** appears in My money and while the activation, details, bills, reload, or Receive flow is active.
 
 Fiat Wallet › Not activated clears the shared verified phone so the first-time verification flow can be tested again.
 
-Fiat Wallet: Not activated / Active / Fails next. MYRT balance: RM50 or more / Below RM50 (RM12.40). Prior successful MYRT activity: None / RM100 (includes unsuccessful records to exercise exclusions) / RM100.01. Jumps: Mobile reload, Activate Fiat Wallet (paid screen preview).
+Fiat Wallet: Not activated / Active / Fails next. Fiat Wallet balance: Default / RM125.50 (simulated). Select Active to include that amount in My money. MYRT balance: RM50 or more / Below RM50 (RM12.40). Prior successful MYRT activity: None / RM100 (includes unsuccessful records to exercise exclusions) / RM100.01. Jumps: Mobile reload, Activate Fiat Wallet (paid screen preview).
+
+## My money acceptance criteria
+
+- Compare **All** with an active Fiat Wallet at RM0.00 and with a simulated RM125.50 balance. The positive balance adds RM125.50 to **Total balance**, **All**, and **Ringgit**. Ringgit details show Fiat Wallet separately from crypto holdings and link to Fiat Wallet details.
+- Hover over a funded wallet's balance segment to show its name and RM amount. Tap or activate the segment with the keyboard to keep the label open. Tap the segment again, tap outside the bar, or press Escape to clear the selection.
+- A wallet with no balance has no segment. Hiding balances masks the Fiat chip amount and hides the bar.
+- Tap an active Fiat Wallet, YouApp Wallet, or connected wallet chip to open the matching detail page. Back restores **My money** with the combined total and currency list.
 
 ## QA
+
+- Wallet detail navigation passed in local headless Windows Chrome through the 3.3.0 and 3.4.0 release entries. Inactive Fiat still opened activation. Active Fiat, YouApp Wallet, and MetaMask opened their respective detail pages, and Back returned to the combined overview. The Fiat balance card used 16 px side gutters at 400 × 813 px.
+
+- 1 Dec 2026, local Windows Chrome, headless. The focused `--fiat-wallet` suite passed through the 3.3.0 and 3.4.0 release entries. My money checks covered the inactive and zero-balance chips, the simulated RM125.50 increase across Total balance, All, and Ringgit, the Fiat Wallet link from Ringgit details, crypto filtering, hidden balances, desktop hover and click, and emulated touch at 400 × 813 px. The 375 × 844 px layout check verified the wallet rail and currency list fit the viewport. Native iOS, Android, and provider behavior remain unverified.
 
 - The focused `--fiat-wallet` suite verifies release availability, the 3.3.0 Features entry, the 3.4.0 Jump to entry, the RM100 boundary, wrong and correct OTP, low-balance top-up prompt, one paid fee debit, DuitNow Receive, automatic opening failure and retry at RM100.01, and Scan to Pay independence in local Windows Chrome. The 375 px check covers the feature drawer and My money layout. Provider and native iOS and Android remain unverified.
 
