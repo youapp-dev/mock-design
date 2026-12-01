@@ -114,18 +114,19 @@
 
   /* ---------- YouPage quick actions ----------
      3.2.0: Top up, Rewards, Send, Receive (no Bills / Mobile reload in this version).
-     3.3.0 (26 Nov): one card, 3 x 2 grid of round icons: Top up, Send, Receive / Bill payment, Mobile reload, Rewards.
-     All six always visible, no More; Rewards shows no balance (it lives on the Rewards screen). */
+     Starting with 3.3.0, the grid includes Bill payment and Mobile reload. */
   const qa = (act, icon, label, extra = '') => `<button type="button" class="wr-quick-action" data-act="${act}"${extra}><span class="wr-quick-icon" aria-hidden="true">${ic(icon)}</span><span class="wr-quick-copy"><b>${label}</b></span></button>`;
   const _home = V.home;
   V.home = () => { const h = _home(); if (!kycOk() || h.indexOf('wr-quick-actions') < 0) return h;
     const t = document.createElement('template'); t.innerHTML = h;
     const row = t.content.querySelector('.wr-quick-actions');
     if (!row) return h;
-    if (!fiatWalletEnabled) row.insertAdjacentHTML('afterend', `<div class="wr-quick-actions" role="group" aria-label="Send and receive">${qa('xsOpen', 'xsUp', 'Send')}${qa('xsRecv', 'xsDown', 'Receive')}</div>`);
-    else { const canConvert = !!row.querySelector('[data-act="walletConvertOpen"]');
+    const canConvert = !!row.querySelector('[data-act="walletConvertOpen"]');
+    if (!fiatWalletEnabled && !canConvert) row.insertAdjacentHTML('afterend', `<div class="wr-quick-actions" role="group" aria-label="Send and receive">${qa('xsOpen', 'xsUp', 'Send')}${qa('xsRecv', 'xsDown', 'Receive')}</div>`);
+    else {
       const b = (a, i, l) => `<button type="button" class="wr-qa6-b" data-act="${a}"><span class="wr-qa6-ic" aria-hidden="true">${i === null ? '<i class="wr-swap-arrows"></i>' : ic(i)}</span><span>${l}</span></button>`;
-      row.outerHTML = `<div class="wr-qa6${canConvert ? ' wr-qa6-with-convert' : ''}" role="group" aria-label="Quick actions">${b('walletReferenceTopUp', 'plus', 'Top up')}${canConvert ? b('walletConvertOpen', null, 'Swap') : ''}${b('xsOpen', 'xsUp', 'Send')}${b('xsRecv', 'xsDown', 'Receive')}${b('qaBills', 'bill', 'Bill payment')}${b('qaReload', 'mreload', 'Mobile reload')}${b('qaRewards', 'gift', 'Rewards')}</div>`; }
+      const fiatActions = fiatWalletEnabled ? b('qaBills', 'bill', 'Bill payment') + b('qaReload', 'mreload', 'Mobile reload') : '';
+      row.outerHTML = `<div class="wr-qa6${canConvert && fiatWalletEnabled ? ' wr-qa6-with-convert' : ''}" role="group" aria-label="Quick actions">${b('walletReferenceTopUp', 'plus', 'Top up')}${canConvert ? b('walletConvertOpen', null, 'Swap') : ''}${b('xsOpen', 'xsUp', 'Send')}${b('xsRecv', 'xsDown', 'Receive')}${fiatActions}${b('qaRewards', 'gift', 'Rewards')}</div>`; }
     return t.innerHTML; };
   Object.assign(A, {
     qaRewards: () => { S.sheet = null; A.rewards ? A.rewards() : go('rewards'); },
@@ -142,6 +143,10 @@
 
   /* ---------- My money: Fiat Wallet section ---------- */
   const _wallets = V.wallets;
+  walletEntryRoutes.ewEntry = () => {
+    S.moneyWallet = 'all';
+    return 'wallets';
+  };
   V.wallets = () => { const h = _wallets(); const t = document.createElement('template'); t.innerHTML = h;
     const list = t.content.querySelector('.lst'); if (!list) return h;
     const row = on()
@@ -418,7 +423,7 @@
   const _set = window.__set; window.__set = (k, v) => { if (k === 'ew' && v === 'off') P.clear(); return _set ? _set(k, v) : undefined; };
   /* panel state + META */
   const _st = window.__state;
-  window.__state = () => Object.assign(_st ? _st() : {}, {ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
+  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
   Object.assign(META, {
     ewPhone:{name:'Fiat Wallet · phone number', ph:1, rules:['Shown when paid activation has no saved verified number. Verify the phone before paying','Country field (flag, name) opens Choose country: full screen, A–Z, flag, name and dial code, search from the header; Malaysia by default','Phone number field shows the dial code before the number','Send code enabled once the number has the right length for that country','Number already linked to another Fiat Wallet: error under the field (demo 12-345 0000)']},
     ewCountry:{name:'Fiat Wallet · choose country', ph:1, rules:['A–Z list with flag, name and dial code; the current country is highlighted','Search icon turns the header into a search field (name or code); no match shows No country found','Tap a country to go back with it selected']},

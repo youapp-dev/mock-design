@@ -8,6 +8,7 @@ const YouAppPrototypeRoutes = (() => {
     ['bills', {screen:'bills', backTo:'discover'}],
     ['mreload', {screen:'mreload', backTo:'home'}],
     ['ewallet', {screen:'ewConfirm', backTo:'wallets'}],
+    ['fiatWallet', {screen:'ewEntry', backTo:'discover'}],
     ['invite', {screen:'invite', backTo:'discover'}],
     ['settings', {screen:'settings', backTo:'discover'}],
     ['topup', {screen:'walletTopUp', backTo:'discover'}],

@@ -105,6 +105,8 @@
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
   const openSwap = document.getElementById('openSwap');
+  const openFiatWallet = document.getElementById('openFiatWallet');
+  const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
   const swapButtons = [...(swapScenarios?.querySelectorAll('[data-swap-preview]') || [])];
   function closeFeatureDrawer() {
@@ -117,6 +119,12 @@
     win('w2').__swapPreview.clear();
     if (active !== 'w2' || ctxOf('w2').screen !== 'home') jump('home');
     win('w2').__swapPreview.open();
+    status();
+    closeFeatureDrawer();
+  });
+  openFiatWallet?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    jump('fiatWallet');
     status();
     closeFeatureDrawer();
   });
@@ -150,6 +158,11 @@
   function status(){
     updateDemoInputs();
     const st = ctxOf(active);
+    if (fiatWalletScenarios) {
+      const visible = active === 'w2' && st.fiatWalletContext;
+      if (!visible && fiatWalletScenarios.contains(document.activeElement)) openFiatWallet.focus();
+      fiatWalletScenarios.hidden = !visible;
+    }
     if (swapScenarios) {
       const visible = active === 'w2' && st.screen === 'walletConvert';
       if (!visible && !swapScenarios.hidden && swapScenarios.contains(document.activeElement)) openSwap.focus();

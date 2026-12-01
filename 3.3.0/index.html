@@ -171,7 +171,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <div class="jumps"><button type="button" id="openSwap">SWAP</button></div>
+      <div class="jumps"><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button></div>
     </section>
     <section class="grp feature-controls" id="swapScenarios" aria-labelledby="swapScenariosTitle" hidden>
       <h2 id="swapScenariosTitle">SWAP scenarios</h2>
@@ -207,6 +207,13 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="button" data-swap-preview="payment-funded">Ringgit covers payment</button>
         <button type="button" data-swap-preview="payment-expired">QR expired</button>
       </div></fieldset>
+    </section>
+
+    <section class="grp" id="fiatWalletScenarios" aria-labelledby="fiatWalletScenariosTitle" hidden>
+      <h2 id="fiatWalletScenariosTitle">Fiat Wallet scenarios</h2>
+      <div class="ctl"><span>Fiat Wallet</span><div class="seg" role="group" aria-label="Fiat Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="ew" data-v="off">Not activated</button><button data-s="ew" data-v="on">Active</button><button data-s="ew" data-v="fail">Fails next</button></div></div>
+      <div class="ctl"><span>Prior successful MYRT activity</span><div class="seg" role="group" aria-label="Prior successful MYRT activity" style="grid-template-columns:repeat(3,1fr)"><button data-s="ewMyrtActivity" data-v="none">None</button><button data-s="ewMyrtActivity" data-v="threshold">RM100</button><button data-s="ewMyrtActivity" data-v="eligible">RM100.01</button></div></div>
+      <div class="ctl"><span>MYRT balance</span><div class="seg" role="group" aria-label="MYRT balance" style="grid-template-columns:repeat(2,1fr)"><button data-s="bal" data-v="enough">RM50 or more</button><button data-s="bal" data-v="low">Below RM50</button></div></div>
     </section>
 
     <div class="grp"><h2>Jump to</h2>
@@ -251,9 +258,6 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>Elite merchants</span><div class="seg" role="group" aria-label="Elite merchants" style="grid-template-columns:repeat(2,1fr)"><button data-s="merch" data-v="has">Has merchants</button><button data-s="merch" data-v="none">Empty</button></div></div>
       <div class="ctl"><span>Merchant leaderboard</span><div class="seg" role="group" aria-label="Merchant leaderboard" style="grid-template-columns:repeat(3,1fr)"><button data-s="mxLb" data-v="has">Has check-ins</button><button data-s="mxLb" data-v="none30">None in 30 days</button><button data-s="mxLb" data-v="none">None yet</button></div></div>
       <div class="ctl"><span>YouPage transaction banner</span><div class="seg" role="group" aria-label="YouPage transaction banner" style="grid-template-columns:repeat(3,1fr)"><button data-s="txb" data-v="none">None</button><button data-s="txb" data-v="processing">Processing</button><button data-s="txb" data-v="done">Completed</button><button data-s="txb" data-v="failed">Failed</button><button data-s="txb" data-v="multi">2 in progress</button></div></div>
-      <div class="ctl"><span>Fiat Wallet</span><div class="seg" role="group" aria-label="Fiat Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="ew" data-v="off">Not activated</button><button data-s="ew" data-v="on">Active</button><button data-s="ew" data-v="fail">Fails next</button></div></div>
-      <div class="ctl"><span>Prior successful MYRT activity</span><div class="seg" role="group" aria-label="Prior successful MYRT activity" style="grid-template-columns:repeat(3,1fr)"><button data-s="ewMyrtActivity" data-v="none">None</button><button data-s="ewMyrtActivity" data-v="threshold">RM100</button><button data-s="ewMyrtActivity" data-v="eligible">RM100.01</button></div></div>
-      <div class="ctl"><span>MYRT balance</span><div class="seg" role="group" aria-label="MYRT balance" style="grid-template-columns:repeat(2,1fr)"><button data-s="bal" data-v="enough">RM50 or more</button><button data-s="bal" data-v="low">Below RM50</button></div></div>
       <div class="ctl"><span>My Activities</span><div class="seg" role="group" aria-label="My Activities" style="grid-template-columns:repeat(2,1fr)"><button data-s="actMine" data-v="has">Has activities</button><button data-s="actMine" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>Group chats (Locals › Group)</span><div class="seg" role="group" aria-label="Group chats" style="grid-template-columns:repeat(4,1fr)"><button data-s="gList" data-v="empty">No groups</button><button data-s="gList" data-v="owner">As owner</button><button data-s="gList" data-v="admin">As admin</button><button data-s="gList" data-v="member">As member</button></div></div>
       <div class="ctl"><span>People · Who I scanned</span><div class="seg" role="group" aria-label="Who I scanned" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplMine" data-v="has">With people</button><button data-s="pplMine" data-v="empty">Empty</button></div></div>
@@ -295,7 +299,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/features/red-packet/rates.js"></script>
 <script src="prototype/routes.js"></script>
 <script src="prototype/forms-webview.js"></script>
-<script src="prototype/shell.js?v=swap-receipt"></script>
+<script src="prototype/shell.js?v=fiat-wallet"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

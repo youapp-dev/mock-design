@@ -1,6 +1,6 @@
 # Fiat Wallet (MYR e-money account)
 
-**Status:** Automatic opening and paid activation are available in the 3.3.0 browser prototype. Version 3.2.0 keeps Scan to Pay and crypto Send/Receive. Existing provider details remain under Open questions.
+**Status:** Automatic opening and paid activation debut in 3.3.0 and remain available in 3.4.0. Scan to Pay and crypto Send/Receive are available in all three releases. Existing provider details remain under Open questions.
 **Renderer:** Wallet 2.0, `prototype/wallet2/ewallet.js`.
 
 ## Problem
@@ -17,7 +17,7 @@ Receive (in ringgit), Bill payment and Mobile reload run on MYR rails. YouApp ne
 | Receive | Every wallet detail screen has Receive. Crypto wallets (YouApp Wallet, connected MetaMask/OKX) show their address and QR with no Fiat Wallet needed. The Fiat Wallet shows its DuitNow QR and account number and needs activation | Maul |
 | KYC | Existing KYC covers the Fiat Wallet. No extra screens | Maul |
 | Product name | **Fiat Wallet** across the feature. The activation page is **Activate Fiat Wallet** | Leadership feedback, confirmed by Maul |
-| Automatic opening | In 3.3.0, cumulative successful MYRT activity over RM100 waives the fee. Failed, refunded, and pending activity is excluded. Use the existing verified identity and phone details without a prompt or SMS | Leadership feedback and Maul, 24 Nov 2026 |
+| Automatic opening | Starting with 3.3.0, cumulative successful MYRT activity over RM100 waives the fee. Failed, refunded, and pending activity is excluded. Use the existing verified identity and phone details without a prompt or SMS | Leadership feedback and Maul, 24 Nov 2026 |
 | Phone number | Paid activation verifies a phone number by SMS code **before** the RM50 is charged, so a wrong code never costs money. Any country (default Malaysia +60): a Country field opens a full-screen Choose country list (flag, name, dial code, search), like the system phone setup. Profile and Fiat Wallet share the saved verified number. Later paid activation reuses it. Change it in Edit profile › Mobile Number with a new SMS code | Maul, 24 Nov |
 
 ## Automatic opening
@@ -81,11 +81,15 @@ The prototype sums its simulated history and available Wallet 2.0 MYRT Scan to P
 
 ## Prototype controls
 
+Open **Features → Fiat Wallet** in [3.3.0](../../3.3.0/) or **Jump to → Fiat Wallet** in [3.4.0](../../3.4.0/) to reach **My money**. Select its Fiat Wallet row to reach activation or wallet details. **Fiat Wallet scenarios** appears in My money and while the activation, details, bills, reload, or Receive flow is active.
+
 Fiat Wallet › Not activated clears the shared verified phone so the first-time verification flow can be tested again.
 
 Fiat Wallet: Not activated / Active / Fails next. MYRT balance: RM50 or more / Below RM50 (RM12.40). Prior successful MYRT activity: None / RM100 (includes unsuccessful records to exercise exclusions) / RM100.01. Jumps: Mobile reload, Activate Fiat Wallet (paid screen preview).
 
 ## QA
+
+- The focused `--fiat-wallet` suite verifies release availability, the 3.3.0 Features entry, the 3.4.0 Jump to entry, the RM100 boundary, wrong and correct OTP, low-balance top-up prompt, one paid fee debit, DuitNow Receive, automatic opening failure and retry at RM100.01, and Scan to Pay independence in local Windows Chrome. The 375 px check covers the feature drawer and My money layout. Provider and native iOS and Android remain unverified.
 
 - Merge verification passed in local Windows Chrome at 430 px on 3.2.0 and 3.3.0. Covered invalid and valid SMS codes, verified-number reuse after backing out, changing the shared number from Edit profile, the RM50.00 paid confirmation and single negative history debit, and free opening with no additional charge.
 
