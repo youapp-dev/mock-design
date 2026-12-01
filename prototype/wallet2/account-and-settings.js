@@ -261,15 +261,21 @@ V.txHist = () => { const f = S.txF||'all'; const tab = S.txTab||'tx';
   const earn = tab === 'earn';
   const hostProgress = earn ? (window.parent.YouAppPrototypeWallet?.hostProgress?.() || {host:isHostRole(), identity:kycOk()}) : null;
   const onboarding = earn && !!window.parent.__bridge && !hostProgress.host;
-  const rows = [...walletScanHistory(), ...TXS].filter(x=>f==='all'||x.st===f); const ms = [...new Set(rows.map(x=>x.m))];
+  const history = earn || scen.transactionHistory === 'empty' ? [] : [...walletScanHistory(), ...TXS];
+  const rows = history.filter(x=>f==='all'||x.st===f); const ms = [...new Set(rows.map(x=>x.m))];
   return `<div class="screen bz tx-history${earn?' tx-earn':''}">${statusBar()}<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><div class="tx-tabs" role="group" aria-label="History view"><button aria-pressed="${!earn}" data-act="txTab" data-k="tx">Transaction</button><button aria-pressed="${earn}" data-act="txTab" data-k="earn">Earnings</button></div>${earn && window.parent.__bridge ? '<button class="iconbtn tx-bank" data-act="nav" data-to="hbanks" aria-label="Bank Accounts"><span aria-hidden="true"></span></button>' : '<span class="tx-header-spacer"></span>'}</div>
   ${onboarding ? `<div class="scroll">${earningsHostIntro(hostProgress)}</div><div class="w2foot tx-host-foot">${btn('Become a Host','nav',{data:'data-to="earningsHostStart"'})}</div>` : `<div class="scroll" style="padding-bottom:20px"><div class="pad16 stack" style="gap:12px; padding-top:4px">
     ${earn ? `<section class="tx-bal"><small>${ic('wallet2')} Host earnings</small><b>MYRT 0.00</b><div class="tx-ms"><small>THIS MONTH</small><b>MYRT 0.00</b></div></section>${stateBlock('wallet2','No earnings yet','Earnings from your services and experiences show here.')}`
-    : `<section class="tx-bal"><small>${ic('wallet2')} Total Travel Balance</small><b>MYRT ${myrt(bal())}</b><div class="tx-ms"><small>MONTHLY SPEND</small><b>MYRT 15.48</b></div></section>
-    <h2 class="hs-h3" style="margin:6px 0 0; font-size:17px">Transaction History</h2>
-     <div class="bl-chips">${[['all','All Status'],['Completed','Completed'],['Pending','Pending'],['Failed','Failed'],['Cancelled','Cancelled']].map(([k,l])=>`<button aria-selected="${f===k}" data-act="txF" data-k="${k}">${l}</button>`).join('')}</div>
+    : `<section class="tx-bal"><small>${ic('wallet2')} Total Balance</small><b>MYRT ${myrt(bal())}</b><div class="tx-ms"><small>MONTHLY SPEND</small><b>MYRT ${history.length ? '15.48' : '0.00'}</b></div></section>
+    ${history.length ? '<h2 class="hs-h3" style="margin:6px 0 0; font-size:17px">Transaction History</h2>' : ''}
+    ${history.length ? `<div class="bl-chips">${[['all','All Status'],['Completed','Completed'],['Pending','Pending'],['Failed','Failed'],['Cancelled','Cancelled']].map(([k,l])=>`<button aria-selected="${f===k}" data-act="txF" data-k="${k}">${l}</button>`).join('')}</div>` : ''}
     ${rows.length?ms.map(m=>`<h3 class="rw-m" style="margin:4px 0 0">${m}</h3>${rows.filter(x=>x.m===m).map(x=>`<button class="tx-row" data-act="txOpen" data-id="${x.id}"><span class="tx-ic">${ic(x.ic)}</span><span class="rf-col"><b>${x.t}</b><small>${x.d}</small></span><span class="tx-r"><small class="${x.st==='Cancelled'?'neg':x.st==='Pending'?'pend':''}">${x.st}</small><b>${x.v>0?'+':'-'} MYRT ${myrt(Math.abs(x.v))}</b></span></button>`).join('')}`).join('')
-      : stateBlock('receipt','No transactions','Nothing with this status yet.')}`}
+      : history.length ? stateBlock('receipt','No transactions','Nothing with this status yet.')
+      : `<div class="state tx-empty">
+        <div class="tx-empty-art" aria-hidden="true">${ic('wallet2')}<span class="tx-empty-badge">${ic('clock')}</span></div>
+        <p class="t-body-lg tx-empty-title">No transactions yet</p>
+        <p class="t-body subtle">Your wallet transactions will appear here.</p>
+      </div>`}`}
   </div></div>`}</div>`; };
 
 V.txReceipt = () => {
@@ -700,7 +706,7 @@ Object.assign(META, {
   tuSend:{name:'Top Up · Send to address', ph:1, rules:['Ethereum address QR with Copy Address. Send Exactly, Network, Total Receive. Cancel or I’ve Sent It.']},
   tuProc:{name:'Top Up · Processing / Landed', ph:1, rules:['Processing on Ethereum with confirmations (x of 12). Turns into Landed with the amount once 12 of 12.']},
   myQr:{name:'My QR (Get Paid)', ph:1, rules:['My Ethereum QR with address, copy and Share QR. ERC-20 USDT, USDC and MYRT accepted, YouApp fee 0%.']},
-  txHist:{name:'Transaction History', ph:1, rules:['Transaction shows the balance, monthly spend and status filters. Rows are grouped by month.','Earnings shows the host setup checklist for non-hosts and the earnings balance for hosts.']},
+  txHist:{name:'Transaction History', ph:1, rules:['Transaction shows Total Balance and monthly spend. Rows are grouped by month and can be filtered by status. Empty history shows zero monthly spend and an empty message.','Earnings shows the host setup checklist for non-hosts and the earnings balance for hosts.']},
   txReceipt:{name:'Receipt', ph:1, rules:['Transaction details (reference, tx hash, type, timestamp, confirmations) and payment detail with total. Download and Share.']},
   settings:{name:'Settings', ph:1, rules:['Referral code row: Add (no referrer, no payment yet), Referred by X (linked, read-only), or locked “Codes can only be added before your first payment.”','Invite link: a signed-up user with no referrer and no payment yet who opens a friend’s invite link gets “Link Scarlette as your referrer?” (Link / Not now). Already linked or already paid: the link just opens that person’s profile. Demo: panel action “Open Scarlette’s invite link”.','From the 3.0 Figma Settings. Account, Wallet (Transaction, PIN setting, Travel card, Limits, Payment threshold, Wallet address, Export Wallet, Refer a friend), Security, Privacy toggles, Preference, Support, Log out.','Rows not built in this prototype show a short message.']},
   pinCur:{name:'Change PIN', ph:1, rules:['Current PIN (000000 shows the wrong-PIN error), then new PIN, confirm, success. Forgot PIN sends an email OTP (demo 123456) and goes to new PIN.']},
@@ -999,7 +1005,7 @@ Object.assign(A, {
     const sc = document.querySelector('#phone .scroll'); if (sc) sc.scrollTop = 0;
     if (c.reconnected) toast('Wallet reconnected.');
   };
-  window.__state = () => ({wl:scen.wl||'ya', mainW:scen.mainW||'ya', eth:scen.eth||'ok', mreq:scen.mreq||'none', fph:scen.fph, lvl:scen.lvl, elChk:scen.elChk, ref:scen.ref, paid:scen.paid, pz:scen.pz, merch:scen.merch, screen:S.screen, kyc:scen.kyc, tier:scen.tier, sh:scen.sh, criteria:scen.criteria, biz:scen.biz, vipEnd:scen.vipEnd});
+  window.__state = () => ({transactionHistory:scen.transactionHistory||'populated', wl:scen.wl||'ya', mainW:scen.mainW||'ya', eth:scen.eth||'ok', mreq:scen.mreq||'none', fph:scen.fph, lvl:scen.lvl, elChk:scen.elChk, ref:scen.ref, paid:scen.paid, pz:scen.pz, merch:scen.merch, screen:S.screen, kyc:scen.kyc, tier:scen.tier, sh:scen.sh, criteria:scen.criteria, biz:scen.biz, vipEnd:scen.vipEnd});
   window.__panel = () => { const p = document.getElementById('panel'); if (p) p.classList.add('open'); };
   window.__refresh = () => render();
 })();
