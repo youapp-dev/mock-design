@@ -63,6 +63,10 @@ The profile name, transactions, currencies, balances, and referral statistics re
 
 **Top up** uses the headings and order from the reference. Currency options sit in a single swipeable row with a hidden scrollbar. The deposit note sits below the scroll area and shows the selected currency. Each payment method displays its fee.
 
+**December 1, 2026 decision.** Remove **Swap existing balance** from the Top up method picker and rename **E-wallet** to **Fiat Wallet**. The payment method keeps its existing providers and 2.5% demo fee. For Scan & Pay, return to payment to use **Swap & Pay** when Ringgit is short.
+
+**December 1, 2026 prototype QA.** Passed from **YouPage → Top up** in local 3.4.0 on Windows Chrome at 1440 × 1024, 429 × 883, and 375 × 850. Verified the method label, providers, fee, row and footer alignment, absence of the Swap button, navigation to amount entry and back, and the USD deposit note after switching currencies.
+
 **My money** follows the reference order for balances, wallets, currencies, and transactions. Wallet filters sit in a single swipeable row with a hidden scrollbar. Selecting a wallet adds its name to the balance heading. Hiding balances also hides the chart. **Recent** lists transactions consecutively with their icons and statuses. The SVIP fee banner was removed from this screen to keep the list focused on transactions.
 
 **Currency details** show the balance in the selected currency, an estimated value in RM, and subtotals by wallet. The list shows token icons and distinguishes token quantities from estimated RM values. Tap the subtotal or chevron in a wallet header to open that wallet. Token rows are read-only.
