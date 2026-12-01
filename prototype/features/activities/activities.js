@@ -475,7 +475,8 @@ try { render(); } catch(e) {}
   A.actManage = () => { if (isGuest()) { openSheet('loginGuest'); return; } S.actTab = 'event'; go('actmine'); };
   if (redesignHome) {
     A.discoverCategory = selectDiscoverCategory;
-    A.searchActivityCategory = searchActivityCategory;
+    V.discoverHostSection = redesignHostSection;
+    A.discoverHostSection = button => { S.cat = button.dataset.cat; go('discoverHostSection'); };
   }
   /* Locals keeps the last Hosts / Activities choice; Merchants opens the merchant list */
   A.browseTab = el => { const k = el.dataset.k === 'merchants' ? 'merchants' : (S.lastLocal || 'locals'); S.htab = 'discover'; S.seg = k; S.merCat = S.merCat || 'Nightlife'; S.menu = false; render(); const sc = document.querySelector('#phone .scroll'); if (sc) sc.scrollTop = 0; };

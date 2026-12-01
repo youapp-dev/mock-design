@@ -520,7 +520,12 @@ Object.assign(A, {
   },
   mxChatOpen: el => A.mxSharedOpen(el),
   mxFlt: el => { MX.flt = el.dataset.k; render(); },
-  mxSort: () => { MX.sort = MX.sort === 'top' ? 'near' : 'top'; render(); toast(MX.sort === 'top' ? 'Sorted by top rated.' : 'Sorted by nearest.'); },
+  mxSort: () => {
+    MX.sort = MX.sort === 'top' ? 'near' : 'top';
+    render();
+    if (MX.sort === 'top') toast('Sorted by top rated.');
+    else if (!redesignHome) toast('Sorted by nearest.');
+  },
   mxArea: () => { MX.ad = {id:MX.area, km:MX.km, q:''}; go('merArea'); },
   mxAreaReset: () => { MX.area = 'near'; MX.km = 3; render(); toast('Showing merchants near you.'); },
   mxAreaPick: el => { const id = el.dataset.id; if (id === 'near' && MX.gpsOff) return A.mxAreaGps(); MX.ad.id = id; MX.ad.q = ''; render(); },
@@ -528,7 +533,7 @@ Object.assign(A, {
   mxGpsOn: () => { MX.gpsOff = false; if (MX.ad) MX.ad.id = 'near'; closeSheet(); toast('Location turned on.'); },
   mxGpsLater: () => closeSheet(),
   mxAreaKm: el => { MX.ad.km = +el.dataset.k; render(); },
-  mxAreaApply: el => { if (el && el.getAttribute && el.getAttribute('aria-disabled')) return; const a = AREA(MX.ad.id); MX.area = a.id; MX.km = MX.ad.km; back(); toast(a.gps ? 'Showing merchants near you.' : `Showing merchants around ${a.name}.`); },
+  mxAreaApply: el => { if (el && el.getAttribute && el.getAttribute('aria-disabled')) return; const a = AREA(MX.ad.id); MX.area = a.id; MX.km = MX.ad.km; if (redesignHome) S.discoverScroll.merchants = 0; back(); toast(a.gps ? 'Showing merchants near you.' : `Showing merchants around ${a.name}.`); },
   mxHours: () => { MX.hours = MX.hours === S.mer ? null : S.mer; render(); },
   mxDir: () => toast('Opens this place in Google Maps.'),
   /* Pay from the merchant page skips the camera: straight to amount entry for this merchant (Wallet 2.0 Pay screen) */
