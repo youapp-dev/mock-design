@@ -1,7 +1,7 @@
 /* Interactive wallet screens based on the 19 Nov design. */
 (() => {
   const original = {...V};
-  const convertEnabled = new URLSearchParams(location.search).get('version') === '3.3.0';
+  const convertEnabled = ['3.3.0', '3.4.0'].includes(new URLSearchParams(location.search).get('version'));
   const templates = new Map();
   const $ = (root, selector) => root.querySelector(selector);
   const $$ = (root, selector) => [...root.querySelectorAll(selector)];

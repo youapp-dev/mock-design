@@ -262,6 +262,57 @@ let ws;
     console.log('PASS 393px receipt layout, wallet and app history routes, Scan, Top Up, Swap, Bill, VIP, Red Packet, booking, hash link, clipboard and download');
     return;
   }
+  if (process.argv.includes('--release-navigation')) {
+    const ready = version => until(() => evaluate(`location.pathname.endsWith('/${version}/') && !!document.getElementById('nowName') && !document.getElementById('loading')`), version);
+    await cdp('Page.navigate', {url:address + '3.2.0/?app=app30&jump=discover'});
+    await ready('3.2.0');
+    await appState('discover');
+    const localsNav = () => app('[...document.querySelectorAll("#phone [data-to=locals]")].map(el => el.innerText.trim())');
+    const baseline = await localsNav();
+    assert.ok(baseline.includes('Locals'));
+    await click('.version-links a[href="3.3.0/"]', 'shell');
+    await ready('3.3.0');
+    await jump('discover');
+    assert.deepEqual(await localsNav(), baseline);
+    assert.equal(await app('!!document.querySelector("[data-act=tpInbox]")'), false);
+    assert.equal(await evaluate('!!document.querySelector("[data-j=trips], [data-s=tpList], [data-s=tpLb]")'), false);
+    await jump('locals');
+    await appState('chats');
+    assert.equal(await evaluate('document.getElementById("nowName").textContent'), 'Locals');
+    await jump('localsGroup');
+    await appState('chats');
+    assert.equal(await app('S.ctab'), 'group');
+    await cdp('Page.navigate', {url:address + '3.3.0/?app=app30&jump=tripAdd'});
+    await ready('3.3.0');
+    await appState('discover');
+    await click('#openSwap', 'shell');
+    await state('walletConvert');
+
+    await click('.version-links a[href="3.4.0/"]', 'shell');
+    await ready('3.4.0');
+    await jump('discover');
+    await appState('discover');
+    await appAct('tpInbox');
+    await appState('chats');
+    await appAct('tpInboxBack');
+    await appState('discover');
+    await jump('trips');
+    await appState('trips');
+    await appAct('tpInbox');
+    await appState('chats');
+    await appAct('tpInboxBack');
+    await appState('trips');
+    await jump('tpBoard');
+    assert.match(await app('document.getElementById("phone").innerText'), /Leaderboard/);
+    await click('#openSwap', 'shell');
+    await state('walletConvert');
+    await click('[data-swap-preview=success]', 'shell');
+    await state('walletConvertReceipt');
+    assert.match(await wallet('document.getElementById("phone").innerText'), /Tx hash/);
+    assert.deepEqual(errors, []);
+    console.log('PASS 3.2.0 and 3.3.0 Locals, 3.4.0 Trips and Inbox, and SWAP in 3.3.0 and 3.4.0.');
+    return;
+  }
   if (process.argv.includes('--swap-scenarios')) {
     await cdp('Page.navigate', {url:address + '3.3.0/'});
     const ready = () => until(() => evaluate('!!document.getElementById("openSwap") && !document.getElementById("loading")'), 'shell');
@@ -1393,7 +1444,7 @@ let ws;
   console.log('PASS standalone Elite and Merchant registration');
 
   await cdp('Emulation.clearDeviceMetricsOverride');
-  await cdp('Page.navigate', {url:address + '3.3.0/?app=app30&jump=gate'});
+  await cdp('Page.navigate', {url:address + '3.4.0/?app=app30&jump=gate'});
   await ready();
   await appState('gate');
   assert.equal(await app('__state().kyc'), 'none');
