@@ -185,7 +185,7 @@ const hsBar = (p, cls='') => `<span class="hs-bar ${cls}"><i style="width:${Math
 const hsTag = (t, cls='') => `<span class="hs-tag ${cls}">${t}</span>`;
 
 const hsTabs = () => `<div class="topbar hs-top"><button class="iconbtn" data-act="nav" data-to="discover" aria-label="Back">${ic('back')}</button>
-  <div class="hs-seg yt-ul" role="tablist"><button role="tab" aria-selected="false" data-act="youTab">You</button><button role="tab" aria-selected="true" data-act="hostTab">${bizLabel()}</button></div>
+  <div class="tabs" role="tablist" aria-label="YouPage"><button role="tab" aria-selected="false" data-act="youTab">You</button><button class="on" role="tab" aria-selected="true" data-act="hostTab">${bizLabel()}</button></div>
   <button class="iconbtn" data-act="nav" data-to="hostSet" aria-label="Host settings">${ic('gear')}</button></div>`;
 
 const HS_UP = [
