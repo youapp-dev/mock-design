@@ -363,7 +363,7 @@
   appEntryRoutes.trips = (open, c) => open('locals', c);
   appEntryRoutes.inbox = (open, c) => { open('locals', c); if (S.screen === 'trips') go('chats'); };
 
-  /* Inbox: the old chat list, opened from Trips, with a back button and no Liked people */
+  /* Inbox: the old chat list, opened from Trips, with a back button and the Liked people heart */
   const _rTp = render;
   render = function(){ _rTp.apply(this, arguments); const ph = document.getElementById('phone'); if (!ph) return;
     ph.querySelectorAll('.bnav [data-to="locals"]').forEach(b => { b.innerHTML = `${ti('globe','tp-navi')}Trips`; });
@@ -371,8 +371,8 @@
     if (S.screen === 'discover') ph.querySelectorAll('.appbar [data-act="menu"]').forEach(b => { b.outerHTML = inboxBtn(); });
     if (S.screen === 'chats') { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
       if (bar && !bar.dataset.tpInbox) { bar.dataset.tpInbox = '1'; bar.classList.add('tp-inboxbar');
-        bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">Inbox</span><span class="tp-sp" aria-hidden="true"></span>`; }
-      ph.querySelectorAll('[aria-label="Liked people"]').forEach(b => b.remove()); }
+        /* heart (Liked people) stays on the right: opens People (1 Dec) */
+        bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">Inbox</span><button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`; } }
     if (S.tpGate && S.screen === S.tpGate) S.tpGate = null;
     ph.classList.toggle('tp-on', ['trips','trip','tripAdd'].includes(S.screen)); };
   A.tpInboxBack = () => { if (['trips','discover'].includes(S.hist[S.hist.length-1])) back(); else goTrips(); };
