@@ -2439,6 +2439,7 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 .mselbar button{border:0; background:rgba(255,255,255,.14); color:#fff; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:600}
 /* reset the generic ".bub span" timestamp rule for structured bubbles */
 .bub .vn, .bub .wave, .bub .rq, .bub .bmeta, .bub .delm{margin-top:0; text-align:left; font-size:inherit; color:inherit}
+.bub .merchant-chat-link{display:inline-block; max-width:100%; overflow-wrap:anywhere; color:inherit; text-decoration:underline}
 .bub .vn{display:flex}
 .bub .wave{display:flex}
 .bub .rq{display:flex; font-size:12px; margin-bottom:6px; color:var(--a-ink)}
@@ -2792,6 +2793,25 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 .flcard7 span{display:grid; gap:2px; min-width:0}
 .flcard7 b{font-size:13px}
 .flcard7 small{font-size:13px; color:var(--a-ink)}
+.chat-location .scroll{padding-bottom:16px}
+.chat-location .chat-location-search{width:100%; margin:8px 0 0}
+.chat-location-search input{width:100%; min-width:0; border:0; background:transparent; color:var(--a-ink); font:inherit}
+.chat-location-search:focus-within{border-color:var(--a-indigo)}
+.chat-location .chat-location-map{height:auto; max-height:none; aspect-ratio:5 / 3; cursor:default}
+.chat-location-preview{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px}
+.chat-location-preview .link,.chat-location-directions{display:inline-flex; align-items:center; min-height:44px; color:var(--a-indigo); text-decoration:none}
+.chat-location-preview .link:hover,.chat-location-directions:hover{text-decoration:underline}
+.chat-location-preview .link{flex:none}
+.chat-location h2{margin:16px 0 4px; font-weight:600}
+.chat-location-row{display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:8px; border:1px solid transparent; border-bottom-color:var(--a-line); background:var(--a-white); color:var(--a-ink); font:inherit; text-align:left; cursor:pointer}
+.chat-location-row[aria-pressed="true"]{border-color:var(--a-line); border-radius:12px; background:var(--a-gray-100)}
+.chat-location-row > .ico{flex:none; color:var(--a-indigo)}
+.chat-location-icon{display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:10px; background:var(--surface-lavender,#f1eafa); color:var(--a-indigo)}
+.chat-location-icon .ico{width:20px; height:20px}
+.chat-location-copy{display:grid; flex:1; min-width:0; gap:2px; overflow-wrap:anywhere}
+.chat-location-copy b{font-size:14px; line-height:20px}
+.chat-location-copy small{font-size:12px; line-height:16px; color:var(--a-ink-2)}
+.chat-location-card{display:flex; align-items:flex-start; gap:10px; margin-bottom:2px}
 
 /* ===== Guest Mode (Figma 3472:41398) ===== */
 .gav7{width:36px; height:36px; border-radius:50%; border:2px solid var(--a-indigo); background:var(--a-white); color:var(--a-indigo); display:grid; place-items:center; padding:0; flex:none}
@@ -2931,26 +2951,28 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 <link rel="stylesheet" href="../transaction-motion.css">
 <script src="../transaction-scenes.js"></script>
 <script src="redesign-home.js?v=reference"></script>
-<script src="runtime.js?v=redesign-home-reference"></script>
-<script src="../features/group-chat/groups.js?v=voice-off"></script>
+<script src="runtime.js?v=chat-location"></script>
+<script src="../features/group-chat/groups.js?v=people-illustration"></script>
 <script src="../features/red-packet/screens.js?v=rp-expiry-help"></script>
 <script src="../features/group-chat/layout.js"></script>
 <script src="../features/activities/activities.js?v=redesign-home-reference"></script>
-<script src="../features/group-chat/messaging.js?v=group-report2"></script>
+<script src="../features/group-chat/messaging.js?v=chat-location"></script>
 <script src="../features/merchants/merchants.js?v=redesign-home"></script>
 <link rel="stylesheet" href="../features/trips/trips.css">
 <script src="../features/trips/art.js"></script>
-<script src="../features/trips/trips.js"></script>
+<script src="../features/trips/trips.js?v=inbox-heart"></script>
 <script src="../features/trips/trips-stops.js"></script>
 <script src="../features/trips/trips-plans.js"></script>
 <script src="../features/trips/trips-board.js"></script>
 <script src="../../share/merchant/catalog.js"></script>
 <script src="../../share/merchant/channels.js"></script>
 <script src="../features/share/share-sheet.js"></script>
-<script src="../features/people/people.js?v=people3"></script>
+<script src="../features/people/people.js?v=people-illustration"></script>
 <script src="../features/locals-search/locals-search.js?v=ls3"></script>
 <script src="../features/phone/countries.js"></script>
 <script src="../features/phone/profile-phone.js"></script>
 
+<link rel="stylesheet" href="../features/merchants/loading.css">
+<script src="../features/merchants/loading.js"></script>
 <script src="../transaction-motion.js"></script>
 </body></html>

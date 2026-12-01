@@ -46,6 +46,31 @@ const productSeed = () => ({id:'g-products', group:true, name:'YouApp Products',
     {id:'yp-red', t:'angpao', tok:'apSeraFriday', who:'lara', at:'09:11'},
     {id:'yp-last', t:'text', who:'maulguy', text:'Try the phone and video buttons above, or attach a photo, video, document, voice note or Red Packet below.', at:'09:12'}
   ], pin:'yp-text'});
+function merchantGroupText(message) {
+  const text = String(message || '');
+  const catalog = window.YouAppMerchantPreviews;
+  const publicBase = new URL(catalog.publicBase);
+  const localBase = new URL('../../share/merchant/', location.href);
+  let html = '';
+  let offset = 0;
+  for (const match of text.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+    const candidate = match[0].replace(/[.,!?;)]+$/, '');
+    let url;
+    try { url = new URL(candidate); } catch { continue; }
+    const base = [publicBase, localBase].find(base => url.origin === base.origin && url.pathname.startsWith(base.pathname));
+    if (!base) continue;
+    const filename = url.pathname.slice(base.pathname.length);
+    if (!filename.endsWith('.html') || !Object.hasOwn(catalog.items, filename.slice(0, -5))) continue;
+    const destination = new URL(filename, localBase);
+    const version = url.searchParams.get('version');
+    destination.searchParams.set('version', ['3.2.0', '3.3.0'].includes(version) ? version : tripsEnabled ? '3.3.0' : '3.2.0');
+    html += esc(text.slice(offset, match.index));
+    html += '<a class="merchant-chat-link" href="' + esc(destination.href) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate) + '</a>';
+    offset = match.index + candidate.length;
+  }
+  return html + esc(text.slice(offset));
+}
+
 const merchantGroupSeed = () => ({
   id:'g-merchants', group:true, name:'YouApp Merchant', letter:'YM', unread:0, at:'Today', myRole:'admin',
   bio:'Try opening, forwarding, and sending merchant cards. From any merchant page, choose Share and search for this group.',
@@ -61,6 +86,7 @@ const merchantGroupSeed = () => ({
     {id:'ym-retry', t:'merchant', merchantId:'px-kopi', text:'Merchant share to retry', me:true, at:'09:05', st:'fail'},
     {id:'ym-deleted', t:'merchant', merchantId:'px-kopi', text:'Deleted merchant share', me:true, at:'09:06', del:true},
     {id:'ym-invite', t:'ginvite', who:'maulguy', whoName:'Maulguy', av:'ca1', inv:{name:'Sera.cx', by:'Maulguy', gid:'g-sera', slug:'seracx'}, at:'09:07'},
+    {id:'ym-web-link', t:'text', who:'lara', text:'Kedai Kopi Lima on YouApp Engage\nhttps://youapp-dev.github.io/mock-design/share/merchant/px-kopi.html', at:'09:08'},
     {id:'ym-guide', t:'text', who:'lara', text:'Open a merchant card to try Share, check-in, directions, or Pay. Share it back to this group to see the new card.', at:'09:08'},
   ],
 });
@@ -80,12 +106,13 @@ const ROLE_CHIP = {owner:'<span class="gchip own">Owner</span>', admin:'<span cl
 const ROLE_CHIP2 = {owner:' <span class="gchip own">Owner</span>', admin:' <span class="gchip adm">Admin</span>'};
 const gNeedKyc = () => { if (kyc()!=='approved') { S.gateFrom='group'; go('gate'); return true; } return false; };
 
-const GEMPTY_ART = `<svg class="gempty-svg" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="100" rx="38" ry="5" fill="#ece6f7"/>
+const groupEmptyArt = (badge = '') => `<svg class="gempty-svg" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="100" rx="38" ry="5" fill="#ece6f7"/>
 <circle cx="18" cy="22" r="3" fill="#b79be6"/><circle cx="101" cy="20" r="2.5" fill="#e0569b"/><circle cx="22" cy="86" r="3" fill="#18a76b"/><circle cx="103" cy="80" r="2" fill="#b79be6"/>
 <path d="M14 92c0-14 8-22 20-22s20 8 20 22z" fill="#b48fe0"/><circle cx="34" cy="56" r="11" fill="#f6c9a6"/><path d="M22 54c0-9 6-14 12-14s12 5 12 14c-3-4-7-6-12-6s-9 2-12 6z" fill="#3a1d86"/>
 <path d="M66 92c0-14 8-22 20-22s20 8 20 22z" fill="#b48fe0"/><circle cx="86" cy="56" r="11" fill="#f6c9a6"/><path d="M74 54c0-9 6-14 12-14s12 5 12 14c-3-4-7-6-12-6s-9 2-12 6z" fill="#3a1d86"/>
 <path d="M34 98c0-20 11-31 26-31s26 11 26 31z" fill="#4b23a8"/><circle cx="60" cy="46" r="15" fill="#f6c9a6"/><path d="M44 44c0-12 7-19 16-19s16 7 16 19c-4-6-9-8-16-8s-12 2-16 8z" fill="#3a1d86"/>
-<circle cx="60" cy="82" r="10" fill="#18a76b"/><path d="M60 77v10M55 82h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+${badge}</svg>`;
+const GEMPTY_ART = groupEmptyArt('<circle cx="60" cy="82" r="10" fill="#18a76b"/><path d="M60 77v10M55 82h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>');
 /* Locals tabs: All / Host / Group */
 const _chatsV = V.chats;
 V.chats = () => { const c = gStore();

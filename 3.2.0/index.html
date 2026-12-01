@@ -69,6 +69,9 @@ button{font:inherit; color:inherit; cursor:pointer}
 .jumps :is(button,a) small{color:var(--text-3); font-size:11px}
 .jumps :is(button,a):hover{border-color:var(--accent)}
 .ctl{margin-bottom:10px}
+.merchant-loading-control{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; align-items:center; gap:8px; color:var(--text-2); font-size:12.5px}
+.merchant-loading-control input{width:100%; min-height:36px; padding:6px 8px; border:1px solid var(--rule); border-radius:8px; color:var(--text); background:var(--surface); font:inherit}
+.merchant-loading-control input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .ctl > span{display:block; font-size:12.5px; color:var(--text-2); margin:0 0 4px}
 .lucky-rates{border:1px solid var(--rule);border-radius:12px;background:var(--surface-2);margin-bottom:12px;padding:10px}
 .lucky-rates summary{cursor:pointer;font-weight:600}
@@ -181,6 +184,7 @@ button{font:inherit; color:inherit; cursor:pointer}
     </div>
 
     <div class="grp"><h2>Quick scenario</h2>
+      <label class="ctl merchant-loading-control"><span>Merchant loading (seconds)</span><input id="merchantLoadSeconds" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
       <div class="ctl"><span>Identity (KYC result)</span><div class="seg" role="group" aria-label="Identity (KYC result)" style="grid-template-columns:repeat(3,1fr)"><button data-s="kyc" data-v="none">Not started</button><button data-s="kyc" data-v="rejected">Rejected</button><button data-s="kyc" data-v="approved">Approved</button></div></div>
       <div class="ctl"><span>Wallet</span><div class="seg" role="group" aria-label="Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="wallet" data-v="off">Not active</button><button data-s="wallet" data-v="active">Active</button><button data-s="wallet" data-v="reconnect">Reconnect</button></div></div>
       <div class="ctl"><span>Host</span><div class="seg" role="group" aria-label="Host" style="grid-template-columns:repeat(3,1fr)"><button data-s="host" data-v="no">No</button><button data-s="host" data-v="pending">In review</button><button data-s="host" data-v="yes">Approved</button></div></div>
@@ -201,6 +205,9 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>MYRT balance</span><div class="seg" role="group" aria-label="MYRT balance" style="grid-template-columns:repeat(2,1fr)"><button data-s="bal" data-v="enough">RM50 or more</button><button data-s="bal" data-v="low">Below RM50</button></div></div>
       <div class="ctl"><span>My Activities</span><div class="seg" role="group" aria-label="My Activities" style="grid-template-columns:repeat(2,1fr)"><button data-s="actMine" data-v="has">Has activities</button><button data-s="actMine" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>Group chats (Locals › Group)</span><div class="seg" role="group" aria-label="Group chats" style="grid-template-columns:repeat(4,1fr)"><button data-s="gList" data-v="empty">No groups</button><button data-s="gList" data-v="owner">As owner</button><button data-s="gList" data-v="admin">As admin</button><button data-s="gList" data-v="member">As member</button></div></div>
+      <div class="ctl"><span>People · Who I scanned</span><div class="seg" role="group" aria-label="Who I scanned" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplMine" data-v="has">With people</button><button data-s="pplMine" data-v="empty">Empty</button></div></div>
+      <div class="ctl"><span>People · Who scanned you</span><div class="seg" role="group" aria-label="Who scanned you" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplScannedMe" data-v="has">With people</button><button data-s="pplScannedMe" data-v="empty">Empty</button></div></div>
+      <div class="ctl"><span>People · Liked Hosts</span><div class="seg" role="group" aria-label="Liked Hosts" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplLiked" data-v="has">With people</button><button data-s="pplLiked" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>Group permissions (as member)</span><div class="seg" role="group" aria-label="Group permissions as member" style="grid-template-columns:repeat(3,1fr)"><button data-j="gPerm:off">Media off</button><button data-j="gPerm:doc">Documents only</button><button data-j="gPerm:voice">Voice off</button><button data-j="gPerm:none">Media and voice off</button><button data-j="gPerm:all" style="grid-column:span 2">Everything allowed</button></div></div>
       <div class="ctl"><span>Group creation</span><div class="seg" role="group" aria-label="Group creation" style="grid-template-columns:repeat(2,1fr)"><button data-j="localsGroup">Locals › Group</button><button data-j="gInvite">Invite link</button></div></div>
       <div class="ctl"><span>Red Packet</span><div class="jumps" role="group" aria-label="Red Packet"><button data-j="apNew">Create</button><button data-j="apChat">Chat card</button><button data-j="apRecv:ready">Receive</button><button data-j="apRecv:full">Fully claimed</button><button data-j="apRecv:lucky">Lucky draw from Lara</button><button data-j="apHistory">My Red Packet</button><button data-j="apHistory:empty">Empty history</button></div></div>
@@ -237,7 +244,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/features/red-packet/rates.js"></script>
 <script src="prototype/routes.js"></script>
 <script src="prototype/forms-webview.js"></script>
-<script src="prototype/shell.js?v=redesign-home"></script>
+<script src="prototype/shell.js?v=people-scenarios"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

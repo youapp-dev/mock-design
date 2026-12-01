@@ -64,7 +64,7 @@
   document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
-    if (k==='tpList' || k==='tpLb' || k==='actMine' || k==='mxLb') { win('a30').__set(k, v); show('a30'); status(); return; }
+    if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='kyc' || k==='wallet' || k==='host') {
       win('a30').__set(k, v);
       const a = ctxOf('a30');
@@ -82,6 +82,16 @@
     }
     status();
   }));
+  const merchantLoadInput = document.getElementById('merchantLoadSeconds');
+  const syncMerchantLoad = () => {
+    if (merchantLoadInput && ready('a30')) merchantLoadInput.value = ctxOf('a30').merchantLoadSeconds ?? 1;
+  };
+  merchantLoadInput?.addEventListener('input', () => {
+    if (ready('a30') && merchantLoadInput.value !== '' && merchantLoadInput.validity.valid) {
+      win('a30').__set('merchantLoadSeconds', merchantLoadInput.valueAsNumber);
+    }
+  });
+  merchantLoadInput?.addEventListener('blur', syncMerchantLoad);
   document.getElementById('openScen').addEventListener('click', () => { closeP(); try { win(active).__panel(); } catch(e){} });
   document.getElementById('resetAll').addEventListener('click', () => { try { localStorage.removeItem('w2scen'); localStorage.removeItem('ya-proto-scen'); localStorage.removeItem('youapp-artifact-benchmark'); localStorage.removeItem(YouAppLuckyDraw.storageKey); } catch(e){} location.reload(); });
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
@@ -110,6 +120,7 @@
     document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
     const cur = {txb:w.txb||'none', ew:w.ew||'off', ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
+    for (const key of ['pplLiked', 'pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
   const hookFrame = installPrototypeForms({win, activeRenderer: () => active, status});
@@ -124,6 +135,7 @@
     if (started || loaded.size !== Object.keys(F).length) return;
     started = true;
     document.getElementById('loading').remove();
+    syncMerchantLoad();
     status();
     if (launchJump) jump(launchJump);
   }
