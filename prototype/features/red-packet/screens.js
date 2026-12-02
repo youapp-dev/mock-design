@@ -12,7 +12,8 @@ const AP_CREATE_TITLE = 'Create packet';
 const AP_MESSAGES = ['Best wishes!', '恭喜发财', 'Selamat Hari Raya', 'Happy birthday!', 'Thank you!'];
 const AP_MESSAGE_LIMIT = 50;
 const apPeople = n => `${n} ${n === 1 ? 'person' : 'people'}`;
-const apTypeDetails = a => `${AP_TYPES[a.type]} · ${isLucky(a) ? 'No people limit' : apPeople(a.count)}`;
+const apRecipientDetails = a => isLucky(a) && !a.count ? 'No people limit' : apPeople(a.count);
+const apTypeDetails = a => `${AP_TYPES[a.type]} · ${apRecipientDetails(a)}`;
 const ME_AV = () => (HOSTS.elsa && HOSTS.elsa.av) || 'avatar';
 const who = k => k==='me' ? {n:'You', av:ME_AV()} : (GP(k) || {n:k, av:'avatar'});
 
@@ -63,7 +64,7 @@ window.__apHistory = () => [...redPackets.movements, ...apSampleMovements()].fil
   d:m.at.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'}).replace(/\b(am|pm)$/, x => x.toUpperCase()),
   t:apHistoryTitle(m), st:'Completed', v:m.cents / 100, ic:m.kind === 'refund' ? 'refresh' : 'apGift', kind:'ap',
   /* receipt details (Wallet 2.0 red packet receipt) */
-  ap:{k:AP_HISTORY_KIND[m.kind], from:who(m.packet.creator).n, type:AP_TYPES[m.packet.type], people:isLucky(m.packet) ? 'No people limit' : apPeople(m.packet.count),
+  ap:{k:AP_HISTORY_KIND[m.kind], from:who(m.packet.creator).n, type:AP_TYPES[m.packet.type], people:apRecipientDetails(m.packet),
     msg:m.packet.msg, total:m.packet.total / 100, fee:(m.packet.fee || 0) / 100, expiry:m.packet.expLbl, reason:AP_REFUND_LABEL[m.reason] || ''}}));
 function apBal() {
   const fallback = w2s().bal === 'low' ? 1240 : 124050;
@@ -72,8 +73,8 @@ function apBal() {
 }
 const apGet = token => { apSeed(); return redPackets.packets.find(packet => packet.token === token); };
 const apLeft = a => a.slots.filter(s => !s.by).length;
-const apOpenedLabel = a => isLucky(a) ? `${a.slots.length} opened` : `${a.count - apLeft(a)} of ${a.count} opened`;
-const apAvailability = a => isLucky(a) ? `${MY_(redPacketAmountLeft(a))} left` : `${apLeft(a)} of ${a.count} left`;
+const apOpenedLabel = a => isLucky(a) ? `${a.slots.length}${a.count ? ` of ${a.count}` : ''} opened` : `${a.count - apLeft(a)} of ${a.count} opened`;
+const apAvailability = a => isLucky(a) ? luckyLimitReached(a) ? 'Recipient limit reached' : `${MY_(redPacketAmountLeft(a))} left` : `${apLeft(a)} of ${a.count} left`;
 const apMine = () => redPackets.packets.filter(a => a.creator === 'me');
 
 /* sample red packet from other people (chat cards) */
@@ -207,12 +208,15 @@ function apCalc(chat = apConversation(S.apCtx)){
   const f = S.apf;
   const groupPeople = chat?.group ? chat.mem.filter(member => member.k !== 'me').length : null;
   const maxPeople = Math.min(100, groupPeople ?? 100);
-  const count = f.count ?? (groupPeople === null ? '' : String(maxPeople));
-  const a = Math.round((parseFloat(f.amt) || 0) * 100), n = isLucky(f) ? 0 : parseInt(count, 10) || 0;
+  const lucky = isLucky(f);
+  const needsCount = !lucky || Boolean(f.limitRecipients);
+  const countField = lucky ? 'luckyCount' : 'count';
+  const count = f[countField] ?? (lucky ? String(Math.min(3, maxPeople)) : groupPeople === null ? '' : String(maxPeople));
+  const a = Math.round((parseFloat(f.amt) || 0) * 100), n = needsCount ? parseInt(count, 10) || 0 : 0;
   const total = f.type === 'equal' ? a * n : a, fee = feeOf(total), ded = total + fee;
   const e = {};
   if (f.amt !== '' && a < 100) e.amt = f.type === 'equal' ? 'Minimum RM1.00 per person.' : 'Enter at least RM1.00.';
-  if (!isLucky(f) && count !== '') {
+  if (needsCount && count !== '') {
     if (maxPeople === 0) e.count = 'There’s no one else in this group yet.';
     else if (n < 1) e.count = 'Enter at least 1 person.';
     else if (n > maxPeople) e.count = maxPeople === 100 ? 'Maximum 100 people.' : `Choose up to ${apPeople(maxPeople)} for this group.`;
@@ -220,19 +224,19 @@ function apCalc(chat = apConversation(S.apCtx)){
   }
   const customExp = parseInt(f.days, 10), expUnit = f.expUnit || 'days', expMax = expUnit === 'hours' ? 168 : 365;
   if (!f.forever && f.dur === 'custom' && f.days !== '' && !(String(customExp) === f.days.trim() && customExp >= 1 && customExp <= expMax)) e.days = `Enter whole ${expUnit} from 1 to ${expMax}.`;
-  const filled = a > 0 && (isLucky(f) || n > 0) && (f.forever || f.dur !== 'custom' || f.days !== '');
+  const filled = a > 0 && (!needsCount || n > 0) && (f.forever || f.dur !== 'custom' || f.days !== '');
   const bal = apBal(); const lim = LIM[apTier()];
   if (filled && !e.amt && !e.count && ded > bal) e.bal = true;
   if (filled && !e.amt && !e.count && (ded > lim.per || ded > monLeft())) e.lim = ded > lim.per ? `This is above your ${FEE[apTier()].name} limit of ${MY_(lim.per)} per transaction.` : `This is above what’s left of your monthly limit (${MY_(Math.max(0, monLeft()))}).`;
   const ok = filled && !Object.keys(e).length;
-  return {a, n, count, groupPeople, maxPeople, total, fee, ded, e, ok, bal};
+  return {a, n, count, countField, needsCount, groupPeople, maxPeople, total, fee, ded, e, ok, bal};
 }
 const expOf = () => { const f = S.apf; if (f.forever) return {at:null, lbl:'Never expires'};
   if (f.dur === 'custom') { const n = parseInt(f.days, 10), unit = f.expUnit || 'days', ms = unit === 'hours' ? 3600e3 : 864e5; return {at:NOW() + n*ms, lbl:`${n} ${unit === 'hours' ? 'hour' : 'day'}${n===1?'':'s'}`}; }
   const x = DURS.find(d => d[0] === f.dur); return {at:NOW() + x[2]*3600e3, lbl:x[1]}; };
 const fld = (id, key, label, val, o={}) => `<label class="apfld ${o.err?'err':''}" for="${id}"><span class="apfld-l">${label}</span><span class="apfld-box"><input id="${id}" data-apf="${key}" value="${esc(val)}" inputmode="${o.mode||'text'}" placeholder="${o.ph||''}" ${o.max?`maxlength="${o.max}"`:''} autocomplete="off">${o.suf?`<em>${o.suf}</em>`:''}</span>${o.err?`<small class="apfld-e">${o.err}</small>`:o.help?`<small>${o.help}</small>`:''}</label>`;
 V.apconf = () => { const f = S.apf, r = apCalc(), x = expOf();
-  const rows = [['Type', AP_TYPES[f.type]], ['Recipients', isLucky(f) ? 'No people limit' : apPeople(r.n)], ...(f.type==='equal'?[['Per person', MY_(r.a)]]:[]), [isLucky(f) ? 'Budget' : 'Total', MY_(r.total)], ['Validity', x.lbl], ...(f.msg?[['Message', esc(f.msg)]]:[])];
+  const rows = [['Type', AP_TYPES[f.type]], ['Recipients', apRecipientDetails({type:f.type, count:r.n})], ...(f.type==='equal'?[['Per person', MY_(r.a)]]:[]), [isLucky(f) ? 'Budget' : 'Total', MY_(r.total)], ['Validity', x.lbl], ...(f.msg?[['Message', esc(f.msg)]]:[])];
   return `<div class="screen">${statusBar()}${topBar('Confirm Red Packet')}<div class="scroll"><div class="pad16">
     <div class="apcf-top"><span class="apgate-ic">${ic('apGift')}</span><small>You pay</small><b><span style="margin-right:4px">RM</span>${C(r.ded)}</b></div>
     <div class="boxcard apkv">${rows.map(([k,v])=>`<div class="kv">${k}<b>${v}</b></div>`).join('')}</div>
@@ -390,7 +394,7 @@ V.aprecv = () => {
   if (st === 'notfound') body = state('Red packet not found', 'Check that you have the full link or QR code.');
   else if (st === 'ended') body = state(a.status === 'CANCELLED' ? 'Red packet cancelled' : 'Red packet expired', a.status === 'CANCELLED' ? 'The sender cancelled this red packet.' : 'The time to open this red packet has ended.', claimList(a));
   else if (st === 'own') body = state('This is your red packet', 'Share it so others can open it.', `<button class="rp20-primary" type="button" data-act="apDetail" data-tok="${esc(a.token)}">View details</button>`);
-  else if (st === 'full') body = state('Red packet fully claimed', isLucky(a) ? 'All available prizes have been drawn.' : 'All packets have been opened.', claimList(a));
+  else if (st === 'full') body = state('Red packet fully claimed', luckyLimitReached(a) ? 'This packet has reached its recipient limit.' : isLucky(a) ? 'All available prizes have been drawn.' : 'All packets have been opened.', claimList(a));
   else body = apReceivePanel(a, st === 'claimed' ? a.slots.find(slot => slot.by === 'me') : null);
   return `<div class="screen rp20-receive${st === 'claimed' ? ' is-claimed' : ''}" style="${redPacketThemeStyle(theme)}">
     ${redPacketArt(theme, 'scene', 'rp20-scene')}${statusBar()}${top}<div class="scroll">${body}</div></div>`;
@@ -439,7 +443,7 @@ V.apdet = () => {
   const complete = a.status === 'FULLY_CLAIMED';
   const lucky = isLucky(a);
   const unclaimed = apLeft(a);
-  const rows = [['Type', AP_TYPES[a.type]], ['Recipients', lucky ? 'No people limit' : apPeople(a.count)]];
+  const rows = [['Type', AP_TYPES[a.type]], ['Recipients', apRecipientDetails(a)]];
   if (a.type === 'equal') rows.push(['Per person', MY_(a.per)]);
   if (a.expiresAt) rows.push(['Scheduled expiry', new Date(a.expiresAt).toLocaleString('en-MY', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})]);
   if (a.fee) rows.push(['Fee', MY_(a.fee)]);
@@ -739,7 +743,7 @@ window.__resumeRedPacketAfterWallet = () => S.screen === 'activate' && resumeRed
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.apf; if (!k || !S.apf) return;
   let v = e.target.value;
   if (k === 'amt') { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'); const [i, d] = v.split('.'); v = d !== undefined ? `${i}.${d.slice(0,2)}` : i; }
-  if (k === 'count' || k === 'days') v = v.replace(/\D/g, '').slice(0, k==='days'?3:3);
+  if (k === 'count' || k === 'luckyCount' || k === 'days') v = v.replace(/\D/g, '').slice(0, 3);
   if (k === 'msg') {
     S.apf.msg = v.replace(/\n/g, ' ').slice(0, AP_MESSAGE_LIMIT);
     if (!e.isComposing && v !== S.apf.msg) {
@@ -864,8 +868,8 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     const r = apCalc(chat);
     const theme = redPacketTheme(f.theme);
     const lucky = isLucky(f);
-    const recipients = lucky ? r.groupPeople : Math.min(r.n, r.maxPeople);
-    const groupCount = r.groupPeople === null ? '' : `<span class="rp20-recipient-count">${!lucky && r.n > r.maxPeople ? 'Up to ' : ''}${recipients} recipient${recipients === 1 ? '' : 's'}</span>`;
+    const recipients = Math.min(r.n, r.maxPeople);
+    const groupCount = r.needsCount && recipients > 0 && (lucky || r.groupPeople !== null) ? `<span class="rp20-recipient-count">${r.n > r.maxPeople ? 'Up to ' : ''}${recipients} recipient${recipients === 1 ? '' : 's'}</span>` : '';
     const copy = lucky ? 'Each person gets one draw while funds last.'
       : f.type === 'random' ? 'Each person gets a random share of the total.'
       : r.n && r.a ? `Total ${MY_(r.total)} · ${MY_(r.a)} × ${apPeople(r.n)}` : 'Everyone receives the same amount.';
@@ -874,7 +878,7 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     const canSend = r.ok && !S.apBusy;
     const action = r.total && !r.e.amt && !r.e.count && (lucky || r.n) ? `Send ${MY_(r.total)}` : 'Send';
     return `<div class="screen rp20-form" style="${redPacketThemeStyle(theme)}">${statusBar()}
-      <div class="topbar"><button type="button" class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><span class="rp20-title t-headline"><b>${AP_CREATE_TITLE}</b>${chat ? `<small><span class="rp20-recipient-name">To ${esc(chat.name)}</span>${groupCount}</small>` : ''}</span>
+      <div class="topbar"><button type="button" class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><span class="rp20-title t-headline"><b>${AP_CREATE_TITLE}</b>${chat || groupCount ? `<small>${chat ? `<span class="rp20-recipient-name">To ${esc(chat.name)}</span>` : ''}${groupCount}</small>` : ''}</span>
         <button type="button" class="iconbtn" data-act="apList" aria-label="My red packets">${ic('apList')}</button></div>
       <div class="scroll" id="apScroll"><div class="rp20-fields">
         <div class="rp20-preview" aria-hidden="true">${redPacketArt(theme, previewArt, 'rp20-preview-background' + (previewArt === 'scene' ? ' rp20-preview-crop' : ''))}${redPacketArt(theme, 'packet', 'rp20-packet')}</div>
@@ -891,8 +895,9 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
             <button class="rp20-wallet-change" type="button" data-act="apChangeWallet" aria-label="Change wallet" aria-haspopup="dialog">Change ${ic('chevdown')}</button></div>
           ${r.e.bal ? '<p class="rp20-error" id="apAmtBalance">Not enough balance in your wallet. <button class="link" type="button" data-act="apTopUp">Top up</button></p>' : ''}
         </section>
-        ${lucky ? '' : `<div class="rp20-box rp20-people">${ic('group')}<div>
-          <label for="apCount">How many people</label><input id="apCount" data-apf="count" value="${esc(r.count)}" inputmode="numeric" placeholder="0" autocomplete="off" aria-invalid="${Boolean(r.e.count)}"${r.e.count ? ' aria-describedby="apCountError"' : ''}></div>
+        ${lucky ? `<button type="button" class="rp20-box rp20-limit" data-act="apLimitRecipients" role="switch" aria-checked="${Boolean(f.limitRecipients)}">Limit number of recipients<span aria-hidden="true"></span></button>` : ''}
+        ${!r.needsCount ? '' : `<div class="rp20-box rp20-people">${ic('group')}<div>
+          <label for="apCount">How many people</label><input id="apCount" data-apf="${r.countField}" value="${esc(r.count)}" inputmode="numeric" placeholder="0" autocomplete="off" aria-invalid="${Boolean(r.e.count)}"${r.e.count ? ' aria-describedby="apCountError"' : ''}></div>
           <div class="ap2-step" role="group" aria-label="Number of people">
             <button type="button" data-act="apStep" data-d="-1" aria-label="One person fewer" ${r.n <= 1 ? 'aria-disabled="true"' : ''}>${MINUS}</button>
             <button type="button" data-act="apStep" data-d="1" aria-label="One more person" ${r.n >= r.maxPeople ? 'aria-disabled="true"' : ''}>${PLUS}</button>
@@ -950,13 +955,14 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     apForever: () => updateCreationControl('[data-act="apForever"]', () => { S.apf.forever = !S.apf.forever; }),
     apDur: el => updateCreationControl(`[data-act="apDur"][data-v="${el.dataset.v}"]`, () => { S.apf.dur = el.dataset.v; }),
     apExpUnit: el => updateCreationControl(`[data-act="apExpUnit"][data-v="${el.dataset.v}"]`, () => { S.apf.expUnit = el.dataset.v; S.apf.days = ''; }),
+    apLimitRecipients: () => updateCreationControl('[data-act="apLimitRecipients"]', () => { S.apf.limitRecipients = !S.apf.limitRecipients; }),
     apStep: el => {
       if (el.getAttribute('aria-disabled') === 'true') return;
-      const {n, maxPeople} = apCalc();
+      const {n, maxPeople, countField} = apCalc();
       const direction = el.dataset.d;
       const scrollTop = document.getElementById('apScroll')?.scrollTop || 0;
       const keyboardFocus = el.matches(':focus-visible');
-      S.apf.count = String(Math.min(maxPeople, Math.max(1, n + Number(direction))));
+      S.apf[countField] = String(Math.min(maxPeople, Math.max(1, n + Number(direction))));
       render();
       const scroll = document.getElementById('apScroll');
       scroll.scrollTop = scrollTop;

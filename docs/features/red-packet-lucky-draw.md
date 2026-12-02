@@ -1,16 +1,36 @@
 # Red Packet · Lucky draw
 
-Status **Prototype review**  
+Status **Prototype review. December 2 recipient-limit revision documented for review.**
+
 Source **Cing, November 19, 2026**, relaying Florence's request
 
 ## Product rules
 
-- Lucky draw is the first option and is selected by default when a new form opens. The sender sets a budget starting at 1.00 MYRT without entering a recipient count. The budget is subject to the available MYRT balance and existing per-transaction and monthly limits.
+- Lucky draw is the first option and is selected by default when a new form opens. The sender sets a budget starting at 1.00 MYRT. The budget is subject to the available MYRT balance and existing per-transaction and monthly limits. The December 2 revision adds an optional recipient limit.
 - Each person gets one draw per red packet. The prize amount is calculated when the packet is opened. All links, QR codes, and chat cards for the same packet share one budget.
 - The default prizes are whole amounts from 1 to 10 MYRT, each with a 10% chance. When the remaining budget is below the maximum prize, the draw includes only prizes it can cover. Eligible prizes keep their relative weights.
 - The budget is held when the sender confirms. Any unpaid amount is returned exactly once if the packet is canceled or expires. If the remaining budget falls below the minimum prize of 1 MYRT, the packet closes and the remainder is returned immediately. There is no fee.
 - **Luckiest** marks the largest claim so far. If two claims tie for the largest amount, the earlier claim gets the badge.
 - Random and Equal split still use a recipient count. All three modes support **Never expires**, presets, and **Custom** durations in hours or days.
+
+## December 2 revision · Optional Lucky draw recipient limit
+
+Source **December 2 request and two Create packet reference screenshots.** Status **Documented for review. Implementation and QA pending.**
+
+- Place **Limit number of recipients** below the **Total** and funding card in **Create packet → Lucky draw**. The switch starts off for a new draft.
+- **Off.** Hide the **How many people** stepper and omit the recipient count from the header. Each eligible person can draw once while the packet is active and can cover a prize.
+- **On.** Show **How many people** below the switch with minus and plus controls. Update the header with the selected count, for example **To nugay · 3 recipients**. Keep the entered total as the Lucky draw budget.
+- The configured limit is shared across every link, QR code, and chat card for the packet. Count each distinct recipient once after a successful payout. Once the limit is reached, additional recipients cannot draw or receive money, even when budget remains. A repeated claim never consumes an additional place or issues a second payout.
+- Apply the cap check and payout together so simultaneous claims for the last place cannot both succeed. Confirm the allowed count range, the recipient-facing state after the cap is reached, and how leftover funds are returned at that point before handoff.
+
+**Randomization · Engineering follow-up.** Mario's technical notes are the reference for randomization. The notes have yet to be incorporated here. Review them with Mario and record the agreed production rules before any randomization changes. The distribution and admin behavior below describe the existing prototype.
+
+| Acceptance scenario | Expected result | QA |
+| --- | --- | --- |
+| Open a new Lucky draw and switch the limit on and off | Off hides the stepper and header count. On shows both. The total stays the same. | Untested |
+| Set a limit of 3 and open via chat, link, and QR with sufficient funds | The first three distinct successful claims receive a payout. The fourth gets no payout even when funds remain. | Untested |
+| Two eligible recipients claim the final place concurrently | Exactly one claim is paid. A repeat claim does not change the recipient count or balance. | Untested |
+| Leave the limit off, or run out of funds before reaching the cap | With the limit off, the count does not block claims. With the limit on, funds can run out before the cap is reached. | Untested |
 
 ## November 20 design update
 
@@ -77,7 +97,7 @@ Windows Chrome at 390 × 844 passed all 60 card scenarios in 3.2.0, including th
 
 ## Prize distribution and admin panel
 
-Feedback from YY via Cing on November 19, 2026. With default rates, a 100 MYRT budget and 10 openings yield an average prize of 5.50 MYRT per opening and an expected payout of 55 MYRT. The chance that all ten openings yield 10 MYRT is `0.1^10`, or 1 in 10 billion. There is no recipient cap while the budget can cover a prize and the packet is active.
+Feedback from YY via Cing on November 19, 2026. With default rates, a 100 MYRT budget and 10 openings yield an average prize of 5.50 MYRT per opening and an expected payout of 55 MYRT. The chance that all ten openings yield 10 MYRT is `0.1^10`, or 1 in 10 billion. The example assumes an uncapped packet.
 
 In the prototype panel, open **Quick scenario → Lucky draw rates**. Admins can set the maximum amount and the probability of each prize, review the average prize, and select **Publish rates**. Probabilities must total 100%, and the table must include a 1 MYRT prize. The panel shows version history. The browser stores published rates, and each packet saves the version and its table at creation.
 
