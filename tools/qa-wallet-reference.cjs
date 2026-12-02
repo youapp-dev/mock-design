@@ -262,11 +262,12 @@ let ws;
     await wallet("scen.wl = 'ya'; render()");
     await act('xsRecv');
     await state('xsRecv');
+    assert.equal(await wallet('document.querySelector(".xs-receive-copy").textContent'), 'Copy Ethereum (erc20) Address');
     await until(() => wallet(`[...document.querySelectorAll('.xs-receive-screen img')].every(img => img.complete && img.naturalWidth > 0)`), 'Receive Figma assets');
     assert.ok(await wallet(`(() => {
       const qr = document.querySelector('.xs-receive-qr img').getBoundingClientRect();
       const scroll = document.querySelector('.xs-receive-screen > .scroll');
-      return qr.width === 240 && qr.height === 240 && scroll.scrollHeight === scroll.clientHeight &&
+      return qr.width === 208 && qr.height === 208 && scroll.scrollHeight === scroll.clientHeight &&
         document.querySelector('.xs-receive-footer .btn').textContent === 'Share QR';
     })()`));
     await screenshot('stablecoin-receive-430.png');
@@ -285,13 +286,20 @@ let ws;
         const art = document.querySelector('.xs-acc-receive img');
         const bounds = art.getBoundingClientRect();
         const qrCard = document.querySelector('.xs-receive-card');
+        const cardBounds = qrCard.getBoundingClientRect();
+        const address = qrCard.querySelector('.xs-receive-address');
+        const name = qrCard.querySelector('.xs-receive-identity b');
         const scroll = document.querySelector('.xs-receive-screen > .scroll');
         return qrCard.previousElementSibling.matches('.xs-receive-network') &&
           art.parentElement.previousElementSibling === qrCard &&
           scroll.scrollHeight === scroll.clientHeight &&
+          getComputedStyle(address).fontSize === '16px' && address.scrollWidth <= address.clientWidth &&
+          address.textContent === W_ALL.ya.addr &&
+          getComputedStyle(name).fontSize === '20px' && name.scrollWidth <= name.clientWidth &&
           art.nextElementSibling.textContent === 'Accepts Multiple Stablecoins' &&
           !art.parentElement.querySelector('small') && bounds.width === 111 &&
           bounds.left >= 16 && bounds.right <= innerWidth - 16 &&
+          Math.abs(cardBounds.left + cardBounds.right - innerWidth) < 2 &&
           Math.abs(bounds.left + bounds.right - innerWidth) < 2;
       })()`), `Receive layout fits at ${width}px`);
       await screenshot(`stablecoin-receive-${width}.png`);
