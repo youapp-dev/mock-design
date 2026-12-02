@@ -2394,13 +2394,11 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 .pf-upload-rules{padding:20px clamp(20px,8%,32px) 34px; overscroll-behavior:contain}
 .pf-upload-rules .grab{width:32px; height:4px; margin-bottom:30px; background:var(--a-ink-3)}
 .pf-upload-rules h2{font-size:15px; line-height:1.35; margin:0 0 16px}
-.pf-upload-rule{display:grid; grid-template-columns:52px minmax(0,1fr); align-items:start; gap:clamp(12px,6vw,28px); margin-bottom:14px}
+.pf-upload-rule{display:grid; grid-template-columns:51px minmax(0,1fr); align-items:center; gap:clamp(12px,6vw,28px); margin-bottom:14px}
 .pf-upload-rule h3{font-size:14px; line-height:1.4; margin:0 0 4px}
 .pf-upload-rule p{font-size:13px; line-height:1.35; margin:0; color:var(--a-ink-2)}
-.pf-rule-icon{width:52px; height:52px; display:grid; place-items:center; background:var(--a-line); border-radius:8px}
-.pf-rule-icon::before{content:''; width:32px; height:32px; background:var(--a-grad); mask:var(--pf-rule-mask) center/contain no-repeat}
-.pf-rule-policy{--pf-rule-mask:url('../../design-system/assets/Icons/shield-check-fill.svg')}
-.pf-rule-cover{--pf-rule-mask:url('../../design-system/assets/Icons/profile-fill.svg')}
+.pf-rule-cover{position:relative; width:51px; height:51px; overflow:hidden; background:#f1f1f2; border-radius:8px}
+.pf-rule-cover img{position:absolute; top:18.63%; left:21.57%}
 .pf-upload-rules .btn{margin-top:2px}
 .flab{font-weight:600; display:block; margin-bottom:6px}
 .input.locked{display:flex; align-items:center; justify-content:space-between; background:var(--a-gray-100); color:var(--a-ink-3)}
@@ -2984,7 +2982,7 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 <script src="../transaction-scenes.js"></script>
 <script src="redesign-home.js?v=discover-gestures"></script>
 <link rel="stylesheet" href="../transaction-receipt.css">
-<script src="runtime.js?v=profile-photo-swipe"></script>
+<script src="runtime.js?v=profile-photo-rule-icons"></script>
 <script src="../transaction-receipt.js"></script>
 <script src="../features/group-chat/groups.js?v=3.4.0"></script>
 <script src="../features/red-packet/screens.js?v=rp-expiry-help"></script>

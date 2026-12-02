@@ -194,12 +194,35 @@ V.tuExtDone = () => { const t = S.tuX; const w = W_ALL[t.from];
   <div class="w2foot">${btn('Done','home')}</div></div>`; };
 
 /* Receive: pick a wallet, any verified stablecoin */
-const _xsRecv = V.xsRecv;
-V.xsRecv = () => { const w = W_ALL[S.wRecv] && wIds().includes(S.wRecv) ? W_ALL[S.wRecv] : wMain(); let h = _xsRecv();
-  h = h.split(xsChunk(XS_ME.addr)).join(xsChunk(w.addr)).split(XS_ME.addr).join(w.addr);
-  h = h.replace('<b>Accepts MYRT, XSGD, USDT and USDC</b><small>Ethereum (ERC-20) only. XSGD, USDT and USDC convert to MYRT on arrival. YouApp fee 0%.</small>', '<b>Send stablecoins on Ethereum only</b><small>Accepts MYRT, USDT, USDC, XSGD and other verified stablecoins (ERC-20). Other networks or tokens may be lost.</small>');
-  h = h.replace('<small>Your wallet address · Ethereum</small>', `<small>${esc(w.name)} · Ethereum</small>`).replace(">Send MYRT<", ">Send<");
-  return h.replace('<section class="xs-qr">', `${wList().length>1?`<button class="mw-pick1" data-act="sheet" data-s="wRecvPick"><small>Wallet</small><b>${wBadge(w,'sm')}${esc(w.name)}${w.id===wMain().id?' <em>Main</em>':''}</b>${ic('chevdown')}</button>`:''}<section class="xs-qr">`); };
+V.xsRecv = () => {
+  const wallets = wList();
+  const wallet = wallets.find(entry => entry.id === S.wRecv) || wMain();
+  if (!wallet) return V.wallets();
+  const isYouApp = wallet.id === 'ya';
+  const address = esc(wallet.addr);
+  const picker = wallets.length > 1 ? `<button type="button" class="mw-pick1" data-act="sheet" data-s="wRecvPick"><small>Wallet</small><b>${wBadge(wallet, 'sm')}${esc(wallet.name)}${wallet === wMain() ? ' <em>Main</em>' : ''}</b>${ic('chevdown')}</button>` : '';
+  const qr = isYouApp ? '<img src="assets/receive-qr.svg" alt="YouApp Wallet QR">'
+    : `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(wallet.name)}" shape-rendering="crispEdges"><path d="${stablecoinDemoQrPaths[wallet.addr] || ''}"/></svg>`;
+  return `<div class="screen bz xs-receive-screen">${statusBar()}${topBar('My QR')}
+    <div class="scroll"><div class="xs-receive-content">
+      ${picker}
+      <p class="xs-receive-network">Ethereum (ERC-20) only</p>
+      <section class="xs-receive-card">
+        <div class="xs-receive-qr">${qr}</div>
+        <div class="xs-receive-identity">
+          <b>${esc(isYouApp ? XS_ME.n : wallet.name)}${isYouApp ? '<img src="assets/receive-verified.svg" alt="Verified">' : ''}</b>
+          <span class="xs-receive-address">${address}</span>
+          <button type="button" class="xs-receive-copy" data-act="xsCopy" data-v="${address}"><img src="assets/receive-copy.svg" alt="">Copy Address</button>
+        </div>
+      </section>
+      <div class="xs-acc xs-acc-receive">
+        <img src="assets/receive-stablecoins-figma.png" width="111" height="37" alt="">
+        <b>Accepts Multiple Stablecoins</b>
+      </div>
+    </div></div>
+    <div class="w2foot xs-receive-footer">${btn('<img src="assets/receive-share.svg" alt="">Share QR', 'toast', {kind:'btn-secondary', data:'data-msg="Opens the share sheet with your QR and address."'})}</div>
+  </div>`;
+};
 SHEETS.wRecvPick = () => `<div class="grab"></div><h2 class="t-title" style="margin:0 0 12px">Receive to</h2><div class="mw-list">${wList().map(w=>`<button class="mw-row" data-act="wRecvSet" data-id="${w.id}">${wBadge(w)}<span class="m"><b>${esc(w.name)}</b><small class="mono">${xsShort(w.addr)}</small></span>${w.id===wMain().id?wMainTag:''}</button>`).join('')}</div>`;
 
 /* YouPage: Main wallet card and My wallets */

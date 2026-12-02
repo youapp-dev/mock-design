@@ -450,9 +450,6 @@
     for (const row of $$(frame, '.tx:not([data-act])')) row.remove();
     set(frame, '.disc span', 'Your money stays in your own wallets. Totals in RM are estimates.');
     const topUpButton = $(frame, '.fix .b1');
-    if (convertEnabled && wHasYa() && !selected?.ext) {
-      topUpButton.insertAdjacentHTML('afterend', '<button type="button" class="b2" data-act="walletConvertOpen">Swap</button>');
-    }
     if (selected?.ext) topUpButton.lastChild.textContent = ' Top up YouApp Wallet';
     if (myMoneyEnabled && !wHasYa()) {
       topUpButton.outerHTML = '<button type="button" class="b1" data-act="wCreateYa">Create YouApp Wallet</button>';

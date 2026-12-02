@@ -4034,11 +4034,11 @@ function ov6(){ let h = '';
       <div class="grab" aria-hidden="true"></div>
       <h2 id="pf-upload-title">Things to Know Before Uploading Your Photo</h2>
       <div class="pf-upload-rule">
-        <span class="pf-rule-icon pf-rule-policy" aria-hidden="true"></span>
+        <img src="../../design-system/assets/Icons/profile-upload-file-shield.svg" alt="">
         <div><h3>Respectful Content Policy</h3><p>Please ensure your content remains respectful. Adult or offensive material is not permitted and may result in content removal or suspension of your account.</p></div>
       </div>
       <div class="pf-upload-rule">
-        <span class="pf-rule-icon pf-rule-cover" aria-hidden="true"></span>
+        <span class="pf-rule-cover"><img src="../../design-system/assets/Icons/profile-upload-cover.svg" alt=""></span>
         <div><h3>Cover Photo Requirements</h3><p>Your cover photo must clearly show your real face. AI-generated images, scenery, animals, obscured faces, contact details, or inappropriate content will be rejected.</p></div>
       </div>
       ${btn('I Understand','pfAcceptRules')}

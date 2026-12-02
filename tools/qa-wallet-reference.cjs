@@ -204,6 +204,49 @@ let ws;
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
     await jump('home');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:430, height:974, deviceScaleFactor:1, mobile:true});
+    await wallet("scen.wl = 'ya'; render()");
+    await act('xsRecv');
+    await state('xsRecv');
+    await until(() => wallet(`[...document.querySelectorAll('.xs-receive-screen img')].every(img => img.complete && img.naturalWidth > 0)`), 'Receive Figma assets');
+    assert.ok(await wallet(`(() => {
+      const qr = document.querySelector('.xs-receive-qr img').getBoundingClientRect();
+      const scroll = document.querySelector('.xs-receive-screen > .scroll');
+      return qr.width === 240 && qr.height === 240 && scroll.scrollHeight === scroll.clientHeight &&
+        document.querySelector('.xs-receive-footer .btn').textContent === 'Share QR';
+    })()`));
+    await screenshot('stablecoin-receive-430.png');
+    await act('back');
+    await wallet("scen.wl = 'ya,mm'; render()");
+    await act('xsRecv');
+    await state('xsRecv');
+    for (const [width, height] of [[390,844], [375,812], [320,667]]) {
+      await cdp('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:true});
+      await until(() => wallet(`(() => {
+        const art = document.querySelector('.xs-acc-receive img');
+        return art?.complete && art.naturalWidth > 0;
+      })()`), 'Receive illustration');
+      await until(() => wallet(`innerWidth === ${width}`), 'Receive viewport');
+      assert.ok(await wallet(`(() => {
+        const art = document.querySelector('.xs-acc-receive img');
+        const bounds = art.getBoundingClientRect();
+        const qrCard = document.querySelector('.xs-receive-card');
+        const scroll = document.querySelector('.xs-receive-screen > .scroll');
+        return qrCard.previousElementSibling.matches('.xs-receive-network') &&
+          art.parentElement.previousElementSibling === qrCard &&
+          scroll.scrollHeight === scroll.clientHeight &&
+          art.nextElementSibling.textContent === 'Accepts Multiple Stablecoins' &&
+          !art.parentElement.querySelector('small') && bounds.width === 111 &&
+          bounds.left >= 16 && bounds.right <= innerWidth - 16 &&
+          Math.abs(bounds.left + bounds.right - innerWidth) < 2;
+      })()`), `Receive layout fits at ${width}px`);
+      await screenshot(`stablecoin-receive-${width}.png`);
+    }
+    await act('sheet', '[data-s="wRecvPick"]');
+    await act('wRecvSet', '[data-id="mm"]');
+    assert.equal(await wallet(`document.querySelector('[data-act="xsCopy"]').dataset.v`), await wallet('W_ALL.mm.addr'));
+    await act('back');
+    await cdp('Emulation.clearDeviceMetricsOverride');
     const openDeposit = async () => {
       await act('walletReferenceTopUp');
       await act('walletTopUpMethod', '[data-method="stable"]');
@@ -274,7 +317,7 @@ let ws;
     assert.match(await wallet(`document.querySelector('.wr-stablecoin-deposit .warn').textContent`), /No receiving wallet available/);
     assert.equal(await wallet(`!!document.querySelector('.wr-stablecoin-deposit .qrc')`), false);
     assert.deepEqual(errors, []);
-    console.log('PASS Stablecoin Top Up, single and multiple wallets, cancel, token switch, demo address copy and 390/375/320px layout.', temp);
+    console.log('PASS Stablecoin Top Up and Receive, wallet selection, demo address copy and 430/390/375/320px layout.', temp);
     return;
   }
   if (process.argv.includes('--receipts')) {
@@ -840,11 +883,15 @@ let ws;
     await act('walletCurrencyOpen', '[data-key="MYR"]');
     await state('walletCurrency');
     await act('back');
+    const moneyTopUpFits = () => wallet(`(() => {
+      const actions = document.querySelector('.wr-money .two.fix');
+      const topUp = actions?.firstElementChild;
+      return actions?.children.length === 1 && topUp.dataset.act === 'walletReferenceTopUp' &&
+        topUp.getBoundingClientRect().width === actions.getBoundingClientRect().width;
+    })()`);
+    assert.ok(await moneyTopUpFits());
     await act('walletReferenceTopUp');
     await state('walletTopUp');
-    await act('back');
-    await act('walletConvertOpen');
-    await state('walletConvert');
     await act('back');
     await state('wallets');
     await preview('connected', /MetaMask/);
@@ -881,6 +928,7 @@ let ws;
     assert.deepEqual(await wallet('({wl:scen.wl, total:document.querySelector(".tot2").innerText, storage:localStorage.getItem("w2scen")})'), baseline);
     await cdp('Emulation.setDeviceMetricsOverride', {width:375, height:844, deviceScaleFactor:1, mobile:true});
     await until(() => evaluate('matchMedia("(max-width: 760px)").matches'), 'mobile drawer breakpoint');
+    assert.ok(await moneyTopUpFits());
     await click('#fab', 'shell');
     await evaluate('Promise.all(document.getElementById("panel").getAnimations().map(animation => animation.finished.catch(() => {})))');
     await select('limit');
@@ -1181,6 +1229,7 @@ let ws;
     await state('walletConvert');
     await act('back');
     await act('walletMoneyOpen');
+    await act('wOpen', '[data-id="ya"]');
     await act('walletConvertOpen');
     await state('walletConvert');
     const pickToken = async (field, token) => {
@@ -1211,6 +1260,7 @@ let ws;
     assert.equal(await wallet('W_ALL.ya.tok.USDT'), 53);
     assert.equal(await wallet('W_ALL.ya.tok.USDC'), 4);
     await click('.tr-header [data-act="back"]');
+    await act('back');
     await act('walletScanHistory');
     await act('txOpen', '[data-id^="convert-"]');
     await state('walletConvertReceipt');
@@ -1278,6 +1328,7 @@ let ws;
     await frame('youlong');
     await cdp('Emulation.setDeviceMetricsOverride', {width:375,height:850,deviceScaleFactor:1,mobile:true});
     await act('walletMoneyOpen');
+    await act('wOpen', '[data-id="ya"]');
     await act('walletConvertOpen');
     await screenshot('wallet-convert-375.png');
     await click('#wr-convert-from');
