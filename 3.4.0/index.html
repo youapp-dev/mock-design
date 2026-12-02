@@ -171,7 +171,29 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <div class="jumps"><button type="button" data-j="trips">Trips</button></div>
+      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openReceive">Receive</button></div>
+    </section>
+    <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
+      <h2 id="receiveScenariosTitle">Receive scenarios</h2>
+      <label>Receiving wallet
+        <select><option value="ya">YouApp Wallet</option><option value="mm">MetaMask</option><option value="okx">OKX Wallet</option></select>
+      </label>
+      <fieldset><legend>Incoming transfer</legend><div class="jumps">
+        <button type="button" data-receive="foreground">Receive on Current Screen</button>
+        <button type="button" data-receive="background">Receive in Background</button>
+        <button type="button" data-receive="cold-start">Receive and Reopen App</button>
+        <button type="button" data-receive="offline">Receive While Offline</button>
+        <button type="button" data-receive="resume" disabled>Resume / Reconnect</button>
+      </div></fieldset>
+      <fieldset><legend>Transfer state and recovery</legend><div class="jumps">
+        <button type="button" data-receive="pending">Start Pending Transfer</button>
+        <button type="button" data-receive="confirm" disabled>Confirm Transfer</button>
+        <button type="button" data-receive="failed" disabled>Fail Transfer</button>
+        <button type="button" data-receive="multiple">Receive Multiple Transfers</button>
+        <button type="button" data-receive="duplicate">Send Duplicate Event</button>
+        <button type="button" data-receive="detail-error">Transaction Detail Fails</button>
+        <button type="button" data-receive="replay" disabled>Replay Viewed Transfer</button>
+      </div></fieldset>
     </section>
     <section class="grp feature-controls" id="swapScenarios" aria-labelledby="swapScenariosTitle" hidden>
       <h2 id="swapScenariosTitle">SWAP scenarios</h2>
@@ -306,7 +328,9 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/features/red-packet/rates.js"></script>
 <script src="prototype/routes.js"></script>
 <script src="prototype/forms-webview.js"></script>
-<script src="prototype/shell.js?v=fiat-wallet-balance"></script>
+<link rel="stylesheet" href="prototype/receive-preview.css">
+<script src="prototype/receive-preview.js"></script>
+<script src="prototype/shell.js?v=receive-preview"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

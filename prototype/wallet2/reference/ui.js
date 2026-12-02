@@ -120,11 +120,49 @@
   const moneyWalletName = wallet => wallet.id === 'ya' ? 'YouApp Wallet' : wallet.name;
   const dateOf = tx => tx.paidAt.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'});
   const archive = () => TXS.map(tx => ({id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v, wallet:'ya', kind:tx.kind, icon:tx.ic}));
+  const receiveStorageKey = `youapp-receive-${release}`;
+  const received = () => walletHistoryEnabled ? JSON.parse(localStorage.getItem(receiveStorageKey) || '[]') : [];
+  const receiveAmount = tx => `+${tx.units} ${tx.token}`;
+  const receiveName = tx => moneyWalletName(W_ALL[tx.wallet]);
+  if (walletHistoryEnabled) {
+    const save = rows => localStorage.setItem(receiveStorageKey, JSON.stringify(rows));
+    window.__receivePreview = {
+      open() {
+        if (window.__myMoneyPreview) window.__myMoneyPreview.open();
+        else A.walletMoneyOpen();
+      },
+      add(transfers) {
+        const rows = new Map(received().map(tx => [tx.id, tx]));
+        for (const tx of transfers) if (!rows.has(tx.id)) rows.set(tx.id, tx);
+        save([...rows.values()]);
+        const ids = [...new Set([...wIds(), ...transfers.map(tx => tx.wallet)])];
+        if (ids.length !== wIds().length) { scen.wl = ids.join(','); saveScen(); }
+        if (['home', 'wallets', 'walletCurrency', 'wDetail', 'walletItems', 'scanHistory', 'txHist'].includes(S.screen) && !S.sheet) render();
+      },
+      unseen: () => received().filter(tx => !tx.seen && !(S.screen === 'walletReceiveDetail' && S.receiveId === tx.id)),
+      seen(ids) { save(received().map(tx => ids.includes(tx.id) ? {...tx, seen:true} : tx)); },
+      assets: wallet => received().filter(tx => tx.wallet === wallet),
+      history: () => received().map(tx => {
+        const at = new Date(tx.at);
+        return {...tx, at, m:at.toLocaleDateString('en-MY', {month:'short', year:'numeric'}),
+          t:'Crypto received', d:receiptDate(at), st:'Completed', v:tx.units * RATE[tx.token],
+          currency:tx.token, kind:'receive', ic:'xsDown'};
+      }),
+      view(ids, error, returnToApp) {
+        S.receiveIds = ids;
+        S.receiveId = ids[0];
+        S.receiveDetailError = error;
+        S.receiveReturnToApp = returnToApp;
+        S.receiveEntry = ids.length > 1 ? 'walletReceiveList' : 'walletReceiveDetail';
+        go(S.receiveEntry);
+      },
+    };
+  }
   const transactions = () => [
     ...walletScanHistory().map(tx => {
       const funding = S.scanPayments?.find(payment => payment.id === tx.id)?.funding;
       return {id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v,
-        wallet:funding?.wallet || tx.wallet || 'ya', currency:funding?.key || tx.currency, kind:tx.kind, icon:tx.ic, at:tx.at};
+        wallet:funding?.wallet || tx.wallet || 'ya', currency:funding?.key || tx.currency, kind:tx.kind, icon:tx.ic, at:tx.at, units:tx.units, token:tx.token};
     }),
     ...archive(),
   ];
@@ -136,7 +174,8 @@
     const source = tx.kind === 'pay' && tx.wallet === 'ya' ? currencyInfo(tx.currency || 'MYR')[0] : wallet ? moneyWalletName(wallet) : 'Ringgit';
     const date = tx.date.replace(/\s+(AM|PM)$/i, '\u00a0$1');
     set(row, ':scope > div:not(.rt) small', showSource ? `${date} · ${source}` : date);
-    set(row, '.rt b', S.balHide ? '••••' : (tx.value < 0 ? '−' : '+') + RM(Math.abs(tx.value)));
+    set(row, '.rt b', S.balHide ? '••••' : tx.units && tx.kind === 'receive' ? receiveAmount(tx)
+      : (tx.value < 0 ? '−' : '+') + RM(Math.abs(tx.value)));
     const value = $(row, '.rt b');
     value.classList.add('wr-debit');
     value.classList.toggle('pos', tx.value > 0 && !S.balHide);
@@ -159,6 +198,45 @@
     if (tx.id) bind(row, 'walletReferenceTx', {id:tx.id}, `${tx.merchant}, ${status}`);
     return row;
   }
+
+  function receiveScreen(title, content) {
+    const frame = reference('connect');
+    const bar = $(frame, '.top');
+    frame.replaceChildren($(frame, '.sb'), bar);
+    frame.dataset.reference = 'receive-transaction';
+    set(bar, '.ttl', title);
+    click(bar, '.tb:first-child', 'receiveBack', {}, 'Back');
+    frame.insertAdjacentHTML('beforeend', `<div class="wr-receive-transaction">${content}</div>`);
+    return screen(frame);
+  }
+
+  V.walletReceiveDetail = () => {
+    const tx = received().find(row => row.id === S.receiveId);
+    if (S.receiveDetailError || !tx) return receiveScreen('Transaction Details', `
+      <h2>Couldn’t Load Transaction</h2><p>Try loading the transaction again.</p>
+      <button class="paybtn" type="button" data-act="retryReceiveDetail">Try Again</button>`);
+    return receiveScreen('Transaction Details', `
+      <span>Crypto received</span><h2>${receiveAmount(tx)}</h2><p>Confirmed</p>
+      <dl><dt>Receiving wallet</dt><dd>${esc(receiveName(tx))}</dd>
+      <dt>Network</dt><dd>Ethereum</dd><dt>Date</dt><dd>${esc(receiptDate(new Date(tx.at)))}</dd>
+      <dt>Reference</dt><dd>${esc(tx.id)}</dd></dl>`);
+  };
+  V.walletReceiveList = () => receiveScreen('Received Transfers', `
+    <ul>${received().filter(tx => S.receiveIds.includes(tx.id)).map(tx =>
+      `<li><button type="button" data-act="openReceiveDetail" data-id="${esc(tx.id)}">
+        <span>${esc(receiveName(tx))}</span><strong>${receiveAmount(tx)}</strong></button></li>`).join('')}</ul>`);
+  A.retryReceiveDetail = () => { S.receiveDetailError = false; render(); };
+  A.openReceiveDetail = el => {
+    S.receiveId = el.dataset.id;
+    window.__receivePreview.seen([S.receiveId]);
+    go('walletReceiveDetail');
+  };
+  A.receiveBack = () => {
+    const returnToApp = S.receiveReturnToApp && S.screen === S.receiveEntry;
+    if (returnToApp) S.receiveReturnToApp = false;
+    back();
+    if (returnToApp) window.parent.__bridge?.('w2', '__back');
+  };
 
   function referralState() {
     const friends = scen.refs === 'none' ? [] : RF_F;
@@ -1029,6 +1107,11 @@
     },
     walletCurrencyOpen: el => { S.moneyCurrency = el.dataset.key; go('walletCurrency'); },
     walletReferenceTx: el => {
+      if (received().some(tx => tx.id === el.dataset.id)) {
+        window.__receivePreview.view([el.dataset.id], false, false);
+        window.__receivePreview.seen([el.dataset.id]);
+        return;
+      }
       if ((el.dataset.id || '').startsWith('ap-')) { A.txOpen(el); return; }
       S.txId = el.dataset.id;
       S.scanReceiptFrom = 'history';
@@ -2654,7 +2737,7 @@
   }
 
   const oldTxOpen = A.txOpen;
-  A.txOpen = el => [...(S.walletTopUps || []), ...(S.walletConversions || [])].some(tx => tx.id === el.dataset.id) ? A.walletReferenceTx(el) : oldTxOpen(el);
+  A.txOpen = el => [...received(), ...(S.walletTopUps || []), ...(S.walletConversions || [])].some(tx => tx.id === el.dataset.id) ? A.walletReferenceTx(el) : oldTxOpen(el);
   walletEntryRoutes.walletTopUp = () => {
     S.walletTopUp = null;
   };

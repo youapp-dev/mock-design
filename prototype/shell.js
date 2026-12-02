@@ -110,7 +110,7 @@
   });
   merchantLoadInput?.addEventListener('blur', syncMerchantLoad);
   document.getElementById('openScen').addEventListener('click', () => { closeP(); try { win(active).__panel(); } catch(e){} });
-  document.getElementById('resetAll').addEventListener('click', () => { try { localStorage.removeItem('w2scen'); localStorage.removeItem('ya-proto-scen'); localStorage.removeItem('youapp-artifact-benchmark'); localStorage.removeItem(YouAppLuckyDraw.storageKey); } catch(e){} location.reload(); });
+  document.getElementById('resetAll').addEventListener('click', () => { try { localStorage.removeItem('w2scen'); localStorage.removeItem('ya-proto-scen'); localStorage.removeItem('youapp-artifact-benchmark'); localStorage.removeItem(YouAppLuckyDraw.storageKey); localStorage.removeItem('youapp-receive-3.3.0'); localStorage.removeItem('youapp-receive-3.4.0'); } catch(e){} location.reload(); });
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
   const openSwap = document.getElementById('openSwap');
@@ -126,6 +126,19 @@
     closeP();
     document.getElementById('fab').focus();
   }
+  const checkReceive = window.installReceivePreview?.({
+    wallet: () => win('w2'),
+    current: () => ({screen:ctxOf(active).screen, phone:F[active].contentDocument?.getElementById('phone')}),
+    openWallet(entry) {
+      const fromApp = active === 'a30';
+      if (entry) {
+        if (fromApp) jump('home');
+        win('w2').__receivePreview.open();
+      } else if (fromApp) show('w2');
+      return fromApp;
+    },
+    closeDrawer: closeFeatureDrawer,
+  });
   openSwap?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
     win('w2').__swapPreview?.clear();
@@ -185,6 +198,7 @@
   }
 
   function status(){
+    checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
     if (myMoneyScenarios) {
