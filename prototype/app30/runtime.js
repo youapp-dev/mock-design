@@ -52,7 +52,7 @@ let S;
 function freshState(){
   return {screen:'splash', hist:[], lang:'en', langDraft:'en', session:null, email:'', emailErr:'', loading:'',
     otp:'', otpState:'', otpSec:25, name:'', nameErr:'', nameTouched:false, dob:null, dobErr:'', dobDraft:{d:10,m:5,y:2002},
-    gender:'', genderErr:'', seg:redesignHome?'locals':'merchants', discoverScroll:{}, merCat:'Nightlife', htab:'discover', sheet:null, sheetAnim:false, dialog:null, menu:false,
+    gender:'', genderErr:'', seg:'merchants', discoverScroll:{}, discoverRowScroll:{}, merCat:'Nightlife', htab:'discover', sheet:null, sheetAnim:false, dialog:null, menu:false,
     toast:null, stub:null, lockKind:'scan', decor:0};
 }
 S = freshState();
@@ -313,14 +313,24 @@ function render(){
   const ph = document.getElementById('phone');
   if (redesignHome && renderedDiscoverState === S) {
     const previous = ph.querySelector('[data-discover-scroll]');
-    if (previous) S.discoverScroll[previous.dataset.discoverScroll] = previous.scrollTop;
+    if (previous) {
+      const key = previous.dataset.discoverScroll;
+      S.discoverScroll[key] = previous.scrollTop;
+      S.discoverRowScroll[key] = [...previous.querySelectorAll('.hscroll, .mx-flt')].map(row => row.scrollLeft);
+    }
   }
   const screenHTML = (V[S.screen]||V.stub)();
   const dark = S.screen==='splash' || (S.screen==='welcome' && !S.sheet);
   ph.innerHTML = screenHTML + overlayHTML() + `<div class="home-ind" style="${dark?'background:#fff':''}"></div>`;
   if (redesignHome && S.screen === 'discover') {
     const next = ph.querySelector('[data-discover-scroll]');
-    if (next) next.scrollTop = S.discoverScroll[S.seg] || 0;
+    if (next) {
+      next.scrollTop = S.discoverScroll[S.seg] || 0;
+      next.querySelectorAll('.hscroll, .mx-flt').forEach((row, i) => {
+        row.scrollLeft = S.discoverRowScroll[S.seg]?.[i] || 0;
+      });
+      bindDiscoverScroll(next);
+    }
     renderedDiscoverState = S;
   }
   S.sheetAnim = false;
@@ -628,7 +638,14 @@ const discoverHostCTA = () => scen.host==='yes' ? '' : `<button class="hostcta" 
 function discoverBody(){
   const c = content(); const seg = S.seg;
   if (seg==='merchants') return merchantBody(c);
-  const head = redesignHome ? discoverBanner() + (seg==='activities' ? redesignActivityControls() : '') : `${discoverBanner()}
+  if (redesignHome) {
+    if (c === 'loading') return skeletonList();
+    if (c === 'error') return errorBlock();
+    if (seg === 'locals') return redesignHosts(c);
+    const country = S.actCountry || userCountry();
+    return redesignActivityList(EXPERIENCES.filter(e => e.country === country), c, country);
+  }
+  const head = `${discoverBanner()}
     ${discoverHostCTA()}
     <div class="seg" role="tablist">${['locals','activities'].map(k=>`<button role="tab" aria-selected="${seg===k}" data-act="seg" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
     <button class="search" data-act="openSearch" data-k="${seg}">${ic('search')}${SEG[seg].search}</button>`;
@@ -638,11 +655,10 @@ function discoverBody(){
     if (c==='empty') return head + stateBlock('empty','No available locals here','No available locals yet in this country.');
     const row = (title, list, extra='') => `<button class="sec-title" data-act="openSub" data-cat="${esc(title)}">${esc(title)}${ic('chev')}</button><div class="hscroll">${list.map(svcCard).join('')}${extra}</div>`;
     return head + `
-      ${redesignHome ? '<h2 class="sec-title">Explore by passion</h2>' : '<div class="sec-title" style="cursor:default">Explore by passion</div>'}
+      <div class="sec-title" style="cursor:default">Explore by passion</div>
       <div class="hscroll">${[['passion1','Pickleball'],['passion2','Personal Training'],['gal3','Photography']].map(([i,t])=>`<button class="ptile" data-act="openSub" data-cat="${t}">${img(i,t)}${i==='gal3'?`<span>${t}</span>`:''}</button>`).join('')}</div>
-      ${redesignHome ? `<button class="sec-title discover-section-link" data-act="openSearch" data-k="locals">Featured Hosts${ic('chev')}</button>` : `<button class="sec-title" data-act="openSub" data-cat="Featured Hosts">Featured Hosts${ic('chev')}</button>`}
-      <div class="hscroll" style="gap:${redesignHome?12:20}px">${['nugi','aisyah','ismail','elsa'].map(h=>`<button class="fhost" data-act="openHost" data-h="${h}">${img(HOSTS[h].av,HOSTS[h].name)}<b>${esc(HOSTS[h].title)}</b><span>${esc(HOSTS[h].name.split(' ')[0])}</span></button>`).join('')}</div>
-      ${redesignHome ? discoverHostCTA() : ''}
+      <button class="sec-title" data-act="openSub" data-cat="Featured Hosts">Featured Hosts${ic('chev')}</button>
+      <div class="hscroll" style="gap:20px">${['nugi','aisyah','ismail','elsa'].map(h=>`<button class="fhost" data-act="openHost" data-h="${h}">${img(HOSTS[h].av,HOSTS[h].name)}<b>${esc(HOSTS[h].title)}</b><span>${esc(HOSTS[h].name.split(' ')[0])}</span></button>`).join('')}</div>
       ${row('Pickleball', SERVICES.filter(s=>['s-pb1','s-pb2','s-pb3'].includes(s.id)))}
       ${row('Personal Training', [svcById('s-pt1'), svcById('s-photo')], `<button class="card more" data-act="openSub" data-cat="Personal Training"><span>See More</span><span class="go">${ic('chev')}</span></button>`)}
       ${row('Coffee & Dessert Tours', SERVICES.filter(s=>s.cat==='Coffee & Dessert Tours'))}
@@ -652,7 +668,6 @@ function discoverBody(){
     const country = S.actCountry || userCountry();
     const list = EXPERIENCES.filter(e=>e.country===country);
     const sel = `<button class="sec-title" data-act="pickActCountry">Activities in ${COUNTRY[country]}${ic('chevdown')}</button>`;
-    if (redesignHome) return head + redesignActivityList(list, c, country);
     if (c==='empty' || !list.length) return head + sel + stateBlock('emptycal','No available experience',`No available experiences yet in ${COUNTRY[country]}.`);
     const cats = [...new Set(list.map(e=>e.cat))];
     return head + sel + `<div class="hscroll">${[['passion1','Pickleball'],['passion2','Personal Training']].map(([i,t])=>`<button class="ptile" data-act="toastCat" data-cat="${t}">${img(i,t)}</button>`).join('')}</div>`
@@ -4362,10 +4377,10 @@ const _render6b = render; render = function(){ _render6b(); if (S.screen!==logoS
 EXPERIENCES.push(
   {id:'e-hcm', title:'Saigon Street Photography at Dusk', host:'maulguy', country:'VN', cat:'Photography', price:75, rating:4.8, pax:8, img:'gal2'},
   {id:'e-lis', title:'Lisbon Sunrise Surf Session', host:'maulaura', country:'PT', cat:'Guided Exploration', price:90, rating:4.9, pax:6, img:'exp1'});
-SEARCH_T.locals = redesignHome ? 'Search Hosts' : 'Search Service Locals';
-SEARCH_T.activities = redesignHome ? 'Search Activities' : 'Search Activity Host';
-SEARCH_PH.locals = redesignHome ? 'Search hosts' : 'Search for host';
-SEARCH_PH.activities = redesignHome ? 'Search activities' : 'Search for host';
+SEARCH_T.locals = 'Search Service Locals';
+SEARCH_T.activities = 'Search Activity Host';
+SEARCH_PH.locals = 'Search for host';
+SEARCH_PH.activities = 'Search for host';
 const RH6 = () => { if (!D.recentH) D.recentH = {locals:['maulguy','maulaura','maulana','ismaul','maulia'], activities:['maulana','ismaul','elsa']}; return D.recentH; };
 const _freshData6s = freshData; freshData = function(){ const d = _freshData6s(); d.recentH = null; return d; };
 const expsOf = id => EXPERIENCES.filter(e=>e.host===id);
@@ -4932,7 +4947,7 @@ Object.assign(META, {
   guestlock:{name:'Guest page (Scan / Locals)', group:'Guest Mode', figma:'Guest Mode › page guest mode', rules:['Scan and Locals tabs show this page for guests','Sign In opens the sign-in page']},
   login7:{name:'Login page (guest)', group:'Guest Mode', figma:'Guest Mode › page guest mode (3709:24265)', rules:['Back returns to the guest page; after login the user lands on Discover › Locals']},
 });
-const _finishOnb7 = finishOnb; finishOnb = function(){ _finishOnb7(); S.htab='discover'; S.seg=redesignHome?'locals':'merchants'; render(); };
+const _finishOnb7 = finishOnb; finishOnb = function(){ _finishOnb7(); S.htab='discover'; S.seg='merchants'; render(); };
 
 /* ===== Icons from Figma: merchant (1930:67189), cashback (4232:11248), experience calendar (1860:103301) ===== */
 Object.assign(SVG, {
