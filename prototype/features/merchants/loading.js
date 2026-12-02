@@ -71,7 +71,7 @@
       if (screen === 'discover') {
         const template = document.createElement('template');
         template.innerHTML = originalView.apply(this, args);
-        const scroll = template.content.querySelector('#mainScroll');
+        const scroll = template.content.querySelector(redesignHome ? '.discover-content' : '#mainScroll');
         if (!scroll) return template.innerHTML;
         scroll.innerHTML = layout;
         return template.innerHTML;

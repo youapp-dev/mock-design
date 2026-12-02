@@ -13,6 +13,11 @@
     const src = new URL(F.a30.dataset.src, document.baseURI);
     src.searchParams.set('scenario', 'redesign-home');
     F.a30.dataset.src = src.href;
+    const walletSrc = new URL(F.w2.dataset.src, document.baseURI);
+    walletSrc.searchParams.set('scenario', 'redesign-home');
+    F.w2.dataset.src = walletSrc.href;
+    const availability = document.getElementById('redesignHomeMoneyAvailability');
+    availability.replaceWith(availability.content.cloneNode(true));
     document.querySelector('[data-j="discover"] small').textContent = 'Hosts, activities, merchants';
   }
   let active = 'a30';
@@ -31,7 +36,10 @@
     },
   };
   function show(k){
-    if (active === 'w2' && k !== 'w2') win('w2').__swapPreview?.clear();
+    if (active === 'w2' && k !== 'w2') {
+      win('w2').__swapPreview?.clear();
+      win('w2').__myMoneyPreview?.clear();
+    }
     active = k;
     F.a30.classList.toggle('on', k==='a30');
     F.w2.classList.toggle('on', k==='w2');
@@ -47,6 +55,7 @@
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name) {
     win('w2').__swapPreview?.clear();
+    win('w2').__myMoneyPreview?.clear();
     const {renderer, screen, backTo} = YouAppPrototypeRoutes.resolve(name);
     if (renderer === 'w2') {
       const {kyc, wallet, host} = ctxOf('a30');
@@ -105,6 +114,9 @@
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
   const openSwap = document.getElementById('openSwap');
+  const openMyMoney = document.getElementById('openMyMoney');
+  const myMoneyScenarios = document.getElementById('myMoneyScenarios');
+  const moneyButtons = [...(myMoneyScenarios?.querySelectorAll('[data-money-preview]') || [])];
   const openFiatWallet = document.getElementById('openFiatWallet');
   const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
@@ -116,12 +128,28 @@
   }
   openSwap?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
-    win('w2').__swapPreview.clear();
+    win('w2').__swapPreview?.clear();
+    win('w2').__myMoneyPreview?.clear();
     if (active !== 'w2' || ctxOf('w2').screen !== 'home') jump('home');
     win('w2').__swapPreview.open();
     status();
     closeFeatureDrawer();
   });
+  openMyMoney?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    win('w2').__swapPreview?.clear();
+    win('w2').__myMoneyPreview.clear();
+    if (active !== 'w2' || !['home', 'wallets'].includes(ctxOf('w2').screen)) jump('home');
+    win('w2').__myMoneyPreview.open();
+    status();
+    closeFeatureDrawer();
+  });
+  moneyButtons.forEach(button => button.addEventListener('click', () => {
+    if (active !== 'w2' || ctxOf('w2').screen !== 'wallets') return;
+    win('w2').__myMoneyPreview.select(button.dataset.moneyPreview);
+    status();
+    closeFeatureDrawer();
+  }));
   openFiatWallet?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
     jump('fiatWallet');
@@ -130,6 +158,7 @@
   });
   swapButtons.forEach(button => button.addEventListener('click', () => {
     if (active !== 'w2' || ctxOf('w2').screen !== 'walletConvert') return;
+    win('w2').__myMoneyPreview?.clear();
     if (button.dataset.swapPreview === 'unavailable') {
       win('w2').__swapPreview.clear();
       win('a30').__open('activate', {swapPreview:true});
@@ -158,6 +187,13 @@
   function status(){
     updateDemoInputs();
     const st = ctxOf(active);
+    if (myMoneyScenarios) {
+      const visible = active === 'w2' && st.screen === 'wallets';
+      if (!visible && myMoneyScenarios.contains(document.activeElement)) openMyMoney.focus();
+      myMoneyScenarios.hidden = !visible;
+      const preview = visible && (win('w2').__myMoneyPreview.selected() || 'default');
+      moneyButtons.forEach(button => button.setAttribute('aria-pressed', String(preview === button.dataset.moneyPreview)));
+    }
     if (fiatWalletScenarios) {
       const visible = active === 'w2' && st.fiatWalletContext;
       if (!visible && fiatWalletScenarios.contains(document.activeElement)) openFiatWallet.focus();
@@ -175,7 +211,7 @@
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
     document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
-    const cur = {txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
+    const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     for (const key of ['pplLiked', 'pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
@@ -186,7 +222,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios) status();
+      if (swapScenarios || myMoneyScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);

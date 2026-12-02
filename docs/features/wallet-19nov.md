@@ -4,10 +4,12 @@
 
 Douglas requested conversion between currencies on December 1, 2026. The follow-up confirmed that each payment debits one balance and that conversion and payment settle in two stages.
 
-- **YouPage → Swap** opens token selection, amount entry, and the quote on one screen. After amount or token changes, the quote section shows skeletons until the demo quote is ready. Quotes expire after two minutes, with a countdown below the quote and a refresh action on expiry. Confirm swap plays the shared transaction animation before the receipt. Swap is also available in My money, YouApp Wallet details and from Top Up for the selected currency. The demo supports both directions between assets with configured rates, including pairs without MYRT.
+- **YouPage → Swap** opens token selection, amount entry, and the quote on one screen. After amount or token changes, the quote section shows skeletons until the demo quote is ready. Quotes expire after two minutes, with a countdown below the quote and a refresh action on expiry. Confirm swap plays the shared transaction animation before the receipt. Swap is also available in YouApp Wallet details. The demo supports both directions between assets with configured rates, including pairs without MYRT.
 - **Scan & Pay** offers Swap & Pay or Top Up when the selected YouApp balance cannot cover the payment. Swap fills the Ringgit shortfall. After the swap, the user reviews and pays the full amount from Ringgit. Top Up can fund Ringgit directly or another asset to swap after the user returns to payment. A failed payment leaves the swapped funds available. A pending payment is checked through its original record. An expired QR requires a new scan.
 - **Windows Chrome QA** passed from the local 3.3.0 shell on desktop and at 375 px. The checks covered USDT to USDC, precision validation, quote refresh, History, single-balance funding, failed and pending Pay after Swap, Top Up to Swap, and expired QR recovery. Run the focused suite with `node tools/qa-wallet-reference.cjs --convert <Chrome executable>`. The full wallet suite stopped at its external-wallet transfer-action assertion.
 - Quotes, card top-up, authorization outcomes on the existing Pay flow, and settlement use prototype data. Swap records and balances are session data. Live providers, external-wallet conversion, native authorization, and recovery across app restarts require separate verification.
+
+The [My Money 3.3.0 spec](my-money.md) covers overview presets, recovery rules and browser QA.
 
 ### SWAP scenario panel
 
@@ -61,13 +63,40 @@ The profile name, transactions, currencies, balances, and referral statistics re
 
 **Your profile** follows the order and spacing of the reference HTML. The name, username, and interests reflect Edit Profile. **My Activities** is under **Discover → Activities → Manage Activity**.
 
-**Top up** uses the headings and order from the reference. Currency options sit in a single swipeable row with a hidden scrollbar. The deposit note sits below the scroll area and shows the selected currency. Each payment method displays its fee.
+**Top up** uses the headings and order from the reference. Currency options sit in a single swipeable row with a hidden scrollbar. Each payment method displays its fee. When there is no YouApp Wallet, the method list is replaced by **Create YouApp Wallet**.
+
+**December 1, 2026 decision.** Remove **Swap existing balance** from the Top up method picker and rename **E-wallet** to **Fiat Wallet**. The payment method keeps its existing providers and 2.5% demo fee. For Scan & Pay, return to payment to use **Swap & Pay** when Ringgit is short.
+
+**December 1, 2026 prototype QA.** Passed from **YouPage → Top up** in local 3.4.0 on Windows Chrome at 1440 × 1024, 429 × 883, and 375 × 850. Verified the method label, providers, fee, row and footer alignment, absence of the Swap button, navigation to amount entry and back, and the USD deposit note after switching currencies.
+
+**December 2, 2026 prototype update.** The Top up method picker omits the deposit note.
 
 **My money** follows the reference order for balances, wallets, currencies, and transactions. Wallet filters sit in a single swipeable row with a hidden scrollbar. Selecting a wallet adds its name to the balance heading. Hiding balances also hides the chart. **Recent** lists transactions consecutively with their icons and statuses. The SVIP fee banner was removed from this screen to keep the list focused on transactions.
 
 **Currency details** show the balance in the selected currency, an estimated value in RM, and subtotals by wallet. The list shows token icons and distinguishes token quantities from estimated RM values. Tap the subtotal or chevron in a wallet header to open that wallet. Token rows are read-only.
 
-**Wallet details** place the wallet controls directly below the balance card. The asset list starts with the wallet's current holdings by estimated RM value, followed by the rest of the Sera token registry with zero balance. Each page shows up to four assets. The pager displays the current page and resets when the user reopens a wallet. The prototype uses the November 20, 2026 Ethereum mainnet registry snapshot and demo holdings. [Sera token registry documentation](https://docs.sera.cx/api-reference/)
+**Wallet details** place the wallet controls directly below the balance card. The asset list starts with the wallet's current holdings by estimated RM value, followed by the rest of the Sera token registry with zero balance. The prototype uses the November 20, 2026 Ethereum mainnet registry snapshot and demo holdings. [Sera token registry documentation](https://docs.sera.cx/api-reference/)
+
+**Assets and transaction history.** Maul requested a collapsible asset list and wallet-specific history on December 1, 2026. Open **My money**, then select a wallet. Assets starts expanded. The header button toggles the preview and its See all action. The expanded state is remembered independently for each wallet in the demo session.
+
+Wallet details show up to five items in each section. Assets uses the holdings order above, and Transaction history shows the latest transactions first. Each **See all** opens the corresponding list for that wallet, including single-item and empty lists. Full lists show the first 20 items, then append another batch near the bottom until all items are visible. Back restores the wallet preview. Returning from a receipt restores the full transaction list's loaded rows and scroll position.
+
+**3.3.0 See All redesign.** On 1 December 2026, Maul approved a clearer hierarchy for the two wallet-specific lists. Assets shows the token name above its symbol and searches the entire list by name or symbol, including items beyond the first batch. Funded assets appear by highest estimated RM value, followed by supported zero-balance tokens. Transaction History groups rows by local date, newest first, and shows the type, asset or currency when recorded, time, signed RM amount and relevant status. Type and status filters combine and only offer values present for the selected wallet. Both lists show their result count and a recovery action when a search or filter has no matches. An empty wallet history has no filter controls. Opening a receipt and returning preserves active filters, the loaded rows and scroll. Sort controls were deferred because the default order serves the primary task on each list.
+
+**Search and filter refinement.** Assets uses an integrated search field with a clear action, retaining balance-value order. Transaction History groups sort direction, status and type in a single expandable control with selection chips. Newest first is the default. The collapsed control summarizes active choices. Date separators are quiet, and pending and failed rows pair a labeled status with a distinct color.
+
+**2 December 2026 transaction history update.** Open **YouPage → See all currencies → YouApp Wallet → See all transactions** in 3.3.0 or 3.4.0. The **Transaction history** title appears above the wallet name. The wallet name, search field and filter button stay visible while the list scrolls. Rows are grouped by local calendar month and show the date, time, type, recorded currency, signed amount and applicable status. Search covers transaction titles, types, currencies and statuses across the full wallet history. The horizontal month selector expands below Search as the user scrolls down and collapses when they return to the very top. With reduced motion enabled, it opens and closes immediately. Select a month to filter the list or **All months** to restore the results across months. An active month appears as a removable chip in the results, including when the selector is collapsed.
+
+The **Sort & Filter** bottom sheet uses the selected wallet's recorded types and statuses. It accepts an inclusive date range and supports newest-first and oldest-first order. **Apply Filters** commits the draft. **Reset** restores sheet defaults for the draft. Closing the sheet discards edits. Search, month, and applied filters combine. With no matches, **Reset Filters** clears them. A wallet with no transactions shows the empty state. Returning from a receipt preserves search, filters, loaded rows and scroll position. The activity references supplied the search, month grouping and filter-sheet patterns. The screen uses YouApp styling and the existing prototype transaction data.
+
+**Prototype QA.** Local headless Windows Chrome covered 3.3.0 via YouPage and My money. Checks included month visibility before and after scrolling, month selection and clearing, search and no-match recovery, sort order, draft dismissal, date range validation, and receipt return with the active query and status filter. Screenshots were reviewed at 375 × 844, and sheet content and actions fit at 320 × 650. The 3.4.0 YouPage check confirmed the month reveal and sheet opening. The Fiat Wallet regression suite passed, including empty history, batched history, and receipt return. Native iOS and Android verification is pending.
+
+**Redesign QA.** Local headless Windows Chrome passed through **3.3.0 → Features → My money → YouApp Wallet**, then both **See all** entries. Desktop checks covered name and symbol search, clearing a query, no results and reset, date grouping, oldest-first sorting, combined type and status filtering, and returning from a receipt with the status filter active. At 375 × 844, both lists and the expanded filter panel fit the viewport and their controls met the 44 px minimum target. Native iOS and Android remain unverified.
+
+Transaction history stays visible below Assets and shows records for the open wallet. Simulated successful sends are recorded against the selected sending wallet. Rows with an available receipt open it, and Back returns to the wallet. A wallet with no records shows **No transactions yet**. Hidden balances also mask transaction amounts. Connected-wallet and Fiat Wallet activity use prototype records.
+
+Local headless Windows Chrome QA through **My money** checked Fiat Wallet, YouApp Wallet, MetaMask, OKX, imToken, TP Wallet, and Other wallets. The checks covered the asset toggle on Fiat and MetaMask, the five-item previews, the single-currency and empty Fiat lists, all 41 MetaMask assets and 25 seeded MetaMask transactions loaded in batches, the empty state, the Fiat opening fee, and wallet isolation and receipt navigation after simulating MetaMask transfer completion. MetaMask was compared against the screenshot at 390 px content width. Native iOS and Android behavior and live wallet activity remain unverified.
+
 
 **Wallet settings** contains **Set as main** on every wallet. It cannot be turned off while the wallet is the only connected wallet. Each balance card shows a shortened address beside a copy icon. The icon copies the full address and confirms when copying succeeds.
 
@@ -111,6 +140,20 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 | AC-04 | Pay in the **Pending Next Attempt** scenario, then select **Check Payment Status** | The status is Pending before resolution. After resolution, the reference stays the same and the balance changes only once. |
 | AC-05 | Pay in the **Fail Next Attempt** scenario, then select **Try Again** | The failed attempt creates no debit. The review screen retains the recipient and amount. The next payment creates its own successful record. |
 | AC-06 | Pay with a low balance or an amount that requires a PIN | **Top Up & Pay** covers the shortfall. An incorrect PIN shows feedback and allows a retry. |
+
+### Stablecoin top-up receiving wallet
+
+Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. It shows the selected token, Ethereum (ERC-20), and the demo notice before the QR.
+
+| Setup | Expected behavior and recovery |
+| --- | --- |
+| One connected demo crypto wallet | **Receive to** shows its name and shortened address. The deposit card shows the full address and its demo QR. |
+| Multiple connected demo crypto wallets | **Receive to** opens **Choose Receiving Wallet**. A fresh flow defaults to YouApp Wallet when available, then the main eligible crypto wallet. Cancel keeps the selection. Choosing a wallet updates the QR, address, Copy Address, and Share together. Changing tokens keeps the wallet selection. |
+| The selected wallet becomes unavailable | The screen falls back to an eligible wallet. If none remain, it hides the QR and address actions and offers **Other Top-Up Methods** to return to the method picker. If clipboard access fails, the address can be selected manually. |
+
+The prototype uses fixture addresses. The QR encodes demo text with the selected wallet's address, and Share includes the demo notice, wallet, token, network, and address.
+
+**Prototype QA passed** in headless Chrome on Windows for release 3.4.0 at 390, 375, and 320 CSS px. Checks covered the normal Top Up entry, single and multiple wallets, cancel, token and wallet changes, simulated Clipboard and Share calls, the unavailable-wallet state, and return to the method picker. QR codes decoded to the expected demo addresses for YouApp Wallet and MetaMask. The Fiat Wallet regression suite also passed. Native builds and live deposits remain untested.
 
 ## Decisions for the next batch
 

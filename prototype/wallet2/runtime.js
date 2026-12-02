@@ -50,7 +50,11 @@ const MERCH = {
 const SCEN0 = {payRes:'ok', scanResult:'ok', phase:'4', tier:'free', kyc:'passed', bal:'enough', ref:'scarlette', sh:'none', criteria:'partial', svip:'none', biz:'off', float:'ok', merch:'has', pz:'won', xsRes:'ok', meHost:'yes', paid:'no', svipP:'early', mdata:'has', fph:'1', lvl:'0', elChk:'first90'};
 let scen = {...SCEN0};
 try { const s = JSON.parse(localStorage.getItem('w2scen')||'null'); if (s) scen = {...SCEN0, ...s}; } catch(e) {}
-const saveScen = () => { try { localStorage.setItem('w2scen', JSON.stringify(scen)); } catch(e) {} };
+let scenarioPreview = false;
+const saveScen = () => {
+  if (scenarioPreview) return;
+  try { localStorage.setItem('w2scen', JSON.stringify(scen)); } catch(e) {}
+};
 const fresh = () => ({screen:'home', hist:[], sheet:null, toast:null, rtab:'all', pay:null, su:{email:'elsa.japasal@gmail.com', code:'SCAR88', err:'', from:'link'}, otp:'', otpErr:false,
   sub:{plan:'m', sel:null, promo:'', promoOk:null}, files:[], income:'', wd:'', am:{name:'Kopitiam Lee', qr:false, rate:'5', float:'500', sent:false, err:''}, merchOn:false, busy:false, hostOn:true});
 let S = fresh();

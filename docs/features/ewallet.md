@@ -44,7 +44,7 @@ The prototype sums its simulated history and available Wallet 2.0 MYRT Scan to P
 
 | State | Behavior |
 | --- | --- |
-| Not activated | The Fiat Wallet chip shows Activate and contributes RM0 to All. Eligible verified users open automatically from an activation trigger. Other users see the existing activation sheet |
+| Not activated | The Fiat Wallet chip has a gray background and icon badge with an **Activate** action. It contributes RM0 to All. Eligible verified users open automatically from an activation trigger. Other users see the existing activation sheet |
 | Activating | Button shows "Opening your Fiat Wallet…" and is disabled |
 | Active | The Fiat Wallet chip shows the balance, including RM0.00. Bills and Reload open directly |
 | Opening failed | Free path: no charge, Try again or Back. Paid path: the fee goes back if taken, with Try again or Not now |
@@ -95,6 +95,7 @@ Fiat Wallet: Not activated / Active / Fails next. Fiat Wallet balance: Default /
 - Hover over a funded wallet's balance segment to show its name and RM amount. Tap or activate the segment with the keyboard to keep the label open. Tap the segment again, tap outside the bar, or press Escape to clear the selection.
 - A wallet with no balance has no segment. Hiding balances masks the Fiat chip amount and hides the bar.
 - Tap an active Fiat Wallet, YouApp Wallet, or connected wallet chip to open the matching detail page. Back restores **My money** with the combined total and currency list.
+- Check that Fiat Wallet uses the same balance card, action row, collapsible Assets, and Transaction history as crypto wallet details. The card shows the copyable DuitNow account number, Receive, and Pay bills. Account details shows the account name. Assets contains MYR only, and Transaction history previews up to five recent Fiat Wallet records. Each See all opens the corresponding Fiat list and loads more items as the user scrolls.
 
 ## QA
 
