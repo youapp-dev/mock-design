@@ -1,0 +1,36 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="338" height="120" viewBox="0 0 338 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group">
+<g clip-path="url(#clip0_0_157)">
+<path d="M0 18C0 8.05887 8.05888 0 18 0H320C329.941 0 338 8.05888 338 18V120H0V18Z" fill="white"/>
+<g id="Ellipse 2019" filter="url(#filter0_f_0_157)">
+<circle cx="28" cy="-39" r="138" fill="#CBA5E4"/>
+</g>
+<g id="Ellipse 2017" filter="url(#filter1_f_0_157)">
+<circle cx="298" cy="15" r="135" fill="#B8A2F1"/>
+</g>
+<g id="Ellipse 2020" filter="url(#filter2_f_0_157)">
+<circle cx="166.5" cy="-24.5" r="141.5" fill="#FFF2EB"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_157" x="-210" y="-277" width="476" height="476" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_0_157"/>
+</filter>
+<filter id="filter1_f_0_157" x="63" y="-220" width="470" height="470" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_0_157"/>
+</filter>
+<filter id="filter2_f_0_157" x="-125" y="-316" width="583" height="583" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="75" result="effect1_foregroundBlur_0_157"/>
+</filter>
+<clipPath id="clip0_0_157">
+<path d="M0 18C0 8.05887 8.05888 0 18 0H320C329.941 0 338 8.05888 338 18V120H0V18Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>

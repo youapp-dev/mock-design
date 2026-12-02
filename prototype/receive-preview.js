@@ -5,18 +5,24 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
   const section = document.getElementById('receiveScenarios');
   const dialog = document.createElement('dialog');
   const screenbox = document.querySelector('.screenbox');
-  dialog.className = 'receive-notice';
+  dialog.className = 'ya-root ya-dialog receive-notice';
   dialog.setAttribute('aria-labelledby', 'receiveNoticeTitle');
   dialog.innerHTML = `
-    <div class="receive-art" aria-hidden="true">
-      <img src="design-system/assets/Logos/youapp-app-icon-rounded.svg" alt="">
-      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="currentColor"/>
-        <path d="M16 8v15m-6-6 6 6 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+    <div class="receive-notice-header">
+      <div class="receive-art" aria-hidden="true">
+        <span class="receive-art-mark"></span>
+        <span class="receive-art-arrow"><span class="ya-icon"></span></span>
+      </div>
     </div>
-    <h2 id="receiveNoticeTitle"></h2><p class="receive-amount"></p><p class="receive-wallet"></p>
-    <div class="receive-actions"><button type="button" data-dismiss>Not Now</button>
-    <button type="button" data-view autofocus>View Transaction</button></div>`;
+    <div class="ya-dialog-body">
+      <h2 class="ya-dialog-title" id="receiveNoticeTitle"></h2>
+      <p class="title-lg receive-amount"></p>
+      <p class="ya-dialog-text receive-wallet"></p>
+    </div>
+    <div class="receive-actions">
+      <button class="ya-btn ya-btn-sm ya-btn-primary ya-btn-block" type="button" data-view autofocus>View Transaction</button>
+      <button class="ya-btn ya-btn-sm ya-btn-ghost ya-btn-block" type="button" data-dismiss><span class="ya-btn-label">Not Now</span></button>
+    </div>`;
   screenbox.append(dialog);
   function positionDialog() {
     const box = screenbox.getBoundingClientRect();
