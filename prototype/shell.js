@@ -13,6 +13,11 @@
     const src = new URL(F.a30.dataset.src, document.baseURI);
     src.searchParams.set('scenario', 'redesign-home');
     F.a30.dataset.src = src.href;
+    const walletSrc = new URL(F.w2.dataset.src, document.baseURI);
+    walletSrc.searchParams.set('scenario', 'redesign-home');
+    F.w2.dataset.src = walletSrc.href;
+    const availability = document.getElementById('redesignHomeMoneyAvailability');
+    availability.replaceWith(availability.content.cloneNode(true));
     document.querySelector('[data-j="discover"] small').textContent = 'Hosts, activities, merchants';
   }
   let active = 'a30';
@@ -123,7 +128,7 @@
   }
   openSwap?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
-    win('w2').__swapPreview.clear();
+    win('w2').__swapPreview?.clear();
     win('w2').__myMoneyPreview?.clear();
     if (active !== 'w2' || ctxOf('w2').screen !== 'home') jump('home');
     win('w2').__swapPreview.open();
@@ -132,7 +137,7 @@
   });
   openMyMoney?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
-    win('w2').__swapPreview.clear();
+    win('w2').__swapPreview?.clear();
     win('w2').__myMoneyPreview.clear();
     if (active !== 'w2' || !['home', 'wallets'].includes(ctxOf('w2').screen)) jump('home');
     win('w2').__myMoneyPreview.open();
@@ -217,7 +222,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios) status();
+      if (swapScenarios || myMoneyScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);

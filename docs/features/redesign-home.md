@@ -1,5 +1,20 @@
 # Redesign Home
 
+## My money availability
+
+Open [Redesign Home](../../3.2.0/?scenario=redesign-home) and select **Features → My money**. The four availability presets are scoped to this version. The regular 3.3.0 My money feature retains the wallet setup, balance and activity presets.
+
+| Preset | Expected behavior |
+| --- | --- |
+| Loading | Hold the loading preview with no money actions. Current wallet setup restores the overview. |
+| Offline | Show a connection message and **Retry Connection**. |
+| Couldn’t load | Show the load error and **Reload My Money**. |
+| Incomplete balances | Withhold the total and money actions when required balances or rates are missing or stale. **Refresh Balances** simulates a complete snapshot. |
+
+The [landing page](https://youapp.ai/en-us) uses local-host photography, in-app demonstrations and dark purple sections. The [Brand Kit](https://youapp.ai/en-us/brand-kit) provides the violet, lavender, charcoal and slate colors used here. The Redesign Home mascot is an original Malayan tapir with a lavender scarf and travel pouch, inspired by the landing page’s Malaysian local-travel theme. It waves while loading, rests while offline, looks startled after a load error, and searches with a magnifying glass when balances are incomplete. Its short animations honor reduced motion.
+
+Local Windows Chrome verified preset isolation, all four illustrations and recovery labels, reduced motion, and the offline recovery at 375 × 844. The connection and refresh outcomes are simulated.
+
 Status &nbsp; Prototype for review  
 Decision owner &nbsp; Discover Product, individual owner to be confirmed for handoff
 

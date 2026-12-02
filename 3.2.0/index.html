@@ -164,6 +164,23 @@ button{font:inherit; color:inherit; cursor:pointer}
       </nav>
     </div>
 
+    <template id="redesignHomeMoneyAvailability">
+      <section class="grp">
+        <h2>Features</h2>
+        <div class="jumps"><button type="button" id="openMyMoney">My money</button></div>
+      </section>
+      <section class="grp" id="myMoneyScenarios" aria-labelledby="myMoneyScenariosTitle" hidden>
+        <h2 id="myMoneyScenariosTitle">My money availability</h2>
+        <div class="jumps">
+          <button type="button" data-money-preview="default">Current wallet setup</button>
+          <button type="button" data-money-preview="loading">Loading</button>
+          <button type="button" data-money-preview="offline">Offline</button>
+          <button type="button" data-money-preview="error">Couldn’t load</button>
+          <button type="button" data-money-preview="incomplete">Incomplete balances</button>
+        </div>
+      </section>
+    </template>
+
     <div class="grp"><h2>Jump to</h2>
       <div class="jumps">
         <button data-j="start">Start over<small>Splash, guest</small></button>

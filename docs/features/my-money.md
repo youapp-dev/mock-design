@@ -30,16 +30,12 @@ On 1 December 2026, the requester asked for a My money entry under Features with
 | Balances hidden | Privacy mode masks amounts. Restore the current wallet setup to leave the preset. |
 | All balances zero | Total is RM0.00, the chart is hidden and Currencies is empty. Recent activity and funding actions remain available. |
 | No recent activity | Currencies remain populated and Recent shows an empty message. The account history remains available independently. |
-| Loading | Hold the initial load so reviewers can inspect it. Amounts and money actions are unavailable until the load completes. Select Current wallet setup to simulate success. |
-| Offline | Show an offline message with Retry Connection. The prototype retry restores the overview. |
-| Couldn’t load | Show a load error with Reload My Money. The prototype reload restores the overview. |
-| Incomplete balances | If any in-scope balance or required conversion rate is missing or stale, withhold the estimate and money actions until a complete snapshot is available. Refresh Balances simulates a successful refresh. |
 
 Each preset runs against a disposable browser session. Back from detail preserves the preset. Returning to YouPage, selecting another preset, opening a different feature from the shell or resetting discards preview wallet changes. Connection, activation, payment, address and provider approval outcomes are covered by their downstream flows. A user without an activated wallet enters the existing activation flow from YouPage. The availability presets simulate app behavior without network calls. iOS and Android should apply the same balance and recovery rules and use their normal Back behavior. Engineering still needs to confirm how the data source reports freshness and provider failures.
 
 ## Acceptance criteria and QA
 
-The four availability screens center the YouApp wallet mascot in different expressions. Loading uses a purple accent and a bounce, Offline uses blue and quiet breathing, the load error uses rose and a brief startled movement, and Incomplete balances uses amber and a searching motion. Animations settle automatically and are disabled with reduced motion. The artwork is decorative and the status copy conveys the condition. Local headless Windows Chrome verified all four illustrations, accents, animations, recovery labels and reduced motion in the desktop preview. The offline layout and retry also passed at 375 × 844.
+The four availability scenarios are covered in the [Redesign Home spec](redesign-home.md#my-money-availability).
 
 Run `node tools/qa-wallet-reference.cjs --my-money <Chrome executable>` from the repository root.
 
@@ -48,7 +44,7 @@ Run `node tools/qa-wallet-reference.cjs --my-money <Chrome executable>` from the
 | MM-01 | Both entry points show the overview and its scenarios. Detail and history hide the controls. Back restores the active preset. | Pass, local headless Windows Chrome, desktop. |
 | MM-02 | All presets render their expected state. Test wallet and currency destinations, provider limit, Fiat detail, Top up, Swap, history and retry. | Pass, local headless Windows Chrome, desktop. |
 | MM-03 | External wallet creation, preset changes and leaving the feature restore underlying data. | Pass, local headless Windows Chrome, desktop and 375 × 844. |
-| MM-04 | The drawer closes on preset selection and returns focus. The wallet rail scrolls within the viewport. The entry is absent from 3.2.0 and 3.4.0. | Pass, local headless Windows Chrome, 375 × 844. |
+| MM-04 | The drawer closes on preset selection and returns focus. The wallet rail scrolls within the viewport. The entry is absent from the standalone 3.2.0 and 3.4.0 releases. | Pass, local headless Windows Chrome, 375 × 844. |
 | MM-05 | Native navigation, accessibility announcements and actual connectivity and provider recovery. | Untested, iOS and Android. |
 
 ## Decisions and open questions

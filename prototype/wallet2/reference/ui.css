@@ -136,11 +136,15 @@
   text-align: center;
 }
 .wr-money-availability {
-  --availability-accent: #54298e;
-  --availability-tint: #f0e6fc;
+  --availability-accent: #4c1d95;
+  --availability-tint: #ede9fe;
   --availability-halo: #ddd0f6;
   --availability-motion: wr-money-bounce 2.1s ease-in-out 2;
 }
+.wr-money-availability .wr-money-availability-copy .t-title { color: #1e293b; }
+.wr-money-availability .wr-money-availability-copy .t-body { color: #475569; }
+.wr-money-availability-content > .btn-primary { background: #6d28d9; }
+.wr-money-availability-content > .btn-primary:active { background: #4c1d95; }
 .wr-money-availability[data-availability-state="offline"] {
   --availability-accent: #24568e;
   --availability-tint: #eaf5ff;

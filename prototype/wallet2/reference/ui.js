@@ -376,7 +376,7 @@
   };
 
   V.wallets = () => {
-    const availability = moneyAvailability[myMoneyPreview?.id];
+    const availability = redesignMoneyAvailability && moneyAvailability[myMoneyPreview?.id];
     if (availability) {
       const state = myMoneyPreview.id;
       const [title, message, icon, action, buttonKind] = availability;
@@ -384,7 +384,7 @@
       return `<div class="screen wallet-reference wr-money-availability" data-availability-state="${state}">${statusBar()}${topBar('My money')}<div class="scroll">
         <section class="wr-money-availability-content">
           <div class="wr-money-availability-art" data-availability="${state}" aria-hidden="true">
-            <img src="assets/my-money-${state}.webp" width="384" height="384" alt="">
+            <img src="assets/redesign-tapir-${state}.png" width="384" height="384" alt="">
             <span class="wr-money-availability-icon">${ic(icon)}</span>
           </div>
           <div class="wr-money-availability-copy" role="${loading ? 'status' : 'alert'}">
@@ -1753,6 +1753,7 @@
 
   let swapPreview;
   const myMoneyEnabled = new URLSearchParams(location.search).get('version') === '3.3.0';
+  const redesignMoneyAvailability = new URLSearchParams(location.search).get('scenario') === 'redesign-home';
   let myMoneyPreview;
   const moneyWalletSetups = {
     connected:'ya,mm,okx',
@@ -1798,7 +1799,7 @@
     document.querySelector('#phone .scroll')?.scrollTo(0, 0);
   }
 
-  if (myMoneyEnabled) {
+  if (myMoneyEnabled || redesignMoneyAvailability) {
     A.myMoneyRetry = () => selectMyMoneyPreview('default');
     window.__myMoneyPreview = {
       open() {
@@ -1894,7 +1895,7 @@
     }
   }
 
-  if (convertEnabled) {
+  if (convertEnabled || redesignMoneyAvailability) {
     const renderWallet = render;
     render = function() {
       if (swapPreview) {
@@ -1907,6 +1908,8 @@
         (S.screen !== 'wallets' && !S.hist.includes('wallets')))) clearMyMoneyPreview();
       return renderWallet();
     };
+  }
+  if (convertEnabled) {
     window.__swapPreview = {
       open() {
         if (transactionPreview?.session === S && transactionPreview.screen === 'walletConvert') {
