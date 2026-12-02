@@ -139,7 +139,9 @@
         if (ids.length !== wIds().length) { scen.wl = ids.join(','); saveScen(); }
         if (['home', 'wallets', 'walletCurrency', 'wDetail', 'walletItems', 'scanHistory', 'txHist'].includes(S.screen) && !S.sheet) render();
       },
-      unseen: () => received().filter(tx => !tx.seen && !(S.screen === 'walletReceiveDetail' && S.receiveId === tx.id)),
+      unseen: () => received()
+        .filter(tx => !tx.seen && !(S.screen === 'walletReceiveDetail' && S.receiveId === tx.id))
+        .map(tx => ({...tx, rm:tx.units * RATE[tx.token]})),
       seen(ids) { save(received().map(tx => ids.includes(tx.id) ? {...tx, seen:true} : tx)); },
       assets: wallet => received().filter(tx => tx.wallet === wallet),
       history: () => received().map(tx => {
@@ -215,11 +217,21 @@
     if (S.receiveDetailError || !tx) return receiveScreen('Transaction Details', `
       <h2>Couldn’t Load Transaction</h2><p>Try loading the transaction again.</p>
       <button class="paybtn" type="button" data-act="retryReceiveDetail">Try Again</button>`);
-    return receiveScreen('Transaction Details', `
-      <span>Crypto received</span><h2>${receiveAmount(tx)}</h2><p>Confirmed</p>
-      <dl><dt>Receiving wallet</dt><dd>${esc(receiveName(tx))}</dd>
-      <dt>Network</dt><dd>Ethereum</dd><dt>Date</dt><dd>${esc(receiptDate(new Date(tx.at)))}</dd>
-      <dt>Reference</dt><dd>${esc(tx.id)}</dd></dl>`);
+    return transactionReceipt({
+      status:'Confirmed',
+      currency:tx.token,
+      amount:`+${tx.units.toLocaleString('en-MY', {maximumFractionDigits:20})}`,
+      subtitle:'Crypto received',
+      compact:true,
+      back:'receiveBack',
+      payment:[
+        ['Amount received', receiveAmount(tx)],
+        ['Receiving wallet', receiveName(tx)],
+      ],
+      reference:tx.id,
+      time:receiptDate(new Date(tx.at)),
+      details:[['Network', 'Ethereum']],
+    });
   };
   V.walletReceiveList = () => receiveScreen('Received Transfers', `
     <ul>${received().filter(tx => S.receiveIds.includes(tx.id)).map(tx =>

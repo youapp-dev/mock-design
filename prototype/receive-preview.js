@@ -11,16 +11,18 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
     <div class="receive-notice-header">
       <div class="receive-art" aria-hidden="true">
         <span class="receive-art-mark"></span>
-        <span class="receive-art-arrow"><span class="ya-icon"></span></span>
+        <span class="receive-art-check"><span class="ya-icon"></span></span>
       </div>
+      <span class="receive-art-spark receive-art-spark-left" aria-hidden="true"></span>
+      <span class="receive-art-spark receive-art-spark-right" aria-hidden="true"></span>
     </div>
     <div class="ya-dialog-body">
       <h2 class="ya-dialog-title" id="receiveNoticeTitle"></h2>
-      <p class="title-lg receive-amount"></p>
+      <p class="receive-amount" hidden><span></span> <b></b></p>
       <p class="ya-dialog-text receive-wallet"></p>
     </div>
     <div class="receive-actions">
-      <button class="ya-btn ya-btn-sm ya-btn-primary ya-btn-block" type="button" data-view autofocus>View Transaction</button>
+      <button class="ya-btn ya-btn-primary ya-btn-block" type="button" data-view autofocus>View Transaction</button>
       <button class="ya-btn ya-btn-sm ya-btn-ghost ya-btn-block" type="button" data-dismiss><span class="ya-btn-label">Not Now</span></button>
     </div>`;
   screenbox.append(dialog);
@@ -29,11 +31,14 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
     dialog.style.setProperty('--receive-x', `${box.left + box.width / 2}px`);
     dialog.style.setProperty('--receive-y', `${box.top + box.height / 2}px`);
     dialog.style.setProperty('--receive-width', `${box.width}px`);
+    dialog.style.setProperty('--receive-height', `${box.height}px`);
   }
   new ResizeObserver(() => { if (dialog.open) positionDialog(); }).observe(screenbox);
   window.addEventListener('resize', () => { if (dialog.open) positionDialog(); });
 
   const view = dialog.querySelector('[data-view]');
+  const amount = dialog.querySelector('.receive-amount');
+  const formatRM = new Intl.NumberFormat('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2});
   const providers = {ya:'YouApp Wallet', mm:'MetaMask', okx:'OKX Wallet'};
   let displayed = [];
   let deferred = false;
@@ -56,9 +61,13 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
     if (!rows.length) return;
     displayed = rows;
     const [first] = rows;
-    dialog.querySelector('h2').textContent = rows.length === 1 ? 'You Received Money' : `You Received ${rows.length} Transfers`;
-    dialog.querySelector('.receive-amount').textContent = rows.length === 1 ? `+${first.units} ${first.token}` : '';
-    dialog.querySelector('.receive-wallet').textContent = rows.length === 1 ? `Received in ${providers[first.wallet]}` : '';
+    const single = rows.length === 1;
+    const estimate = Number.isFinite(first.rm) ? `≈ RM${formatRM.format(first.rm)} · ` : '';
+    dialog.querySelector('h2').textContent = single ? 'You received money' : `You Received ${rows.length} Transfers`;
+    amount.hidden = !single;
+    amount.querySelector('span').textContent = single ? `+${first.units}` : '';
+    amount.querySelector('b').textContent = single ? first.token : '';
+    dialog.querySelector('.receive-wallet').textContent = single ? `${estimate}in ${providers[first.wallet]}` : '';
     view.textContent = rows.length === 1 ? 'View Transaction' : 'View Transactions';
     positionDialog();
     dialog.showModal();
