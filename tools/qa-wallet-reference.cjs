@@ -200,6 +200,83 @@ let ws;
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Browser.grantPermissions', {origin:new URL(address).origin, permissions:['clipboardReadWrite', 'clipboardSanitizedWrite']});
+  if (process.argv.includes('--stablecoin-topup')) {
+    await cdp('Page.navigate', {url:address + '3.4.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
+    await jump('home');
+    const openDeposit = async () => {
+      await act('walletReferenceTopUp');
+      await act('walletTopUpMethod', '[data-method="stable"]');
+      await state('walletTopUpStable');
+    };
+    const deposit = () => wallet(`(() => {
+      const card = document.querySelector('.qrc');
+      return {
+        address:card.querySelector('.ad').textContent,
+        copy:card.querySelector('.b1').dataset.v,
+        share:card.querySelector('.b2').dataset.value,
+        path:card.querySelector('.qr path').getAttribute('d'),
+      };
+    })()`);
+    await wallet("scen.wl = 'ya'; render()");
+    await openDeposit();
+    assert.equal(await wallet(`!!document.querySelector('.wr-deposit-single-wallet')`), true);
+    const single = await deposit();
+    assert.equal(single.copy, single.address);
+    await act('back');
+    await act('back');
+    await wallet("scen.wl = 'ya,mm,okx'; render()");
+    await openDeposit();
+    for (const width of [390, 375, 320]) {
+      await cdp('Emulation.setDeviceMetricsOverride', {width, height:844, deviceScaleFactor:1, mobile:true});
+      assert.ok(await wallet(`(() => {
+        const frame = document.querySelector('.wr-stablecoin-deposit');
+        const card = frame.querySelector('.qrc');
+        const qr = card.querySelector('.qr').getBoundingClientRect();
+        const gutter = card.getBoundingClientRect().left - frame.getBoundingClientRect().left;
+        return gutter === 16 && frame.scrollWidth === frame.clientWidth && qr.width === qr.height &&
+          frame.querySelector('.warn').nextElementSibling === card &&
+          frame.querySelector('.wr-deposit-destination button').offsetHeight >= 48;
+      })()`), `Deposit layout fits at ${width}px`);
+      await screenshot(`stablecoin-topup-${width}.png`);
+    }
+    await act('sheet', '[data-s="walletTopUpWallet"]');
+    assert.equal(await wallet(`document.querySelector('[data-act="walletTopUpReceiveTo"][aria-pressed="true"]').dataset.id`), 'ya');
+    await screenshot('stablecoin-wallet-picker-320.png');
+    await act('closeSheet', '.btn-tertiary');
+    assert.deepEqual(await deposit(), single);
+    await act('sheet', '[data-s="walletTopUpWallet"]');
+    await act('walletTopUpReceiveTo', '[data-id="mm"]');
+    const external = await deposit();
+    assert.equal(external.address, await wallet('W_ALL.mm.addr'));
+    assert.equal(external.copy, external.address);
+    assert.ok(external.share.endsWith(external.address));
+    assert.notEqual(external.path, single.path);
+    await screenshot('stablecoin-external-wallet-320.png');
+    await act('walletTopUpToken', '[data-key="USDC"]');
+    assert.equal((await deposit()).address, external.address);
+    assert.match(await wallet(`document.querySelector('.wr-deposit-network').textContent`), /USDC.*Ethereum/);
+    await wallet(`Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{
+      writeText: async value => { window.depositClipboard = value; }
+    }});
+    navigator.canShare = () => true;
+    navigator.share = async data => { window.depositShare = data; };`);
+    await act('walletTopUpCopy');
+    assert.equal(await wallet('window.depositClipboard'), external.address);
+    await act('walletReferenceShare', '.b2');
+    assert.match(await wallet('window.depositShare.text'), /MetaMask · USDC · Ethereum/);
+    assert.ok((await wallet('window.depositShare.text')).endsWith(external.address));
+    await click('.wr-stablecoin-deposit .alt');
+    await state('walletTopUp');
+    await act('walletTopUpMethod', '[data-method="stable"]');
+    await state('walletTopUpStable');
+    await wallet("scen.wl = 'unsupported'; render()");
+    assert.match(await wallet(`document.querySelector('.wr-stablecoin-deposit .warn').textContent`), /No receiving wallet available/);
+    assert.equal(await wallet(`!!document.querySelector('.wr-stablecoin-deposit .qrc')`), false);
+    assert.deepEqual(errors, []);
+    console.log('PASS Stablecoin Top Up, single and multiple wallets, cancel, token switch, demo address copy and 390/375/320px layout.', temp);
+    return;
+  }
   if (process.argv.includes('--receipts')) {
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
@@ -677,24 +754,86 @@ let ws;
     assert.equal((await allAssets()).length, 20);
     await act('walletItemsBack');
     await click('[aria-label="See all transactions"]');
-    const filterHistory = (field, value) => click(`.wr-wallet-filter-options label:has([data-wallet-filter="${field}"][value="${value}"])`);
-    assert.ok(await wallet('document.querySelectorAll(".wr-wallet-list-day").length > 1'));
+    const filterHistory = (field, value) => click(`.wr-wallet-filter-options label:has([name="${field}"][value="${value}"])`);
+    assert.equal(await wallet('document.querySelector(".wr-wallet-items .ttl").textContent'), 'Transaction history');
+    assert.equal(await wallet('document.querySelector(".wr-wallet-history-tools h2").textContent'), 'YouApp Wallet');
     const newest = await wallet('document.querySelector(".wr-wallet-list-rows .tx").dataset.id');
-    await click('.wr-wallet-list-filters summary');
+    const rowCount = () => wallet('document.querySelectorAll(".wr-wallet-list-rows .tx").length');
+    const monthRailOpen = () => wallet('!document.querySelector(".wr-wallet-months").inert');
+    const monthRailHeight = () => wallet('document.querySelector(".wr-wallet-month-reveal").getBoundingClientRect().height');
+    const waitForMonthRail = open => until(
+      async () => (await monthRailOpen()) === open && (open ? (await monthRailHeight()) >= 53 : (await monthRailHeight()) === 0),
+      open ? 'month rail expands' : 'month rail collapses',
+    );
+    const scrollHistoryTo = top => wallet(`document.querySelector("#phone .scroll").scrollTop = ${top}`);
+    assert.equal(await monthRailHeight(), 0);
+    assert.equal(await monthRailOpen(), false);
+    await scrollWalletList();
+    await waitForMonthRail(true);
+    await scrollHistoryTo(24);
+    assert.equal(await monthRailOpen(), true);
+    await scrollHistoryTo(0);
+    await waitForMonthRail(false);
+    await scrollHistoryTo(1);
+    await waitForMonthRail(true);
+    assert.ok(await wallet('document.querySelectorAll(".wr-wallet-list-month").length > 1'));
+    await click('.wr-wallet-months button:not([data-month=""])');
+    assert.equal(await wallet('document.querySelectorAll(".wr-wallet-list-month").length'), 1);
+    await waitForMonthRail(false);
+    await click('.wr-wallet-month-clear');
+    assert.ok(await wallet('document.querySelectorAll(".wr-wallet-list-month").length > 1'));
+    await searchAssets('red packet');
+    assert.ok((await rowCount()) > 0);
+    assert.ok(await wallet('Array.from(document.querySelectorAll(".wr-wallet-list-rows .tx")).every(row => /red packet/i.test(row.innerText))'));
+    await searchAssets('no such transaction');
+    assert.match(await body(), /No matching transactions/);
+    await act('walletListClearSearch');
+    assert.equal(await wallet('document.activeElement.id'), 'wr-wallet-search');
+    const setHistoryDates = (from, to) => wallet(`(() => {
+      const {elements} = document.querySelector('.wr-wallet-list-filters form');
+      elements.from.value = ${JSON.stringify(from)};
+      elements.to.value = ${JSON.stringify(to)};
+    })()`);
+    await act('walletFiltersOpen');
+    await setHistoryDates('2026-10-22', '2026-10-21');
+    await act('walletFiltersApply');
+    assert.equal(await wallet('document.querySelector(".wr-wallet-list-filters").open'), true);
+    await setHistoryDates('2026-10-21', '2026-10-21');
+    await act('walletFiltersApply');
+    assert.equal(await rowCount(), 1);
+    await act('walletFiltersOpen');
+    await act('walletFiltersReset');
+    await act('walletFiltersApply');
+    await act('walletFiltersOpen');
     await filterHistory('sort', 'oldest');
+    assert.equal(await wallet('document.querySelector(".wr-wallet-list-rows .tx").dataset.id'), newest);
+    await act('walletFiltersApply');
     assert.notEqual(await wallet('document.querySelector(".wr-wallet-list-rows .tx").dataset.id'), newest);
+    await act('walletFiltersOpen');
     await filterHistory('type', 'Booking');
     await filterHistory('status', 'Completed');
+    await act('walletFiltersApply');
     assert.match(await body(), /No matching transactions/);
     await act('walletListReset');
+    await act('walletFiltersOpen');
     await filterHistory('status', 'Pending');
-    await click('.wr-wallet-list-filters summary');
-    assert.equal(await wallet('document.querySelectorAll(".wr-wallet-list-rows .tx").length'), 1);
+    await act('walletFiltersClose');
+    assert.ok((await rowCount()) > 1);
+    await act('walletFiltersOpen');
+    await filterHistory('status', 'Pending');
+    await act('walletFiltersApply');
+    assert.equal(await rowCount(), 1);
+    const pendingTitle = await wallet('document.querySelector(".wr-wallet-list-rows .tx > div:not(.rt) b").textContent');
+    await searchAssets(pendingTitle);
+    assert.equal(await rowCount(), 1);
     await click('.wr-wallet-list-rows [data-act="walletReferenceTx"]');
     await state('scanArchiveReceipt');
     await act('back');
     await state('walletItems');
-    assert.equal(await wallet('document.querySelector("[data-wallet-filter=status]:checked").value'), 'Pending');
+    assert.equal(await wallet('document.querySelector("#wr-wallet-search").value'), pendingTitle);
+    await act('walletFiltersOpen');
+    assert.equal(await wallet('document.querySelector("input[name=status]:checked").value'), 'Pending');
+    await act('walletFiltersClose');
     await act('walletItemsBack');
     await act('back');
     await state('wallets');
@@ -755,7 +894,7 @@ let ws;
     await act('wOpen', '[data-id="ya"]');
     const listFits = () => wallet(`(() => {
       const scroll = document.querySelector('#phone .scroll');
-      const controls = [...scroll.querySelectorAll('.wr-wallet-items :is(input[type=search], summary, details[open] .wr-wallet-filter-options label)')];
+      const controls = [...scroll.querySelectorAll('.wr-wallet-items :is(input[type=search], [data-act=walletFiltersOpen], dialog[open] .wr-wallet-filter-options label)')];
       return controls.length > 0 && controls.every(control => control.offsetHeight >= 44) && scroll.scrollWidth <= scroll.clientWidth;
     })()`);
     await openAllAssets();
@@ -765,20 +904,54 @@ let ws;
     await click('[aria-label="See all transactions"]');
     assert.equal(await listFits(), true);
     await screenshot('wallet-transaction-history-375.png');
-    await click('.wr-wallet-list-filters summary');
+    await scrollWalletList();
+    await waitForMonthRail(true);
+    await screenshot('wallet-transaction-months-375.png');
+    await scrollHistoryTo(0);
+    await waitForMonthRail(false);
+    await scrollHistoryTo(1);
+    await waitForMonthRail(true);
+    await act('walletFiltersOpen');
     assert.equal(await listFits(), true);
     await screenshot('wallet-transaction-filters-375.png');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:320, height:650, deviceScaleFactor:1, mobile:true});
+    assert.equal(await listFits(), true);
+    assert.ok(await wallet(`(() => {
+      const dialog = document.querySelector('dialog[open]');
+      const panel = dialog.querySelector('.wr-wallet-filter-panel');
+      const footer = dialog.querySelector('footer').getBoundingClientRect();
+      return panel.scrollWidth <= panel.clientWidth && footer.bottom <= innerHeight;
+    })()`), 'Filter sheet and actions fit a narrow viewport');
+    await act('walletFiltersClose');
     await act('walletItemsBack');
     await act('back');
     await act('back');
     await state('home');
     assert.equal(await wallet('scen.wl'), baseline.wl);
+    await cdp('Emulation.clearDeviceMetricsOverride');
     for (const version of ['3.2.0', '3.4.0']) {
       await cdp('Page.navigate', {url:address + version + '/'});
       await until(() => evaluate(`location.pathname.endsWith('/${version}/') && !document.getElementById('loading')`), version);
       assert.equal(await evaluate('!!document.getElementById("openMyMoney")'), false);
+      if (version === '3.4.0') {
+        await until(() => evaluate('!!document.querySelector("[data-j=home]") && !document.getElementById("loading")'), '3.4.0 YouPage entry');
+        await jump('home');
+        await act('walletMoneyOpen');
+        await act('wOpen', '[data-id="ya"]');
+        await click('[aria-label="See all transactions"]');
+        assert.equal(await monthRailOpen(), false);
+        await scrollWalletList();
+        await waitForMonthRail(true);
+        await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion', value:'reduce'}]});
+        assert.equal(await wallet('getComputedStyle(document.querySelector(".wr-wallet-month-reveal")).transitionDuration'), '0s');
+        await scrollHistoryTo(0);
+        await waitForMonthRail(false);
+        await cdp('Emulation.setEmulatedMedia', {features:[]});
+        await act('walletFiltersOpen');
+        assert.ok(await wallet('document.querySelector(".wr-wallet-list-filters").open'));
+        await act('walletFiltersClose');
+      }
     }
-    await cdp('Emulation.clearDeviceMetricsOverride');
     await cdp('Page.navigate', {url:address + '3.2.0/?scenario=redesign-home'});
     await until(() => evaluate('location.search.includes("redesign-home") && !!document.getElementById("openMyMoney") && !document.getElementById("loading")'), 'Redesign Home');
     await open();
@@ -832,7 +1005,7 @@ let ws;
     await screenshot('my-money-offline-375.png');
     await act('myMoneyRetry');
     assert.deepEqual(errors, []);
-    console.log('My money scenario checks passed on desktop and at 375 × 844.');
+    console.log('PASS My money and wallet history on desktop and mobile, including the history sheet at 320 × 650.');
     return;
   }
   if (process.argv.includes('--swap-scenarios')) {

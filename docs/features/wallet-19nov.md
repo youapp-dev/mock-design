@@ -85,6 +85,12 @@ Wallet details show up to five items in each section. Assets uses the holdings o
 
 **Search and filter refinement.** Assets uses an integrated search field with a clear action, retaining balance-value order. Transaction History groups sort direction, status and type in a single expandable control with selection chips. Newest first is the default. The collapsed control summarizes active choices. Date separators are quiet, and pending and failed rows pair a labeled status with a distinct color.
 
+**2 December 2026 transaction history update.** Open **YouPage → See all currencies → YouApp Wallet → See all transactions** in 3.3.0 or 3.4.0. The **Transaction history** title appears above the wallet name. The wallet name, search field and filter button stay visible while the list scrolls. Rows are grouped by local calendar month and show the date, time, type, recorded currency, signed amount and applicable status. Search covers transaction titles, types, currencies and statuses across the full wallet history. The horizontal month selector expands below Search as the user scrolls down and collapses when they return to the very top. With reduced motion enabled, it opens and closes immediately. Select a month to filter the list or **All months** to restore the results across months. An active month appears as a removable chip in the results, including when the selector is collapsed.
+
+The **Sort & Filter** bottom sheet uses the selected wallet's recorded types and statuses. It accepts an inclusive date range and supports newest-first and oldest-first order. **Apply Filters** commits the draft. **Reset** restores sheet defaults for the draft. Closing the sheet discards edits. Search, month, and applied filters combine. With no matches, **Reset Filters** clears them. A wallet with no transactions shows the empty state. Returning from a receipt preserves search, filters, loaded rows and scroll position. The activity references supplied the search, month grouping and filter-sheet patterns. The screen uses YouApp styling and the existing prototype transaction data.
+
+**Prototype QA.** Local headless Windows Chrome covered 3.3.0 via YouPage and My money. Checks included month visibility before and after scrolling, month selection and clearing, search and no-match recovery, sort order, draft dismissal, date range validation, and receipt return with the active query and status filter. Screenshots were reviewed at 375 × 844, and sheet content and actions fit at 320 × 650. The 3.4.0 YouPage check confirmed the month reveal and sheet opening. The Fiat Wallet regression suite passed, including empty history, batched history, and receipt return. Native iOS and Android verification is pending.
+
 **Redesign QA.** Local headless Windows Chrome passed through **3.3.0 → Features → My money → YouApp Wallet**, then both **See all** entries. Desktop checks covered name and symbol search, clearing a query, no results and reset, date grouping, oldest-first sorting, combined type and status filtering, and returning from a receipt with the status filter active. At 375 × 844, both lists and the expanded filter panel fit the viewport and their controls met the 44 px minimum target. Native iOS and Android remain unverified.
 
 Transaction history stays visible below Assets and shows records for the open wallet. Simulated successful sends are recorded against the selected sending wallet. Rows with an available receipt open it, and Back returns to the wallet. A wallet with no records shows **No transactions yet**. Hidden balances also mask transaction amounts. Connected-wallet and Fiat Wallet activity use prototype records.
@@ -134,6 +140,20 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 | AC-04 | Pay in the **Pending Next Attempt** scenario, then select **Check Payment Status** | The status is Pending before resolution. After resolution, the reference stays the same and the balance changes only once. |
 | AC-05 | Pay in the **Fail Next Attempt** scenario, then select **Try Again** | The failed attempt creates no debit. The review screen retains the recipient and amount. The next payment creates its own successful record. |
 | AC-06 | Pay with a low balance or an amount that requires a PIN | **Top Up & Pay** covers the shortfall. An incorrect PIN shows feedback and allows a retry. |
+
+### Stablecoin top-up receiving wallet
+
+Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. It shows the selected token, Ethereum (ERC-20), and the demo notice before the QR.
+
+| Setup | Expected behavior and recovery |
+| --- | --- |
+| One connected demo crypto wallet | **Receive to** shows its name and shortened address. The deposit card shows the full address and its demo QR. |
+| Multiple connected demo crypto wallets | **Receive to** opens **Choose Receiving Wallet**. A fresh flow defaults to YouApp Wallet when available, then the main eligible crypto wallet. Cancel keeps the selection. Choosing a wallet updates the QR, address, Copy Address, and Share together. Changing tokens keeps the wallet selection. |
+| The selected wallet becomes unavailable | The screen falls back to an eligible wallet. If none remain, it hides the QR and address actions and offers **Other Top-Up Methods** to return to the method picker. If clipboard access fails, the address can be selected manually. |
+
+The prototype uses fixture addresses. The QR encodes demo text with the selected wallet's address, and Share includes the demo notice, wallet, token, network, and address.
+
+**Prototype QA passed** in headless Chrome on Windows for release 3.4.0 at 390, 375, and 320 CSS px. Checks covered the normal Top Up entry, single and multiple wallets, cancel, token and wallet changes, simulated Clipboard and Share calls, the unavailable-wallet state, and return to the method picker. QR codes decoded to the expected demo addresses for YouApp Wallet and MetaMask. The Fiat Wallet regression suite also passed. Native builds and live deposits remain untested.
 
 ## Decisions for the next batch
 

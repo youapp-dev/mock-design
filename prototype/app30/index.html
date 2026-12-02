@@ -2368,19 +2368,40 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 .shots img{width:100%; height:100%; object-fit:cover}
 .shots button{position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; border:0; background:#fff; color:var(--a-error); display:grid; place-items:center; padding:0}
 .shots button .ico{width:12px; height:12px}
-.pfhero{position:relative; height:360px; background:#222; overflow:hidden}
+.pfhero{position:relative; aspect-ratio:1.03; background:#222; overflow:hidden}
 .pfhero > img{width:100%; height:100%; object-fit:cover; display:block}
 .pfhero::after{content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 30%,transparent 65%,rgba(0,0,0,.35)); pointer-events:none}
 .pfhero > div{z-index:1}
+.pfhero-top{position:absolute; inset:0 0 auto}
+.pfhero-top .glassbtn{margin:5px 16px 0; background:rgba(255,255,255,.55); color:var(--a-indigo)}
+.pf-photo-count{display:flex; gap:4px; margin:0 16px}
+.pf-photo-count span{flex:1; height:3px; border-radius:999px; background:rgba(255,255,255,.4)}
+.pf-photo-count span.on{background:#fff}
+.pfhero-bottom{position:absolute; inset:auto 0 12px; padding:0 16px}
 .pfname{color:#fff; font-size:18px; display:flex; align-items:center; gap:6px}
 .pfname .vb{filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
 .pfhero .status{color:#fff}
-.pfthumbs{position:absolute; left:0; right:0; bottom:16px; display:flex; gap:8px; padding:0 16px; overflow-x:auto; z-index:1; scrollbar-width:none}
-.pfthumbs button{position:relative; width:52px; height:52px; border-radius:10px; overflow:hidden; border:2px solid rgba(255,255,255,.9); padding:0; flex:none; background:#333}
+.pf-photo-row{display:flex; gap:8px; margin-top:10px}
+.pfthumbs{position:relative; display:flex; flex:1; min-width:0; gap:6px; overflow-x:auto; scrollbar-width:none}
+.pf-photo-row button{position:relative; width:48px; height:48px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,.5); padding:0; flex:none; background:#333}
+.pfthumbs button.on{border:2px solid #fff}
 .pfthumbs button img{width:100%; height:100%; object-fit:cover}
 .pfthumbs button i, .mvthumbs button i{position:absolute; left:0; right:0; bottom:0; font-style:normal; font-size:9px; font-weight:700; background:rgba(224,123,18,.9); color:#fff; text-align:center}
-.pfthumbs .add, .mvthumbs .add{background:rgba(255,255,255,.25); color:#fff; display:grid; place-items:center; border-style:dashed}
-.pfform{position:relative; margin-top:-14px; background:var(--a-white); border-radius:20px 20px 0 0; padding:18px 16px 8px; z-index:2}
+.pf-photo-row .add, .mvthumbs .add{background:rgba(255,255,255,.25); color:#fff; display:grid; place-items:center; border-style:dashed}
+.pfform{padding:20px 16px 8px}
+.pfform h2{font-size:16px; margin:0 0 12px; color:var(--a-ink-2)}
+.pf-fields{border:1px solid var(--a-line); border-radius:16px; padding:16px}
+.pf-upload-rules{padding:20px clamp(20px,8%,32px) 34px; overscroll-behavior:contain}
+.pf-upload-rules .grab{width:32px; height:4px; margin-bottom:30px; background:var(--a-ink-3)}
+.pf-upload-rules h2{font-size:15px; line-height:1.35; margin:0 0 16px}
+.pf-upload-rule{display:grid; grid-template-columns:52px minmax(0,1fr); align-items:start; gap:clamp(12px,6vw,28px); margin-bottom:14px}
+.pf-upload-rule h3{font-size:14px; line-height:1.4; margin:0 0 4px}
+.pf-upload-rule p{font-size:13px; line-height:1.35; margin:0; color:var(--a-ink-2)}
+.pf-rule-icon{width:52px; height:52px; display:grid; place-items:center; background:var(--a-line); border-radius:8px}
+.pf-rule-icon::before{content:''; width:32px; height:32px; background:var(--a-grad); mask:var(--pf-rule-mask) center/contain no-repeat}
+.pf-rule-policy{--pf-rule-mask:url('../../design-system/assets/Icons/shield-check-fill.svg')}
+.pf-rule-cover{--pf-rule-mask:url('../../design-system/assets/Icons/profile-fill.svg')}
+.pf-upload-rules .btn{margin-top:2px}
 .flab{font-weight:600; display:block; margin-bottom:6px}
 .input.locked{display:flex; align-items:center; justify-content:space-between; background:var(--a-gray-100); color:var(--a-ink-3)}
 .input.locked .ico{width:16px; height:16px}
@@ -2389,6 +2410,8 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 .selrow.dis{background:var(--a-gray-100); opacity:.7}
 .mvstage{flex:1; position:relative; display:grid; place-items:center; min-height:0}
 .mvstage > img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+.pfhero > img, .mvstage{touch-action:pan-y pinch-zoom; user-select:none}
+[data-profile-swipe] > img{-webkit-user-drag:none}
 .mvstage .glassbtn{transform:translateY(-50%)}
 .mvpend, .mvcover{position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:600; color:#fff; background:rgba(224,123,18,.9); padding:4px 10px; border-radius:999px; white-space:nowrap}
 .mvcover{background:rgba(124,77,255,.9)}
@@ -2961,7 +2984,7 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 <script src="../transaction-scenes.js"></script>
 <script src="redesign-home.js?v=discover-gestures"></script>
 <link rel="stylesheet" href="../transaction-receipt.css">
-<script src="runtime.js?v=fiat-wallet-discover-collapse"></script>
+<script src="runtime.js?v=profile-photo-swipe"></script>
 <script src="../transaction-receipt.js"></script>
 <script src="../features/group-chat/groups.js?v=3.4.0"></script>
 <script src="../features/red-packet/screens.js?v=rp-expiry-help"></script>

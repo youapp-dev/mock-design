@@ -1,7 +1,9 @@
 /* Interactive wallet screens based on the 19 Nov design. */
 (() => {
   const original = {...V};
-  const convertEnabled = ['3.3.0', '3.4.0'].includes(new URLSearchParams(location.search).get('version'));
+  const release = new URLSearchParams(location.search).get('version');
+  const convertEnabled = ['3.3.0', '3.4.0'].includes(release);
+  const walletHistoryEnabled = ['3.3.0', '3.4.0'].includes(release);
   const templates = new Map();
   const $ = (root, selector) => root.querySelector(selector);
   const $$ = (root, selector) => [...root.querySelectorAll(selector)];
@@ -595,26 +597,35 @@
   const walletListTypes = {pay:'Payment', top:'Top Up', send:'Send', receive:'Receive', convert:'Swap',
     book:'Booking', bill:'Bill Payment', reload:'Mobile Reload', fee:'Fee', ap:'Red Packet', sub:'Subscription'};
   const walletListType = tx => walletListTypes[tx.kind] || 'Other';
-  const walletListDate = tx => tx.at || new Date(tx.date.replace(/,.*/, ''));
-  const walletListDay = date => date.toLocaleDateString('en-MY', {day:'numeric', month:'long', year:'numeric'});
+  const walletListDate = tx => tx.at || new Date(tx.date.replace(',', ''));
+  const walletMonthFormat = new Intl.DateTimeFormat('en-MY', {month:'long', year:'numeric'});
+  const walletRowDateFormat = new Intl.DateTimeFormat('en-MY', {day:'numeric', month:'short'});
+  const walletMonthKey = date => date.getFullYear() * 12 + date.getMonth();
+  const walletHistoryFilters = {sort:'', type:'', status:'', from:'', to:''};
 
   function walletFullHistoryRows(items, start, end) {
     const template = $(reference('all'), '.tx');
-    const now = new Date();
-    const today = walletListDay(now);
-    now.setDate(now.getDate() - 1);
-    const yesterday = walletListDay(now);
     return items.slice(start, end).map((tx, offset) => {
-      const day = walletListDay(walletListDate(tx));
+      const date = walletListDate(tx);
       const previous = items[start + offset - 1];
-      const heading = !previous || day !== walletListDay(walletListDate(previous))
-        ? `<h3 class="wr-wallet-list-day">${esc(day === today ? 'Today' : day === yesterday ? 'Yesterday' : day)}</h3>` : '';
+      const validDate = Number.isFinite(+date);
+      const heading = validDate && (!previous || walletMonthKey(date) !== walletMonthKey(walletListDate(previous)))
+        ? `<h3 class="wr-wallet-list-month">${esc(walletMonthFormat.format(date))}</h3>` : '';
       const row = transactionRow(template, tx, false, false);
       if (tx.status !== 'Completed') row.dataset.status = tx.status;
       const time = tx.date.match(/\d{1,2}:\d{2}(?:\s*[AP]M)?$/i)?.[0];
-      set(row, ':scope > div:not(.rt) small', [walletListType(tx), tx.currency, time].filter(Boolean).join(' · '));
+      set(row, ':scope > div:not(.rt) small', [validDate ? walletRowDateFormat.format(date) : tx.date, time, walletListType(tx), tx.currency].filter(Boolean).join(' · '));
       return `<li>${heading}${row.outerHTML}</li>`;
     }).join('');
+  }
+
+  function walletHistoryMatches(tx, view, query) {
+    const date = walletListDate(tx);
+    const from = view.from && new Date(view.from + 'T00:00:00');
+    const to = view.to && new Date(view.to + 'T23:59:59.999');
+    return (!view.type || view.type === walletListType(tx)) && (!view.status || view.status === tx.status)
+      && (!from || date >= from) && (!to || date <= to)
+      && (!query || [tx.merchant, walletListType(tx), tx.currency, tx.status].join(' ').toLowerCase().includes(query));
   }
 
   function walletList(view) {
@@ -624,18 +635,26 @@
     if (!wallet) return null;
     const assets = view.kind === 'assets';
     const allItems = assets ? walletAssetItems(wallet) : walletHistoryItems(wallet);
-    if (myMoneyEnabled && !assets) allItems.sort((a, b) =>
+    const enhanced = assets ? myMoneyEnabled : walletHistoryEnabled;
+    if (enhanced && !assets) allItems.sort((a, b) =>
       view.sort === 'oldest' ? walletListDate(a) - walletListDate(b) : walletListDate(b) - walletListDate(a));
     const query = view.query?.trim().toLowerCase();
-    const items = !myMoneyEnabled ? allItems : assets
+    const matches = !enhanced ? allItems : assets
       ? allItems.filter(([token, , name]) => !query || token.toLowerCase().includes(query) ||
         (name || TOKN[token] || '').toLowerCase().includes(query))
-      : allItems.filter(tx => (!view.type || view.type === walletListType(tx)) && (!view.status || view.status === tx.status));
+      : allItems.filter(tx => walletHistoryMatches(tx, view, query));
+    const items = !assets && enhanced && view.month
+      ? matches.filter(tx => String(walletMonthKey(walletListDate(tx))) === view.month) : matches;
+    const months = new Map();
+    if (!assets && enhanced) for (const tx of allItems) {
+      const date = walletListDate(tx);
+      if (Number.isFinite(+date)) months.set(String(walletMonthKey(date)), walletMonthFormat.format(date));
+    }
     return {
       title:assets ? 'Assets' : 'Transaction history',
       name:moneyWalletName(wallet),
-      items, allItems, assets,
-      renderRows:(!assets && myMoneyEnabled)
+      items, allItems, assets, enhanced, months,
+      renderRows:(!assets && enhanced)
         ? (start, end) => walletFullHistoryRows(items, start, end)
         : (start, end) => assets && myMoneyEnabled
           ? items.slice(start, end).map(([token, value, name]) => assetHoldingRow(token, value, name, true)).join('')
@@ -644,31 +663,51 @@
   }
 
   function walletListControls(view, list) {
-    if (list.assets) return `<div class="wr-wallet-list-search">
-      <label for="wr-wallet-search" aria-label="Search assets">${ic('search')}</label>
-      <input id="wr-wallet-search" type="search" aria-label="Search assets" placeholder="Search by name or symbol" value="${esc(view.query || '')}">
-      <button type="button" data-act="walletListReset" aria-label="Clear search"${view.query ? '' : ' hidden'}>${ic('close')}</button></div>`;
-    if (!list.allItems.length) return '';
-    const choices = (field, title, values) => `<fieldset><legend>${title}</legend><div class="wr-wallet-filter-options">
-      ${values.map(([value, label]) => `<label><input type="radio" name="wallet-${field}" data-wallet-filter="${field}" value="${esc(value)}"${(view[field] || '') === value ? ' checked' : ''}>
-        <span>${esc(label)}</span></label>`).join('')}</div></fieldset>`;
-    const options = (all, values) => [['', all], ...[...new Set(values)].sort().map(value => [value, value])];
-    return `<details class="wr-wallet-list-filters">
-      <summary>${ic('sliders')}<span>Sort &amp; Filter</span><small data-wallet-filter-summary>${esc(walletFilterSummary(view))}</small>${ic('chevdown')}</summary>
-      <div class="wr-wallet-filter-panel">
-        ${choices('sort', 'Sort by', [['', 'Newest first'], ['oldest', 'Oldest first']])}
-        ${choices('status', 'Status', options('All statuses', list.allItems.map(tx => tx.status)))}
-        ${choices('type', 'Type', options('All types', list.allItems.map(walletListType)))}
-      </div></details>`;
+    const label = list.assets ? 'Search assets' : 'Search transactions';
+    return `<div class="wr-wallet-list-search">
+      <label for="wr-wallet-search" aria-label="${label}">${ic('search')}</label>
+      <input id="wr-wallet-search" type="search" aria-label="${label}" placeholder="${list.assets ? 'Search by name or symbol' : label}" value="${esc(view.query || '')}">
+      <button type="button" data-act="walletListClearSearch" aria-label="Clear search"${view.query ? '' : ' hidden'}>${ic('close')}</button>
+      ${list.assets ? '' : `<button class="wr-wallet-filter-toggle${walletHasFilters(view) ? ' active' : ''}" type="button" data-act="walletFiltersOpen" aria-label="${walletFilterLabel(view)}" aria-haspopup="dialog">${ic('sliders')}</button>`}
+    </div>`;
   }
 
-  const walletFilterSummary = view => [view.sort === 'oldest' ? 'Oldest first' : 'Newest first', view.status, view.type].filter(Boolean).join(' · ');
+  function walletMonthOptions(view, list) {
+    return [['', 'All months'], ...list.months].map(([key, label]) =>
+      `<button type="button" data-act="walletMonthSelect" data-month="${key}" aria-pressed="${(view.month || '') === key}">${esc(label)}</button>`).join('');
+  }
+
+  const walletHasFilters = view => Object.keys(walletHistoryFilters).some(field => view[field]);
+  const walletFilterLabel = view => walletHasFilters(view) ? 'Sort and filter (active)' : 'Sort and filter';
+
+  function walletFilterSheet(view, list) {
+    const choices = (field, title, values) => `<fieldset><legend>${title}</legend><div class="wr-wallet-filter-options">
+      ${values.map(([value, label]) => `<label><input type="radio" name="${field}" value="${esc(value)}"${(view[field] || '') === value ? ' checked' : ''}>
+        <span>${esc(label)}</span></label>`).join('')}</div></fieldset>`;
+    const options = (all, values) => [['', all], ...[...new Set(values.filter(Boolean))].sort().map(value => [value, value])];
+    return `<dialog class="wr-wallet-list-filters" aria-labelledby="wr-wallet-filter-title">
+      <form>
+        <header><h2 id="wr-wallet-filter-title">Sort &amp; Filter</h2><button type="button" data-act="walletFiltersClose" aria-label="Close filters" autofocus>${ic('close')}</button></header>
+        <div class="wr-wallet-filter-panel">
+        ${choices('type', 'Type', options('All types', list.allItems.map(walletListType)))}
+        <fieldset><legend>Date range</legend><div class="wr-wallet-date-range">
+          <label>From<input type="date" name="from" value="${esc(view.from || '')}"></label>
+          <label>To<input type="date" name="to" value="${esc(view.to || '')}"></label>
+        </div></fieldset>
+        ${choices('status', 'Status', options('All statuses', list.allItems.map(tx => tx.status)))}
+        ${choices('sort', 'Sort by', [['', 'Newest first'], ['oldest', 'Oldest first']])}
+        </div>
+        <footer>${btn('Reset', 'walletFiltersReset', {kind:'btn-secondary', data:'type="button"'})}${btn('Apply Filters', 'walletFiltersApply', {data:'type="submit"'})}</footer>
+      </form></dialog>`;
+  }
 
   function walletListResults(view, list) {
-    if (list.items.length) return `<ul class="wr-wallet-list-rows">${list.renderRows(0, view.limit)}</ul>`;
-    if (!myMoneyEnabled || !list.allItems.length) return note(list.assets ? 'No assets yet.' : 'No transactions yet.', 'wr-history-empty');
-    const message = list.assets ? 'No matching assets. Try another name or symbol.' : 'No matching transactions. Try changing your filters.';
-    return `${note(message, 'wr-history-empty')}${btn(list.assets ? 'Clear Search' : 'Reset Filters', 'walletListReset', {kind:'btn-secondary'})}`;
+    const month = list.months.get(view.month);
+    const clearMonth = month ? `<button type="button" class="wr-wallet-month-clear" data-act="walletMonthSelect" data-month="" aria-label="Clear month filter, ${esc(month)}">${esc(month)}${ic('close')}</button>` : '';
+    if (list.items.length) return `${clearMonth}<ul class="wr-wallet-list-rows">${list.renderRows(0, view.limit)}</ul>`;
+    if (!list.enhanced || !list.allItems.length) return note(list.assets ? 'No assets yet.' : 'No transactions yet.', 'wr-history-empty');
+    const message = list.assets ? 'No matching assets. Try another name or symbol.' : 'No matching transactions. Try another search or change your filters.';
+    return `${clearMonth}${note(message, 'wr-history-empty')}${btn(list.assets ? 'Clear Search' : 'Reset Filters', 'walletListReset', {kind:'btn-secondary'})}`;
   }
 
   V.walletItems = () => {
@@ -677,23 +716,41 @@
     if (!list) return V.wallets();
     const frame = walletDetailFrame('walletitems', list.title);
     frame.classList.add('wr-wallet-items');
-    if (myMoneyEnabled) frame.classList.add('wr-wallet-items-enhanced');
+    if (list.enhanced) frame.classList.add('wr-wallet-items-enhanced');
     click(frame, '.top .tb:first-child', 'walletItemsBack', {}, 'Back');
     const header = document.createElement('header');
     header.className = 'wr-wallet-list-header';
     header.append(...frame.children);
     frame.append(header);
+    const hasHistoryControls = list.enhanced && !list.assets && list.allItems.length;
+    if (hasHistoryControls) {
+      const showMonths = list.months.size && view.scrollTop > 0;
+      frame.classList.add('wr-wallet-history-list');
+      header.insertAdjacentHTML('beforeend', `<div class="wr-wallet-history-tools">
+        <h2 id="wr-wallet-list-name">${esc(list.name)}</h2>
+        ${walletListControls(view, list)}
+        ${list.months.size ? `<div class="wr-wallet-month-reveal${showMonths ? ' expanded' : ''}">
+          <div class="wr-wallet-months" role="group" aria-label="Filter by month"${showMonths ? '' : ' inert'}>${walletMonthOptions(view, list)}</div>
+        </div>` : ''}
+      </div>`);
+      frame.insertAdjacentHTML('beforeend', walletFilterSheet(view, list));
+    }
     const position = view.scrollTop;
     requestAnimationFrame(() => {
       if (S.screen !== 'walletItems' || S.walletItems !== view) return;
       const scroll = document.querySelector('#phone .scroll');
-      if (scroll?.querySelector('.wr-wallet-items')) scroll.scrollTop = position;
+      if (scroll?.querySelector('.wr-wallet-items')) {
+        if (position > 0) scroll.scrollTop = position;
+        syncWalletMonthReveal(scroll);
+        const month = scroll.querySelector('.wr-wallet-months [aria-pressed="true"]');
+        if (month) month.parentElement.scrollLeft = month.offsetLeft - month.parentElement.offsetLeft;
+      }
     });
     frame.insertAdjacentHTML('beforeend', `<div class="wr-asset-holdings">
       <section class="wr-asset-wallet wr-wallet-history" aria-labelledby="wr-wallet-list-name">
-        <header><h2 id="wr-wallet-list-name">${esc(list.name)}</h2></header>
-        ${myMoneyEnabled ? walletListControls(view, list) : ''}
-        <div class="wr-wallet-list-count" role="status">${myMoneyEnabled && list.allItems.length ? walletResultCount(list) : ''}</div>
+        ${hasHistoryControls ? '' : `<header><h2 id="wr-wallet-list-name">${esc(list.name)}</h2></header>`}
+        ${list.enhanced && list.assets ? walletListControls(view, list) : ''}
+        <div class="wr-wallet-list-count" role="status">${list.enhanced && list.allItems.length ? walletResultCount(list) : ''}</div>
         <div class="wr-wallet-list-results">${walletListResults(view, list)}</div>
       </section>
     </div>`);
@@ -706,39 +763,85 @@
     return `${count} ${list.assets ? (count === 1 ? 'asset' : 'assets') : (count === 1 ? 'transaction' : 'transactions')}`;
   }
 
-  function updateWalletList(field, value) {
+  function updateWalletList(changes) {
     const view = S.walletItems;
-    view[field] = value;
-    view.limit = walletListBatch;
-    view.scrollTop = 0;
+    Object.assign(view, changes, {limit:walletListBatch, scrollTop:0});
     const list = walletList(view);
     const frame = document.querySelector('.wr-wallet-items');
     frame.querySelector('.wr-wallet-list-count').textContent = walletResultCount(list);
     frame.querySelector('.wr-wallet-list-results').innerHTML = walletListResults(view, list);
-    const clearSearch = frame.querySelector('.wr-wallet-list-search [data-act="walletListReset"]');
+    const clearSearch = frame.querySelector('[data-act="walletListClearSearch"]');
     if (clearSearch) clearSearch.hidden = !view.query;
-    const summary = frame.querySelector('[data-wallet-filter-summary]');
-    if (summary) summary.textContent = walletFilterSummary(view);
-    frame.closest('.scroll').scrollTop = 0;
+    const toggle = frame.querySelector('[data-act="walletFiltersOpen"]');
+    if (toggle) {
+      toggle.setAttribute('aria-label', walletFilterLabel(view));
+      toggle.classList.toggle('active', walletHasFilters(view));
+    }
+    const months = frame.querySelector('.wr-wallet-months');
+    if (months && Object.hasOwn(changes, 'sort')) months.innerHTML = walletMonthOptions(view, list);
+    if (months) for (const month of months.children) {
+      month.setAttribute('aria-pressed', String(month.dataset.month === (view.month || '')));
+    }
+    const scroll = frame.closest('.scroll');
+    scroll.scrollTop = 0;
+    syncWalletMonthReveal(scroll);
   }
 
   document.addEventListener('input', event => {
-    if (S.screen === 'walletItems' && event.target.id === 'wr-wallet-search') updateWalletList('query', event.target.value);
+    if (S.screen === 'walletItems' && event.target.id === 'wr-wallet-search') updateWalletList({query:event.target.value});
   });
-  document.addEventListener('change', event => {
-    if (S.screen === 'walletItems' && event.target.dataset.walletFilter) updateWalletList(event.target.dataset.walletFilter, event.target.value);
-  });
-  A.walletListReset = () => {
+
+  function clearWalletSearch(changes) {
     const search = document.getElementById('wr-wallet-search');
-    const filters = [...document.querySelectorAll('[data-wallet-filter]')];
-    if (search) search.value = '';
-    for (const filter of filters) filter.checked = filter.value === '';
-    S.walletItems.type = '';
-    S.walletItems.status = '';
-    S.walletItems.sort = '';
-    updateWalletList('query', '');
-    (search || document.querySelector('.wr-wallet-list-filters summary'))?.focus({preventScroll:true});
+    search.value = '';
+    updateWalletList({...changes, query:''});
+    search.focus({preventScroll:true});
+  }
+
+  A.walletListClearSearch = () => clearWalletSearch();
+  A.walletListReset = () => clearWalletSearch({...walletHistoryFilters, month:''});
+  A.walletMonthSelect = el => {
+    const keyboardFocus = el.matches(':focus-visible');
+    updateWalletList({month:el.dataset.month});
+    if (keyboardFocus) {
+      (document.querySelector('.wr-wallet-month-clear') || document.getElementById('wr-wallet-search')).focus({preventScroll:true});
+    }
   };
+  function fillWalletFilterForm(form, filters) {
+    for (const input of form.querySelectorAll('input')) {
+      const value = filters[input.name] || '';
+      if (input.type === 'radio') input.checked = input.value === value;
+      else input.value = value;
+    }
+    form.elements.to.setCustomValidity('');
+  }
+
+  A.walletFiltersOpen = el => {
+    const dialog = el.closest('.wr-wallet-items').querySelector('dialog');
+    fillWalletFilterForm(dialog.querySelector('form'), S.walletItems);
+    dialog.showModal();
+  };
+  A.walletFiltersClose = el => el.closest('dialog').close();
+  A.walletFiltersReset = el => fillWalletFilterForm(el.closest('form'), walletHistoryFilters);
+  A.walletFiltersApply = el => {
+    const form = el.closest('form');
+    const filters = Object.fromEntries(new FormData(form));
+    form.elements.to.setCustomValidity(filters.from && filters.to && filters.from > filters.to ? 'Choose an end date on or after the start date.' : '');
+    if (!form.reportValidity()) return;
+    el.closest('dialog').close();
+    updateWalletList(filters);
+  };
+  document.addEventListener('submit', event => {
+    if (!event.target.closest('.wr-wallet-list-filters')) return;
+    event.preventDefault();
+    A.walletFiltersApply(event.target.querySelector('[data-act="walletFiltersApply"]'));
+  });
+  document.addEventListener('click', event => {
+    const dialog = event.target;
+    if (!dialog.matches?.('.wr-wallet-list-filters[open]')) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientY < bounds.top) dialog.close();
+  });
 
   A.walletItemsOpen = el => {
     const {id, kind} = el.dataset;
@@ -759,11 +862,24 @@
     button.focus({preventScroll:true});
   };
 
+  function syncWalletMonthReveal(scroll) {
+    const reveal = scroll.querySelector('.wr-wallet-month-reveal');
+    if (!reveal) return;
+    const rail = reveal.firstElementChild;
+    const visible = scroll.scrollTop > 0;
+    if (!visible && rail.contains(document.activeElement)) {
+      document.getElementById('wr-wallet-search').focus({preventScroll:true});
+    }
+    rail.inert = !visible;
+    reveal.classList.toggle('expanded', visible);
+  }
+
   document.addEventListener('scroll', event => {
     const scroll = event.target;
     if (S.screen !== 'walletItems' || !scroll.matches?.('#phone .scroll')) return;
     const view = S.walletItems;
     view.scrollTop = scroll.scrollTop;
+    syncWalletMonthReveal(scroll);
     const rows = scroll.querySelector('.wr-wallet-list-rows');
     if (!rows || scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight > 120) return;
     const start = rows.childElementCount;
@@ -2015,19 +2131,70 @@
     return screen(frame);
   };
 
+  const receivingWallets = () => wList().filter(wallet => Object.hasOwn(stablecoinDemoQrPaths, wallet.addr));
+  const receivingWallet = wallets => wallets.find(wallet => wallet.id === topUp().receivingWallet)
+    || wallets.find(wallet => wallet.id === 'ya') || wallets.find(wallet => wallet === wMain()) || wallets[0];
+  const receivingWalletLabel = wallet => `<span aria-hidden="true">${walletBadge(wallet, 32)}</span>
+    <span class="wr-deposit-wallet-label"><b>${esc(moneyWalletName(wallet))}</b><small>${esc(xsShort(wallet.addr))}</small></span>`;
+
   V.walletTopUpStable = () => {
     const t = topUp();
     const frame = reference('add');
     backButton(frame);
     topUpOptions(frame, tokens, t.token, 'walletTopUpToken', 'Stablecoin to deposit');
-    const address = W_ALL.ya.addr;
-    set(frame, '.qrc small', `Demo deposit · ${t.token} (${currencyInfo(topUpCurrency(t.token))[0]})`);
-    set(frame, '.qrc .ad', address.replace(/(.{6})/g, '$1 '));
-    click(frame, '.qrc .b1', 'copy', {v:address}, 'Copy demo wallet address');
-    click(frame, '.qrc .b2', 'walletReferenceShare', {value:address, title:'Demo wallet address'});
-    setHTML(frame, '.warn span', '<b>Ethereum only.</b> This address and QR are for the prototype. Do not send funds.');
+    frame.classList.add('wr-stablecoin-deposit');
+    set(frame, '.ttl', 'Stablecoin Top Up');
+    $$(frame, '.cc').forEach((chip, index) => {
+      $(chip, 'svg')?.remove();
+      chip.insertAdjacentHTML('afterbegin', convertTokenLogo(tokens[index]));
+    });
+    setHTML(frame, '.aart', '<img class="wr-deposit-art" src="assets/stablecoin-top-up.png" width="166" height="97" alt="">');
+    const wallets = receivingWallets();
+    const wallet = receivingWallet(wallets);
+    const card = $(frame, '.qrc');
+    const warning = $(frame, '.warn');
+    $(frame, '.info').remove();
+    set(frame, '.alt b', 'Other Top-Up Methods');
+    $(frame, '.alt small')?.remove();
+    if (wallet) {
+      const {addr} = wallet;
+      const label = receivingWalletLabel(wallet);
+      card.insertAdjacentHTML('beforebegin', `<div class="wr-deposit-destination">
+        <span>Receive to</span>
+        ${wallets.length > 1
+          ? `<button type="button" data-act="sheet" data-s="walletTopUpWallet" aria-haspopup="dialog">${label}<span class="wr-swap-chevron" aria-hidden="true"></span></button>`
+          : `<div class="wr-deposit-single-wallet">${label}</div>`}
+      </div>`);
+      setHTML(frame, '.warn span', '<b>Demo only.</b> Do not send funds.');
+      warning.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
+      warning.after(card);
+      setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
+        <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/></svg>`);
+      set(card, 'small', `Demo deposit address · ${t.token}`);
+      setHTML(card, '.ad', `${esc(addr.slice(0, 21))}<wbr>${esc(addr.slice(21))}`);
+      const copy = $(card, '.b1');
+      copy.lastChild.textContent = ' Copy Address';
+      bind(copy, 'walletTopUpCopy', {v:addr}, 'Copy demo wallet address');
+      click(card, '.b2', 'walletReferenceShare', {
+        value:`Demo only. Do not send funds.\n${moneyWalletName(wallet)} · ${t.token} · Ethereum\n${addr}`,
+        title:'Demo wallet address',
+      }, 'Share demo wallet address');
+    } else {
+      card.remove();
+      setHTML(frame, '.warn span', '<b>No receiving wallet available.</b> Go back to choose another top-up method.');
+    }
     click(frame, '.alt', 'back');
     return screen(frame);
+  };
+
+  SHEETS.walletTopUpWallet = () => {
+    const wallets = receivingWallets();
+    const selected = receivingWallet(wallets);
+    return `<div class="grab"></div><h2 class="t-title wr-deposit-sheet-title">Choose Receiving Wallet</h2>
+      <div class="wr-deposit-wallet-options">${wallets.map(wallet => `<button type="button" data-act="walletTopUpReceiveTo"
+        data-id="${esc(wallet.id)}" aria-pressed="${wallet === selected}">
+        ${receivingWalletLabel(wallet)}${wallet === selected ? `<span aria-hidden="true">${ic('check')}</span>` : ''}
+      </button>`).join('')}</div>${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
   };
 
   V.walletTopUpDone = () => {
@@ -2070,6 +2237,22 @@
       go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
     },
     walletTopUpToken: el => selectTopUpOption(el, 'token'),
+    walletTopUpReceiveTo: el => {
+      const wallet = receivingWallets().find(entry => entry.id === el.dataset.id);
+      if (!wallet) return;
+      topUp().receivingWallet = wallet.id;
+      S.sheet = null;
+      retainScroll('.wr-topup-options');
+      document.querySelector('[data-s="walletTopUpWallet"]')?.focus({preventScroll:true});
+    },
+    walletTopUpCopy: async el => {
+      try {
+        await navigator.clipboard.writeText(el.dataset.v);
+        toast('Address copied.');
+      } catch {
+        toast('Couldn’t copy the address. Try again or select the address to copy it.');
+      }
+    },
     walletTopUpCard: el => { topUp().card = el.dataset.card; S.sheet = null; render(); },
     walletTopUpKey: el => {
       const t = topUp();

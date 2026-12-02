@@ -321,7 +321,19 @@ function render(){
   }
   const screenHTML = (V[S.screen]||V.stub)();
   const dark = S.screen==='splash' || (S.screen==='welcome' && !S.sheet);
+  const closingPhotoRules = ph.querySelector('.pf-upload-rules') && S.sheet!=='pfUploadRules';
   ph.innerHTML = screenHTML + overlayHTML() + `<div class="home-ind" style="${dark?'background:#fff':''}"></div>`;
+  const photoStage = ph.querySelector('[data-profile-swipe]');
+  if (photoStage) bindProfileSwipe(photoStage);
+  const photoStrip = ph.querySelector('.pfthumbs');
+  const selectedPhoto = photoStrip?.querySelector('.on');
+  if (selectedPhoto) photoStrip.scrollLeft = Math.max(0, selectedPhoto.offsetLeft + selectedPhoto.offsetWidth - photoStrip.clientWidth);
+  if (S.sheet==='pfUploadRules') {
+    ph.firstElementChild.inert = true;
+    ph.querySelector('[data-act="pfAcceptRules"]').focus({preventScroll:true});
+  } else if (closingPhotoRules) {
+    ph.querySelector(S.sheet==='pfAdd'?'[data-act="pfAddCam"]':'[data-act="pfAdd"]')?.focus({preventScroll:true});
+  }
   if (redesignHome && S.screen === 'discover') {
     const next = ph.querySelector('[data-discover-scroll]');
     if (next) {
@@ -3878,13 +3890,42 @@ V.delotp = () => { const d = S.del; const v = (d.otp||'').padEnd(6,' ').split(''
 
 /* ---------- You Profile, media viewer, Home City ---------- */
 const fmtDob = d => `${String(d.d).padStart(2,'0')}/${String(d.m+1).padStart(2,'0')}/${d.y}`;
-V.profedit = () => { const p = S.pf; const e = S.pfErr||{}; const cover = p.media[0];
+function stepProfilePhoto(direction) {
+  const {media} = S.pf || C6().prof;
+  if (media.length < 2) return;
+  const scrollTop = document.querySelector('.pfhero')?.parentElement.scrollTop;
+  S.mvi = ((S.mvi || 0) + direction + media.length) % media.length;
+  render();
+  if (scrollTop !== undefined) document.querySelector('.pfhero').parentElement.scrollTop = scrollTop;
+}
+function bindProfileSwipe(stage) {
+  let start;
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('button, .pfthumbs')) return;
+    start = {x:e.clientX, y:e.clientY};
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointercancel', () => { start = null; });
+  stage.addEventListener('pointerup', e => {
+    if (!e.isPrimary || !start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy)) stepProfilePhoto(dx < 0 ? 1 : -1);
+  });
+}
+V.profedit = () => { const p = S.pf; const e = S.pfErr||{}; const active = Math.min(S.mvi||0, p.media.length-1);
   const fld = (k, label, val, act, extra='') => `<div class="field ${e[k]?'err':''}" style="margin-top:12px"><span class="t-body flab">${label} <span style="color:var(--a-error)">*</span></span><button class="selrow" data-act="${act}">${extra}<span class="selv" style="margin-left:0; flex:1; min-width:0"><b style="font-weight:500">${val||'<span class="subtle">Select</span>'}</b></span>${ic('chev')}</button>${e[k]?`<span class="helper">${ic('alert')}${e[k]}</span>`:''}</div>`;
   return `<div class="screen"><div class="scroll" style="padding-bottom:16px">
-    <div class="pfhero">${img(cover.k,'Cover photo')}<div style="position:absolute; inset:0 0 auto 0">${statusBar()}<div style="padding:0 16px; display:flex; align-items:center; gap:10px"><button class="glassbtn" data-act="pfBack" aria-label="Back">${ic('back')}</button><b class="pfname">${esc(p.name||'Your name')} ${kyc()==='approved'?vbadge():''}</b></div></div>
-      <div class="pfthumbs">${p.media.map((m,i)=>`<button data-act="openMediaV" data-i="${i}" aria-label="Photo ${i+1}${m.pending?', in review':''}">${img(m.k,'')}${m.pending?'<i>In review</i>':''}</button>`).join('')}${p.media.length<9?`<button class="add" data-act="pfAdd" aria-label="Add media">${ic('plus')}</button>`:''}</div></div>
-    <div class="pfform"><h2 class="t-headline" style="font-size:16px; margin:0 0 4px">About You</h2>
-      <div class="field" style="margin-top:8px"><label class="t-body flab" for="pfName">Display Name <span style="color:var(--a-error)">*</span></label><input class="input" id="pfName" data-model="pfName" maxlength="30" value="${esc(p.name)}">${e.name?`<span class="helper" style="color:var(--a-error)">${ic('alert')}${e.name}</span>`:''}</div>
+    <div class="pfhero" data-profile-swipe>${img(p.media[active].k,active===0?'Cover photo':'Profile photo')}<div class="pfhero-top">${statusBar()}
+      <div class="pf-photo-count" role="img" aria-label="Photo ${active+1} of ${p.media.length}">${p.media.map((_,i)=>`<span class="${i===active?'on':''}"></span>`).join('')}</div>
+      <button class="glassbtn" data-act="pfBack" aria-label="Back">${ic('back')}</button>
+    </div>
+      <div class="pfhero-bottom"><b class="pfname">${esc(p.name||'Your name')} ${kyc()==='approved'?vbadge():''}</b>
+        <div class="pf-photo-row"><div class="pfthumbs">${p.media.map((m,i)=>`<button class="${i===active?'on':''}" data-act="openMediaV" data-i="${i}" aria-label="${i===0?'Cover photo':`Photo ${i+1}`}${m.pending?', in review':''}"${i===active?' aria-current="true"':''}>${img(m.k,'')}${m.pending?'<i>In review</i>':''}</button>`).join('')}</div>${p.media.length<9?`<button class="add" data-act="pfAdd" aria-label="Add photo">${ic('plus')}</button>`:''}</div>
+      </div></div>
+    <div class="pfform"><h2 class="t-headline">About You</h2><div class="pf-fields">
+      <div class="field"><label class="t-body flab" for="pfName">Display Name <span style="color:var(--a-error)">*</span></label><input class="input" id="pfName" data-model="pfName" maxlength="30" value="${esc(p.name)}">${e.name?`<span class="helper" style="color:var(--a-error)">${ic('alert')}${e.name}</span>`:''}</div>
       <div class="field" style="margin-top:12px"><label class="t-body flab">Username <span style="color:var(--a-error)">*</span></label><div class="input locked">${esc(p.uname)}${ic('lock')}</div><span class="helper" style="color:var(--a-error)">${ic('alert')}You can change username after 30 days.</span></div>
       ${fld('email','Email',esc(p.email),'pfEmail')}
       ${fld('phone','Mobile Number',esc(p.phone),'pfPhone',cflag7('Malaysia'))}
@@ -3894,10 +3935,10 @@ V.profedit = () => { const p = S.pf; const e = S.pfErr||{}; const cover = p.medi
       ${fld('dob','Date of Birth',p.dob?fmtDob(p.dob):'','pfDob')}
       ${fld('langs','Languages',esc(p.langs.join(', ')),'pfLangs')}
       <div class="field ${e.passions?'err':''}" style="margin-top:12px"><span class="t-body flab">Passions <span style="color:var(--a-error)">*</span></span><button class="selrow" data-act="pfPassions"><span style="display:flex; flex-wrap:wrap; gap:6px; flex:1">${p.passions.length?p.passions.map(x=>`<span class="ichip">${esc(x)}</span>`).join(''):'<span class="subtle">Select</span>'}</span>${ic('chev')}</button>${e.passions?`<span class="helper">${ic('alert')}${e.passions}</span>`:''}</div>
-    </div></div><div class="cta">${btn('Save Changes','pfSave')}</div></div>`; };
+    </div></div></div><div class="cta">${btn('Save Changes','pfSave')}</div></div>`; };
 V.mediav = () => { const p = S.pf || C6().prof; const i = Math.min(S.mvi||0, p.media.length-1); const m = p.media[i];
   return `<div class="screen" style="background:#000">${statusBar()}<div class="topbar" style="color:#fff"><button class="iconbtn" style="color:#fff" data-act="back" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; color:#fff">Media</span><button class="iconbtn" style="color:#fff; margin:0 -8px 0 0" data-act="mvMenu" aria-label="More options">${ic('dots')}</button></div>
-    <div class="mvstage">${img(m.k,'Profile photo')}${m.pending?'<span class="mvpend">In review · visible to you only</span>':''}${i===0?'<span class="mvcover">Cover</span>':''}
+    <div class="mvstage" data-profile-swipe>${img(m.k,'Profile photo')}${m.pending?'<span class="mvpend">In review · visible to you only</span>':''}${i===0?'<span class="mvcover">Cover</span>':''}
       ${p.media.length>1?`<button class="glassbtn" style="position:absolute; left:10px; top:50%" data-act="mvStep" data-d="-1" aria-label="Previous">${ic('back')}</button><button class="glassbtn" style="position:absolute; right:10px; top:50%" data-act="mvStep" data-d="1" aria-label="Next">${ic('chev')}</button>`:''}</div>
     <p style="text-align:center; margin:10px 0"><span class="mvidx">${i+1} / ${p.media.length}</span></p>
     <div class="mvthumbs">${p.media.map((x,j)=>`<button class="${j===i?'on':''}" data-act="mvGo" data-i="${j}">${img(x.k,'')}</button>`).join('')}${p.media.length<9?`<button class="add" data-act="pfAdd" aria-label="Add media">${ic('plus')}</button>`:''}</div></div>`; };
@@ -3988,6 +4029,20 @@ function ov6(){ let h = '';
   if (S.sheet==='pfLangs') h += sheet(`<h2 class="t-headline" style="margin:0 0 8px">Languages</h2><div style="max-height:360px; overflow:auto">${LANGS10.map(l=>`<button class="radrow chk6" data-act="pfLangTog" data-v="${esc(l)}"><span>${esc(l)}</span><i class="${S.pfLD.includes(l)?'on':''}">${S.pfLD.includes(l)?'✓':''}</i></button>`).join('')}</div><div style="margin-top:12px">${btn('Save','pfLangSave')}</div>`, 'Languages');
   if (S.sheet==='pfPassions') h += sheet(`<h2 class="t-headline" style="margin:0 0 8px">Passions</h2><p class="t-caption subtle" style="margin:0 0 10px">Pick what you love. Locals see these on your profile.</p><div style="display:flex; flex-wrap:wrap; gap:8px">${PASSIONS.map(x=>`<button class="amtchip ${S.pfPD.includes(x)?'on':''}" style="font-size:13px" data-act="pfPasTog" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><div style="margin-top:14px">${btn('Save','pfPasSave')}</div>`, 'Passions');
   if (S.sheet==='mvMenu') h += sheet(`<div style="display:grid"><button class="menurow" data-act="mvCover">${ic('image')}Set as Cover</button><button class="menurow danger" data-act="mvDel">${ic('trash')}Delete</button></div>`, 'Media options');
+  if (S.sheet==='pfUploadRules') h += `<div class="scrim ${S.sheetAnim?'anim':''}" data-act="closeSheet2"></div>
+    <div class="sheet pf-upload-rules ${S.sheetAnim?'anim':''}" role="dialog" aria-modal="true" aria-labelledby="pf-upload-title">
+      <div class="grab" aria-hidden="true"></div>
+      <h2 id="pf-upload-title">Things to Know Before Uploading Your Photo</h2>
+      <div class="pf-upload-rule">
+        <span class="pf-rule-icon pf-rule-policy" aria-hidden="true"></span>
+        <div><h3>Respectful Content Policy</h3><p>Please ensure your content remains respectful. Adult or offensive material is not permitted and may result in content removal or suspension of your account.</p></div>
+      </div>
+      <div class="pf-upload-rule">
+        <span class="pf-rule-icon pf-rule-cover" aria-hidden="true"></span>
+        <div><h3>Cover Photo Requirements</h3><p>Your cover photo must clearly show your real face. AI-generated images, scenery, animals, obscured faces, contact details, or inappropriate content will be rejected.</p></div>
+      </div>
+      ${btn('I Understand','pfAcceptRules')}
+    </div>`;
   if (S.sheet==='pfAdd') h += sheet(`<div style="display:grid"><button class="menurow" data-act="pfAddCam">${ic('camera')}Camera</button><button class="menurow" data-act="pfAddGal">${ic('image')}Photo Gallery</button></div>`, 'Add media');
   if (S.dialog && S.dialog.startsWith('d6')) { const DG = {
       d6delMsg:['Delete Message','This message will be deleted for everyone in this chat. Are you sure you want to delete this message?','Delete','mDelOk','Cancel',true],
@@ -4160,7 +4215,7 @@ Object.assign(A, {
 
   /* settings */
   openWset: () => go('settings'),
-  openProfEdit: () => { S.pf = JSON.parse(JSON.stringify(C6().prof)); S.pfErr={}; go('profedit'); },
+  openProfEdit: () => { S.pf = JSON.parse(JSON.stringify(C6().prof)); S.pfErr={}; S.mvi=0; go('profedit'); },
   ypEdit: () => A.openProfEdit(),
   ypRefer: () => go('srefer'), openRefer: () => go('srefer'), openRefCode: () => go('srefcode'),
   refCopy: () => copy6('ELSA2026','Referral code copied.'),
@@ -4211,12 +4266,13 @@ Object.assign(A, {
   /* profile */
   pfBack: () => { S.pf=null; back(); },
   openMediaV: el => { S.mvi = +el.dataset.i; go('mediav'); },
-  mvStep: el => { const p = S.pf || C6().prof; S.mvi = (S.mvi + +el.dataset.d + p.media.length) % p.media.length; render(); },
+  mvStep: el => stepProfilePhoto(+el.dataset.d),
   mvGo: el => { S.mvi = +el.dataset.i; render(); },
   mvMenu: () => openSheet('mvMenu'),
   mvCover: () => { const p = S.pf || C6().prof; const m = p.media.splice(S.mvi,1)[0]; p.media.unshift(m); S.mvi = 0; S.sheet=null; render(); toast('Set as cover photo.'); },
   mvDel: () => { const p = S.pf || C6().prof; S.sheet=null; if (p.media.length<=1) { S.dialog='d6lastMedia'; render(); return; } p.media.splice(S.mvi,1); S.mvi = Math.max(0, S.mvi-1); render(); toast('Photo deleted.'); },
-  pfAdd: () => { const p = S.pf || C6().prof; if (p.media.length>=9) { toast('You can add up to 9 photos.','err'); return; } openSheet('pfAdd'); },
+  pfAdd: () => { const p = S.pf || C6().prof; if (p.media.length>=9) { toast('You can add up to 9 photos.','err'); return; } openSheet('pfUploadRules'); },
+  pfAcceptRules: () => openSheet('pfAdd'),
   pfAddCam: () => openEditor('mountain','profile'),
   pfAddGal: () => openSheet('gal6p'),
   pfEmail: () => toast('Changing your email sends a code to the new address (current app flow).'),
@@ -4308,7 +4364,7 @@ P.jump = el => { const to = el.dataset.to; const P6 = ['chats','chat','ann','rev
   if (to==='ann') S.hist=['discover','chats'];
   if (to==='reviews') { S.rvf='all'; S.rvs='recent'; S.hist=['discover','youpage','hosttab']; }
   if (to==='settings') S.hist=['discover','youpage'];
-  if (to==='profedit') { S.pf = JSON.parse(JSON.stringify(C6().prof)); S.pfErr={}; S.hist=['discover','youpage','settings']; }
+  if (to==='profedit') { S.pf = JSON.parse(JSON.stringify(C6().prof)); S.pfErr={}; S.mvi=0; S.hist=['discover','youpage','settings']; }
   if (to==='rform') { S.rf={k:'bug', t:'', shots:[]}; S.hist=['discover','youpage','settings']; }
   if (to==='delreason') { S.del={t:'', err:false, otp:'', oerr:'', sec:25}; S.hist=['discover','youpage','settings','askq']; }
   if (to==='medit') { S.conv='c-cat'; S.screen='chat'; S.hist=['discover','chats']; openEditor('mountain','chat',{chat:'chat'}); return; }
@@ -4334,7 +4390,7 @@ Object.assign(META, {
   askq:{name:'Ask a Question', group:'Settings', figma:'Delete account › Ask a Question', rules:['Contact support or Deactivate and delete account']},
   delreason:{name:'Reason for Deletion', group:'Settings', figma:'Delete account', rules:['Pending payment blocks deletion (3.1.0 M7)','Remaining balance: Wait! You Still Have Balance','Reason required, then email OTP (demo 123456)']},
   delotp:{name:'OTP Verification (delete)', group:'Settings', figma:'Delete account › OTP', rules:['6 digits, 25-second resend; correct code deletes the account']},
-  profedit:{name:'You Profile (Edit)', group:'Profile', figma:'You Profil › Edit Profil', rules:['All fields required; errors show together on Save Changes','Username locked for 30 days','Tap a thumbnail for the Media viewer; + adds media through the editor']},
+  profedit:{name:'You Profile (Edit)', group:'Profile', figma:'You Profil › Edit Profil', rules:['All fields required; errors show together on Save Changes','Username locked for 30 days','Swipe the profile photo in either direction to loop through the gallery. The highlighted segment and thumbnail follow the current photo. Tap a thumbnail to open the Media viewer.','Tap + to review photo guidelines, then choose Camera or Photo Gallery. Dismiss the guidelines to return without adding a photo.']},
   mediav:{name:'Media viewer', group:'Profile', figma:'You Profil › Media', rules:['Set as Cover, Delete (at least one photo), Add Media','New uploads show In review']},
   hcity:{name:'Home City', group:'Profile', figma:'You Profil › Home City', rules:['Country first, then City; Save needs a City','Leaving after picking a country asks Discard changes?']},
   hcsel:{name:'Select country / city', group:'Profile', figma:'You Profil › Home City select', rules:['Search; no match suggests “Select X Instead”']},
