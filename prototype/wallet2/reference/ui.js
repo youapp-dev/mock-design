@@ -357,19 +357,6 @@
     if (event.key === 'Escape') clearMoneyBreakdown();
   });
 
-  function connectWalletPrompt(frame, rail) {
-    const prompt = $(frame, '.cwal') || $(reference('allone'), '.cwal');
-    $$(prompt, '.ct .wt').slice(1).forEach((badge, index) => {
-      badge.outerHTML = walletBadge(W_ALL[['mm', 'okx', 'tp'][index]], 36);
-    });
-    $(prompt, '.ct').setAttribute('aria-hidden', 'true');
-    nav(prompt, '.cb', 'walletConnect');
-    if (rail) {
-      $(frame, '.conn')?.remove();
-      rail.after(prompt);
-    }
-  }
-
   const moneyAvailability = {
     loading:['Loading balances', 'We’re getting your wallet balances and recent activity.', 'clock'],
     offline:['You’re offline', 'Make sure Wi-Fi or mobile data is on before reconnecting.', 'wifi', 'Retry Connection', 'btn-secondary'],
@@ -405,7 +392,7 @@
     const active = selected ? [selected] : allWallets;
     const groups = currencies(active);
     const total = selected ? wRM(selected) : allTotal;
-    const frame = reference(single ? 'allone' : 'all');
+    const frame = reference('all');
     frame.classList.add('wr-money');
     backButton(frame);
     click(frame, '.hbtn', 'walletScanHistory', {}, 'Transactions');
@@ -413,27 +400,25 @@
     setHTML(frame, '.tot2 > div:first-of-type', `<span>RM</span>${amount(total)}`);
     const bar = $(frame, '.bar');
     renderMoneyBreakdown(bar, active);
-    if (single) connectWalletPrompt(frame);
-    else {
-      nav(frame, '.conn', 'walletConnect');
-      const rail = $(frame, '.wx');
-      rail.setAttribute('role', 'group');
-      rail.setAttribute('aria-label', 'Wallets');
-      if (fiatWalletEnabled) {
-        const fiatActive = fiatWalletActive();
-        const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
-        setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
-          ${moneyWallets(true).map(wallet => wallet === fiatWallet
-            ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
-              ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
-            : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
-              ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
-      } else {
-        chips(frame, '.wcs', wallets, selected?.id || 'all', 'walletMoneyFilter', allTotal);
-      }
-      $(frame, '.wsec a')?.remove();
-      if (fiatWalletEnabled && !wallets.some(wallet => wallet.ext)) connectWalletPrompt(frame, rail);
+    const rail = $(frame, '.wx');
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-label', 'Wallets');
+    if (fiatWalletEnabled) {
+      const fiatActive = fiatWalletActive();
+      const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
+      setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
+        ${moneyWallets(true).map(wallet => wallet === fiatWallet
+          ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
+            ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
+          : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
+            ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
+    } else {
+      chips(frame, '.wcs', wallets, selected?.id || (single ? wallets[0].id : 'all'), 'walletMoneyFilter', single ? null : allTotal);
     }
+    $(frame, '.wsec a')?.remove();
+    $(frame, '.conn')?.remove();
+    $(rail, '.wcs').insertAdjacentHTML('beforeend',
+      `<button type="button" class="wc wr-connect-wallet" data-act="nav" data-to="walletConnect">${ic('plus')}<b>Connect other wallet</b></button>`);
     const list = $(frame, '.lst');
     list.innerHTML = `<div class="grp">${single ? 'In YouApp Wallet' : 'Currencies'} · ${groups.length}</div>${groups.map(currencyRow).join('') || note('No balance in this wallet yet.', 'wr-empty')}`;
     $$(list, '.cr').forEach((el, index) => bind(el, 'walletCurrencyOpen', {key:groups[index].key}));
@@ -1094,12 +1079,25 @@
     /* Top up from the camera (option 4, Figma 3.1 uix:wallet-topup, white like the flash), for when the balance is too low to pay */
     $(frame, '.top .r').insertAdjacentHTML('beforebegin', `<span class="wr-scan-tu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.654 19.5H5.5A2.5 2.5 0 0 1 3 17V6a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 6v9.173"/><path d="M21 6h-3.75a1.75 1.75 0 0 0 0 3.5H21M18 15v6M15 18h6"/></svg></span>`);
     click(frame, '.top .wr-scan-tu', 'walletReferenceTopUp', {}, 'Top up');
+    $(frame, '.top').insertAdjacentHTML('afterend', `<div class="wr-scan-brands">
+      <span><img src="assets/scan-duitnow.png" alt="DuitNow"></span>
+      <span><img src="assets/scan-paynow.png" alt="PayNow"></span>
+    </div>`);
+    const finder = $(frame, '.frame');
+    finder.prepend($(frame, '.stand'));
+    const stage = document.createElement('div');
+    stage.className = 'wr-scan-stage';
+    finder.before(stage);
+    stage.append(finder, $(frame, '.scap'));
     click(frame, '.frame', 'sheet', {s:'scanSim'}, 'Scan a sample DuitNow QR');
-    click(frame, '.sbtm .sb1', 'sheet', {s:'gallery'});
-    const stack = $(frame, '.sbtm .sb2');
-    stack.lastChild.textContent = ringgit(allBalance());
-    setHTML(stack, '.stk', currencies(wList()).slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join(''));
-    bind(stack, 'walletMoneyOpen', {}, 'Open My money');
+    const flags = currencies(wList()).slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join('');
+    setHTML(frame, '.sbtm', `
+      <button class="sb1" type="button" data-act="sheet" data-s="gallery" aria-label="Upload from photos">${ic('upload')}</button>
+      <button class="sb2" type="button" data-act="sheet" data-s="scanSim">
+        <span class="stk" aria-hidden="true">${flags}</span>
+        <span class="wr-scan-pay-label">Pay<small>${esc(ringgit(allBalance()))}</small></span>
+      </button>
+      <button class="sb1" type="button" data-act="xsRecv" aria-label="Show QR">${ic('qr')}</button>`);
     return screen(frame);
   };
 

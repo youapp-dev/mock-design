@@ -200,6 +200,44 @@ let ws;
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Browser.grantPermissions', {origin:new URL(address).origin, permissions:['clipboardReadWrite', 'clipboardSanitizedWrite']});
+  if (process.argv.includes('--scan-pay-actions')) {
+    await cdp('Page.navigate', {url:address + '3.4.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
+    await jump('home');
+    await act('nav', '[data-to="scan"]');
+    await frame('scan');
+    for (const [width, height] of [[390,844], [375,812], [320,667]]) {
+      await cdp('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:true});
+      await until(() => wallet(`innerWidth === ${width} && [...document.querySelectorAll('.wr-scan-brands img')].every(img => img.complete && img.naturalWidth > 0)`), 'Scan to Pay viewport and logos');
+      assert.ok(await wallet(`(() => {
+        const logos = [...document.querySelectorAll('.wr-scan-brands span')].map(el => el.getBoundingClientRect());
+        const buttons = [...document.querySelectorAll('.sbtm button')].map(el => el.getBoundingClientRect());
+        const guidance = document.querySelector('.wr-scan-stage .scap').getBoundingClientRect();
+        return logos.length === 2 && logos[0].right < logos[1].left && logos[0].top === logos[1].top &&
+          buttons.length === 3 && buttons.every(rect => rect.top === buttons[0].top && rect.bottom <= innerHeight && rect.height >= 44) &&
+          guidance.bottom <= buttons[0].top && Boolean(document.querySelector('[aria-label="Show QR"] svg'));
+      })()`), `Scanner layout at ${width} × ${height}`);
+      await screenshot(`scan-pay-actions-${width}.png`);
+    }
+    await act('sheet', '[aria-label="Upload from photos"]');
+    assert.equal(await wallet('S.sheet'), 'gallery');
+    await act('galBad');
+    assert.equal(await wallet('S.sheet'), 'badQr');
+    await act('closeSheet');
+    await act('xsRecv', '[aria-label="Show QR"]');
+    await state('xsRecv');
+    await act('back');
+    await frame('scan');
+    await click('.sbtm .sb2');
+    assert.equal(await wallet('S.sheet'), 'scanSim');
+    await wallet(`Promise.allSettled(document.querySelector('[data-act="scanAs"]').closest('.sheet')?.getAnimations().map(animation => animation.finished) || [])`);
+    await act('scanAs', '[data-k="duit"]');
+    await state('confirm');
+    assert.equal(await wallet('S.pay.id'), 'kopi');
+    assert.deepEqual(errors, []);
+    console.log('PASS Scan to Pay logos and footer, sample photo recovery, Show QR and Pay from YouPage at 390/375/320px.', temp);
+    return;
+  }
   if (process.argv.includes('--lucky-recipient-limit')) {
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('a30')?.contentWindow.__state`), 'prototype');
@@ -487,14 +525,10 @@ let ws;
     assert.equal(await evaluate('document.getElementById("fiatWalletScenarios").hidden'), true);
     await feature();
     await state('wallets');
-    const walletChipNames = () => wallet('[...document.querySelectorAll(".wx .wc b")].map(chip => chip.textContent)');
+    const walletChipNames = () => wallet('[...document.querySelectorAll(".wx .wc:not(.wr-connect-wallet) b")].map(chip => chip.textContent)');
     assert.deepEqual(await walletChipNames(), ['All', 'YouApp Wallet', 'Fiat Wallet']);
-    await until(() => wallet(`(() => {
-      const logos = [...document.querySelectorAll('.cwal .wr-provider-logo img')];
-      return logos.length === 3 && logos.every(logo => logo.complete && logo.naturalWidth > 0);
-    })()`), 'external wallet brand logos');
     await cdp('Emulation.setDeviceMetricsOverride', {width:415, height:893, deviceScaleFactor:1, mobile:true});
-    await click('.cwal .cb');
+    await click('.wr-connect-wallet');
     await frame('connect');
     assert.deepEqual(await wallet(`[...document.querySelectorAll('[data-reference="connect"] .cart img')].map(logo => logo.getAttribute('src'))`),
       ['reference/wallet-icons/metamask.svg', 'reference/wallet-icons/okx.svg']);
@@ -840,7 +874,10 @@ let ws;
     await click('[data-act="walletMoneyOpen"]');
     await state('wallets');
     assert.equal(await panelHidden(), false);
-    await preview('youapp', /Connect a wallet/);
+    await preview('youapp', /Connect other wallet/);
+    const walletRailOrder = () => wallet(`[...document.querySelectorAll('.wr-money .wcs .wc b')].map(label => label.textContent)`);
+    const youAppOnlyOrder = ['All', 'YouApp Wallet', 'Fiat Wallet', 'Connect other wallet'];
+    assert.deepEqual(await walletRailOrder(), youAppOnlyOrder);
     assert.equal(await wallet('document.querySelector(".wr-fiat-status").textContent'), 'Activate');
     await act('wOpen', '[data-id="ya"]');
     await openAllAssets();
@@ -957,12 +994,14 @@ let ws;
     await act('back');
     await state('wallets');
     await preview('connected', /MetaMask/);
+    assert.deepEqual(await walletRailOrder(), ['All', 'YouApp Wallet', 'Fiat Wallet', 'MetaMask', 'OKX Wallet', 'Connect other wallet']);
     await act('wOpen', '[data-id="mm"]');
     assert.equal(await panelHidden(), true);
     await act('back');
     await state('wallets');
     assert.match(await body(), /MetaMask/);
     await preview('limit', /Coinbase Wallet/);
+    assert.equal((await walletRailOrder()).at(-1), 'Connect other wallet');
     await act('nav', '[data-to="walletConnect"]');
     assert.match(await body(), /Limit reached/);
     await act('back');
@@ -990,6 +1029,16 @@ let ws;
     assert.deepEqual(await wallet('({wl:scen.wl, total:document.querySelector(".tot2").innerText, storage:localStorage.getItem("w2scen")})'), baseline);
     await cdp('Emulation.setDeviceMetricsOverride', {width:375, height:844, deviceScaleFactor:1, mobile:true});
     await until(() => evaluate('matchMedia("(max-width: 760px)").matches'), 'mobile drawer breakpoint');
+    assert.deepEqual(await walletRailOrder(), youAppOnlyOrder);
+    await screenshot('my-money-connect-wallet-375.png');
+    assert.ok(await wallet(`(() => {
+      const connect = document.querySelector('.wr-connect-wallet');
+      const rail = connect.closest('.wx');
+      rail.scrollLeft = rail.scrollWidth;
+      const bounds = connect.getBoundingClientRect();
+      rail.scrollLeft = 0;
+      return bounds.left >= 0 && bounds.right <= innerWidth && bounds.height >= 44;
+    })()`), 'Connect other wallet is reachable by horizontal scrolling at 375px');
     assert.ok(await moneyTopUpFits());
     await click('#fab', 'shell');
     await evaluate('Promise.all(document.getElementById("panel").getAnimations().map(animation => animation.finished.catch(() => {})))');
