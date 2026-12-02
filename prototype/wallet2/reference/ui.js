@@ -1310,7 +1310,7 @@
   const methods = [
     ['bank', 'DuitNow transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
     ['card', 'Debit or credit card', n => n * .02, '2%'],
-    ['ewallet', 'E-wallet', n => n * .025, '2.5%'],
+    ['ewallet', 'Fiat Wallet', n => n * .025, '2.5%'],
     ['other', 'Other ways', n => n * .025, '2.5%'],
     ['stable', 'Stablecoins', () => 0, 'Free'],
   ];
@@ -1962,9 +1962,12 @@
     const currencyTitle = $(frame, '.tq').textContent.trim();
     topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', currencyTitle);
     $$(frame, '.mr').forEach((row, index) => {
-      const method = methods[index][0];
+      const [method, label] = methods[index];
       if (method === 'bank' || (t.currency !== 'MYR' && !['card', 'stable'].includes(method))) row.remove();
-      else bind(row, 'walletTopUpMethod', {method});
+      else {
+        set(row, 'b', label);
+        bind(row, 'walletTopUpMethod', {method});
+      }
     });
     $(frame, '.disc').remove();
     if (!wHasYa()) {

@@ -63,7 +63,13 @@ The profile name, transactions, currencies, balances, and referral statistics re
 
 **Your profile** follows the order and spacing of the reference HTML. The name, username, and interests reflect Edit Profile. **My Activities** is under **Discover → Activities → Manage Activity**.
 
-**Top up** uses the headings and order from the reference. Currency options sit in a single swipeable row with a hidden scrollbar. The deposit note sits below the scroll area and shows the selected currency. Each payment method displays its fee.
+**Top up** uses the headings and order from the reference. Currency options sit in a single swipeable row with a hidden scrollbar. Each payment method displays its fee. When there is no YouApp Wallet, the method list is replaced by **Create YouApp Wallet**.
+
+**December 1, 2026 decision.** Remove **Swap existing balance** from the Top up method picker and rename **E-wallet** to **Fiat Wallet**. The payment method keeps its existing providers and 2.5% demo fee. For Scan & Pay, return to payment to use **Swap & Pay** when Ringgit is short.
+
+**December 1, 2026 prototype QA.** Passed from **YouPage → Top up** in local 3.4.0 on Windows Chrome at 1440 × 1024, 429 × 883, and 375 × 850. Verified the method label, providers, fee, row and footer alignment, absence of the Swap button, navigation to amount entry and back, and the USD deposit note after switching currencies.
+
+**December 2, 2026 prototype update.** The Top up method picker omits the deposit note.
 
 **My money** follows the reference order for balances, wallets, currencies, and transactions. Wallet filters sit in a single swipeable row with a hidden scrollbar. Selecting a wallet adds its name to the balance heading. Hiding balances also hides the chart. **Recent** lists transactions consecutively with their icons and statuses. The SVIP fee banner was removed from this screen to keep the list focused on transactions.
 
