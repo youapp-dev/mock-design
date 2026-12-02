@@ -17,13 +17,19 @@ const wList = () => wIds().map(k=>W_ALL[k]);
 const wMain = () => { const l = wList(); return l.find(w=>w.id===scen.mainW) || l[0]; };
 const wHasYa = () => wIds().includes('ya');
 const wRM = w => wToks(w).reduce((t,[k,v])=>t+v*(RATE[k]||1),0);
-const wToks = w => Object.entries(w.tok).map(([key, value]) => {
-  const reserved = (S.scanPayments || []).reduce((sum, tx) => {
-    if (tx.status === 'Failed' || tx.funding?.wallet !== w.id) return sum;
-    return sum + (tx.funding.parts.find(part => part.token === key)?.units || 0);
-  }, 0);
-  return [key, Math.max(0, value - reserved)];
-}).filter(([,value])=>value>0).sort((a,b)=>b[1]*(RATE[b[0]]||1)-a[1]*(RATE[a[0]]||1));
+const wToks = w => {
+  const tokens = {...w.tok};
+  for (const tx of window.__receivePreview?.assets(w.id) || []) {
+    tokens[tx.token] = (tokens[tx.token] || 0) + tx.units;
+  }
+  return Object.entries(tokens).map(([key, value]) => {
+    const reserved = (S.scanPayments || []).reduce((sum, tx) => {
+      if (tx.status === 'Failed' || tx.funding?.wallet !== w.id) return sum;
+      return sum + (tx.funding.parts.find(part => part.token === key)?.units || 0);
+    }, 0);
+    return [key, Math.max(0, value - reserved)];
+  }).filter(([,value])=>value>0).sort((a,b)=>b[1]*(RATE[b[0]]||1)-a[1]*(RATE[a[0]]||1));
+};
 const wTokLine = w => wToks(w).slice(0,2).map(([k,v])=>`${k} ${v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}`).join(' · ');
 const wBadge = (w, cls='') => `<span class="mw-bd ${w.ext?'ext':''} ${cls}">${w.ini}</span>`;
 const wMainTag = '<span class="tag mw-main">Main</span>';

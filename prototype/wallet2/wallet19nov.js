@@ -252,7 +252,8 @@ function walletScanHistory() {
     t:`Swap ${tx.from} to ${tx.to}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.credit * RATE[tx.to], ic:'wallet2', kind:'convert'}));
   const recorded = walletRecordedReceipts().map(tx => ({id:tx.id, at:tx.at, m:month(tx.at),
     t:tx.subtitle, d:receiptDate(tx.at), st:'Completed', v:-tx.amount, ic:tx.icon, kind:tx.kind, wallet:tx.wallet, currency:tx.currency}));
-  return [...payments, ...topUps, ...conversions, ...recorded, ...redPackets].sort((a,b) => b.at - a.at);
+  return [...payments, ...topUps, ...conversions, ...recorded, ...redPackets,
+    ...(window.__receivePreview?.history() || [])].sort((a,b) => b.at - a.at);
 }
 
 window.__walletScanHistory = walletScanHistory;
