@@ -365,6 +365,20 @@ const xsRun = () => { const x = xsInit(); x.run = {st:0, conf:0, t:Date.now()}; 
     else if (r.st===3) { clearInterval(S.xsT); xsFinish(); return; }
     if (S.screen==='xsProc') render(); }, 380); };
 const xsFinish = () => { const x = xsInit(); const p = xsTo();
+  if (!x.fail) {
+    const wallet = xsFromW();
+    const token = xsTokSym();
+    const amount = +x.amt;
+    const rate = RATE[token] || 1;
+    const {fee, gas, total} = xsFees(amount);
+    recordWalletReceipt('send', {
+      wallet:wallet.id, status:'Sent', icon:'xsUp', subtitle:`Sent to ${p.ext ? xsShort(p.addr) : p.n}`,
+      amount:amount * rate, currency:token,
+      payment:[['Sent', `${myrt(amount)} ${token}`], ['Payment fee', `${myrt(fee)} ${token}`],
+        ['Network fee', `${myrt(gas)} ${token}`], {label:'Total', value:`${myrt(total)} ${token}`, total:true}],
+      details:[['To', p.addr], ['Network', 'Ethereum'], x.note && ['Note', x.note]],
+    });
+  }
   if (S.screen==='xsProc') { go(x.fail?'xsFail':'xsDone', {replace:true}); return; }
   if (x.fail) toast(`Transfer didn’t go through. ${xsMoney(+x.amt)} is back in your wallet.`, 'err');
   else toast(`${xsMoney(+x.amt)} sent to ${p.ext?xsShort(p.addr):p.n}.`); x.bgDone = true; };

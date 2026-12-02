@@ -171,7 +171,30 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <div class="jumps"><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button></div>
+      <div class="jumps"><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button></div>
+    </section>
+    <section class="grp feature-controls" id="myMoneyScenarios" aria-labelledby="myMoneyScenariosTitle" hidden>
+      <h2 id="myMoneyScenariosTitle">My money scenarios</h2>
+      <fieldset><legend>Wallet setup</legend><div class="jumps">
+        <button type="button" data-money-preview="default">Current wallet setup</button>
+        <button type="button" data-money-preview="youapp">YouApp Wallet only</button>
+        <button type="button" data-money-preview="connected">Connected wallets</button>
+        <button type="button" data-money-preview="limit">Five connected wallets</button>
+        <button type="button" data-money-preview="external">External wallet only</button>
+        <button type="button" data-money-preview="fiat-zero">Active Fiat · Zero balance</button>
+        <button type="button" data-money-preview="fiat-funded">Active Fiat · Funded</button>
+      </div></fieldset>
+      <fieldset><legend>Balance and activity</legend><div class="jumps">
+        <button type="button" data-money-preview="hidden">Balances hidden</button>
+        <button type="button" data-money-preview="zero">All balances zero</button>
+        <button type="button" data-money-preview="no-recent">No recent activity</button>
+      </div></fieldset>
+      <fieldset><legend>Availability</legend><div class="jumps">
+        <button type="button" data-money-preview="loading">Loading</button>
+        <button type="button" data-money-preview="offline">Offline</button>
+        <button type="button" data-money-preview="error">Couldn’t load</button>
+        <button type="button" data-money-preview="incomplete">Incomplete balances</button>
+      </div></fieldset>
     </section>
     <section class="grp feature-controls" id="swapScenarios" aria-labelledby="swapScenariosTitle" hidden>
       <h2 id="swapScenariosTitle">SWAP scenarios</h2>

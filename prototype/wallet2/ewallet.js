@@ -5,6 +5,7 @@
    Assumptions pending Kevon (marked ⚠️ in META): opening is instant, account details are a
    DuitNow QR + account number, a failed opening refunds the fee, received MYR stays as Fiat Wallet
    balance and is used before MYRT. */
+const fiatWalletAccountNumber = '8812 0045 7731';
 (function(){
   const FEE = 50;
   const FREE_OPENING_THRESHOLD_CENTS = 10000;
@@ -15,7 +16,7 @@
       {status:'Refunded', cents:5000}, {status:'Failed', cents:5000}, {status:'Pending', cents:5000}],
     eligible: [{status:'Completed', cents:6000}, {status:'Completed', cents:4001}],
   };
-  const ACCT = '8812 0045 7731';
+  const ACCT = fiatWalletAccountNumber;
   const on = fiatWalletActive;
   const NEXT = {bills:['Pay bills', 'bills'], mreload:['Reload a number', 'mreload'], ewRecv:['Receive money', 'ewRecv']};
   const ewTx = () => S.ewTx || (S.ewTx = []);
@@ -93,7 +94,6 @@
   .ew-otp:focus-within .otp-boxes span.cur{box-shadow:0 0 0 2px var(--a-indigo-100)}
   .ew-otph{margin:0; min-height:18px}
   .ew-okph{display:inline-flex; align-items:center; gap:4px} .ew-okph svg{width:16px; height:16px; color:#2FA36B}
-  .ew-tools{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   .ew-assume{font-size:12px; color:#8A6D00; background:#FFF6D6; border-radius:12px; padding:8px 10px; margin:0}
   .wr-quick-actions + .wr-quick-actions{margin-top:10px}
   .wr-qa6{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); row-gap:16px; column-gap:8px; margin:12px 16px 0; padding:18px 8px; border:1px solid #ECE7F7; border-radius:20px; background:#fff}
@@ -302,21 +302,7 @@
 
   V.ewFail = () => `<div class="screen bz">${statusBar()}${topBar('Fiat Wallet')}<div class="scroll">${stateBlock('alert', 'We couldn’t open your Fiat Wallet', `If the ${RM(FEE)} opening fee was taken, it goes back to your YouWallet automatically within a few minutes.`, `<div class="stack" style="gap:10px; width:100%">${btn('Try again', 'ewRetry')}${btn('Not now', 'ewFinish', {kind:'btn-tertiary'})}</div>`)}</div></div>`;
 
-  /* ---------- Fiat Wallet detail + Receive ---------- */
-  V.ewDetail = () => { if (!on()) return V.wallets();
-    const tx = ewTx();
-    return `<div class="screen bz wallet-reference wr-fiat-detail">${statusBar()}${topBar('Fiat Wallet')}
-    <div class="scroll"><section class="wr-asset-summary" aria-label="Fiat Wallet balance">
-      <div class="wr-asset-summary-top"><small>Balance</small><span>DuitNow</span></div>
-      <strong class="wr-asset-total">${S.balHide ? '••••' : RM(ewBal())}</strong>
-    </section><div class="wr-asset-holdings">
-      <div class="kvbox sp-box"><div class="kv"><span>Account number</span><b>${ACCT} <button class="iconbtn sm" data-act="copy" data-v="${ACCT.replace(/ /g,'')}" aria-label="Copy account number">${ic('copy')}</button></b></div>
-        <div class="kv"><span>Account name</span><b>${esc(XS_ME.n)}</b></div></div>
-      <div class="ew-tools">${btn(ic('xsDown') + 'Receive', 'nav', {kind:'btn-secondary', data:'data-to="ewRecv"'})}${btn(ic('bill') + 'Pay bills', 'bills', {kind:'btn-secondary'})}</div>
-      <section><h2 class="bl-cap">History</h2><div class="kvbox sp-box">${tx.length ? tx.map(x => `<div class="kv"><span>${esc(x.t)}<small class="subtle" style="display:block">${fmtD(x.at)}</small></span><b>${x.v < 0 ? '−' : '+'}${RM(Math.abs(x.v))}</b></div>`).join('') : '<p class="t-body subtle" style="margin:0">No activity yet.</p>'}</div></section>
-      <p class="t-caption subtle" style="margin:0">Bills and reloads use your Fiat Wallet balance first, then convert MYRT 1:1.</p>
-    </div></div></div>`; };
-
+  /* ---------- Fiat Wallet Receive ---------- */
   V.ewRecv = () => { if (!on()) return V.wallets();
     return `<div class="screen bz">${statusBar()}${topBar('Receive to Fiat Wallet')}
     <div class="scroll"><div class="pad16 stack" style="gap:14px; padding-top:8px; padding-bottom:20px">
@@ -335,9 +321,10 @@
   ['billConfirm', 'billReceipt', 'mreload'].forEach(k => { const o = V[k]; V[k] = () => viaEw(o()); });
   const _done = V.billDone;
   V.billDone = () => { const b = S.bill; if (b && !b.ewLogged) { b.ewLogged = true; const B = bl(b.id);
-      ewTx().unshift({id:'ew-in-' + Date.now(), t:'Converted from MYRT', v:+b.amt, at:now()});
-      ewTx().unshift({id:'ew-' + Date.now(), t:`${B.kind === 'phone' ? 'Mobile reload' : 'Bill payment'} · ${B.name}`, v:-(+b.amt), at:now()}); }
+      ewTx().unshift({id:'ew-in-' + Date.now(), t:'Converted from MYRT', kind:'convert', v:+b.amt, at:now()});
+      ewTx().unshift({id:'ew-' + Date.now(), receiptId:b.receipt?.id, t:`${B.kind === 'phone' ? 'Mobile reload' : 'Bill payment'} · ${B.name}`, kind:B.kind === 'phone' ? 'reload' : 'bill', v:-(+b.amt), at:now()}); }
     if (b?.receipt) {
+      b.receipt.wallet = 'fiat';
       const source = b.receipt.payment.find(row => row?.[0] === 'Paid with');
       if (source) source[1] = 'Fiat Wallet · from MYRT';
     }
@@ -399,7 +386,7 @@
         else { S.ewPaidWith = 'YouWallet · MYRT'; S.scanTopUpCents = (S.scanTopUpCents || 0) - FEE * 100; }
         if (short > 0) S.scanTopUpCents = (S.scanTopUpCents || 0) - Math.round((FEE - short) * 100);
         S.ewAt = S.ewFeeAt = now(); S.ewRef = 'YA-EW-' + String(Date.now()).slice(-6);
-        ewTx().unshift({id:'ew-fee', t:'Account opening fee', v:-FEE, at:S.ewAt});
+        ewTx().unshift({id:'ew-fee', t:'Account opening fee', kind:'fee', v:-FEE, at:S.ewAt});
         scen.ew = 'on'; saveScen(); go('ewDone', {replace:true}); }, 1200); },
     ewRetry: () => { scen.ew = 'off'; saveScen(); go('ewConfirm', {replace:true}); },
     ewResume: () => { const n = S.ewNext; S.ewNext = null; const i = S.hist.lastIndexOf('ewConfirm'); if (i >= 0) S.hist = S.hist.slice(0, i);
@@ -411,7 +398,7 @@
   const _set = window.__set; window.__set = (k, v) => { if (k === 'ew' && v === 'off') P.clear(); return _set ? _set(k, v) : undefined; };
   /* panel state + META */
   const _st = window.__state;
-  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewBalance:scen.ewBalance || 'default', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
+  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || (S.screen === 'walletItems' && S.walletItems?.id === 'fiat') || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewBalance:scen.ewBalance || 'default', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
   Object.assign(META, {
     ewPhone:{name:'Fiat Wallet · phone number', ph:1, rules:['Shown when paid activation has no saved verified number. Verify the phone before paying','Country field (flag, name) opens Choose country: full screen, A–Z, flag, name and dial code, search from the header; Malaysia by default','Phone number field shows the dial code before the number','Send code enabled once the number has the right length for that country','Number already linked to another Fiat Wallet: error under the field (demo 12-345 0000)']},
     ewCountry:{name:'Fiat Wallet · choose country', ph:1, rules:['A–Z list with flag, name and dial code; the current country is highlighted','Search icon turns the header into a search field (name or code); no match shows No country found','Tap a country to go back with it selected']},

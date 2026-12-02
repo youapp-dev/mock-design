@@ -288,7 +288,7 @@ Object.assign(A, {
       return; }
     let ids = wIds(); if (!ids.includes(id)) ids.push(id); else if (!ids.includes('cb')) { ids.push('cb'); } wSetWl(ids); if (S.wUseMain) { scen.mainW = id; saveScen(); }
     S.hist = S.hist.filter(k=>!/^(mw|w[A-Z])/.test(k)); go('wallets',{replace:true}); toast(`${W_ALL[id].name} added.`); },
-  wOpen: el => { S.wSel = el.dataset.id; S.walletAssetPage = 1; go('wDetail'); },
+  wOpen: el => { S.wSel = el.dataset.id; go('wDetail'); },
   wSetMain: () => { scen.mainW = S.wSel; saveScen(); render(); toast(`${W_ALL[S.wSel].name} is now your Main wallet.`); },
   wRecvOf: () => { S.wRecv = S.wSel; go('xsRecv'); },
   wRecvSet: el => { S.wRecv = el.dataset.id; S.sheet = null; render(); },

@@ -28,7 +28,7 @@
 
 /* home */
 .bal{margin:10px 16px 0;border-radius:24px;background:var(--wallet-balance-gradient);padding:16px 18px 14px;color:#fff;position:relative;overflow:hidden}
-.bal .wm{position:absolute;right:-26px;top:30px;width:150px;height:150px;opacity:.12;color:#fff}
+:is(.bal,.wr-youapp-summary) .wm{position:absolute;right:-26px;top:30px;width:150px;height:150px;opacity:.12;color:#fff}
 .bal-h{display:flex;justify-content:space-between;align-items:center;position:relative}
 .addr{font:500 12.5px Inter;opacity:.85;display:flex;align-items:center;gap:6px}
 .tier{background:#fff;color:var(--deep);font:700 12px Inter;border-radius:999px;padding:4px 10px;display:flex;gap:4px;align-items:center}

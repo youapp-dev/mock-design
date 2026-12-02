@@ -20,7 +20,7 @@
   }
 
   function screen(frame, footer = '') {
-    return `<div class="screen wallet-reference">${walletReferenceSymbols}<div class="scroll">${frame.outerHTML}</div>${footer}</div>`;
+    return `<div class="screen wallet-reference">${walletReferenceSymbols}<div class="scroll"${frame.classList.contains('wr-wallet-items') ? ' tabindex="0"' : ''}>${frame.outerHTML}</div>${footer}</div>`;
   }
 
   function bind(el, act, data = {}, label = '') {
@@ -122,18 +122,18 @@
     ...walletScanHistory().map(tx => {
       const funding = S.scanPayments?.find(payment => payment.id === tx.id)?.funding;
       return {id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v,
-        wallet:funding?.wallet || 'ya', currency:funding?.key, kind:tx.kind, icon:tx.ic};
+        wallet:funding?.wallet || tx.wallet || 'ya', currency:funding?.key || tx.currency, kind:tx.kind, icon:tx.ic, at:tx.at};
     }),
     ...archive(),
   ];
 
-  function transactionRow(template, tx, showStatus = false) {
+  function transactionRow(template, tx, showStatus = false, showSource = true) {
     const row = template.cloneNode(true);
     set(row, ':scope > div:not(.rt) b', tx.merchant);
-    const wallet = W_ALL[tx.wallet];
+    const wallet = tx.wallet === 'fiat' ? fiatWallet : W_ALL[tx.wallet];
     const source = tx.kind === 'pay' && tx.wallet === 'ya' ? currencyInfo(tx.currency || 'MYR')[0] : wallet ? moneyWalletName(wallet) : 'Ringgit';
     const date = tx.date.replace(/\s+(AM|PM)$/i, '\u00a0$1');
-    set(row, ':scope > div:not(.rt) small', `${date} · ${source}`);
+    set(row, ':scope > div:not(.rt) small', showSource ? `${date} · ${source}` : date);
     set(row, '.rt b', S.balHide ? '••••' : (tx.value < 0 ? '−' : '+') + RM(Math.abs(tx.value)));
     const value = $(row, '.rt b');
     value.classList.add('wr-debit');
@@ -154,7 +154,7 @@
       detail.textContent = tx.status;
       $(row, '.rt').append(detail);
     }
-    bind(row, 'walletReferenceTx', {id:tx.id}, `${tx.merchant}, ${status}`);
+    if (tx.id) bind(row, 'walletReferenceTx', {id:tx.id}, `${tx.merchant}, ${status}`);
     return row;
   }
 
@@ -368,7 +368,33 @@
     }
   }
 
+  const moneyAvailability = {
+    loading:['Loading balances', 'We’re getting your wallet balances and recent activity.', 'clock'],
+    offline:['You’re offline', 'Make sure Wi-Fi or mobile data is on before reconnecting.', 'wifi', 'Retry Connection', 'btn-secondary'],
+    error:['Couldn’t load My money', 'Reload to see your balances and recent activity.', 'alert', 'Reload My Money', 'btn-primary'],
+    incomplete:['Some balances are unavailable', 'Refresh to see a complete total across your wallets.', 'wallet', 'Refresh Balances', 'btn-secondary'],
+  };
+
   V.wallets = () => {
+    const availability = moneyAvailability[myMoneyPreview?.id];
+    if (availability) {
+      const state = myMoneyPreview.id;
+      const [title, message, icon, action, buttonKind] = availability;
+      const loading = state === 'loading';
+      return `<div class="screen wallet-reference wr-money-availability" data-availability-state="${state}">${statusBar()}${topBar('My money')}<div class="scroll">
+        <section class="wr-money-availability-content">
+          <div class="wr-money-availability-art" data-availability="${state}" aria-hidden="true">
+            <img src="assets/my-money-${state}.webp" width="384" height="384" alt="">
+            <span class="wr-money-availability-icon">${ic(icon)}</span>
+          </div>
+          <div class="wr-money-availability-copy" role="${loading ? 'status' : 'alert'}">
+            <h1 class="t-title">${title}</h1><p class="t-body">${message}</p>
+          </div>
+          ${loading ? '<span class="wr-money-availability-progress" aria-hidden="true"></span>' :
+            btn(`${ic(state === 'offline' ? 'wifi' : 'refresh')}${action}`, 'myMoneyRetry', {kind:buttonKind})}
+        </section>
+      </div></div>`;
+    }
     const wallets = wList();
     const single = wallets.length === 1 && wHasYa() && !fiatWalletEnabled;
     const selected = fiatWalletEnabled ? null : wallets.find(wallet => wallet.id === S.moneyWallet);
@@ -392,10 +418,12 @@
       rail.setAttribute('role', 'group');
       rail.setAttribute('aria-label', 'Wallets');
       if (fiatWalletEnabled) {
-        const fiatStatus = fiatWalletActive() ? ringgit(fiatWalletBalance()) : 'Activate';
+        const fiatActive = fiatWalletActive();
+        const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
         setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
           ${moneyWallets(true).map(wallet => wallet === fiatWallet
-            ? `<button type="button" class="wc wr-fiat-chip" data-act="ewGate">${walletBadge(wallet)}<span><b>${wallet.name}</b>${fiatStatus}</span></button>`
+            ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
+              ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
             : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
               ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
       } else {
@@ -409,7 +437,8 @@
     $$(list, '.cr').forEach((el, index) => bind(el, 'walletCurrencyOpen', {key:groups[index].key}));
     click(frame, '.sec a', 'walletScanHistory');
     const sample = $(frame, '.tx');
-    const recent = transactions().filter(tx => active.some(wallet => wallet.id === tx.wallet)).slice(0, 4);
+    const recent = myMoneyPreview?.id === 'no-recent' ? [] :
+      transactions().filter(tx => active.some(wallet => wallet.id === tx.wallet)).slice(0, 4);
     $(frame, '.adrow')?.remove();
     if (recent.length) {
       sample.before(...recent.map(tx => transactionRow(sample, tx)));
@@ -423,7 +452,11 @@
       topUpButton.insertAdjacentHTML('afterend', '<button type="button" class="b2" data-act="walletConvertOpen">Swap</button>');
     }
     if (selected?.ext) topUpButton.lastChild.textContent = ' Top up YouApp Wallet';
-    bind(topUpButton, 'walletReferenceTopUp');
+    if (myMoneyEnabled && !wHasYa()) {
+      topUpButton.outerHTML = '<button type="button" class="b1" data-act="wCreateYa">Create YouApp Wallet</button>';
+    } else {
+      bind(topUpButton, 'walletReferenceTopUp');
+    }
     return screen(frame);
   };
 
@@ -438,15 +471,16 @@
     return frame;
   }
 
-  function assetHoldingRow(token, value, name) {
+  function assetHoldingRow(token, value, name, nameFirst = false) {
     const logo = window.XS_TOKW?.[token];
     const tokenName = TOKN[token] || name || token;
     const estimate = !S.balHide && value > 0 && Number.isFinite(RATE[token]) ? `<small>≈ ${ringgit(value * RATE[token])}</small>` : '';
     const quantity = value.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:value < 1 ? 6 : 2});
+    const balance = token === 'MYR' ? RM(value) : `${quantity} ${esc(token)}`;
     return `<li><div class="wr-asset-row" data-token="${esc(token)}">
-      <span class="wr-asset-icon" aria-hidden="true">${logo ? `<img src="${logo}" alt="">` : esc(token)}</span>
-      <span class="wr-asset-name"><b>${esc(token)}</b>${tokenName !== token ? `<small>${esc(tokenName)}</small>` : ''}</span>
-      <span class="wr-asset-value"><b>${S.balHide ? '••••' : `${quantity} ${esc(token)}`}</b>${estimate}</span>
+      <span class="wr-asset-icon" aria-hidden="true">${token === 'MYR' ? flag('MYR') : logo ? `<img src="${logo}" alt="">` : esc(token)}</span>
+      <span class="wr-asset-name"><b>${esc(nameFirst ? tokenName : token)}</b>${tokenName !== token ? `<small>${esc(nameFirst ? token : tokenName)}</small>` : ''}</span>
+      <span class="wr-asset-value"><b>${S.balHide ? '••••' : balance}</b>${estimate}</span>
     </div></li>`;
   }
 
@@ -500,62 +534,301 @@
     return alternatives.find(wallet => !wallet.ext) || alternatives[0];
   }
 
-  const walletAssetsPerPage = 4;
+  const walletPreviewLimit = 5;
+  const walletListBatch = 20;
   const assetCurrencyNames = new Intl.DisplayNames('en-MY', {type:'currency'});
 
-  function walletAssets(wallet) {
-    const holdings = wToks(wallet);
+  function walletAssetItems(wallet) {
+    const isFiat = wallet === fiatWallet;
+    const holdings = isFiat ? [['MYR', fiatWalletBalance(), 'Ringgit']] : wToks(wallet);
     const heldTokens = new Set(holdings.map(([token]) => token.toUpperCase()));
-    const otherTokens = Object.entries(seraTokenCurrencies)
+    const otherTokens = isFiat ? [] : Object.entries(seraTokenCurrencies)
       .filter(([token]) => !heldTokens.has(token))
       .map(([token, currency]) => [token, 0, assetCurrencyNames.of(currency)]);
-    const assets = [...holdings, ...otherTokens];
-    const pageCount = Math.ceil(assets.length / walletAssetsPerPage);
-    const page = Math.min(S.walletAssetPage || 1, pageCount);
-    const start = (page - 1) * walletAssetsPerPage;
-    const rows = assets.slice(start, start + walletAssetsPerPage);
-    return `<section class="wr-asset-wallet" aria-labelledby="wr-wallet-assets">
-      <header><h2 id="wr-wallet-assets">Assets</h2><small>${assets.length} tokens</small></header>
-      <ul>${rows.map(([token, value, name]) => assetHoldingRow(token, value, name)).join('')}</ul>
-      ${pageCount > 1 ? `<nav class="wr-asset-pages" aria-label="Asset pages">
-        <button type="button" data-act="walletAssetPage" data-page="${page - 1}" aria-label="Previous asset page" aria-describedby="wr-asset-page"${page === 1 ? ' disabled' : ''}>${ic('chev')}</button>
-        <span id="wr-asset-page" role="status">Page ${page} of ${pageCount}</span>
-        <button type="button" data-act="walletAssetPage" data-page="${page + 1}" aria-label="Next asset page" aria-describedby="wr-asset-page"${page === pageCount ? ' disabled' : ''}>${ic('chev')}</button>
-      </nav>` : ''}
+    return [...holdings, ...otherTokens];
+  }
+
+  const walletAssetRows = items => items.map(([token, value, name]) => assetHoldingRow(token, value, name)).join('');
+
+  function walletSeeAll(wallet, kind, title) {
+    return `<button type="button" class="wr-wallet-see-all" data-act="walletItemsOpen" data-id="${esc(wallet.id)}" data-kind="${kind}" aria-label="See all ${title}">See all${ic('chev')}</button>`;
+  }
+
+  function walletAssets(wallet) {
+    const assets = walletAssetItems(wallet);
+    const expanded = !S.walletAssetsCollapsed?.[wallet.id];
+    return `<section class="wr-asset-wallet wr-wallet-assets" aria-labelledby="wr-wallet-assets">
+      <h2 id="wr-wallet-assets"><button type="button" class="wr-assets-toggle" data-act="walletAssetsToggle" data-id="${esc(wallet.id)}" aria-expanded="${expanded}" aria-controls="wr-wallet-assets-content">
+        <span>Assets</span><small>${assets.length} ${wallet === fiatWallet ? 'currency' : 'tokens'}</small>${ic('chevdown')}
+      </button></h2>
+      <div id="wr-wallet-assets-content"${expanded ? '' : ' hidden'}>
+        <ul>${walletAssetRows(assets.slice(0, walletPreviewLimit))}</ul>
+        ${walletSeeAll(wallet, 'assets', 'assets')}
+      </div>
     </section>`;
   }
 
-  V.wDetail = () => {
-    const wallet = wList().find(entry => entry.id === S.wSel) || wMain();
-    if (!wallet) return V.wallets();
-    const frame = walletDetailFrame(wallet.ext ? 'externalwallet' : 'youappwallet', moneyWalletName(wallet));
+  function walletHistoryItems(wallet) {
+    const isFiat = wallet === fiatWallet;
+    const fiatRows = isFiat ? (S.ewTx || []).map(tx => ({
+      id:tx.receiptId, merchant:tx.t, date:receiptDate(new Date(tx.at)), value:tx.v, status:'Completed',
+      icon:tx.v > 0 ? 'xsDown' : 'receipt', at:new Date(tx.at), kind:tx.kind || (tx.v > 0 ? 'receive' : 'pay'), currency:'MYR',
+    })) : [];
+    return isFiat ? fiatRows : transactions().filter(tx => tx.wallet === wallet.id);
+  }
+
+  function walletHistoryRows(items) {
+    const template = $(reference('all'), '.tx');
+    return items.map(tx => `<li>${transactionRow(template, tx, false, false).outerHTML}</li>`).join('');
+  }
+
+  function walletHistory(wallet) {
+    const rows = walletHistoryItems(wallet);
+    return `<section class="wr-asset-wallet wr-wallet-history" aria-labelledby="wr-wallet-history">
+      <header><h2 id="wr-wallet-history">Transaction history</h2></header>
+      ${rows.length ? `<ul>${walletHistoryRows(rows.slice(0, walletPreviewLimit))}</ul>`
+        : note('No transactions yet.', 'wr-history-empty')}
+      ${walletSeeAll(wallet, 'history', 'transactions')}
+    </section>`;
+  }
+
+  const walletListTypes = {pay:'Payment', top:'Top Up', send:'Send', receive:'Receive', convert:'Swap',
+    book:'Booking', bill:'Bill Payment', reload:'Mobile Reload', fee:'Fee', ap:'Red Packet', sub:'Subscription'};
+  const walletListType = tx => walletListTypes[tx.kind] || 'Other';
+  const walletListDate = tx => tx.at || new Date(tx.date.replace(/,.*/, ''));
+  const walletListDay = date => date.toLocaleDateString('en-MY', {day:'numeric', month:'long', year:'numeric'});
+
+  function walletFullHistoryRows(items, start, end) {
+    const template = $(reference('all'), '.tx');
+    const now = new Date();
+    const today = walletListDay(now);
+    now.setDate(now.getDate() - 1);
+    const yesterday = walletListDay(now);
+    return items.slice(start, end).map((tx, offset) => {
+      const day = walletListDay(walletListDate(tx));
+      const previous = items[start + offset - 1];
+      const heading = !previous || day !== walletListDay(walletListDate(previous))
+        ? `<h3 class="wr-wallet-list-day">${esc(day === today ? 'Today' : day === yesterday ? 'Yesterday' : day)}</h3>` : '';
+      const row = transactionRow(template, tx, false, false);
+      if (tx.status !== 'Completed') row.dataset.status = tx.status;
+      const time = tx.date.match(/\d{1,2}:\d{2}(?:\s*[AP]M)?$/i)?.[0];
+      set(row, ':scope > div:not(.rt) small', [walletListType(tx), tx.currency, time].filter(Boolean).join(' · '));
+      return `<li>${heading}${row.outerHTML}</li>`;
+    }).join('');
+  }
+
+  function walletList(view) {
+    const wallet = view.id === fiatWallet.id
+      ? (fiatWalletActive() ? fiatWallet : null)
+      : wList().find(entry => entry.id === view.id);
+    if (!wallet) return null;
+    const assets = view.kind === 'assets';
+    const allItems = assets ? walletAssetItems(wallet) : walletHistoryItems(wallet);
+    if (myMoneyEnabled && !assets) allItems.sort((a, b) =>
+      view.sort === 'oldest' ? walletListDate(a) - walletListDate(b) : walletListDate(b) - walletListDate(a));
+    const query = view.query?.trim().toLowerCase();
+    const items = !myMoneyEnabled ? allItems : assets
+      ? allItems.filter(([token, , name]) => !query || token.toLowerCase().includes(query) ||
+        (name || TOKN[token] || '').toLowerCase().includes(query))
+      : allItems.filter(tx => (!view.type || view.type === walletListType(tx)) && (!view.status || view.status === tx.status));
+    return {
+      title:assets ? 'Assets' : 'Transaction history',
+      name:moneyWalletName(wallet),
+      items, allItems, assets,
+      renderRows:(!assets && myMoneyEnabled)
+        ? (start, end) => walletFullHistoryRows(items, start, end)
+        : (start, end) => assets && myMoneyEnabled
+          ? items.slice(start, end).map(([token, value, name]) => assetHoldingRow(token, value, name, true)).join('')
+          : (assets ? walletAssetRows : walletHistoryRows)(items.slice(start, end)),
+    };
+  }
+
+  function walletListControls(view, list) {
+    if (list.assets) return `<div class="wr-wallet-list-search">
+      <label for="wr-wallet-search" aria-label="Search assets">${ic('search')}</label>
+      <input id="wr-wallet-search" type="search" aria-label="Search assets" placeholder="Search by name or symbol" value="${esc(view.query || '')}">
+      <button type="button" data-act="walletListReset" aria-label="Clear search"${view.query ? '' : ' hidden'}>${ic('close')}</button></div>`;
+    if (!list.allItems.length) return '';
+    const choices = (field, title, values) => `<fieldset><legend>${title}</legend><div class="wr-wallet-filter-options">
+      ${values.map(([value, label]) => `<label><input type="radio" name="wallet-${field}" data-wallet-filter="${field}" value="${esc(value)}"${(view[field] || '') === value ? ' checked' : ''}>
+        <span>${esc(label)}</span></label>`).join('')}</div></fieldset>`;
+    const options = (all, values) => [['', all], ...[...new Set(values)].sort().map(value => [value, value])];
+    return `<details class="wr-wallet-list-filters">
+      <summary>${ic('sliders')}<span>Sort &amp; Filter</span><small data-wallet-filter-summary>${esc(walletFilterSummary(view))}</small>${ic('chevdown')}</summary>
+      <div class="wr-wallet-filter-panel">
+        ${choices('sort', 'Sort by', [['', 'Newest first'], ['oldest', 'Oldest first']])}
+        ${choices('status', 'Status', options('All statuses', list.allItems.map(tx => tx.status)))}
+        ${choices('type', 'Type', options('All types', list.allItems.map(walletListType)))}
+      </div></details>`;
+  }
+
+  const walletFilterSummary = view => [view.sort === 'oldest' ? 'Oldest first' : 'Newest first', view.status, view.type].filter(Boolean).join(' · ');
+
+  function walletListResults(view, list) {
+    if (list.items.length) return `<ul class="wr-wallet-list-rows">${list.renderRows(0, view.limit)}</ul>`;
+    if (!myMoneyEnabled || !list.allItems.length) return note(list.assets ? 'No assets yet.' : 'No transactions yet.', 'wr-history-empty');
+    const message = list.assets ? 'No matching assets. Try another name or symbol.' : 'No matching transactions. Try changing your filters.';
+    return `${note(message, 'wr-history-empty')}${btn(list.assets ? 'Clear Search' : 'Reset Filters', 'walletListReset', {kind:'btn-secondary'})}`;
+  }
+
+  V.walletItems = () => {
+    const view = S.walletItems;
+    const list = view && walletList(view);
+    if (!list) return V.wallets();
+    const frame = walletDetailFrame('walletitems', list.title);
+    frame.classList.add('wr-wallet-items');
+    if (myMoneyEnabled) frame.classList.add('wr-wallet-items-enhanced');
+    click(frame, '.top .tb:first-child', 'walletItemsBack', {}, 'Back');
+    const header = document.createElement('header');
+    header.className = 'wr-wallet-list-header';
+    header.append(...frame.children);
+    frame.append(header);
+    const position = view.scrollTop;
+    requestAnimationFrame(() => {
+      if (S.screen !== 'walletItems' || S.walletItems !== view) return;
+      const scroll = document.querySelector('#phone .scroll');
+      if (scroll?.querySelector('.wr-wallet-items')) scroll.scrollTop = position;
+    });
+    frame.insertAdjacentHTML('beforeend', `<div class="wr-asset-holdings">
+      <section class="wr-asset-wallet wr-wallet-history" aria-labelledby="wr-wallet-list-name">
+        <header><h2 id="wr-wallet-list-name">${esc(list.name)}</h2></header>
+        ${myMoneyEnabled ? walletListControls(view, list) : ''}
+        <div class="wr-wallet-list-count" role="status">${myMoneyEnabled && list.allItems.length ? walletResultCount(list) : ''}</div>
+        <div class="wr-wallet-list-results">${walletListResults(view, list)}</div>
+      </section>
+    </div>`);
+    return screen(frame);
+  };
+  META.walletItems = {name:'Wallet list', ph:1, rules:['Scroll to load more items for the selected wallet.']};
+
+  function walletResultCount(list) {
+    const count = list.items.length;
+    return `${count} ${list.assets ? (count === 1 ? 'asset' : 'assets') : (count === 1 ? 'transaction' : 'transactions')}`;
+  }
+
+  function updateWalletList(field, value) {
+    const view = S.walletItems;
+    view[field] = value;
+    view.limit = walletListBatch;
+    view.scrollTop = 0;
+    const list = walletList(view);
+    const frame = document.querySelector('.wr-wallet-items');
+    frame.querySelector('.wr-wallet-list-count').textContent = walletResultCount(list);
+    frame.querySelector('.wr-wallet-list-results').innerHTML = walletListResults(view, list);
+    const clearSearch = frame.querySelector('.wr-wallet-list-search [data-act="walletListReset"]');
+    if (clearSearch) clearSearch.hidden = !view.query;
+    const summary = frame.querySelector('[data-wallet-filter-summary]');
+    if (summary) summary.textContent = walletFilterSummary(view);
+    frame.closest('.scroll').scrollTop = 0;
+  }
+
+  document.addEventListener('input', event => {
+    if (S.screen === 'walletItems' && event.target.id === 'wr-wallet-search') updateWalletList('query', event.target.value);
+  });
+  document.addEventListener('change', event => {
+    if (S.screen === 'walletItems' && event.target.dataset.walletFilter) updateWalletList(event.target.dataset.walletFilter, event.target.value);
+  });
+  A.walletListReset = () => {
+    const search = document.getElementById('wr-wallet-search');
+    const filters = [...document.querySelectorAll('[data-wallet-filter]')];
+    if (search) search.value = '';
+    for (const filter of filters) filter.checked = filter.value === '';
+    S.walletItems.type = '';
+    S.walletItems.status = '';
+    S.walletItems.sort = '';
+    updateWalletList('query', '');
+    (search || document.querySelector('.wr-wallet-list-filters summary'))?.focus({preventScroll:true});
+  };
+
+  A.walletItemsOpen = el => {
+    const {id, kind} = el.dataset;
+    const overviewScroll = el.closest('.scroll').scrollTop;
+    S.walletItems = {id, kind, limit:walletListBatch, scrollTop:0, overviewScroll};
+    go('walletItems');
+    const scroll = document.querySelector('#phone .scroll');
+    scroll.focus({preventScroll:true});
+  };
+
+  A.walletItemsBack = () => {
+    const {kind, overviewScroll} = S.walletItems;
+    back();
+    const scroll = document.querySelector('#phone .scroll');
+    const button = scroll?.querySelector(`.wr-wallet-see-all[data-kind="${kind}"]`);
+    if (!button) return;
+    scroll.scrollTop = overviewScroll;
+    button.focus({preventScroll:true});
+  };
+
+  document.addEventListener('scroll', event => {
+    const scroll = event.target;
+    if (S.screen !== 'walletItems' || !scroll.matches?.('#phone .scroll')) return;
+    const view = S.walletItems;
+    view.scrollTop = scroll.scrollTop;
+    const rows = scroll.querySelector('.wr-wallet-list-rows');
+    if (!rows || scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight > 120) return;
+    const start = rows.childElementCount;
+    const list = walletList(view);
+    if (!list || start >= list.items.length) return;
+    view.limit = start + walletListBatch;
+    rows.insertAdjacentHTML('beforeend', list.renderRows(start, view.limit));
+  }, {capture:true, passive:true});
+
+  function renderWalletDetail(wallet) {
+    const isFiat = wallet === fiatWallet;
+    const frame = walletDetailFrame(isFiat ? 'fiatwallet' : wallet.ext ? 'externalwallet' : 'youappwallet', moneyWalletName(wallet));
     frame.classList.add('wr-wallet-detail');
-    const isMain = wMain().id === wallet.id;
+    if (isFiat) frame.classList.add('wr-fiat-detail');
+    const isMain = !isFiat && wMain().id === wallet.id;
     const onlyWallet = isMain && !alternateMainWallet(wallet.id);
-    frame.insertAdjacentHTML('beforeend', `<section class="wr-asset-summary wr-wallet-summary" aria-label="Estimated balance">
-      <div class="wr-asset-summary-top"><div class="wr-wallet-identity"><span aria-hidden="true">${walletBadge(wallet, 32)}</span><small>Estimated balance</small></div><span>Ethereum${!wallet.ext && isMain ? ' · Main' : ''}</span></div>
-      <strong class="wr-asset-total">${ringgit(wRM(wallet))}</strong>
+    const watermark = wallet.id === 'ya' ? $(reference('youlong'), '.bal .wm') : null;
+    watermark?.setAttribute('aria-hidden', 'true');
+    const balanceLabel = isFiat ? 'Balance' : 'Estimated balance';
+    const address = isFiat ? fiatWalletAccountNumber : wallet.addr;
+    frame.insertAdjacentHTML('beforeend', `<section class="wr-asset-summary wr-wallet-summary${watermark ? ' wr-youapp-summary' : ''}" aria-label="${balanceLabel}">
+      ${watermark?.outerHTML || ''}
+      <div class="wr-asset-summary-top"><div class="wr-wallet-identity"><span aria-hidden="true">${walletBadge(wallet, 32)}</span><small>${balanceLabel}</small></div><span>${isFiat ? 'DuitNow' : 'Ethereum'}${!wallet.ext && isMain ? ' · Main' : ''}</span></div>
+      <strong class="wr-asset-total">${ringgit(moneyWalletBalance(wallet))}</strong>
       <div class="wr-wallet-address">
-        <span class="wr-asset-estimate">${esc(xsShort(wallet.addr))}</span>
-        <button type="button" data-act="xsCopy" data-v="${esc(wallet.addr)}" aria-label="Copy wallet address">${ic('copy')}</button>
+        <span class="wr-asset-estimate">${esc(isFiat ? address : xsShort(address))}</span>
+        <button type="button" data-act="${isFiat ? 'copy' : 'xsCopy'}" data-v="${esc(isFiat ? address.replaceAll(' ', '') : address)}" aria-label="${isFiat ? 'Copy account number' : 'Copy wallet address'}">${ic('copy')}</button>
       </div>
-      <div class="wr-wallet-actions${convertEnabled && !wallet.ext ? ' wr-wallet-actions-convert' : ''}" role="group" aria-label="Wallet actions">
-        <button type="button" data-act="xsOpen" data-from-wallet="${esc(wallet.id)}">${ic('xsUp')}Send</button>
+      <div class="wr-wallet-actions${convertEnabled && !isFiat && !wallet.ext ? ' wr-wallet-actions-convert' : ''}" role="group" aria-label="Wallet actions">
+        ${isFiat ? `<button type="button" data-act="nav" data-to="ewRecv">${ic('xsDown')}Receive</button>
+        <button type="button" data-act="bills">${ic('bill')}Pay bills</button>` : `<button type="button" data-act="xsOpen" data-from-wallet="${esc(wallet.id)}">${ic('xsUp')}Send</button>
         <button type="button" data-act="ewCryptoRecv" data-id="${esc(wallet.id)}">${ic('xsDown')}Receive</button>
-        ${convertEnabled && !wallet.ext ? '<button type="button" data-act="walletConvertOpen">Swap</button>' : ''}
+        ${convertEnabled && !wallet.ext ? '<button type="button" data-act="walletConvertOpen">Swap</button>' : ''}`}
       </div>
     </section>
     <div class="wr-asset-holdings">
-      <section class="wr-wallet-settings" aria-labelledby="wr-wallet-settings">
+      ${isFiat ? `<section class="wr-wallet-settings" aria-labelledby="wr-wallet-settings">
+        <h2 id="wr-wallet-settings">Account details</h2>
+        <div class="kvbox sp-box"><div class="kv"><span>Account name</span><b>${esc(XS_ME.n)}</b></div></div>
+      </section>` : `<section class="wr-wallet-settings" aria-labelledby="wr-wallet-settings">
         <h2 id="wr-wallet-settings">Wallet settings</h2>
         <button type="button" class="wr-wallet-main" role="switch" aria-checked="${isMain}"${onlyWallet ? ' aria-disabled="true"' : ''} aria-labelledby="wr-wallet-main-label" aria-describedby="wr-wallet-main-help" data-act="walletMainToggle">
           <span><b id="wr-wallet-main-label">Set as main</b><small id="wr-wallet-main-help">${onlyWallet ? 'Connect another wallet to change your main wallet.' : 'Default wallet for Scan to Pay.'}</small></span><span class="wr-wallet-main-track" aria-hidden="true"></span>
         </button>
         ${wallet.ext ? '<button type="button" class="wr-ext-disconnect" data-act="walletDetailSheet" data-s="wDisc">Disconnect wallet</button>' : ''}
-      </section>
+      </section>`}
       ${walletAssets(wallet)}
+      ${walletHistory(wallet)}
+      ${isFiat ? note('Bills and reloads use your Fiat Wallet balance first, then convert MYRT 1:1.', 't-caption subtle') : ''}
     </div>`);
     return screen(frame);
+  }
+
+  V.wDetail = () => {
+    const wallet = wList().find(entry => entry.id === S.wSel) || wMain();
+    return wallet ? renderWalletDetail(wallet) : V.wallets();
+  };
+
+  V.ewDetail = () => fiatWalletActive() ? renderWalletDetail(fiatWallet) : V.wallets();
+
+  A.walletAssetsToggle = el => {
+    const collapsed = el.getAttribute('aria-expanded') === 'true';
+    (S.walletAssetsCollapsed ||= {})[el.dataset.id] = collapsed;
+    el.setAttribute('aria-expanded', String(!collapsed));
+    document.getElementById(el.getAttribute('aria-controls')).hidden = collapsed;
   };
 
   SHEETS.wDisc = () => {
@@ -571,19 +844,6 @@
   };
 
   A.walletDetailSheet = el => openWalletSheet(el.dataset.s);
-
-  A.walletAssetPage = el => {
-    const previous = S.walletAssetPage || 1;
-    const page = Number(el.dataset.page);
-    const focused = document.activeElement === el;
-    S.walletAssetPage = page;
-    retainScroll();
-    if (focused) {
-      const nextPage = page + (page - previous);
-      const next = document.querySelector(`.wr-asset-pages [data-page="${nextPage}"]:enabled`);
-      (next || document.querySelector('.wr-asset-pages button:enabled'))?.focus({preventScroll:true});
-    }
-  };
 
   A.walletMainToggle = el => {
     const wallet = wList().find(entry => entry.id === S.wSel) || wMain();
@@ -614,6 +874,10 @@
   V.walletConnect = () => {
     const frame = reference('connect');
     backButton(frame);
+    const [metaMaskBadge, okxBadge] = $$(frame, '.cart .wt').slice(1);
+    metaMaskBadge.outerHTML = walletBadge(W_ALL.mm, 44);
+    okxBadge.outerHTML = walletBadge(W_ALL.okx, 44);
+    $(frame, '.xn.bt').remove();
     const wallets = wList();
     const available = wallets.filter(wallet => wallet.ext).length < 5;
     const rows = $$(frame, '.wr');
@@ -1488,6 +1752,67 @@
   }
 
   let swapPreview;
+  const myMoneyEnabled = new URLSearchParams(location.search).get('version') === '3.3.0';
+  let myMoneyPreview;
+  const moneyWalletSetups = {
+    connected:'ya,mm,okx',
+    limit:'ya,mm,okx,imtoken,tp,cb',
+    external:'mm',
+  };
+
+  function clearMyMoneyPreview() {
+    if (!myMoneyPreview) return false;
+    const {original, originalScen, session} = myMoneyPreview;
+    myMoneyPreview = null;
+    scen = originalScen;
+    scenarioPreview = false;
+    if (S === session) {
+      original.screen = S.screen;
+      original.hist = S.hist;
+      original.sheet = null;
+      S = original;
+    }
+    return true;
+  }
+
+  function selectMyMoneyPreview(id) {
+    if (S.screen !== 'wallets') return;
+    clearMyMoneyPreview();
+    if (id !== 'default') {
+      const original = S;
+      const originalScen = scen;
+      S = structuredClone(S);
+      scen = {...scen, wl:moneyWalletSetups[id] || 'ya', mainW:id === 'external' ? 'mm' : 'ya',
+        ew:id.startsWith('fiat-') ? 'on' : 'off', ewBalance:id === 'fiat-funded' ? 'funded' : 'default'};
+      scenarioPreview = true;
+      myMoneyPreview = {id, original, originalScen, session:S};
+      S.balHide = id === 'hidden';
+      S.ewBal = 0;
+      if (id === 'zero') {
+        for (const [token, value] of Object.entries(W_ALL.ya.tok)) changeAssetBalance(token, -value);
+      }
+    }
+    S.sheet = null;
+    S.toast = null;
+    render();
+    document.querySelector('#phone .scroll')?.scrollTo(0, 0);
+  }
+
+  if (myMoneyEnabled) {
+    A.myMoneyRetry = () => selectMyMoneyPreview('default');
+    window.__myMoneyPreview = {
+      open() {
+        if (S.screen === 'wallets') selectMyMoneyPreview('default');
+        else A.walletMoneyOpen();
+      },
+      select:selectMyMoneyPreview,
+      selected:() => myMoneyPreview?.id,
+      clear() {
+        if (clearMyMoneyPreview()) render();
+      },
+    };
+  }
+
   const swapPreviewAmounts = {precision:'4.0000001', 'too-small':'0', 'low-balance':'9999999'};
   const swapPreviewPaymentScreens = new Set([
     'confirm', 'walletPaymentSource', 'walletTopUp', 'walletTopUpAmount', 'walletTopUpStable',
@@ -1578,6 +1903,8 @@
           || (payment && swapPreviewPaymentScreens.has(S.screen));
         if (S !== swapPreview.session || !inScope) clearSwapPreview({restoreNavigation:false});
       }
+      if (myMoneyPreview && (S !== myMoneyPreview.session ||
+        (S.screen !== 'wallets' && !S.hist.includes('wallets')))) clearMyMoneyPreview();
       return renderWallet();
     };
     window.__swapPreview = {
@@ -1639,19 +1966,11 @@
       if (method === 'bank' || (t.currency !== 'MYR' && !['card', 'stable'].includes(method))) row.remove();
       else bind(row, 'walletTopUpMethod', {method});
     });
-    const notice = $(frame, '.disc');
-    notice.classList.replace('bt2', 'wr-topup-footer');
-    if (wHasYa()) set(notice, 'span', `Funds go into your YouApp Wallet in ${t.currency}.`);
-    else {
-      set(notice, 'span', 'Create a YouApp Wallet to receive your top up.');
+    $(frame, '.disc').remove();
+    if (!wHasYa()) {
       $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
     }
-    notice.remove();
-    if (convertAccess() && (!t.payment || paymentShortfall())) {
-      $(frame, '.mlist').insertAdjacentHTML('afterend', `<div class="wr-tools"><button type="button"
-        data-act="${t.payment ? 'walletPaymentConvert' : 'walletConvertOpen'}" data-token="${topUpAssets[t.currency]}">Swap existing balance</button></div>`);
-    }
-    return screen(frame, notice.outerHTML);
+    return screen(frame);
   };
 
   const topUpQuote = () => {
