@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouApp Admin</title>
+  <link rel="icon" href="../design-system/assets/Logos/youapp-app-icon-rounded.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../design-system/tokens.css">
+  <link rel="stylesheet" href="login.css?v=dashboard">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="login.js?v=dashboard" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <main class="login" aria-labelledby="login-title">
+    <header class="login-header">
+      <img src="../design-system/assets/Logos/youapp-app-icon-rounded.svg" alt="" width="70" height="70">
+      <h1 id="login-title">YouApp Admin</h1>
+      <p>Sign in to your account</p>
+    </header>
+    <form class="login-form">
+      <div class="login-field">
+        <label for="email">Email</label>
+        <div class="login-input">
+          <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <input type="email" id="email" autocomplete="username" placeholder="Enter your email" required>
+        </div>
+      </div>
+      <div class="login-field">
+        <label for="password">Password</label>
+        <div class="login-input">
+          <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button type="button" id="toggle-password" aria-label="Show password" aria-controls="password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="m3 3 18 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="login-submit" type="submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v14h-5M3 12h12m-4-4 4 4-4 4"/></svg>
+        Login
+      </button>
+      <p class="build">v2.6.8(7199)</p>
+    </form>
+    <footer>© 2025 YouApp. All rights reserved.</footer>
+  </main>
+  <main class="workspace" hidden aria-labelledby="workspace-title">
+    <aside class="admin-sidebar">
+      <p class="sidebar-caption">Local Market Operator</p>
+      <div class="market-summary"><b>A</b><span><strong>All Market</strong><small>Viewing all market</small></span><i class="chevron down" aria-hidden="true"></i></div>
+      <nav class="workspace-nav" aria-label="Admin navigation" id="admin-nav"></nav>
+    </aside>
+    <div class="workspace-main">
+      <header class="workspace-header">
+        <h1 id="workspace-title" tabindex="-1">Dashboard Overview</h1>
+        <details class="admin-profile">
+          <summary aria-label="Superadmin account">S</summary>
+          <button type="button" data-admin-scenario="login">Log Out</button>
+        </details>
+      </header>
+      <section class="workspace-content">
+      <div id="admin-overview">
+        <div class="dashboard-greeting"><h2>Welcome back, Superadmin</h2><span class="dashboard-period"><span aria-hidden="true">▦</span> Today <i class="chevron down" aria-hidden="true"></i></span></div>
+        <section class="dashboard-panel" aria-labelledby="overview-heading">
+          <h3 id="overview-heading">Overview <span aria-hidden="true">ⓘ</span></h3>
+          <div class="dashboard-surface metrics">
+            <div id="admin-metrics" class="metric-track" tabindex="0" aria-label="Dashboard statistics"></div>
+            <div class="metric-scroll"><button type="button" data-scroll-metrics="-1" aria-label="Previous statistics">◀</button><input type="range" id="metric-position" aria-label="Statistics scroll position" min="0" max="100" value="0"><button type="button" data-scroll-metrics="1" aria-label="Next statistics">▶</button></div>
+          </div>
+        </section>
+        <div class="dashboard-columns">
+          <section class="dashboard-panel" aria-labelledby="accounts-heading">
+            <h3 id="accounts-heading">Summary Total New Account and Profile <span aria-hidden="true">ⓘ</span></h3>
+            <div class="dashboard-surface"><div id="accounts-chart"></div><div class="chart-legend accounts-legend"><span><i></i>Accounts</span><span><i></i>Profiles</span></div></div>
+          </section>
+          <section class="dashboard-panel" aria-labelledby="users-heading">
+            <h3 id="users-heading">Charts of Data Users <span aria-hidden="true">ⓘ</span></h3>
+            <div class="dashboard-surface user-distribution">
+              <div class="chart-filters" role="group" aria-label="Group users by">
+                <button type="button" data-distribution="age" aria-pressed="true">Age</button>
+                <button type="button" data-distribution="gender" aria-pressed="false">Gender</button>
+                <button type="button" data-distribution="country" aria-pressed="false">Country</button>
+              </div>
+              <div id="users-chart" role="img"></div>
+              <div id="users-legend" class="chart-legend"></div>
+            </div>
+          </section>
+        </div>
+        <section class="dashboard-panel" aria-labelledby="country-heading">
+          <h3 id="country-heading">Total User Distribution by Country <span aria-hidden="true">ⓘ</span></h3>
+          <div class="dashboard-surface country-distribution"><div id="country-chart"></div><div id="country-legend" class="chart-legend"></div></div>
+        </section>
+      </div>
+      <div id="admin-features" hidden>
+        <a class="admin-card" href="#merchant-referral"><strong>Merchant Referral</strong><span>Review merchant pools and Red Packet distributions</span></a>
+      </div>
+      <div id="admin-merchant-referral" hidden>
+        <p>Merchant management, funding, and referral-group controls are available in the 3.4.0 prototype.</p>
+        <a class="admin-card" href="../3.4.0/"><strong>Open 3.4.0</strong><span>Find Merchant Referral Admin in the scenario panel</span></a>
+      </div>
+      </section>
+    </div>
+  </main>
+  <details class="admin-scenarios">
+    <summary>Quick Scenarios</summary>
+    <div>
+      <button type="button" data-admin-scenario="login">Login</button>
+      <button type="button" data-admin-scenario="overview">Dashboard</button>
+      <button type="button" data-admin-scenario="features">Features</button>
+      <button type="button" data-admin-scenario="merchant-referral">Merchant Referral</button>
+    </div>
+    <nav aria-label="Prototype versions">
+      <a href="../3.2.0/?scenario=redesign-home">Redesign Home</a>
+      <a href="../3.2.0/">3.2.0</a>
+      <a href="../3.3.0/">3.3.0</a>
+      <a href="../3.4.0/">3.4.0</a>
+    </nav>
+  </details>
+</body>
+</html>
