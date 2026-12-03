@@ -337,7 +337,8 @@
   }
 
   V.home = () => {
-    if (!kycOk()) return original.home();
+    const moonWallet = window.__moonReferral?.youPageState();
+    if (moonWallet ? moonWallet !== 'active' : !kycOk()) return original.home();
     const frame = reference('youlong');
     backButton(frame);
     nav(frame, '.top .r', 'settings', 'Settings');
@@ -377,6 +378,8 @@
     const refs = referralState();
     const referral = $(frame, '.invc');
     referral.classList.add('wr-home-referral');
+    const moonCard = window.__moonReferral?.homeCard();
+    if (moonCard) referral.insertAdjacentHTML('beforebegin', `<div class="pad16">${moonCard}</div>`);
     set(frame, '.ih b', `Invite friends, earn ${T().ref}%`);
     set(frame, '.ih small', 'Earn when friends pay. They pay nothing extra.');
     nav(frame, '.ih', 'invite');

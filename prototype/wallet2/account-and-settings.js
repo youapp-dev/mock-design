@@ -123,6 +123,7 @@ V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); cons
     : `<template data-demo-input>Search for @scarlette, or enter the legacy referral code SCAR88.</template><label class="ob-ref-field"><span class="ob-ref-at">@</span><input id="obRef" data-in="obRef" value="${esc(query.replace(/^@+/,''))}" placeholder="Enter username" aria-label="Your friend’s YouApp username" autocomplete="off" autocapitalize="none"></label>`;
   const hero = !query.trim() && !selected ? `<div class="ob-card ob-ref-hero"><img class="ob-card-art" src="../../assets/referral-onboarding-gift.webp" alt="Two friends sharing a gift"><b>Sharing is rewarding!</b><p>Your friend can earn rewards when you start using YouApp.</p></div>` : '';
   const picked = selected ? `<div class="ob-ref-picked"><div class="ob-ref-card">${img(selected.avatar,selected.name,'width:72px;height:72px')}<span class="ob-ref-person"><b>${esc(selected.name)}${selected.verified?`<span class="ob-ref-verified" aria-label="Verified">${ic('check')}</span>`:''}</b><small>@${esc(selected.username)} · ${esc(selected.city)}</small></span><span class="ob-ref-confirmed" aria-label="Selected">${ic('check')}</span></div>
+    ${window.__moonReferral?.offer(o) || ''}
     <p class="ob-ref-note">You’ll be linked to ${esc(selected.name)}. This can’t be changed later.</p>${locked?'':`<button class="ob-ref-change" data-act="obRefEdit">Not them? Change</button>`}</div>` : '';
   const emptyMessage = !selected && !results.length && query.trim()
     ? `<small class="ob-ref-hint">${query.trim().length>=2?'No active, KYC-verified users found.':'Type at least 2 characters to search.'}</small>` : '';
@@ -132,7 +133,6 @@ V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); cons
   <div class="scroll"><div class="pad16 ob-ref-content">
     <div><h1 class="ob-h">Who referred you?</h1><p class="ob-p">${window.__moonReferral ? 'Enter a YouApp username or referral code.' : 'Enter your friend’s YouApp username to connect your referral.'}</p></div>
     ${field}${selected?picked:rows?`<div class="ob-ref-results" role="list">${rows}</div>`:`${hero}${initialHint}${emptyMessage}`}
-    ${window.__moonReferral?.offer(o) || ''}
   </div></div>${obFoot('obRefGo', !selected, label)}</div>`; };
 
 let otpTimer = null;

@@ -561,7 +561,11 @@ Object.assign(A, {
 });
 
 /* ---------- Referral code page: Settings (gear on You / Host) › Wallet › Referral code ---------- */
-V.refCode = () => { const by = rfRefBy(); const paid = scen.paid==='yes'; const c = S.rfCode||''; const e = S.rfErr;
+V.refCode = () => {
+  const enterMoonCode = window.__moonReferral?.isSettingsEntryPreview();
+  const by = enterMoonCode ? null : rfRefBy();
+  const paid = !enterMoonCode && scen.paid==='yes';
+  const c = S.rfCode||''; const e = S.rfErr;
   const body = by ? `<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div><section class="rc-card">${img('s2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
       <div class="hint">${ic('lock')}<span>Linked to your account. It can’t be changed.</span></div>`
     : paid ? `<div class="rc-empty"><span class="rc-ic">${ic('lock')}</span><b>Referral codes are closed</b><p>A referral code can only be added before your first payment. Your account has no referrer.</p></div>`

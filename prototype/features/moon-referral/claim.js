@@ -1,6 +1,11 @@
 (() => {
   if (new URLSearchParams(location.search).get('version') !== '3.4.0') return;
 
+  const styles = document.createElement('link');
+  styles.rel = 'stylesheet';
+  styles.href = new URL('cards.css', document.currentScript.src);
+  document.head.append(styles);
+
   const moon = {id:'moonexe', name:'Moon', username:'moonexe', city:'', avatar:'avatar',
     verified:false, active:true, kyc:true, codes:['MOON', 'MOONEXE']};
   const reward = 8.88;
@@ -24,12 +29,20 @@
   }
   const match = query => moon.codes.includes(String(query).trim().toUpperCase()) ? moon : null;
   const selected = o => o.ref === moon.id && o.refSt === 'selected' && !o.refLink && match(o.refQuery);
-  const activeWallet = () => preview ? preview.active : kycOk() && !!wMain();
   const app = () => window.parent.document.getElementById('a30')?.contentWindow;
+  const walletState = () => preview ? preview.wallet : app()?.__state?.().wallet || (kycOk() ? 'active' : 'off');
+  const activeWallet = () => walletState() === 'active' && !!wMain();
 
-  function open() {
-    if (!record()) return;
-    stage = pending ? 'processing' : record().transfer ? 'claimed' : 'ready';
+  function rewardCard(title, copy, action = '', variant = '') {
+    return `<section class="moon-reward-card ${variant}">
+      <div class="moon-reward-copy"><span class="moon-reward-mark" aria-hidden="true">M</span>
+        <div><h2>${title}</h2><p>${copy}</p></div>
+      </div>${action}
+    </section>`;
+  }
+
+  function showModal(state) {
+    stage = state;
     S.sheet = 'moonClaim';
     render();
     document.getElementById('moon-claim-title')?.focus();
@@ -37,54 +50,62 @@
   const close = () => {
     S.sheet = null;
     render();
-    document.querySelector('[data-act="moonOpen"]')?.focus();
+    document.querySelector('.moon-reward-card button')?.focus();
   };
   function transfer(wallet) {
     return {id:'moon-referral-reward', title:'Moon referral reward', wallet,
       token:'MYRT', units:reward, at:Date.now(), seen:true};
   }
-  const secondary = (label, action = 'moonClose') => btn(label, action, {kind:'btn-tertiary'});
+  MODALS.add('moonClaim');
   const views = {
-    ready: [`Claim ${amount}`, 'Your one-time reward for joining with Moon’s referral code.', 'Accept & Sign', 'moonSign', 'Not Now'],
-    inactive: [`Claim ${amount}`, 'Activate your wallet first. Your Moon reward will be here when you return.', 'Activate Wallet', 'moonActivate', 'Not Now'],
-    signing: ['Sign to Claim', `Confirm the signature to receive ${amount} in your main wallet.`, 'Sign', 'moonSubmit', 'Cancel'],
-    processing: ['Processing Claim', `We’re transferring ${amount} from the Moon reward pool.`, '', '', 'Done'],
-    success: [`${amount} Received`, 'Your Moon referral reward is in your wallet.', 'View Transaction', 'moonReceipt', 'Done'],
-    claimed: ['Already Claimed', `You’ve already received your ${amount} Moon referral reward.`, 'View Transaction', 'moonReceipt', 'Done'],
-    failed: ['Couldn’t Complete Your Claim', 'Your reward is still available. Try again to receive it.', 'Try Again', 'moonRetry', 'Done'],
-    empty: ['Reward Temporarily Unavailable', 'The Moon reward pool has insufficient funds right now. You can try again later.', 'Try Again', 'moonRetry', 'Done'],
+    processing: ['Claiming Your Reward', 'We’re transferring your reward from the Moon reward pool.'],
+    success: ['You received a reward', 'Moon welcome bonus', 'View Transaction', 'moonReceipt'],
+    claimed: ['Already Claimed', 'Moon welcome bonus', 'View Transaction', 'moonReceipt'],
+    failed: ['Couldn’t Complete Your Claim', 'Your reward is still available. Try again to receive it.', 'Try Again', 'moonOpen'],
+    empty: ['Reward Temporarily Unavailable', 'The Moon reward pool has insufficient funds right now. Try again later.', 'Try Again', 'moonOpen'],
   };
   SHEETS.moonClaim = () => {
-    const view = stage === 'ready' && !activeWallet() ? 'inactive' : stage;
-    const [title, copy, label, action, dismiss] = views[view];
-    return `<div class="grab" aria-hidden="true"></div><div class="stack" style="gap:12px" data-moon-state="${view}">
-      <h2 id="moon-claim-title" class="t-title" tabindex="-1" style="margin:0">${title}</h2>
-      <p class="t-body muted" style="margin:0" role="status">${copy}</p>
-      ${label ? btn(label, action) : btn('Processing…', 'noop', {disabled:true, loading:true})}
-      ${secondary(dismiss)}
+    const [title, copy, label, action] = views[stage];
+    const received = stage === 'success' || stage === 'claimed';
+    const badge = received ? ic('check') : stage === 'processing' ? '<span class="spin"></span>' : ic('xcircle');
+    return `<div class="moon-claim" data-moon-state="${stage}">
+      <div class="moon-claim-art" aria-hidden="true"><span class="moon-claim-mark"></span><span class="moon-claim-badge">${badge}</span></div>
+      <div class="moon-claim-body" role="status">
+        <h2 id="moon-claim-title" class="t-title" tabindex="-1">${title}</h2>
+        ${received ? `<div class="moon-claim-amount">+${reward.toFixed(2)} <b>MYRT</b></div>` : ''}
+        <p class="t-body muted">${copy}</p>
+      </div>
+      <div class="moon-claim-actions">
+        ${label ? btn(label, action) : ''}
+        ${btn(received ? 'Not Now' : 'Close', 'moonClose', {kind:'btn-tertiary'})}
+      </div>
     </div>`;
   };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && S.sheet === 'moonClaim') close();
+  });
 
   Object.assign(A, {
-    moonOpen: open,
     moonClose: close,
-    moonSign() { if (activeWallet() && !record()?.transfer) { stage = 'signing'; render(); } },
-    moonRetry: open,
     moonActivate() {
       S.sheet = null;
-      if (preview) { preview.active = true; open(); return; }
+      if (preview) { preview.wallet = 'active'; render(); return; }
+      if (activeWallet()) { render(); return; }
       activationAccount = account();
       A.kycStart();
     },
-    moonSubmit() {
-      if (stage !== 'signing' || !activeWallet() || !record() || record().transfer || pending) return;
+    moonOpen() {
+      const claim = record();
+      if (!activeWallet() || !claim) return;
+      if (claim.transfer) { showModal('claimed'); return; }
+      if (pending) { showModal('processing'); return; }
       const wallet = wMain().id;
       const owner = account();
       const scenario = preview;
       const request = {};
+      if (scenario) scenario.poolEmpty = false;
       pending = request;
-      stage = 'processing';
-      render();
+      showModal('processing');
       setTimeout(() => {
         if (pending !== request) return;
         pending = null;
@@ -92,6 +113,7 @@
         if (record().transfer) stage = 'claimed';
         else if (scenario?.outcome) {
           stage = scenario.outcome;
+          scenario.poolEmpty = stage === 'empty';
           scenario.outcome = '';
         } else {
           save({...record(), transfer:transfer(wallet)});
@@ -118,25 +140,38 @@
     if (S.screen === 'otp' && S.otp === '11111' && el.dataset.k === '1') window.__moonReferral.identify();
     otpKey(el);
   };
-
-  const home = V.home;
-  V.home = () => {
-    const claim = record();
-    if (!claim) return home();
-    if (!preview && activationAccount && activationAccount === account() && activeWallet()) {
-      activationAccount = '';
-      stage = 'ready';
-      S.sheet = 'moonClaim';
+  const linkReferrer = A.rfLink;
+  A.rfLink = () => {
+    if (match(S.rfCode || '')) {
+      S.rfErr = 'Moon referral codes can only be used during sign-up.';
+    } else if (preview?.settingsEntry && S.screen === 'refCode') {
+      S.rfErr = 'Enter MOON or MOONEXE to preview this campaign.';
+    } else {
+      linkReferrer();
+      return;
     }
-    const text = claim.transfer ? 'Moon Reward Claimed' : `Claim ${amount}`;
-    return home().replace(/(<div class="scroll"[^>]*>)/, `$1<div class="pad16" style="padding-top:12px;padding-bottom:12px">
-      ${btn(text, 'moonOpen', {kind:'btn-secondary'})}</div>`);
+    render();
   };
 
   window.__moonReferral = {
     match,
     referrer: id => id === moon.id ? moon : null,
-    offer: o => selected(o) ? `<div class="ob-card"><b>${amount} Moon referral reward</b><p>Activate your wallet to claim the reward after signing up.</p></div>` : '',
+    offer: o => selected(o) ? rewardCard(`Get ${amount}`,
+      'A welcome gift for joining with Moon. You can claim it once your wallet is active.', '', 'moon-reward-onboarding') : '',
+    homeCard() {
+      const claim = record();
+      if (!claim || claim.transfer) return '';
+      if (activeWallet() && activationAccount === account()) activationAccount = '';
+      if (preview?.poolEmpty) return rewardCard('Gift not available',
+        'The welcome gift from Moon has run out. You are still linked to @moonexe.');
+      if (walletState() === 'reconnect') return rewardCard(`Claim ${amount}`,
+        'Reconnect your wallet to claim your welcome gift from Moon.', btn('Reconnect Wallet', 'moonActivate'));
+      if (!activeWallet()) return rewardCard(`Claim ${amount}`,
+        'Welcome gift from Moon. Activate your wallet to claim it.', btn('Activate Wallet', 'moonActivate'));
+      return rewardCard(`${amount} is ready`, 'Welcome gift from Moon. Add it to your wallet now.',
+        btn('Claim Now', 'moonOpen'));
+    },
+    youPageState() { return record() ? walletState() : null; },
     identify() { if (!preview && signInAccount()) sessionStorage.setItem(accountStorage, signInAccount()); },
     complete(o, referrer) {
       this.identify();
@@ -156,28 +191,32 @@
         app()?.__set('wallet', 'off');
       }
       window.__open('home', {});
-      open();
       return true;
     },
     linked: () => record() ? {n:'@moonexe', c:record().code || 'MOON'} : null,
     transfers: () => record()?.transfer ? [record().transfer] : [],
     resumeAfterActivation() {
       if (!activationAccount || activationAccount !== account() || !record()) return false;
+      activationAccount = '';
       window.parent.__bridge('a30', 'home', {kyc:'approved', wallet:'active'});
       return true;
     },
-    featuresActive: () => S.screen === 'obRef' || S.sheet === 'moonClaim' || (S.screen === 'home' && !!preview?.record),
+    isSettingsEntryPreview: () => !!preview?.settingsEntry,
+    featuresActive: () => S.screen === 'obRef' || S.sheet === 'moonClaim' ||
+      (['home', 'settings', 'refCode', 'walletReceiveDetail'].includes(S.screen) && !!(preview || record())),
     startPreview() {
-      preview = {record:null, active:false};
+      preview = {record:null, wallet:'off'};
       pending = null;
       S.ob = null;
       S.su = {email:'', code:'', err:'', from:''};
       window.__open('obRef', {});
     },
     scenario(name) {
-      pending = null;
-      preview = {record:null, active:name !== 'inactive'};
-      if (['moon', 'moonexe', 'invalid'].includes(name)) {
+      this.clearPreview();
+      const onboarding = ['moon', 'moonexe', 'invalid'].includes(name);
+      const wallet = name === 'reconnect' ? 'reconnect' : onboarding || name === 'inactive' ? 'off' : 'active';
+      preview = {record:null, wallet};
+      if (onboarding) {
         S.ob = null;
         window.__open('obRef', {});
         const input = document.getElementById('obRef');
@@ -185,22 +224,36 @@
         input.dispatchEvent(new Event('input', {bubbles:true}));
         return;
       }
+      if (name === 'settings-code' || name === 'settings-linked') {
+        preview.settingsEntry = name === 'settings-code';
+        if (!preview.settingsEntry) save({referrer:moon.id, code:'MOONEXE'});
+        S.rfCode = preview.settingsEntry ? 'MOON' : '';
+        S.rfErr = '';
+        window.__open('settings', {});
+        go('refCode');
+        return;
+      }
       save({referrer:moon.id});
+      if (['success', 'claimed', 'receipt'].includes(name)) {
+        save({referrer:moon.id, transfer:transfer(wMain().id)});
+      }
+      preview.poolEmpty = name === 'pool-empty';
       window.__open('home', {});
-      open();
-      if (name === 'cancelled') stage = 'signing';
-      if (name === 'processing') stage = 'processing';
+      if (['inactive', 'reconnect', 'ready', 'pool-empty'].includes(name)) return;
+      if (name === 'receipt') { A.moonReceipt(); return; }
       if (name === 'failed' || name === 'empty') {
         preview.outcome = name;
-        stage = 'signing';
+        A.moonOpen();
+        return;
       }
-      if (name === 'success' || name === 'claimed') {
-        save({referrer:moon.id, transfer:transfer(wMain().id)});
-        stage = name;
-      }
-      render();
+      showModal(name);
     },
-    clearPreview() { if (preview) { preview = null; pending = null; } },
+    clearPreview() {
+      if (!preview) return;
+      if (preview.settingsEntry) { S.rfCode = ''; S.rfErr = ''; }
+      preview = null;
+      pending = null;
+    },
     reset() {
       for (const key of Object.keys(localStorage)) {
         if (key.startsWith('youapp-moon-claim-3.4.0:')) localStorage.removeItem(key);

@@ -19,7 +19,8 @@
     `<div class="kv"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('');
 
   V.home = () => {
-    if (!kycOk()) return previousHome();
+    const moonWallet = window.__moonReferral?.youPageState();
+    if (!kycOk() || (moonWallet && moonWallet !== 'active')) return previousHome();
     const tier = T();
     const mainWallet = wMain();
     const hasYouApp = wHasYa();
