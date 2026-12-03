@@ -22,23 +22,23 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   const ewTx = () => S.ewTx || (S.ewTx = []);
   const ewBal = fiatWalletBalance;
   const now = () => new Date();
-  /* brand illustration: wallet + RM coin + the three things it unlocks (receive, bills, reload) */
+  /* Fiat Wallet illustration */
   const ART = (w = 168) => `<svg class="ew-art" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
     <defs><linearGradient id="ewg" x1="40" y1="44" x2="150" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF0"/><stop offset="1" stop-color="#4B2A9E"/></linearGradient></defs>
-    <ellipse cx="100" cy="82" rx="86" ry="56" fill="#F4EFFF"/>
-    <path d="M38 132c20-6 104-6 124 0" stroke="#E9E0FB" stroke-width="6" stroke-linecap="round"/>
-    <rect x="62" y="30" width="76" height="46" rx="8" transform="rotate(-8 100 53)" fill="#fff" stroke="#E9E0FB" stroke-width="2"/>
-    <rect x="70" y="40" width="40" height="6" rx="3" transform="rotate(-8 100 53)" fill="#C9B6F5"/>
-    <rect x="48" y="52" width="104" height="70" rx="16" fill="url(#ewg)"/>
-    <path d="M48 70h104" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
-    <rect x="118" y="78" width="40" height="26" rx="13" fill="#fff" fill-opacity=".22"/>
-    <circle cx="131" cy="91" r="6" fill="#fff"/>
-    <circle cx="76" cy="104" r="17" fill="#F5B82E" stroke="#fff" stroke-width="3"/>
-    <text x="76" y="109" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" fill="#fff">RM</text>
-    <g><circle cx="34" cy="50" r="14" fill="#fff" stroke="#E9E0FB" stroke-width="2"/><path d="M39 45l-9 9m0-6v6h6" stroke="#2FA36B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
-    <g><circle cx="168" cy="44" r="14" fill="#fff" stroke="#E9E0FB" stroke-width="2"/><path d="M170 36l-7 10h5l-2 8 7-10h-5l2-8z" fill="#C05CA8"/></g>
-    <g><circle cx="174" cy="96" r="12" fill="#fff" stroke="#E9E0FB" stroke-width="2"/><rect x="169.5" y="88.5" width="9" height="15" rx="2" stroke="#5E35B8" stroke-width="2"/><path d="M172.5 100h3" stroke="#5E35B8" stroke-width="2" stroke-linecap="round"/></g>
-    <path d="M150 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F5B82E"/><path d="M24 92l1.5 3.5L29 97l-3.5 1.5L24 102l-1.5-3.5L19 97l3.5-1.5z" fill="#C05CA8"/><circle cx="58" cy="22" r="3" fill="#C9B6F5"/>
+    <ellipse cx="103" cy="76" rx="81" ry="57" fill="#F4EFFF"/>
+    <g transform="rotate(-12 96 51)">
+      <rect x="49" y="24" width="94" height="54" rx="12" fill="#fff" stroke="#C9B6F5" stroke-width="2"/>
+      <path d="M64 39h63" stroke="#E9E0FB" stroke-width="8" stroke-linecap="round"/>
+      <rect x="63" y="51" width="17" height="11" rx="3" fill="#C9B6F5"/>
+    </g>
+    <rect x="40" y="52" width="124" height="72" rx="20" fill="url(#ewg)"/>
+    <path d="M57 66h90" stroke="#fff" stroke-opacity=".23" stroke-width="2" stroke-linecap="round"/>
+    <path d="M164 76h-25a12 12 0 0 0 0 24h25" fill="#fff" fill-opacity=".24"/>
+    <circle cx="140" cy="88" r="4" fill="#fff"/>
+    <circle cx="51" cy="111" r="23" fill="#F5B82E" stroke="#fff" stroke-width="3"/>
+    <circle cx="51" cy="111" r="17" stroke="#9B5908" stroke-opacity=".42"/>
+    <text x="51" y="116" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="#5A3305">RM</text>
+    <path d="M167 22v16m-8-8h16M27 49v10m-5-5h10" stroke="#986DB5" stroke-width="2.5" stroke-linecap="round"/>
   </svg>`;
   /* phone step illustration: phone, SMS bubble with the 6-digit code, verified shield (same style as ART) */
   const PHONE_ART = (w = 160) => `<svg class="ew-art ew-phart" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
@@ -58,11 +58,6 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   /* ---------- styles (reuse wallet tokens; only layout for the new pieces) ---------- */
   const css = document.createElement('style');
   css.textContent = `
-  .ew-unlock{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0; padding:0; list-style:none}
-  .ew-unlock li{display:grid; justify-items:center; gap:6px; padding:12px 6px; border-radius:16px; background:#F8F5FF; text-align:center}
-  .ew-unlock li > span{display:grid; place-items:center; width:36px; height:36px; border-radius:12px; background:#fff; color:#4B2A9E}
-  .ew-unlock li > span svg{width:20px; height:20px}
-  .ew-unlock b{font-size:13px; line-height:18px; color:var(--a-ink); text-wrap:balance}
   .ew-hero{display:grid; justify-items:center; gap:4px; text-align:center; padding:0 0 2px}
   .ew-hero .t-title{margin:0; max-inline-size:22ch}
   .ew-hero p{margin:0; color:var(--a-ink-2); text-wrap:pretty}
@@ -70,6 +65,33 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   .ew-intro{display:grid; justify-items:center; gap:6px; text-align:center}
   .ew-intro .t-title{margin:6px 0 0}
   .ew-intro p{margin:0; max-inline-size:30ch; text-wrap:pretty}
+  .ew-gate-requirements{display:grid; gap:8px}
+  .ew-gate-requirements h3{margin:0; color:var(--a-ink); font:600 14px/20px Inter,sans-serif}
+  .ew-gate-check{padding:4px 8px; border-radius:999px; background:#F2EEF8; color:#513D71; font-size:12px}
+  .ew-gate-check[data-status="Confirmed"]{background:#E4F5EC; color:#195D3C}
+  .ew-gate-check[data-status="Pending"]{background:#FFF4D8; color:#745014}
+  .ew-gate-shortfall{margin:0; text-align:center; color:var(--a-ink-2); text-wrap:pretty}
+  .ew-topup-methods{display:grid; gap:8px}
+  .ew-topup-methods[role="radiogroup"]{gap:16px}
+  .ew-topup-methods h3{margin:0; font:600 15px/20px Inter,sans-serif}
+  .ew-topup-methods .pmrow > .ico{flex:none}
+  .ew-topup-methods img.pml{object-fit:contain}
+  .ew-topup-info{margin:0; color:var(--a-ink-2)}
+  .ew-topup-info strong{color:var(--a-ink); font-weight:700}
+  .ew-confirm-content{gap:14px; padding-block:4px 16px}
+  .ew-confirm-content .ew-hero p{max-width:none}
+  .ew-benefits{text-align:center; margin:0; color:var(--a-ink-2)}
+  .ew-benefits ul{display:flex; justify-content:center; flex-wrap:wrap; gap:4px 12px; list-style:none; margin:4px 0 0; padding:0}
+  .ew-benefits li{display:flex; align-items:center; gap:4px; font-weight:600}
+  .ew-benefits .ico{width:14px; height:14px; color:#195D3C}
+  .ew-confirm-phone{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--a-line); border-radius:16px}
+  .ew-confirm-phone small,.ew-fee-contribution small{display:block; color:var(--a-ink-2); font-size:12px}
+  .ew-method-summary button{min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--a-indigo); font-weight:700}
+  .ew-fee-contribution b{color:#195D3C}
+  .ew-method-summary .pmrow{cursor:default}
+  .ew-card-error{display:grid; gap:4px; padding:12px; border:1px solid #F7C8C8; border-radius:16px; background:#FDEEEE; color:#922626}
+  .ew-confirm-note{margin:0; color:var(--a-ink-2)}
+  .ew-activation-actions .btn-tertiary{border:0; color:var(--a-indigo)}
   .screen.ewo{position:absolute; inset:0} .screen.ewo .kpad{position:absolute; left:0; right:0; bottom:0; z-index:4} .screen.ewo .otp-card2{top:124px}
   .ew-phw{display:grid; grid-template-columns:minmax(0,1fr); padding-top:8px}
   .ew-phh{text-align:center; margin:0 0 24px} .ew-phart{margin:0 auto 12px} .ew-phh .t-title{margin:0 0 6px} .ew-phh p{margin:0; text-wrap:balance}
@@ -209,11 +231,16 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   SHEETS.ewGate = () => { const n = NEXT[S.ewNext];
     const identityStatus = kycOk() ? 'Confirmed' : ({review:'Pending', rejected:'Rejected'}[scen.kyc] || 'Not started');
     const phoneStatus = phSaved() ? 'Confirmed' : 'Pending';
+    const statusLabel = status => `<b class="ew-gate-check" data-status="${status}">${status}</b>`;
+    const shortfall = FEE - bal();
     return `<div class="grab"></div><div class="stack" style="gap:14px">
       <div class="ew-intro">${ART(152)}<h2 class="t-title">${ACTIVATION_TITLE}</h2>
-        <p class="t-body muted">${n ? `Use your Fiat Wallet to ${n[0].toLowerCase()}.` : 'Receive ringgit, pay bills and reload your mobile number.'}</p></div>
-      <div class="kvbox sp-box"><div class="kv"><span>One-time opening fee</span><b>${RM(FEE)}</b></div><div class="kv"><span>Identity check</span><b>${identityStatus}</b></div><div class="kv"><span>Phone number</span><b>${phoneStatus}</b></div></div>
-      ${bal() < FEE ? `<p class="t-caption subtle" style="margin:0; text-align:center">Your MYRT is ${RM(bal())}. You can top up the rest on the next step.</p>` : ''}
+        <p class="t-body muted">${n ? `Activate your Fiat Wallet to ${n[0].toLowerCase()}.` : 'Receive ringgit, pay bills, and top up mobile credit.'}</p></div>
+      <section class="ew-gate-requirements" aria-labelledby="ew-gate-requirements-title">
+        <h3 id="ew-gate-requirements-title">What you’ll need</h3>
+        <div class="kvbox sp-box"><div class="kv"><span>One-time activation fee</span><b>${RM(FEE)}</b></div><div class="kv"><span>Identity verification</span>${statusLabel(identityStatus)}</div><div class="kv"><span>Phone verification</span>${statusLabel(phoneStatus)}</div></div>
+      </section>
+      ${shortfall > 0 ? `<p class="t-caption ew-gate-shortfall">You’re ${RM(shortfall)} short. You can top up on the next step.</p>` : ''}
       ${btn('Continue', 'ewStart')}${btn('Not now', 'closeSheet', {kind:'btn-tertiary'})}</div>`; };
 
   /* ---------- activation step 1–2: phone number + SMS OTP (verify before paying) ---------- */
@@ -266,25 +293,77 @@ const fiatWalletAccountNumber = '8812 0045 7731';
     if (id === 'ewOtpIn' && f) { f.otp = e.target.value.replace(/\D/g, '').slice(0, 6); f.otpErr = false; render(); keepFocus('ewOtpIn'); if (f.otp.length === 6) A.ewVerify(); } });
 
   /* ---------- activation ---------- */
-  V.ewConfirm = () => { const b = bal(); const short = Math.max(0, FEE - b); const low = short > 0; const busy = S.ewBusy; const m = PM.some(x => x.k === S.ewTm && x.k !== 'wallet') ? S.ewTm : 'card'; const mName = m === 'card' ? 'your card' : PM.find(x => x.k === m).name.split(' ')[0];
+  const topUpMethods = () => PM.filter(method => method.group === 'Card' || method.group === 'Stablecoins');
+  const topUpMethod = key => topUpMethods().find(method => method.k === key) || topUpMethods()[0];
+  const myrtNote = contribution => `<p class="t-caption ew-topup-info">Your MYRT covers <strong>${RM(contribution)}</strong>.${contribution < FEE ? ` Top up <strong>${RM(FEE - contribution)}</strong>.` : ''}</p>`;
+  const feeNote = () => `<p class="t-caption ew-confirm-note">The ${RM(FEE)} activation fee appears in Transaction History. It won’t be added to your Fiat Wallet balance.</p>`;
+  const methodContent = method => {
+    const tokenLogo = window.XS_TOKW?.[method.k.toUpperCase()];
+    const logo = tokenLogo ? `<img class="pml" src="${esc(tokenLogo)}" alt="">` : pmIcon(method);
+    return `${logo}<span><b>${method.name}</b><small>${method.sub}</small></span>`;
+  };
+
+  function activationReview(failed = false) {
+    const available = Math.max(0, bal());
+    const contribution = Math.min(available, FEE);
+    const short = FEE - contribution;
+    const method = topUpMethod(S.ewTm);
+    const card = method.k === 'card';
+    const busy = S.ewBusy;
+    const phone = phSaved();
+
     return `<div class="screen bz">${statusBar()}${topBar(ACTIVATION_TITLE)}
-    <div class="scroll" style="padding-bottom:16px"><div class="pad16 stack" style="gap:14px; padding-top:4px">
-      <div class="ew-hero">${ART(184)}<h1 class="t-title">Receive and pay in ringgit</h1><p>Opens instantly with the ID you already verified.</p></div>
-      <ul class="ew-unlock" aria-label="What you can do with it">
-        <li><span>${ic('xsDown')}</span><b>Receive ringgit</b></li>
-        <li><span>${ic('bill')}</span><b>Pay bills</b></li>
-        <li><span>${ic('mreload')}</span><b>Mobile reload</b></li>
-      </ul>
-      <div class="kvbox sp-box">
-        ${phSaved() ? `<div class="kv"><span>Phone number</span><b class="ew-okph">${esc(phSaved())} ${ic('check')}</b></div>` : ''}<div class="kv"><span>Opening fee</span><b>${RM(FEE)}</b></div>
-        <div class="kv"><span>Pay from</span><b>YouWallet · MYRT ${myrt(b)}</b></div>
-        ${low ? `<div class="kv"><span>Top up first</span><b>${RM(short)}</b></div>` : ''}
-        <div class="kv total"><span>Total</span><b>${RM(FEE)}</b></div></div>
-      ${low ? `<div class="sp-short">${ic('alert')}<span><b>${RM(short)} short</b>Your MYRT covers ${RM(b)}. Choose how to top up the rest.</span></div>
-        ${['Card','Stablecoins'].map(g => `<h3 class="sec" style="margin:4px 0 0; font-size:15px">${g === 'Card' ? 'Debit or Credit Card' : g}</h3><div class="pmlist" role="radiogroup" aria-label="Top up with: ${g === 'Card' ? 'debit or credit card' : 'stablecoins'}">${PM.filter(x => x.group === g).map(x => `<button class="pmrow pm2 ${m === x.k ? 'on' : ''}" role="radio" aria-checked="${m === x.k}" data-act="ewTm" data-k="${x.k}">${pmIcon(x)}<span><b>${x.name}</b><small>${x.sub}</small></span><i></i></button>`).join('')}</div>`).join('')}` : ''}
-      <p class="t-caption subtle" style="margin:0">One-time fee. It isn’t added to your Fiat Wallet balance and shows as −${RM(FEE)} in your history.</p>
-    </div></div>
-    <div class="w2foot">${low && !busy ? `<p class="t-caption subtle" style="margin:0 0 8px; text-align:center">Uses MYRT ${myrt(b)} and tops up ${RM(short)} with ${mName}</p>` : ''}${btn(busy ? 'Opening your Fiat Wallet…' : low ? `Top up &amp; pay ${RM(FEE)}` : `Pay ${RM(FEE)} &amp; activate`, busy ? 'noop' : 'ewPay', {disabled:busy, loading:busy})}</div></div>`; };
+      <div class="scroll"><div class="pad16 stack ew-confirm-content">
+        <div class="ew-hero">${failed ? '' : ART(88)}<h1 class="t-title">Receive and pay in ringgit</h1>
+          <p>Opens instantly with the ID you already verified.</p></div>
+        ${failed ? '' : `<div class="t-caption ew-benefits">After you activate, you can
+          <ul>${['Receive ringgit', 'Pay bills', 'Mobile reload'].map(label => `<li>${ic('check')}${label}</li>`).join('')}</ul>
+        </div>`}
+        ${phone ? `<div class="ew-confirm-phone"><div><small>Phone number</small><b class="ew-okph">${esc(phone)} ${ic('check')}</b></div></div>` : ''}
+        <div class="kvbox sp-box">
+          <div class="kv"><span>Opening fee</span><b>${RM(FEE)}</b></div>
+          <div class="kv ew-fee-contribution"><span>${short ? 'Your MYRT balance' : 'Paid from MYRT balance'}
+            <small>${short ? myrt(contribution) + ' MYRT · ' : ''}1 MYRT = RM1</small></span><b>${contribution ? '−' : ''}${RM(contribution)}</b></div>
+          ${short ? `<div class="kv"><span>${card ? 'Card top up' : method.k.toUpperCase() + ' top up'}</span><b>${RM(short)}</b></div>` : ''}
+          <div class="kv total"><span>${short ? (card ? 'Charged to card now' : 'Top-up amount') : 'You pay'}</span><b>${RM(short || FEE)}</b></div>
+        </div>
+        ${feeNote()}
+        ${failed ? `<div class="ew-card-error t-body" role="alert"><b>${card ? 'Card declined' : 'Top up failed'}</b>
+          <span>Your MYRT hasn’t been used and your wallet isn’t active yet. Try again or pick another method.</span></div>` : ''}
+        ${short ? `<section class="ew-topup-methods ew-method-summary" aria-labelledby="ew-topup-method-title">
+          <h3 id="ew-topup-method-title">Top-up method</h3>
+          <div class="pmlist"><div class="pmrow">${methodContent(method)}
+            <button type="button" data-act="ewMethodOpen" aria-label="Change top-up method" ${busy ? 'disabled' : ''}>Change</button></div></div>
+        </section>` : ''}
+        ${myrtNote(contribution)}
+      </div></div>
+      <div class="w2foot ew-activation-actions">${btn(busy ? 'Opening your Fiat Wallet…' : failed ? 'Try again' : short ? `Top up ${RM(short)} &amp; activate` : `Pay ${RM(FEE)} &amp; activate`,
+        failed ? 'ewRetry' : 'ewPay', {disabled:busy, loading:busy})}
+        ${failed ? btn('Use another method', 'ewMethodOpen', {kind:'btn-tertiary'}) : ''}</div>
+    </div>`;
+  }
+
+  V.ewConfirm = () => activationReview();
+  V.ewTopUpFail = () => activationReview(true);
+  V.ewTopUpMethod = () => {
+    const selected = topUpMethod(S.ewDraftMethod);
+    return `<div class="screen bz">${statusBar()}${topBar('Choose Top-Up Method')}
+      <div class="scroll"><div class="pad16 stack ew-confirm-content">
+        <div class="stack ew-topup-methods" role="radiogroup" aria-label="Top-up method">
+          ${['Card', 'Stablecoins'].map(group => `<section class="ew-topup-methods">
+            <h3>${group === 'Card' ? 'Debit or Credit Card' : group}</h3>
+            <div class="pmlist">${topUpMethods().filter(method => method.group === group).map(method => `
+              <button type="button" class="pmrow ${selected === method ? 'on' : ''}" role="radio" aria-checked="${selected === method}" data-act="ewTm" data-k="${method.k}">
+                ${methodContent(method)}<i aria-hidden="true"></i>
+              </button>`).join('')}</div>
+          </section>`).join('')}
+        </div>
+        ${myrtNote(Math.max(0, Math.min(bal(), FEE)))}
+        ${feeNote()}
+      </div></div>
+      <div class="w2foot">${btn('Use this method', 'ewMethodApply')}</div>
+    </div>`;
+  };
 
   V.ewDone = () => { const r = S.ewRef || 'YA-EW-2611';
     return `<div class="screen bz">${statusBar()}${topBar('Fiat Wallet')}
@@ -341,7 +420,13 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   window.__walletScanHistory = walletScanHistory;
   V.ewFeeReceipt = () => transactionReceipt({
     status:'Paid', currency:'RM', amount:myrt(FEE), subtitle:'Fiat Wallet opening fee',
-    payment:[{label:'Total paid', value:RM(FEE), total:true}, ['Paid with', 'YouApp Wallet · MYRT']],
+    payment:[
+      {label:'Total paid', value:RM(FEE), total:true},
+      ...(S.ewFeeFunding?.topUp > 0 ? [
+        S.ewFeeFunding.wallet > 0 && ['YouApp Wallet · MYRT', RM(S.ewFeeFunding.wallet)],
+        [S.ewFeeFunding.method + ' top up', RM(S.ewFeeFunding.topUp)],
+      ].filter(Boolean) : [['Paid with', S.ewPaidWith?.includes(' + ') ? S.ewPaidWith : 'YouApp Wallet · MYRT']]),
+    ],
     reference:S.ewRef, time:S.ewFeeAt && fmtD(S.ewFeeAt),
   });
   walletEntryRoutes.ewFeeReceipt = () => S.ewFeeAt ? 'ewFeeReceipt' : 'txHist';
@@ -361,7 +446,30 @@ const fiatWalletAccountNumber = '8812 0045 7731';
       S.ewPh = {cc:'MY', num:'', err:'', busy:false};
       go('ewPhone');
     },
-    ewTm: el => { S.ewTm = el.dataset.k; render(); },
+    ewMethodOpen: () => {
+      if (S.ewBusy || bal() >= FEE) return;
+      S.ewDraftMethod = topUpMethod(S.ewTm).k;
+      go('ewTopUpMethod');
+    },
+    ewMethodApply: () => {
+      const method = topUpMethod(S.ewDraftMethod).k;
+      const changed = method !== topUpMethod(S.ewTm).k;
+      S.ewTm = method;
+      back();
+      if (changed && S.screen === 'ewTopUpFail') {
+        scen.ew = 'off';
+        saveScen();
+        go('ewConfirm', {replace:true});
+      }
+    },
+    ewTm: el => {
+      const scrollTop = el.closest('.scroll').scrollTop;
+      const restoreFocus = document.activeElement === el;
+      S.ewDraftMethod = el.dataset.k;
+      render();
+      document.querySelector('#phone .scroll').scrollTop = scrollTop;
+      if (restoreFocus) document.querySelector('[data-act="ewTm"].on')?.focus({preventScroll:true});
+    },
     ewCcOpen: () => { S.ewCcQ = ''; S.ewCcSearch = false; go('ewCountry'); },
     ewCcSearch: () => { S.ewCcSearch = true; render(); keepFocus('ewCcQ'); },
     ewCcSearchX: () => { S.ewCcSearch = false; S.ewCcQ = ''; render(); },
@@ -380,17 +488,27 @@ const fiatWalletAccountNumber = '8812 0045 7731';
       f.busy = true; render(); setTimeout(() => { f.busy = false;
         if (f.otp !== '123456') { f.tries = (f.tries || 0) + 1; f.otpErr = true; f.otp = ''; render(); keepFocus('ewOtpIn'); return; }
         clearInterval(ewTimer); P.save(f.cc, f.num); const i = S.hist.lastIndexOf('ewPhone'); if (i >= 0) S.hist = S.hist.slice(0, i);
-        go('ewConfirm', {replace:true}); toast('Phone number verified.'); }, 600); },
-    ewPay: () => { if (S.ewBusy) return; const short = Math.max(0, FEE - bal()); S.ewBusy = true; render();
+        go('ewConfirm', {replace:true});
+        toast('Phone number verified.'); }, 600); },
+    ewPay: () => { if (S.ewBusy) return; const short = FEE - Math.min(FEE, Math.max(0, bal())); S.ewBusy = true; render();
       setTimeout(() => { S.ewBusy = false;
-        if (scen.ew === 'fail') { go('ewFail', {replace:true}); return; }
-        const tm = PM.some(x => x.k === S.ewTm && x.k !== 'wallet') ? S.ewTm : 'card'; if (short > 0) S.ewPaidWith = `MYRT ${myrt(FEE - short)} + ${tm === 'card' ? 'Card' : PM.find(x => x.k === tm).name.split(' ')[0]} ${RM(short)}`;
+        if (scen.ew === 'fail') { go(short > 0 ? 'ewTopUpFail' : 'ewFail', {replace:true}); return; }
+        const tm = topUpMethod(S.ewTm).k;
+        const method = tm === 'card' ? 'Card' : tm.toUpperCase();
+        S.ewFeeFunding = {wallet:FEE - short, topUp:short, method};
+        if (short > 0) S.ewPaidWith = [FEE > short && `MYRT ${myrt(FEE - short)}`, `${method} ${RM(short)}`].filter(Boolean).join(' + ');
         else { S.ewPaidWith = 'YouWallet · MYRT'; S.scanTopUpCents = (S.scanTopUpCents || 0) - FEE * 100; }
         if (short > 0) S.scanTopUpCents = (S.scanTopUpCents || 0) - Math.round((FEE - short) * 100);
         S.ewAt = S.ewFeeAt = now(); S.ewRef = 'YA-EW-' + String(Date.now()).slice(-6);
         ewTx().unshift({id:'ew-fee', t:'Account opening fee', kind:'fee', v:-FEE, at:S.ewAt});
         scen.ew = 'on'; saveScen(); go('ewDone', {replace:true}); }, 1200); },
-    ewRetry: () => { scen.ew = 'off'; saveScen(); go('ewConfirm', {replace:true}); },
+    ewRetry: () => {
+      const retryTopUp = S.screen === 'ewTopUpFail';
+      scen.ew = 'off';
+      saveScen();
+      go('ewConfirm', {replace:true});
+      if (retryTopUp) A.ewPay();
+    },
     ewResume: () => { const n = S.ewNext; S.ewNext = null; const i = S.hist.lastIndexOf('ewConfirm'); if (i >= 0) S.hist = S.hist.slice(0, i);
       if (n === 'ewRecv') go('ewRecv', {replace:true}); else { S.screen = S.hist.pop() || 'home'; A[n](); } },
     ewFinish: () => { S.ewNext = null; const i = S.hist.lastIndexOf('ewConfirm'); if (i >= 0) S.hist = S.hist.slice(0, i); back(); },
@@ -408,6 +526,8 @@ const fiatWalletAccountNumber = '8812 0045 7731';
     ewOpening:{name:'Opening Fiat Wallet', ph:1, rules:['Existing verified details are used. No opening fee, phone prompt or SMS.']},
     ewAutoFail:{name:'Fiat Wallet · opening failed', ph:1, rules:['No fee was charged. Try again resumes automatic opening.']},
     ewConfirm:{name:ACTIVATION_TITLE, ph:1, rules:['Only needed for Receive (Fiat Wallet), Bill payment and Mobile reload. Scan to Pay does not need it','One-time RM50 account opening fee, not added to balance; shows as −RM50 in history','Paid from MYRT first; if short, top up the rest by debit or credit card or stablecoins (MYRT, USDT, USDC)','Existing KYC covers it, no extra screens','⚠️ Assumption: opening is instant (pending Kevon)']},
+    ewTopUpMethod:{name:'Fiat Wallet · Choose Top-Up Method', ph:1, rules:['Use this method applies the selection. Back discards changes.']},
+    ewTopUpFail:{name:'Fiat Wallet · Top-up failed', ph:1, rules:['The opening fee and MYRT remain untouched. Retry or choose another method.']},
     ewDone:{name:'Fiat Wallet activated', ph:1, rules:['RM50.00 account opening fee paid; history keeps the −RM50.00 debit. Details show the account number, payment method, reference and date','One button: Done, back to where the user started. Pay bills / Reload / Receive shortcuts were removed (25 Nov)','⚠️ Assumption: account details are an account number + DuitNow QR']},
     ewFail:{name:'Fiat Wallet · opening failed', ph:1, rules:['Scenario Fiat Wallet › Fails next','⚠️ Assumption: a failed opening refunds the fee automatically']},
     ewDetail:{name:'Fiat Wallet', ph:1, rules:['Balance, account number and name, Receive and Pay bills, history incl. the opening fee','⚠️ Assumption: received MYR stays as Fiat Wallet balance and is used before MYRT']},
