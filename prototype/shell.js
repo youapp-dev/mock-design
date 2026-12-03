@@ -39,6 +39,7 @@
     if (active === 'w2' && k !== 'w2') {
       win('w2').__swapPreview?.clear();
       win('w2').__myMoneyPreview?.clear();
+      win('w2').__moonReferral?.clearPreview();
     }
     active = k;
     F.a30.classList.toggle('on', k==='a30');
@@ -54,6 +55,7 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name) {
+    win('w2').__moonReferral?.clearPreview();
     win('w2').__swapPreview?.clear();
     win('w2').__myMoneyPreview?.clear();
     const {renderer, screen, backTo} = YouAppPrototypeRoutes.resolve(name);
@@ -120,12 +122,28 @@
   const openFiatWallet = document.getElementById('openFiatWallet');
   const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
+  const openMoonReferral = document.getElementById('openMoonReferral');
+  const moonReferralScenarios = document.getElementById('moonReferralScenarios');
   const swapButtons = [...(swapScenarios?.querySelectorAll('[data-swap-preview]') || [])];
   function closeFeatureDrawer() {
     if (!matchMedia('(max-width: 760px)').matches) return;
     closeP();
     document.getElementById('fab').focus();
   }
+  openMoonReferral?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    jump('signup');
+    win('w2').__moonReferral.startPreview();
+    status();
+    closeFeatureDrawer();
+  });
+  moonReferralScenarios?.querySelectorAll('[data-moon-preview]').forEach(button => {
+    button.addEventListener('click', () => {
+      win('w2').__moonReferral.scenario(button.dataset.moonPreview);
+      closeFeatureDrawer();
+    });
+  });
+  if (openMoonReferral) document.getElementById('resetAll').addEventListener('click', () => win('w2').__moonReferral?.reset());
   const checkReceive = window.installReceivePreview?.({
     wallet: () => win('w2'),
     current: () => ({screen:ctxOf(active).screen, phone:F[active].contentDocument?.getElementById('phone')}),
@@ -220,6 +238,11 @@
       const preview = visible && win('w2').__swapPreview?.selected();
       swapButtons.forEach(button => button.setAttribute('aria-pressed', String(preview === button.dataset.swapPreview)));
     }
+    if (moonReferralScenarios) {
+      const visible = active === 'w2' && !!win('w2').__moonReferral?.featuresActive();
+      if (!visible && moonReferralScenarios.contains(document.activeElement)) openMoonReferral.focus();
+      moonReferralScenarios.hidden = !visible;
+    }
     document.querySelector('.stage').classList.toggle('has-preview-dock', active==='w2' || st.screen==='apform' || st.screen==='activate');
     document.getElementById('nowTag').textContent = active==='a30' ? '3.0' : 'Wallet 2.0';
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
@@ -236,7 +259,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios || myMoneyScenarios) status();
+      if (swapScenarios || myMoneyScenarios || moonReferralScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);

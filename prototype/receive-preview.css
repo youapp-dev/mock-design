@@ -52,6 +52,8 @@
   color: var(--brand-white);
 }
 .receive-art-check .ya-icon { width: 22px; height: 22px; mask: url("../design-system/assets/Icons/check.svg") center / contain no-repeat; }
+.receive-notice[data-load-error] .receive-art-check { background: var(--danger); }
+.receive-notice[data-load-error] .receive-art-check .ya-icon { mask-image: url("../design-system/assets/Icons/alert-circle.svg"); }
 .receive-art-spark {
   position: absolute;
   width: 16px;

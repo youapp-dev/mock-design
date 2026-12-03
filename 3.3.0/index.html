@@ -176,8 +176,18 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
       <label>Receiving wallet
-        <select><option value="ya">YouApp Wallet</option><option value="mm">MetaMask</option><option value="okx">OKX Wallet</option></select>
+        <select>
+          <option value="ya">YouApp Wallet</option>
+          <option value="fiat">Fiat Wallet</option>
+          <option value="mm">MetaMask</option>
+          <option value="okx">OKX Wallet</option>
+          <option value="cb">Coinbase Wallet</option>
+          <option value="imtoken">imToken</option>
+          <option value="tp">TP Wallet</option>
+          <option value="wc">WalletConnect</option>
+        </select>
       </label>
+      <div class="jumps"><button type="button" data-receive="notice-error">Show Receive Popup With Load Error</button></div>
       <fieldset><legend>Incoming transfer</legend><div class="jumps">
         <button type="button" data-receive="foreground">Receive on Current Screen</button>
         <button type="button" data-receive="background">Receive in Background</button>
@@ -342,8 +352,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/forms-webview.js"></script>
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components/bundle.css">
-<link rel="stylesheet" href="prototype/receive-preview.css?v=receive-m1-amount">
-<script src="prototype/receive-preview.js?v=receive-m1"></script>
+<link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
+<script src="prototype/receive-preview.js?v=receive-notice-retry"></script>
 <script src="prototype/shell.js?v=receive-preview"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>

@@ -1319,5 +1319,3 @@
 .wr-receive-transaction h2 { margin: 8px 0; font-size: 28px; }
 .wr-receive-transaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-top: 24px; padding: 16px; border-radius: 16px; background: var(--lav); text-align: left; }
 .wr-receive-transaction dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-.wr-receive-transaction ul { padding: 0; list-style: none; }
-.wr-receive-transaction li button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: white; color: inherit; font: inherit; cursor: pointer; }

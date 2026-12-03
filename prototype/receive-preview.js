@@ -37,19 +37,21 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
   window.addEventListener('resize', () => { if (dialog.open) positionDialog(); });
 
   const view = dialog.querySelector('[data-view]');
+  const selector = section.querySelector('select');
   const amount = dialog.querySelector('.receive-amount');
   const formatRM = new Intl.NumberFormat('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2});
-  const providers = {ya:'YouApp Wallet', mm:'MetaMask', okx:'OKX Wallet'};
+  const providers = Object.fromEntries([...selector.options].map(option => [option.value, option.text]));
   let displayed = [];
   let deferred = false;
   let pending = null;
   let offline = [];
   let lastViewed = [];
   let failDetail = false;
+  let failedNoticeId = null;
   const api = () => wallet().__receivePreview;
   const button = key => section.querySelector(`[data-receive="${key}"]`);
-  const makeTransfer = (provider = section.querySelector('select').value) => ({
-    id: crypto.randomUUID(), wallet:provider, token:'USDC', units:25, at:Date.now(),
+  const makeTransfer = (provider = selector.value) => ({
+    id: crypto.randomUUID(), wallet:provider, token:provider === 'fiat' ? 'MYR' : 'USDC', units:25, at:Date.now(),
   });
 
   function refresh() {
@@ -60,17 +62,31 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
     const rows = api().unseen();
     if (!rows.length) return;
     displayed = rows;
+    renderNotice();
+    positionDialog();
+    dialog.showModal();
+  }
+
+  function renderNotice() {
+    const rows = displayed;
+    const failed = rows.some(row => row.id === failedNoticeId);
+    dialog.toggleAttribute('data-load-error', failed);
+    if (failed) {
+      dialog.querySelector('h2').textContent = 'Couldn’t Load Transfer Details';
+      amount.hidden = true;
+      dialog.querySelector('.receive-wallet').textContent = 'Your money was received. Try loading the transfer details again.';
+      view.textContent = 'Try Again';
+      return;
+    }
     const [first] = rows;
     const single = rows.length === 1;
-    const estimate = Number.isFinite(first.rm) ? `≈ RM${formatRM.format(first.rm)} · ` : '';
+    const estimate = first.wallet !== 'fiat' && Number.isFinite(first.rm) ? `≈ RM${formatRM.format(first.rm)} · ` : '';
     dialog.querySelector('h2').textContent = single ? 'You received money' : `You Received ${rows.length} Transfers`;
     amount.hidden = !single;
     amount.querySelector('span').textContent = single ? `+${first.units}` : '';
     amount.querySelector('b').textContent = single ? first.token : '';
     dialog.querySelector('.receive-wallet').textContent = single ? `${estimate}in ${providers[first.wallet]}` : '';
     view.textContent = rows.length === 1 ? 'View Transaction' : 'View Transactions';
-    positionDialog();
-    dialog.showModal();
   }
 
   function finish(open) {
@@ -80,6 +96,7 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
       button('replay').disabled = false;
     }
     api().seen(ids);
+    if (ids.includes(failedNoticeId)) failedNoticeId = null;
     displayed = [];
     dialog.close();
     if (open) {
@@ -90,7 +107,11 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
   }
 
   dialog.querySelector('[data-dismiss]').onclick = () => finish(false);
-  view.onclick = () => finish(true);
+  view.onclick = () => {
+    if (!dialog.hasAttribute('data-load-error')) { finish(true); return; }
+    failedNoticeId = null;
+    renderNotice();
+  };
   dialog.addEventListener('cancel', event => { event.preventDefault(); finish(false); });
   entry.addEventListener('click', () => {
     if (!api()) return;
@@ -119,6 +140,7 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
       deferred = deferred || ['background', 'offline'].includes(action);
       button('resume').disabled = !deferred;
       const transfer = makeTransfer();
+      if (action === 'notice-error') failedNoticeId = transfer.id;
       if (action === 'multiple') api().add([transfer, makeTransfer('ya'), makeTransfer('okx')]);
       else if (action === 'duplicate') { api().add([transfer]); api().add([transfer]); }
       else if (action === 'offline') offline.push(transfer);

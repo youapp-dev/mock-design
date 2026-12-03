@@ -15,7 +15,7 @@ const REFERRAL_USERS = [
   {id:'pending', name:'Anwar Ismail', username:'anwar.i', city:'Kuala Lumpur', avatar:'avatar', verified:false, active:true, kyc:false, codes:[]},
   {id:'inactive', name:'Alan Tan', username:'alan.tan', city:'Penang', avatar:'avatar', verified:true, active:false, kyc:true, codes:[]},
 ];
-const referrerById = id => REFERRAL_USERS.find(user => user.id===id) || null;
+const referrerById = id => REFERRAL_USERS.find(user => user.id===id) || window.__moonReferral?.referrer(id) || null;
 const referrerByCode = code => { const c=String(code||'').trim().replace(/^@+/,'').toUpperCase(); return REFERRAL_USERS.find(user => user.codes.includes(c)) || null; };
 const referrerEligible = user => {
   const ob=S.ob||{}; const currentName=String(ob.name||'').trim().toLowerCase();
@@ -28,6 +28,8 @@ const obRefMatches = value => {
   const query=String(value||'').trim().replace(/^@+/,'').toLowerCase();
   if (query.length<2) return [];
   const legacy=referrerByCode(query);
+  const campaign = window.__moonReferral?.match(query);
+  if (campaign) return referrerEligible(campaign) ? [campaign] : [];
   if (legacy) return referrerEligible(legacy) ? [legacy] : [];
   return REFERRAL_USERS.filter(user => referrerEligible(user)
       && (user.username.toLowerCase().includes(query) || user.name.toLowerCase().includes(query)))
@@ -112,10 +114,10 @@ V.obGender = () => { const o = obInit(); const g = o.gender;
 
 V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); const query = o.refQuery || '';
   const locked = o.refLink || o.refSt==='ok'; const results = selected ? [] : obRefMatches(query);
-  const legacy = referrerByCode(query);
+  const legacy = referrerByCode(query) || window.__moonReferral?.match(query);
   const rows = results.map(user => `<button class="ob-ref-result" data-act="obRefSelect" data-id="${esc(user.id)}" aria-label="Select ${esc(user.name)}, @${esc(user.username)}, ${esc(user.city)}">
     ${img(user.avatar,user.name)}<span class="ob-ref-person"><b>${esc(user.name)}${user.verified?`<span class="ob-ref-verified" aria-label="Verified">${ic('check')}</span>`:''}</b>
-    <small>@${esc(user.username)} · ${esc(user.city)}</small>${legacy&&legacy.id===user.id?`<small class="ob-ref-legacy">Matched to this username from a referral code</small>`:''}</span>${ic('chev')}</button>`).join('');
+    <small>@${esc(user.username)}${user.city ? ' · '+esc(user.city) : ''}</small>${legacy&&legacy.id===user.id?`<small class="ob-ref-legacy">Matched to this username from a referral code</small>`:''}</span>${ic('chev')}</button>`).join('');
   const field = selected
     ? `<div class="ob-ref-field" role="group" aria-label="Selected referrer username"><span class="ob-ref-at">@</span><span class="ob-ref-value">${esc(selected.username)}</span>${locked?'':`<button class="ob-ref-clear" data-act="obRefEdit" aria-label="Clear selected referrer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`}</div>`
     : `<template data-demo-input>Search for @scarlette, or enter the legacy referral code SCAR88.</template><label class="ob-ref-field"><span class="ob-ref-at">@</span><input id="obRef" data-in="obRef" value="${esc(query.replace(/^@+/,''))}" placeholder="Enter username" aria-label="Your friend’s YouApp username" autocomplete="off" autocapitalize="none"></label>`;
@@ -128,8 +130,9 @@ V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); cons
   const label = selected ? `Continue with ${selected.name}` : 'Continue';
   return `<div class="screen ob ob-ref-page">${statusBar()}${obTop(3, !locked)}
   <div class="scroll"><div class="pad16 ob-ref-content">
-    <div><h1 class="ob-h">Who referred you?</h1><p class="ob-p">Enter your friend’s YouApp username to connect your referral.</p></div>
+    <div><h1 class="ob-h">Who referred you?</h1><p class="ob-p">${window.__moonReferral ? 'Enter a YouApp username or referral code.' : 'Enter your friend’s YouApp username to connect your referral.'}</p></div>
     ${field}${selected?picked:rows?`<div class="ob-ref-results" role="list">${rows}</div>`:`${hero}${initialHint}${emptyMessage}`}
+    ${window.__moonReferral?.offer(o) || ''}
   </div></div>${obFoot('obRefGo', !selected, label)}</div>`; };
 
 let otpTimer = null;
@@ -137,12 +140,14 @@ const otpTick = () => { clearInterval(otpTimer); otpTimer = setInterval(() => { 
   S.otpT = Math.max(0, (S.otpT??25) - 1); const el = document.getElementById('otpT'); if (S.otpT===0) { clearInterval(otpTimer); render(); } else if (el) el.textContent = '00:'+String(S.otpT).padStart(2,'0'); }, 1000); };
 const obFinish = () => { const o = obInit(); const referrer=referrerById(o.ref);
   const linked=referrerEligible(referrer) && ['selected','locked','ok'].includes(o.refSt);
+  if (window.__moonReferral?.complete(o, linked ? referrer : null)) return;
   scen.kyc='none'; scen.ref=linked?referrer.id:'none';
   scen.refName=linked?referrer.name:''; scen.refUsername=linked?'@'+referrer.username:'';
   scen.refCode=linked?(referrer.codes[0]||'@'+referrer.username):'';
   if (linked) { S.rfLinked=referrer.name; S.rfLinkedCode=scen.refCode; o.refSt='ok'; }
   else { S.rfLinked=''; S.rfLinkedCode=''; }
-  saveScen(); S.hist=['discover']; S.screen='home'; S.sheet=null; render();
+  saveScen();
+  S.hist=['discover']; S.screen='home'; S.sheet=null; render();
   toast(linked ? `Welcome, ${o.name||'there'}! Referred by @${referrer.username}. Verify your identity to start paying.` : `Welcome, ${o.name||'there'}! Verify your identity to start paying.`); };
 
 Object.assign(A, {
@@ -269,7 +274,7 @@ V.txHist = () => { const f = S.txF||'all'; const tab = S.txTab||'tx';
     : `<section class="tx-bal"><small>${ic('wallet2')} Total Balance</small><b>MYRT ${myrt(bal())}</b><div class="tx-ms"><small>MONTHLY SPEND</small><b>MYRT ${history.length ? '15.48' : '0.00'}</b></div></section>
     ${history.length ? '<h2 class="hs-h3" style="margin:6px 0 0; font-size:17px">Transaction History</h2>' : ''}
     ${history.length ? `<div class="bl-chips">${[['all','All Status'],['Completed','Completed'],['Pending','Pending'],['Failed','Failed'],['Cancelled','Cancelled']].map(([k,l])=>`<button aria-selected="${f===k}" data-act="txF" data-k="${k}">${l}</button>`).join('')}</div>` : ''}
-    ${rows.length?ms.map(m=>`<h3 class="rw-m" style="margin:4px 0 0">${m}</h3>${rows.filter(x=>x.m===m).map(x=>`<button class="tx-row" data-act="txOpen" data-id="${x.id}"><span class="tx-ic">${ic(x.ic)}</span><span class="rf-col"><b>${x.t}</b><small>${x.d}</small></span><span class="tx-r"><small class="${x.st==='Cancelled'?'neg':x.st==='Pending'?'pend':''}">${x.st}</small><b>${x.v>0?'+':'-'} MYRT ${myrt(Math.abs(x.v))}</b></span></button>`).join('')}`).join('')
+    ${rows.length?ms.map(m=>`<h3 class="rw-m" style="margin:4px 0 0">${m}</h3>${rows.filter(x=>x.m===m).map(x=>`<button class="tx-row" data-act="txOpen" data-id="${x.id}"><span class="tx-ic">${ic(x.ic)}</span><span class="rf-col"><b>${x.t}</b><small>${x.d}</small></span><span class="tx-r"><small class="${x.st==='Cancelled'?'neg':x.st==='Pending'?'pend':''}">${x.st}</small><b>${x.kind === 'receive' && x.units && x.token ? esc(`+${x.units} ${x.token}`) : `${x.v>0?'+':'-'} MYRT ${myrt(Math.abs(x.v))}`}</b></span></button>`).join('')}`).join('')
       : history.length ? stateBlock('receipt','No transactions','Nothing with this status yet.')
       : `<div class="state tx-empty">
         <div class="tx-empty-art" aria-hidden="true">${ic('wallet2')}<span class="tx-empty-badge">${ic('clock')}</span></div>
@@ -886,7 +891,7 @@ function render(){
   const ph = document.getElementById('phone');
   const v = V[S.screen] || V.home;
   let html = v();
-  if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+scen.tier:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':''}>${SHEETS[S.sheet]()}</div>`;
+  if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+scen.tier:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':S.sheet==='moonClaim'?' aria-labelledby="moon-claim-title"':''}>${SHEETS[S.sheet]()}</div>`;
   ph.innerHTML = html + '<div class="home-ind"></div>';
   renderToast(); renderPanel(); syncCar();
 }

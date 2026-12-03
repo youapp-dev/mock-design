@@ -1772,7 +1772,11 @@ Object.assign(A, {
       setTimeout(()=>{ S.sheet=null; S.otp2State=''; if (pin) { if (D.w) D.w.pinTries=0; const f=S.authOk; S.authOk=null; S.authReason=''; f ? f() : finishPay(); } else { go('verifying',{replace:true}); timers.verif = setTimeout(()=>{ scen.wallet='active'; saveScen(); go('walletActive',{replace:true}); push('Wallet Activated','Your wallet is now active. Enjoy your bookings and pay anytime with DuitNow.'); }, 1800); } }, 500);
       return; }
     render(); },
-  walletDone: () => { if (S.actFrom==='pay' && S.bk) { const i = S.hist.lastIndexOf('pay'); if (i>=0) { S.hist = S.hist.slice(0,i); go('pay',{replace:true}); return; } } S.hist=[]; go('discover',{replace:true}); },
+  walletDone: () => {
+    if (wallet2Frame()?.__moonReferral?.resumeAfterActivation()) return;
+    if (S.actFrom==='pay' && S.bk) { const i = S.hist.lastIndexOf('pay'); if (i>=0) { S.hist = S.hist.slice(0,i); go('pay',{replace:true}); return; } }
+    S.hist=[]; go('discover',{replace:true});
+  },
   toTopUp: () => stub('Top Up','Phase 4',['Method picker: MYRT, stablecoins, Bank & Card (3.1.0)','Amount, rate and gas, processing, landed']),
   toWallet: () => stub('YouPage · Wallet','Phase 4',['You tab: Travel Balance (MYRT), Booking Balance (MYR)','Top Up, Convert, Card, history']),
 

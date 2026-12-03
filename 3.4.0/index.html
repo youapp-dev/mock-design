@@ -171,7 +171,25 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openReceive">Receive</button></div>
+      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openReceive">Receive</button><button type="button" id="openMoonReferral">Moon Referral</button></div>
+    </section>
+    <section class="grp feature-controls" id="moonReferralScenarios" aria-labelledby="moonReferralTitle" hidden>
+      <h2 id="moonReferralTitle">Moon Referral scenarios</h2>
+      <fieldset><legend>Onboarding</legend><div class="jumps">
+        <button type="button" data-moon-preview="moon">MOON</button>
+        <button type="button" data-moon-preview="moonexe">MOONEXE</button>
+        <button type="button" data-moon-preview="invalid">Invalid Code</button>
+      </div></fieldset>
+      <fieldset><legend>Claim and recovery</legend><div class="jumps">
+        <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
+        <button type="button" data-moon-preview="ready">Ready to Claim</button>
+        <button type="button" data-moon-preview="cancelled">Cancel Signature</button>
+        <button type="button" data-moon-preview="processing">Processing</button>
+        <button type="button" data-moon-preview="success">Received</button>
+        <button type="button" data-moon-preview="claimed">Already Claimed</button>
+        <button type="button" data-moon-preview="failed">Transfer Fails on Sign</button>
+        <button type="button" data-moon-preview="empty">Pool Unavailable on Sign</button>
+      </div></fieldset>
     </section>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
