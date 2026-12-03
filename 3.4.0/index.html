@@ -73,6 +73,9 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
 .feature-controls fieldset{min-width:0; border:0; padding:0; margin:0 0 10px}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
+#merchantReferralAdmin form{display:grid; gap:6px; margin:8px 0}
+#merchantReferralAdmin input:not([type="checkbox"]),#merchantReferralAdmin select{width:100%; min-width:0}
+#merchantReferralAdmin li{overflow-wrap:anywhere}
 .ctl{margin-bottom:10px}
 .merchant-loading-control{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; align-items:center; gap:8px; color:var(--text-2); font-size:12.5px}
 .merchant-loading-control input{width:100%; min-height:36px; padding:6px 8px; border:1px solid var(--rule); border-radius:8px; color:var(--text); background:var(--surface); font:inherit}
@@ -185,18 +188,42 @@ button{font:inherit; color:inherit; cursor:pointer}
       <fieldset><legend>YouPage</legend><div class="jumps">
         <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
         <button type="button" data-moon-preview="reconnect">Wallet Needs Reconnect</button>
-        <button type="button" data-moon-preview="ready">Reward Not Claimed</button>
+        <button type="button" data-moon-preview="ready">Red Packet Delivered</button>
         <button type="button" data-moon-preview="pool-empty">Reward Pool Empty</button>
       </div></fieldset>
-      <fieldset><legend>Claim and Receipt</legend><div class="jumps">
-        <button type="button" data-moon-preview="success">Reward Received</button>
-        <button type="button" data-moon-preview="receipt">Reward Receipt</button>
-        <button type="button" data-moon-preview="processing">Processing</button>
-        <button type="button" data-moon-preview="claimed">Already Claimed</button>
-        <button type="button" data-moon-preview="failed">Claim Fails</button>
-        <button type="button" data-moon-preview="empty">Pool Runs Out During Claim</button>
+      <fieldset><legend>Red Packet and History</legend><div class="jumps">
+        <button type="button" data-moon-preview="packet">Open Red Packet</button>
+        <button type="button" data-moon-preview="success">8.88 MYRT Received</button>
+        <button type="button" data-moon-preview="received">My Red Packet · Received</button>
+        <button type="button" data-moon-preview="receipt">Red Packet Receipt</button>
       </div></fieldset>
     </section>
+    <details class="grp feature-controls" id="merchantReferralAdmin">
+      <summary>Merchant Referral Admin</summary>
+      <label>Merchant <select data-merchant-picker><option value="moonexe">moonexe</option></select></label>
+      <p class="hint" data-merchant-account></p>
+      <details>
+        <summary>Provision demo merchant</summary>
+        <form data-merchant-provision>
+          <label>Merchant username <input name="id" required maxlength="32" pattern="[a-z0-9_\-]+"></label>
+          <label>Merchant name <input name="name" required maxlength="80"></label>
+          <label>Merchant email or alias <input name="email" required type="email"></label>
+          <label><input name="confirmed" required type="checkbox"> Manual KYB confirmed</label>
+          <button type="submit">Create Demo Merchant</button>
+        </form>
+      </details>
+      <div data-merchant-pool aria-live="polite"></div>
+      <form data-merchant-deposit>
+        <label>Simulated deposit to YouApp Malaysia <input name="amount" type="number" required min="0.01" step="0.01" placeholder="MYRT"></label>
+        <button type="submit">Record Deposit</button>
+      </form>
+      <h3>Funding history</h3><ul data-merchant-funding></ul>
+      <h3>Referral groups and distributions</h3>
+      <label>Referral group <select data-merchant-group><option value="">All groups</option></select></label>
+      <ul data-merchant-users></ul>
+      <h3>Referral group changes</h3><ul data-merchant-changes></ul>
+      <p data-merchant-status class="hint" role="status"></p>
+    </details>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
       <label>Receiving wallet
@@ -356,7 +383,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-m1-amount">
 <script src="prototype/receive-preview.js?v=receive-m1"></script>
-<script src="prototype/shell.js?v=receive-preview"></script>
+<script src="prototype/shell.js?v=merchant-red-packet"></script>
+<script src="prototype/features/moon-referral/admin.js"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

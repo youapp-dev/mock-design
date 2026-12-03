@@ -14,8 +14,25 @@ const AP_MESSAGE_LIMIT = 50;
 const apPeople = n => `${n} ${n === 1 ? 'person' : 'people'}`;
 const apRecipientDetails = a => isLucky(a) && !a.count ? 'No people limit' : apPeople(a.count);
 const apTypeDetails = a => `${AP_TYPES[a.type]} · ${apRecipientDetails(a)}`;
+const moonCampaign = () => new URLSearchParams(location.search).get('version') === '3.4.0'
+  ? wallet2Frame()?.__moonReferral : null;
+const moonPacket = () => moonCampaign()?.packet();
+window.__moonPacketContext = () => Boolean(moonCampaign() &&
+  (S.screen === 'aprecv' && S.apTok?.startsWith('moon-') || S.screen === 'aplist' && S.apMoonHistory));
+window.__notifyMoonPacket = () => {
+  if (moonCampaign()) push('Red packet from moonexe', 'Your 8.88 MYRT welcome gift is ready to open in YouPage.');
+};
 const ME_AV = () => (HOSTS.elsa && HOSTS.elsa.av) || 'avatar';
-const who = k => k==='me' ? {n:'You', av:ME_AV()} : (GP(k) || {n:k, av:'avatar'});
+const who = k => {
+  if (k === 'moonexe') {
+    const campaign = moonCampaign();
+    if (campaign) {
+      IMG.moonMerchant = campaign.avatar;
+      return {n:k, av:'moonMerchant'};
+    }
+  }
+  return k==='me' ? {n:'You', av:ME_AV()} : (GP(k) || {n:k, av:'avatar'});
+};
 
 /* ---- tier, fee, limits (fee numbers are placeholders) ---- */
 const w2s = () => { try { return JSON.parse(localStorage.getItem('w2scen') || '{}'); } catch(e) { return {}; } };
@@ -58,20 +75,32 @@ const apSampleMovements = () => { apSeed(); const day = 864e5, out = [];
     } else { const mine = a.slots.find(slot => slot.by === 'me'); if (mine?.amt) out.push({kind:'claim', packet:a, cents:mine.amt, at}); }
   });
   return out; };
-window.__apHistory = () => [...redPackets.movements, ...apSampleMovements()].filter(m => AP_HISTORY_KIND[m.kind] && m.cents).reverse().map(m => ({
+window.__apHistory = () => {
+  const welcome = moonPacket();
+  const welcomeMovement = welcome?.txHash ? [{kind:'claim', packet:welcome, cents:welcome.total, at:new Date(welcome.openedAt)}] : [];
+  return [...redPackets.movements, ...apSampleMovements(), ...welcomeMovement].filter(m => AP_HISTORY_KIND[m.kind] && m.cents).reverse().map(m => ({
   id:`ap-${AP_HISTORY_KIND[m.kind]}-${m.packet.token}`, apTok:m.packet.token, at:m.at,
   m:m.at.toLocaleDateString('en-MY', {month:'short', year:'numeric'}),
   d:m.at.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'}).replace(/\b(am|pm)$/, x => x.toUpperCase()),
   t:apHistoryTitle(m), st:'Completed', v:m.cents / 100, ic:m.kind === 'refund' ? 'refresh' : 'apGift', kind:'ap',
+  ...(m.packet.welcomeReward ? {wallet:m.packet.wallet, currency:'MYRT', txHash:m.packet.txHash, demoHash:true} : {}),
   /* receipt details (Wallet 2.0 red packet receipt) */
   ap:{k:AP_HISTORY_KIND[m.kind], from:who(m.packet.creator).n, type:AP_TYPES[m.packet.type], people:apRecipientDetails(m.packet),
     msg:m.packet.msg, total:m.packet.total / 100, fee:(m.packet.fee || 0) / 100, expiry:m.packet.expLbl, reason:AP_REFUND_LABEL[m.reason] || ''}}));
+};
 function apBal() {
   const fallback = w2s().bal === 'low' ? 1240 : 124050;
   const base = window.parent.YouAppPrototypeWallet?.baseCents() ?? fallback;
   return Math.max(0, base + redPackets.balanceDelta());
 }
-const apGet = token => { apSeed(); return redPackets.packets.find(packet => packet.token === token); };
+const apGet = token => {
+  if (token?.startsWith('moon-')) {
+    const packet = moonPacket();
+    return packet?.token === token ? packet : undefined;
+  }
+  apSeed();
+  return redPackets.packets.find(packet => packet.token === token);
+};
 const apLeft = a => a.slots.filter(s => !s.by).length;
 const apOpenedLabel = a => isLucky(a) ? `${a.slots.length}${a.count ? ` of ${a.count}` : ''} opened` : `${a.count - apLeft(a)} of ${a.count} opened`;
 const apAvailability = a => isLucky(a) ? luckyLimitReached(a) ? 'Recipient limit reached' : `${MY_(redPacketAmountLeft(a))} left` : `${apLeft(a)} of ${a.count} left`;
@@ -277,6 +306,7 @@ V.apdone = () => { const a = apGet(S.apTok); const cx = S.apCtx && C6().convs.fi
 /* ---- section 6: receive ---- */
 function apState(a){
   if (S.apSim === 'guest' || S.session !== 'user') return 'guest';
+  if (a?.welcomeReward) return moonCampaign()?.activeWallet() ? redPackets.receiveState(a, 'me') : 'kyc';
   if (S.apSim === 'kyc' || !apReady()) return 'kyc';
   return redPackets.receiveState(a, 'me');
 }
@@ -351,8 +381,8 @@ function apOpenResult(a, claim, sender) {
   const progress = isLucky(a) ? apOpenedLabel(a) : `${got.length} of ${a.count} opened`;
   return `<section class="rp20-result${S.apJust ? ' is-new' : ''}">
     <header class="rp20-sender-chip">${img(sender.av, '')}<span>${esc(sender.n)} · “${esc(a.msg || 'Best wishes!')}”</span></header>
-    <div class="apreceive-result" role="status" aria-label="You got ${MY_(claim.amt)}. Added to YouWallet." tabindex="-1">
-      <small>You got</small><strong aria-hidden="true"><span class="rp20-cur">RM</span><span data-ap-payout="${claim.amt}">${C(claim.amt)}</span></strong>
+    <div class="apreceive-result" role="status" aria-label="You got ${a.welcomeReward ? C(claim.amt) + ' MYRT' : MY_(claim.amt)}. Added to YouWallet." tabindex="-1">
+      <small>You got</small><strong aria-hidden="true">${a.welcomeReward ? '' : '<span class="rp20-cur">RM</span>'}<span data-ap-payout="${claim.amt}">${C(claim.amt)}</span>${a.welcomeReward ? '<span class="rp20-cur">&nbsp;MYRT</span>' : ''}</strong>
       <span>✓ Added to YouWallet</span>
     </div>
     <div class="rp20-result-actions">${source ? '<button type="button" class="rp20-secondary" data-act="apThanks">Say thanks</button>' : ''}${target ? '<button type="button" class="rp20-primary" data-act="apReturnGift">Send one back</button>' : ''}</div>
@@ -377,7 +407,7 @@ function apReceivePanel(a, claim) {
   </div>`;
   if (claim) return stage + apOpenResult(a, claim, sender);
   return `<header class="rp20-sender">${img(sender.av, '')}<h1>${esc(sender.n)} sent you a red packet</h1>
-    <p>${apTypeDetails(a)}</p></header>${stage}
+    <p>${a.welcomeReward ? `Welcome gift · ${C(a.total)} MYRT` : apTypeDetails(a)}</p></header>${stage}
     <p class="rp20-progress">${isLucky(a) ? apAvailability(a) : `${a.count - apLeft(a)} of ${a.count} opened`}
       ${expires ? `<time datetime="${expires.toISOString()}">Expires ${expires.toLocaleString('en-MY', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>` : ''}</p>`;
 }
@@ -467,8 +497,10 @@ V.aplist = () => {
   const tab = S.apTab || 'sent';
   const sent = tab === 'sent';
   const isVisible = a => !S.apHideHistorySamples || !apHistorySamples.has(a.token);
+  const welcome = moonPacket();
+  const received = welcome?.txHash ? [...redPackets.packets, welcome] : redPackets.packets;
   const history = sent ? apMine().filter(isVisible).reverse().map(a => ({a}))
-    : redPackets.packets.filter(isVisible).map(a => ({a, claim:a.slots.find(slot => slot.by === 'me')})).filter(item => item.claim)
+    : received.filter(isVisible).map(a => ({a, claim:a.slots.find(slot => slot.by === 'me')})).filter(item => item.claim)
       .sort((a, b) => (b.claim.ord || 0) - (a.claim.ord || 0));
   const tabs = `<div class="aphist-tabs" role="tablist" aria-label="Red packet history">${[['sent','Sent'],['got','Received']].map(([value, label]) => `<button type="button" id="aphist-tab-${value}" role="tab" aria-selected="${tab === value}" aria-controls="aphist-panel" data-act="apTab" data-v="${value}">${label}</button>`).join('')}</div>`;
   history.forEach(({a}) => redPackets.settle(a));
@@ -480,7 +512,7 @@ V.aplist = () => {
     return `<li><button type="button" class="aphist-row" data-side="${tab}" data-state="${a.status}" data-act="${sent ? 'apDetail' : 'apOpenTok'}" data-tok="${esc(a.token)}">
       <span class="aphist-row-icon" style="${redPacketThemeStyle(theme)}" aria-hidden="true">${redPacketArt(theme, 'packet', 'rp20-history-thumb')}</span>
       <span class="aphist-row-copy"><b>${esc(a.msg || 'Best wishes!')}</b><small>${themeName} &middot; ${sent ? apOpenedLabel(a) : `From ${esc(sender.n)}`}</small></span>
-      <span class="aphist-row-value"><b>${sent ? `−${MY_(a.total + a.fee)}` : `${claim.amt ? '+' : ''}${MY_(claim.amt)}`}</b>${sent ? `<span class="apst ${tone}">${status}</span>` : ''}</span>${ic('chev')}</button></li>`;
+      <span class="aphist-row-value"><b>${sent ? `−${MY_(a.total + a.fee)}` : `${claim.amt ? '+' : ''}${a.welcomeReward ? C(claim.amt) + ' MYRT' : MY_(claim.amt)}`}</b>${sent ? `<span class="apst ${tone}">${status}</span>` : ''}</span>${ic('chev')}</button></li>`;
   }).join('');
   const count = history.length;
   const summary = sent ? `${history.filter(({a}) => a.status === 'ACTIVE').length} active` : `${count} ${count === 1 ? 'packet' : 'packets'} opened`;
@@ -696,11 +728,12 @@ Object.assign(A, {
     const session = S;
     pending.add(a.token); render();
     const viewingPacket = () => S.screen === 'aprecv' && S.apTok === a.token;
-    setTimeout(() => {
+    setTimeout(async () => {
       if (S !== session) return;
+      if (apState(a) !== 'ready') { pending.delete(a.token); if (viewingPacket()) render(); return; }
+      const opened = a.welcomeReward ? await moonCampaign()?.openPacket(a.token) : redPackets.claim(a, 'me');
       pending.delete(a.token);
-      if (apState(a) !== 'ready') { if (viewingPacket()) render(); return; }
-      if (!redPackets.claim(a, 'me')) return;
+      if (!opened) { if (viewingPacket()) render(); return; }
       if (viewingPacket()) {
         S.apJust = true;
         render();
@@ -783,6 +816,23 @@ function apDemo(st){ apSeed(); S.apSim = null; S.apJust = false; S.apSource = nu
   S.apTok = r.token; return 'aprecv'; }
 window.__apDemo = apDemo;
 Object.assign(appEntryRoutes, {
+  moonPacket(open, context) {
+    const packet = moonPacket();
+    if (!packet) return open('discover', context);
+    S.apTok = packet.token;
+    S.apJust = false;
+    S.apSim = null;
+    S.apSource = null;
+    S.apShowOpeners = false;
+    return open('aprecv', context);
+  },
+  moonPacketHistory(open, context) {
+    if (!moonCampaign()) return open('discover', context);
+    S.apMoonHistory = true;
+    S.apHideHistorySamples = false;
+    S.apTab = 'got';
+    return open('aplist', context);
+  },
   apNew(open, context) {
     S.apf = apfNew();
     S.apCtx = null;
@@ -790,6 +840,7 @@ Object.assign(appEntryRoutes, {
     return open('apform', context);
   },
   apHistory(open, context, variant) {
+    S.apMoonHistory = false;
     S.apHideHistorySamples = variant === 'empty';
     S.apTab = 'sent';
     return open('aplist', context);
