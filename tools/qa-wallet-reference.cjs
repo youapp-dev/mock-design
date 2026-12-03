@@ -768,6 +768,14 @@ let ws;
     assert.deepEqual(await verificationLabels(), ['Confirmed', 'Confirmed']);
     await act('ewStart');
     await state('ewConfirm');
+    assert.equal(await wallet('document.querySelector(".ew-hero .ew-art ellipse").getAttribute("fill")'), 'url(#ew-review-halo)');
+    assert.deepEqual(await wallet('[...document.querySelectorAll(".ew-benefits li")].map(item => item.textContent)'), ['Receive ringgit', 'Pay bills', 'Mobile reload']);
+    assert.ok(await wallet(`(() => {
+      const benefits = document.querySelector('.ew-benefits');
+      const first = benefits.firstElementChild.getBoundingClientRect();
+      const last = benefits.lastElementChild.getBoundingClientRect();
+      return first.top === last.top && first.left >= 0 && last.right <= innerWidth;
+    })()`), 'Activation benefits fit in one row');
     assert.match(await wallet('document.querySelector(".w2foot").textContent'), /Pay RM50.00 & activate/);
     assert.equal(await wallet('!!document.querySelector(".ew-method-summary")'), false);
     await screenshot('fiat-wallet-activate-sufficient.png');

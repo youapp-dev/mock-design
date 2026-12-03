@@ -23,9 +23,10 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   const ewBal = fiatWalletBalance;
   const now = () => new Date();
   /* Fiat Wallet illustration */
-  const ART = (w = 168) => `<svg class="ew-art" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
-    <defs><linearGradient id="ewg" x1="40" y1="44" x2="150" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF0"/><stop offset="1" stop-color="#4B2A9E"/></linearGradient></defs>
-    <ellipse cx="103" cy="76" rx="81" ry="57" fill="#F4EFFF"/>
+  const ART = (w = 168, softBackdrop = false) => `<svg class="ew-art" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
+    <defs><linearGradient id="ewg" x1="40" y1="44" x2="150" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF0"/><stop offset="1" stop-color="#4B2A9E"/></linearGradient>
+      ${softBackdrop ? '<radialGradient id="ew-review-halo"><stop offset=".2" stop-color="#E9DEFA"/><stop offset=".65" stop-color="#F4EFFF" stop-opacity=".8"/><stop offset="1" stop-color="#F4EFFF" stop-opacity="0"/></radialGradient>' : ''}</defs>
+    <ellipse cx="103" cy="76" rx="${softBackdrop ? 97 : 81}" ry="${softBackdrop ? 66 : 57}" fill="${softBackdrop ? 'url(#ew-review-halo)' : '#F4EFFF'}"/>
     <g transform="rotate(-12 96 51)">
       <rect x="49" y="24" width="94" height="54" rx="12" fill="#fff" stroke="#C9B6F5" stroke-width="2"/>
       <path d="M64 39h63" stroke="#E9E0FB" stroke-width="8" stroke-linecap="round"/>
@@ -79,11 +80,18 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   .ew-topup-info{margin:0; color:var(--a-ink-2)}
   .ew-topup-info strong{color:var(--a-ink); font-weight:700}
   .ew-confirm-content{gap:14px; padding-block:4px 16px}
-  .ew-confirm-content .ew-hero p{max-width:none}
-  .ew-benefits{text-align:center; margin:0; color:var(--a-ink-2)}
-  .ew-benefits ul{display:flex; justify-content:center; flex-wrap:wrap; gap:4px 12px; list-style:none; margin:4px 0 0; padding:0}
-  .ew-benefits li{display:flex; align-items:center; gap:4px; font-weight:600}
-  .ew-benefits .ico{width:14px; height:14px; color:#195D3C}
+  .ew-confirm-content .ew-hero{gap:6px; padding-block:4px 0}
+  .ew-confirm-content .ew-hero .t-title{max-inline-size:none; font-size:24px; line-height:28px; text-wrap:balance}
+  .ew-confirm-content .ew-hero p{font-size:15px; line-height:20px}
+  .ew-benefits{display:flex; justify-content:center; width:100%; list-style:none; margin:6px 0 0; padding:0}
+  .ew-benefits li{display:flex; align-items:center; gap:6px; padding-inline:10px; color:var(--a-ink); font:500 13px/18px Inter,sans-serif; white-space:nowrap}
+  .ew-benefits li + li{border-left:1px solid var(--a-line)}
+  .ew-benefits .ico{display:grid; place-items:center; flex:none; width:18px; height:18px; border-radius:50%; background:var(--a-indigo); color:#fff}
+  .ew-benefits .ico svg{width:12px; height:12px}
+  @media (max-width:350px){
+    .ew-benefits li{gap:4px; padding-inline:6px; font-size:12px}
+    .ew-benefits .ico{width:16px; height:16px}
+  }
   .ew-confirm-phone{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--a-line); border-radius:16px}
   .ew-confirm-phone small,.ew-fee-contribution small{display:block; color:var(--a-ink-2); font-size:12px}
   .ew-method-summary button{min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--a-indigo); font-weight:700}
@@ -314,11 +322,11 @@ const fiatWalletAccountNumber = '8812 0045 7731';
 
     return `<div class="screen bz">${statusBar()}${topBar(ACTIVATION_TITLE)}
       <div class="scroll"><div class="pad16 stack ew-confirm-content">
-        <div class="ew-hero">${failed ? '' : ART(88)}<h1 class="t-title">Receive and pay in ringgit</h1>
-          <p>Opens instantly with the ID you already verified.</p></div>
-        ${failed ? '' : `<div class="t-caption ew-benefits">After you activate, you can
-          <ul>${['Receive ringgit', 'Pay bills', 'Mobile reload'].map(label => `<li>${ic('check')}${label}</li>`).join('')}</ul>
-        </div>`}
+        <div class="ew-hero">${failed ? '' : ART(152, true)}
+          <h1 class="t-title">Receive and pay in ringgit</h1>
+          <p>Opens instantly with the ID you already verified.</p>
+          ${failed ? '' : `<ul class="ew-benefits">${['Receive ringgit', 'Pay bills', 'Mobile reload'].map(label => `<li>${ic('check')}${label}</li>`).join('')}</ul>`}
+        </div>
         ${phone ? `<div class="ew-confirm-phone"><div><small>Phone number</small><b class="ew-okph">${esc(phone)} ${ic('check')}</b></div></div>` : ''}
         <div class="kvbox sp-box">
           <div class="kv"><span>Opening fee</span><b>${RM(FEE)}</b></div>
