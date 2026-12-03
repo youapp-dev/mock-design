@@ -1,0 +1,117 @@
+#phone .moon-reward-card {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--a-indigo-100);
+  border-radius: 24px;
+  background: linear-gradient(160deg, #f4efff, #ffe9f3);
+  color: var(--deep, #1e1050);
+}
+
+#phone .moon-reward-copy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+#phone .moon-reward-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--a-grad);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#phone .moon-reward-card h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 750;
+}
+
+#phone .moon-reward-card p {
+  margin: 2px 0 0;
+  color: var(--a-ink-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+#phone .moon-reward-card > .btn {
+  width: 100%;
+  min-height: 44px;
+  height: 48px;
+}
+
+#phone .moon-reward-onboarding {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+}
+
+#phone .moon-reward-onboarding .moon-reward-mark {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+#phone .moon-reward-onboarding h2 {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+#phone .sheet.tm[aria-labelledby="moon-claim-title"] {
+  padding: 0;
+  max-width: 350px;
+  margin-inline: auto;
+  max-height: calc(100% - 32px);
+  border-radius: 32px;
+  overflow-y: auto;
+}
+
+.moon-claim { text-align: center; }
+.moon-claim-art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 144px;
+  background:
+    radial-gradient(circle at 16% 45%, #ad8ce0 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 28%, #ad8ce0 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 49%, #e6dafa 0 52px, transparent 53px),
+    linear-gradient(var(--a-indigo-100), var(--a-white));
+}
+.moon-claim-mark {
+  width: 80px;
+  height: 80px;
+  background: var(--a-indigo);
+  mask: url("../../../design-system/assets/Logos/youapp-mark.svg") center / contain no-repeat;
+}
+.moon-claim-badge {
+  position: absolute;
+  top: 82px;
+  left: calc(50% + 7px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--a-indigo);
+  color: var(--a-white);
+}
+[data-moon-state="success"] .moon-claim-badge,
+[data-moon-state="claimed"] .moon-claim-badge { background: #087336; }
+.moon-claim-body { padding: 4px 20px 0; }
+.moon-claim-body h2, .moon-claim-body p { margin: 0; }
+.moon-claim-body p { margin-top: 8px; }
+.moon-claim-amount { margin-top: 8px; font-size: 48px; line-height: 1.1; font-weight: 700; }
+.moon-claim-amount b { color: var(--a-indigo); font-size: 24px; }
+.moon-claim-actions { display: grid; gap: 8px; padding: 20px 24px; }
+.moon-claim-actions .btn { min-height: 44px; }
+.moon-claim-actions .btn-tertiary { color: var(--a-indigo); border-color: transparent; }

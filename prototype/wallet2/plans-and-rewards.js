@@ -483,7 +483,7 @@ const walletCashback = () => Math.round((S.scanPayments || []).reduce((sum, tx) 
 const rfEarned = () => (scen.refs === 'none' ? 0 : rfL1()) + (shActive()||shPast() ? 120 : 0) + mcVis().reduce((s,r)=>s+mcAmt(r),0) + pzSum() + walletCashback();
 const rfBal = () => Math.max(0, rfEarned() - (S.rfWd||[]).reduce((a,w)=>a+w.v,0));
 const rfTierTags = () => `${shActive()?'<span class="rf-tag sh">'+ic('starf')+'Elite</span>':''}<span class="rf-tag">${T().name==='Free'?'Free tier':T().name}</span>`;
-const rfRefBy = () => scen.ref==='none' ? null : scen.ref==='scarlette' ? {n:'Scarlette', c:'SCAR88'} : {n:S.rfLinked||scen.refName||'Juan', c:S.rfLinkedCode||scen.refCode||'JU4N7'};
+const rfRefBy = () => window.__moonReferral?.linked() || (scen.ref==='none' ? null : scen.ref==='scarlette' ? {n:'Scarlette', c:'SCAR88'} : {n:S.rfLinked||scen.refName||'Juan', c:S.rfLinkedCode||scen.refCode||'JU4N7'});
 
 V.invite = () => { const by = rfRefBy(); const ok = kycOk(); const bal = rfBal(); const tab = S.rfTab || 'friends';
   const shCard = shPast() ? `<section class="rf-sh ended"><div class="rf-row"><span class="rf-shic">${ic('starf')}</span><span class="rf-col"><b>Elite ended</b><small>${SH_END}</small></span></div><p class="rf-note">${ic('info')}You're back on your earlier tier, ${TIERS[scen.tier].name} (${T().ref}%). Past rewards stay. Free SVIP is never given twice.${T().key!=='svip'?' Get SVIP again for 0.4%.':''}</p></section>` : shActive() ? (() => `<section class="rf-sh"><div class="rf-row"><span class="rf-shic">${ic('starf')}</span><span class="rf-col"><b>Stay ${elName()}</b><small>${elDue().lab}</small></span></div>
@@ -561,7 +561,11 @@ Object.assign(A, {
 });
 
 /* ---------- Referral code page: Settings (gear on You / Host) › Wallet › Referral code ---------- */
-V.refCode = () => { const by = rfRefBy(); const paid = scen.paid==='yes'; const c = S.rfCode||''; const e = S.rfErr;
+V.refCode = () => {
+  const enterMoonCode = window.__moonReferral?.isSettingsEntryPreview();
+  const by = enterMoonCode ? null : rfRefBy();
+  const paid = !enterMoonCode && scen.paid==='yes';
+  const c = S.rfCode||''; const e = S.rfErr;
   const body = by ? `<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div><section class="rc-card">${img('s2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
       <div class="hint">${ic('lock')}<span>Linked to your account. It can’t be changed.</span></div>`
     : paid ? `<div class="rc-empty"><span class="rc-ic">${ic('lock')}</span><b>Referral codes are closed</b><p>A referral code can only be added before your first payment. Your account has no referrer.</p></div>`
