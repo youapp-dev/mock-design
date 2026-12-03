@@ -2255,9 +2255,8 @@
           ? `<button type="button" data-act="sheet" data-s="walletTopUpWallet" aria-haspopup="dialog">${label}<span class="wr-swap-chevron" aria-hidden="true"></span></button>`
           : `<div class="wr-deposit-single-wallet">${label}</div>`}
       </div>`);
-      setHTML(frame, '.warn span', '<b>Demo only.</b> Do not send funds.');
-      warning.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
-      warning.after(card);
+      warning.remove();
+      card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
       setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
         <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/></svg>`);
       set(card, 'small', `Demo deposit address · ${t.token}`);

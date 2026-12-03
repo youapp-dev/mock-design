@@ -143,7 +143,7 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin top-up receiving wallet
 
-Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. It shows the selected token, Ethereum (ERC-20), and the demo notice before the QR.
+Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. The selected token and Ethereum (ERC-20) appear directly above the QR card.
 
 | Setup | Expected behavior and recovery |
 | --- | --- |

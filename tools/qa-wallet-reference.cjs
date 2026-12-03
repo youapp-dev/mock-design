@@ -375,10 +375,12 @@ let ws;
       assert.ok(await wallet(`(() => {
         const frame = document.querySelector('.wr-stablecoin-deposit');
         const card = frame.querySelector('.qrc');
+        const network = frame.querySelector('.wr-deposit-network');
         const qr = card.querySelector('.qr').getBoundingClientRect();
         const gutter = card.getBoundingClientRect().left - frame.getBoundingClientRect().left;
         return gutter === 16 && frame.scrollWidth === frame.clientWidth && qr.width === qr.height &&
-          frame.querySelector('.warn').nextElementSibling === card &&
+          !frame.querySelector('.warn') && network.nextElementSibling === card &&
+          Math.abs(card.getBoundingClientRect().top - network.getBoundingClientRect().bottom - 12) < 1 &&
           frame.querySelector('.wr-deposit-destination button').offsetHeight >= 48;
       })()`), `Deposit layout fits at ${width}px`);
       await screenshot(`stablecoin-topup-${width}.png`);
