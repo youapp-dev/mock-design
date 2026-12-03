@@ -207,10 +207,12 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   A.nav = el => el.dataset.to === 'ewRecv' ? gate('ewRecv') : nav(el);
 
   SHEETS.ewGate = () => { const n = NEXT[S.ewNext];
+    const identityStatus = kycOk() ? 'Confirmed' : ({review:'Pending', rejected:'Rejected'}[scen.kyc] || 'Not started');
+    const phoneStatus = phSaved() ? 'Confirmed' : 'Pending';
     return `<div class="grab"></div><div class="stack" style="gap:14px">
       <div class="ew-intro">${ART(152)}<h2 class="t-title">${ACTIVATION_TITLE}</h2>
         <p class="t-body muted">${n ? `Use your Fiat Wallet to ${n[0].toLowerCase()}.` : 'Receive ringgit, pay bills and reload your mobile number.'}</p></div>
-      <div class="kvbox sp-box"><div class="kv"><span>One-time opening fee</span><b>${RM(FEE)}</b></div><div class="kv"><span>Identity check</span><b>Already done</b></div><div class="kv"><span>Phone number</span><b>${phSaved() ? esc(phSaved()) : 'Verify next'}</b></div></div>
+      <div class="kvbox sp-box"><div class="kv"><span>One-time opening fee</span><b>${RM(FEE)}</b></div><div class="kv"><span>Identity check</span><b>${identityStatus}</b></div><div class="kv"><span>Phone number</span><b>${phoneStatus}</b></div></div>
       ${bal() < FEE ? `<p class="t-caption subtle" style="margin:0; text-align:center">Your MYRT is ${RM(bal())}. You can top up the rest on the next step.</p>` : ''}
       ${btn('Continue', 'ewStart')}${btn('Not now', 'closeSheet', {kind:'btn-tertiary'})}</div>`; };
 

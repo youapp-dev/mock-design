@@ -1,4 +1,4 @@
-﻿const assert = require('node:assert/strict');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -200,6 +200,98 @@ let ws;
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Browser.grantPermissions', {origin:new URL(address).origin, permissions:['clipboardReadWrite', 'clipboardSanitizedWrite']});
+  if (process.argv.includes('--scan-pay-actions')) {
+    await cdp('Page.navigate', {url:address + '3.4.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
+    await jump('home');
+    await act('nav', '[data-to="scan"]');
+    await frame('scan');
+    for (const [width, height] of [[390,844], [375,812], [320,667]]) {
+      await cdp('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:true});
+      await until(() => wallet(`innerWidth === ${width} && [...document.querySelectorAll('.wr-scan-brands img')].every(img => img.complete && img.naturalWidth > 0)`), 'Scan to Pay viewport and logos');
+      assert.ok(await wallet(`(() => {
+        const logos = [...document.querySelectorAll('.wr-scan-brands span')].map(el => el.getBoundingClientRect());
+        const buttons = [...document.querySelectorAll('.sbtm button')].map(el => el.getBoundingClientRect());
+        const guidance = document.querySelector('.wr-scan-stage .scap').getBoundingClientRect();
+        return logos.length === 2 && logos[0].right < logos[1].left && logos[0].top === logos[1].top &&
+          buttons.length === 3 && buttons.every(rect => rect.top === buttons[0].top && rect.bottom <= innerHeight && rect.height >= 44) &&
+          guidance.bottom <= buttons[0].top && Boolean(document.querySelector('[aria-label="Show QR"] svg'));
+      })()`), `Scanner layout at ${width} × ${height}`);
+      await screenshot(`scan-pay-actions-${width}.png`);
+    }
+    await act('sheet', '[aria-label="Upload from photos"]');
+    assert.equal(await wallet('S.sheet'), 'gallery');
+    await act('galBad');
+    assert.equal(await wallet('S.sheet'), 'badQr');
+    await act('closeSheet');
+    await act('xsRecv', '[aria-label="Show QR"]');
+    await state('xsRecv');
+    await act('back');
+    await frame('scan');
+    await click('.sbtm .sb2');
+    assert.equal(await wallet('S.sheet'), 'scanSim');
+    await wallet(`Promise.allSettled(document.querySelector('[data-act="scanAs"]').closest('.sheet')?.getAnimations().map(animation => animation.finished) || [])`);
+    await act('scanAs', '[data-k="duit"]');
+    await state('confirm');
+    assert.equal(await wallet('S.pay.id'), 'kopi');
+    assert.deepEqual(errors, []);
+    console.log('PASS Scan to Pay logos and footer, sample photo recovery, Show QR and Pay from YouPage at 390/375/320px.', temp);
+    return;
+  }
+  if (process.argv.includes('--lucky-recipient-limit')) {
+    await cdp('Page.navigate', {url:address + '3.4.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('a30')?.contentWindow.__state`), 'prototype');
+    await jump('products');
+    await appState('chat');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:390, height:844, deviceScaleFactor:1, mobile:true});
+    await appAct('cAttach');
+    await appAct('apAttach');
+    await appAct('apNewCtx');
+    await appState('apform');
+    const limit = '[data-act="apLimitRecipients"]';
+    const checked = () => app(`document.querySelector('${limit}').getAttribute('aria-checked')`);
+    assert.equal(await checked(), 'false');
+    assert.equal(await app(`!!document.querySelector('#apCount,.rp20-recipient-count')`), false);
+    await click('#apAmt', 'app');
+    await cdp('Input.insertText', {text:'100'});
+    await screenshot('lucky-recipient-limit-off.png');
+    await appAct('apLimitRecipients');
+    assert.equal(await checked(), 'true');
+    assert.equal(await app(`document.querySelector('#apCount').value`), '3');
+    assert.equal(await app(`document.querySelector('.rp20-recipient-count').textContent`), '3 recipients');
+    await screenshot('lucky-recipient-limit-on.png');
+    await appAct('apStep', '[data-d="-1"]');
+    assert.equal(await app(`document.querySelector('#apCount').value`), '2');
+    await appAct('apLimitRecipients');
+    assert.equal(await app(`!!document.querySelector('#apCount,.rp20-recipient-count')`), false);
+    await appAct('apLimitRecipients');
+    assert.equal(await app(`document.querySelector('#apCount').value`), '2');
+    await appAct('apNext');
+    assert.match(await app(`document.querySelector('.ap2-pin').innerText`), /Lucky draw · 2 people/);
+    for (const digit of '123456') await appAct('key2', `[data-k="${digit}"]`);
+    await appAct('pin7Confirm');
+    await appState('chat');
+    assert.equal(await app(`window.__apHistory().find(row => row.apTok === S.apTok).ap.people`), '2 people');
+    const result = await app(`(() => {
+      const store = createRedPacketStore({rates:YouAppLuckyDraw, onMovement() {}});
+      const packet = store.send({type:'lucky', count:2, total:10000}, 'qa');
+      const first = store.claim(packet, 'lara');
+      const repeat = store.claim(packet, 'lara');
+      const second = store.claim(packet, 'daniel');
+      const blocked = store.claim(packet, 'fionna');
+      const state = store.receiveState(packet, 'fionna');
+      const left = redPacketAmountLeft(packet);
+      store.close(packet, 'CANCELLED');
+      return {limit:packet.count, total:packet.total, payouts:packet.slots.length, first:!!first, second:!!second,
+        repeat, blocked, state, left, refund:packet.refunded};
+    })()`);
+    assert.deepEqual({...result, left:0, refund:0}, {limit:2,total:10000,payouts:2,first:true,second:true,repeat:null,blocked:null,state:'full',left:0,refund:0});
+    assert.ok(result.left > 0);
+    assert.equal(result.refund, result.left);
+    assert.deepEqual(errors, []);
+    console.log('PASS Lucky draw recipient switch, stepper, PIN, delivery, payout cap, repeat claim and refund through the Windows Chrome prototype.', temp);
+    return;
+  }
   if (process.argv.includes('--stablecoin-topup')) {
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
@@ -208,11 +300,12 @@ let ws;
     await wallet("scen.wl = 'ya'; render()");
     await act('xsRecv');
     await state('xsRecv');
+    assert.equal(await wallet('document.querySelector(".xs-receive-copy").textContent'), 'Copy Ethereum (erc20) Address');
     await until(() => wallet(`[...document.querySelectorAll('.xs-receive-screen img')].every(img => img.complete && img.naturalWidth > 0)`), 'Receive Figma assets');
     assert.ok(await wallet(`(() => {
       const qr = document.querySelector('.xs-receive-qr img').getBoundingClientRect();
       const scroll = document.querySelector('.xs-receive-screen > .scroll');
-      return qr.width === 240 && qr.height === 240 && scroll.scrollHeight === scroll.clientHeight &&
+      return qr.width === 208 && qr.height === 208 && scroll.scrollHeight === scroll.clientHeight &&
         document.querySelector('.xs-receive-footer .btn').textContent === 'Share QR';
     })()`));
     await screenshot('stablecoin-receive-430.png');
@@ -231,13 +324,20 @@ let ws;
         const art = document.querySelector('.xs-acc-receive img');
         const bounds = art.getBoundingClientRect();
         const qrCard = document.querySelector('.xs-receive-card');
+        const cardBounds = qrCard.getBoundingClientRect();
+        const address = qrCard.querySelector('.xs-receive-address');
+        const name = qrCard.querySelector('.xs-receive-identity b');
         const scroll = document.querySelector('.xs-receive-screen > .scroll');
         return qrCard.previousElementSibling.matches('.xs-receive-network') &&
           art.parentElement.previousElementSibling === qrCard &&
           scroll.scrollHeight === scroll.clientHeight &&
+          getComputedStyle(address).fontSize === '16px' && address.scrollWidth <= address.clientWidth &&
+          address.textContent === W_ALL.ya.addr &&
+          getComputedStyle(name).fontSize === '20px' && name.scrollWidth <= name.clientWidth &&
           art.nextElementSibling.textContent === 'Accepts Multiple Stablecoins' &&
           !art.parentElement.querySelector('small') && bounds.width === 111 &&
           bounds.left >= 16 && bounds.right <= innerWidth - 16 &&
+          Math.abs(cardBounds.left + cardBounds.right - innerWidth) < 2 &&
           Math.abs(bounds.left + bounds.right - innerWidth) < 2;
       })()`), `Receive layout fits at ${width}px`);
       await screenshot(`stablecoin-receive-${width}.png`);
@@ -275,10 +375,12 @@ let ws;
       assert.ok(await wallet(`(() => {
         const frame = document.querySelector('.wr-stablecoin-deposit');
         const card = frame.querySelector('.qrc');
+        const network = frame.querySelector('.wr-deposit-network');
         const qr = card.querySelector('.qr').getBoundingClientRect();
         const gutter = card.getBoundingClientRect().left - frame.getBoundingClientRect().left;
         return gutter === 16 && frame.scrollWidth === frame.clientWidth && qr.width === qr.height &&
-          frame.querySelector('.warn').nextElementSibling === card &&
+          !frame.querySelector('.warn') && network.nextElementSibling === card &&
+          Math.abs(card.getBoundingClientRect().top - network.getBoundingClientRect().bottom - 12) < 1 &&
           frame.querySelector('.wr-deposit-destination button').offsetHeight >= 48;
       })()`), `Deposit layout fits at ${width}px`);
       await screenshot(`stablecoin-topup-${width}.png`);
@@ -320,6 +422,130 @@ let ws;
     console.log('PASS Stablecoin Top Up and Receive, wallet selection, demo address copy and 430/390/375/320px layout.', temp);
     return;
   }
+  if (process.argv.includes('--receive-preview')) {
+    const navigate = async version => {
+      await cdp('Page.navigate', {url:address + version + '/'});
+      await until(() => evaluate('!!document.querySelector("#openReceive") && !document.querySelector("#loading")'), 'Receive release');
+    };
+    const scenario = name => click(`[data-receive="${name}"]`, 'shell');
+    const notice = title => until(() => evaluate(`document.querySelector('.receive-notice[open] h2')?.textContent === ${JSON.stringify(title)}`), title);
+    const absent = async () => assert.equal(await evaluate('!!document.querySelector(".receive-notice[open]")'), false);
+    const view = () => click('[data-view]', 'shell');
+    const dismiss = () => click('[data-dismiss]', 'shell');
+    const count = () => wallet('window.__receivePreview.history().length');
+    await navigate('3.3.0');
+    await click('#openReceive', 'shell');
+    await state('wallets');
+    await scenario('pending');
+    await absent();
+    await scenario('failed');
+    assert.equal(await count(), 0);
+    await scenario('pending');
+    await scenario('confirm');
+    await notice('You received money');
+    assert.equal(await count(), 1);
+    assert.equal(await wallet('wToks(W_ALL.ya).find(([token]) => token === "USDC")[1]'), 25);
+    await view();
+    await state('walletReceiveDetail');
+    assert.equal(await wallet('document.querySelector(".tr-header h1").textContent'), 'Receipt');
+    assert.match(await wallet('document.querySelector(".tr-content").textContent'), /Confirmed.*\+25 USDC.*YouApp Wallet.*Reference.*Time.*Ethereum/s);
+    assert.deepEqual(await wallet('[...document.querySelectorAll(".tr-tools button")].map(button => button.dataset.act)'), ['receiptDownload', 'receiptShare']);
+    await scenario('replay');
+    await absent();
+    await act('receiveBack');
+    await state('wallets');
+    await jump('discover');
+    await appState('discover');
+    await scenario('duplicate');
+    await notice('You received money');
+    assert.equal(await count(), 2);
+    await view();
+    await state('walletReceiveDetail');
+    await act('receiveBack');
+    assert.equal(await evaluate('document.querySelector("iframe.on").id'), 'a30');
+    await appState('discover');
+    await scenario('background');
+    await absent();
+    await scenario('resume');
+    await notice('You received money');
+    await dismiss();
+    await scenario('offline');
+    assert.equal(await count(), 3);
+    await absent();
+    await scenario('resume');
+    await notice('You received money');
+    await dismiss();
+    await scenario('multiple');
+    await notice('You Received 3 Transfers');
+    await view();
+    await state('walletReceiveList');
+    assert.equal(await wallet('document.querySelectorAll(".wr-receive-transaction li").length'), 3);
+    await act('openReceiveDetail');
+    await state('walletReceiveDetail');
+    await act('receiveBack');
+    await state('walletReceiveList');
+    await act('receiveBack');
+    await scenario('detail-error');
+    await notice('You received money');
+    await view();
+    await act('retryReceiveDetail');
+    assert.match(await wallet('document.querySelector(".tr-status").textContent'), /Confirmed/);
+    await act('receiveBack');
+    await scenario('cold-start');
+    await notice('You received money');
+    await dismiss();
+    await navigate('3.3.0');
+    await absent();
+    await click('#openReceive', 'shell');
+    await jump('scan');
+    await click('[aria-label="Scan a sample DuitNow QR"]');
+    await act('scanAs', '[data-k="duit"]');
+    await state('confirm');
+    await scenario('foreground');
+    await absent();
+    await act('kp', '[data-k="1"]');
+    await act('kp', '[data-k="0"]');
+    await act('kp', '[data-k="0"]');
+    await act('walletPaymentGo');
+    await state('pin');
+    await absent();
+    await jump('discover');
+    await notice('You received money');
+    await dismiss();
+    await navigate('3.4.0');
+    await click('#openReceive', 'shell');
+    await state('wallets');
+    await evaluate('document.querySelector("#receiveScenarios select").value = "mm"');
+    await scenario('foreground');
+    await notice('You received money');
+    assert.match(await evaluate('document.querySelector(".receive-wallet").textContent'), /^≈ RM[\d,.]+ · in MetaMask$/);
+    await dismiss();
+    await cdp('Emulation.setDeviceMetricsOverride', {width:375, height:844, deviceScaleFactor:1, mobile:true});
+    await until(() => evaluate('innerWidth === 375'), '375px viewport');
+    await click('#fab', 'shell');
+    await scenario('foreground');
+    await notice('You received money');
+    await screenshot('receive-375.png');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:320, height:740, deviceScaleFactor:1, mobile:true});
+    await until(() => evaluate(`(() => {
+      const rect = document.querySelector('.receive-notice').getBoundingClientRect();
+      return innerWidth === 320 && rect.left >= 16 && rect.right <= 304;
+    })()`), 'Receive dialog within 320px viewport');
+    await view();
+    await state('walletReceiveDetail');
+    assert.ok(await wallet(`(() => {
+      const receipt = document.querySelector('.tr-screen');
+      return receipt.scrollWidth === receipt.clientWidth &&
+        document.querySelector('.tr-tools').getBoundingClientRect().bottom <= innerHeight;
+    })()`));
+    await screenshot('receive-receipt-320.png');
+    await act('receiveBack');
+    await state('wallets');
+    assert.deepEqual(errors, []);
+    console.log(`PASS Receive in 3.3.0 and 3.4.0, including 375px. Screenshot: ${temp}`);
+    return;
+  }
+
   if (process.argv.includes('--receipts')) {
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');
@@ -421,18 +647,14 @@ let ws;
     await click('.version-links a[href="3.3.0/"]', 'shell');
     await until(() => evaluate('!!document.getElementById("openFiatWallet") && !document.getElementById("loading")'), '3.3.0');
     const features = () => evaluate('[...document.querySelectorAll("section[aria-labelledby=featuresTitle] button")].map(button => button.textContent.trim())');
-    assert.deepEqual(await features(), ['SWAP', 'Fiat Wallet', 'My money']);
+    assert.deepEqual(await features(), ['SWAP', 'Fiat Wallet', 'My money', 'Receive']);
     assert.equal(await evaluate('document.getElementById("fiatWalletScenarios").hidden'), true);
     await feature();
     await state('wallets');
-    const walletChipNames = () => wallet('[...document.querySelectorAll(".wx .wc b")].map(chip => chip.textContent)');
+    const walletChipNames = () => wallet('[...document.querySelectorAll(".wx .wc:not(.wr-connect-wallet) b")].map(chip => chip.textContent)');
     assert.deepEqual(await walletChipNames(), ['All', 'YouApp Wallet', 'Fiat Wallet']);
-    await until(() => wallet(`(() => {
-      const logos = [...document.querySelectorAll('.cwal .wr-provider-logo img')];
-      return logos.length === 3 && logos.every(logo => logo.complete && logo.naturalWidth > 0);
-    })()`), 'external wallet brand logos');
     await cdp('Emulation.setDeviceMetricsOverride', {width:415, height:893, deviceScaleFactor:1, mobile:true});
-    await click('.cwal .cb');
+    await click('.wr-connect-wallet');
     await frame('connect');
     assert.deepEqual(await wallet(`[...document.querySelectorAll('[data-reference="connect"] .cart img')].map(logo => logo.getAttribute('src'))`),
       ['reference/wallet-icons/metamask.svg', 'reference/wallet-icons/okx.svg']);
@@ -462,6 +684,8 @@ let ws;
     })()`));
     await click('.wr-fiat-chip');
     assert.equal(await wallet('S.sheet'), 'ewGate');
+    const verificationLabels = () => wallet('[...document.querySelectorAll(".sheet .kv b")].slice(1).map(label => label.textContent)');
+    assert.deepEqual(await verificationLabels(), ['Confirmed', 'Pending']);
     await act('ewStart');
     await state('ewPhone');
     await click('#ewNum');
@@ -471,6 +695,12 @@ let ws;
     for (const key of '111111') await act('ewk', `[data-k="${key}"]`);
     await until(() => wallet('S.ewPh.otpErr'), 'wrong OTP');
     for (const key of '123456') await act('ewk', `[data-k="${key}"]`);
+    await state('ewConfirm');
+    await act('back');
+    await state('wallets');
+    await click('.wr-fiat-chip');
+    assert.deepEqual(await verificationLabels(), ['Confirmed', 'Confirmed']);
+    await act('ewStart');
     await state('ewConfirm');
     await setting('bal', 'low');
     assert.match(await wallet('document.getElementById("phone").innerText'), /Top up & pay/);
@@ -530,7 +760,7 @@ let ws;
     await cdp('Emulation.clearDeviceMetricsOverride');
     await click('.version-links a[href="3.4.0/"]', 'shell');
     await until(() => evaluate('location.pathname.endsWith("/3.4.0/") && !!document.getElementById("openFiatWallet") && !document.getElementById("loading")'), '3.4.0');
-    assert.deepEqual(await features(), ['Trips']);
+    assert.deepEqual(await features(), ['Trips', 'Receive']);
     await feature();
     await state('wallets');
     assert.equal(await evaluate('document.getElementById("fiatWalletScenarios").hidden'), false);
@@ -778,7 +1008,10 @@ let ws;
     await click('[data-act="walletMoneyOpen"]');
     await state('wallets');
     assert.equal(await panelHidden(), false);
-    await preview('youapp', /Connect a wallet/);
+    await preview('youapp', /Connect other wallet/);
+    const walletRailOrder = () => wallet(`[...document.querySelectorAll('.wr-money .wcs .wc b')].map(label => label.textContent)`);
+    const youAppOnlyOrder = ['All', 'YouApp Wallet', 'Fiat Wallet', 'Connect other wallet'];
+    assert.deepEqual(await walletRailOrder(), youAppOnlyOrder);
     assert.equal(await wallet('document.querySelector(".wr-fiat-status").textContent'), 'Activate');
     await act('wOpen', '[data-id="ya"]');
     await openAllAssets();
@@ -895,12 +1128,14 @@ let ws;
     await act('back');
     await state('wallets');
     await preview('connected', /MetaMask/);
+    assert.deepEqual(await walletRailOrder(), ['All', 'YouApp Wallet', 'Fiat Wallet', 'MetaMask', 'OKX Wallet', 'Connect other wallet']);
     await act('wOpen', '[data-id="mm"]');
     assert.equal(await panelHidden(), true);
     await act('back');
     await state('wallets');
     assert.match(await body(), /MetaMask/);
     await preview('limit', /Coinbase Wallet/);
+    assert.equal((await walletRailOrder()).at(-1), 'Connect other wallet');
     await act('nav', '[data-to="walletConnect"]');
     assert.match(await body(), /Limit reached/);
     await act('back');
@@ -928,6 +1163,16 @@ let ws;
     assert.deepEqual(await wallet('({wl:scen.wl, total:document.querySelector(".tot2").innerText, storage:localStorage.getItem("w2scen")})'), baseline);
     await cdp('Emulation.setDeviceMetricsOverride', {width:375, height:844, deviceScaleFactor:1, mobile:true});
     await until(() => evaluate('matchMedia("(max-width: 760px)").matches'), 'mobile drawer breakpoint');
+    assert.deepEqual(await walletRailOrder(), youAppOnlyOrder);
+    await screenshot('my-money-connect-wallet-375.png');
+    assert.ok(await wallet(`(() => {
+      const connect = document.querySelector('.wr-connect-wallet');
+      const rail = connect.closest('.wx');
+      rail.scrollLeft = rail.scrollWidth;
+      const bounds = connect.getBoundingClientRect();
+      rail.scrollLeft = 0;
+      return bounds.left >= 0 && bounds.right <= innerWidth && bounds.height >= 44;
+    })()`), 'Connect other wallet is reachable by horizontal scrolling at 375px');
     assert.ok(await moneyTopUpFits());
     await click('#fab', 'shell');
     await evaluate('Promise.all(document.getElementById("panel").getAnimations().map(animation => animation.finished.catch(() => {})))');
@@ -947,10 +1192,13 @@ let ws;
     })()`);
     await openAllAssets();
     assert.equal(await listFits(), true);
+    const searchRadius = () => wallet('getComputedStyle(document.querySelector(".wr-wallet-list-search")).borderRadius');
+    const assetsSearchRadius = await searchRadius();
     await screenshot('wallet-all-assets-375.png');
     await act('walletItemsBack');
     await click('[aria-label="See all transactions"]');
     assert.equal(await listFits(), true);
+    assert.equal(await searchRadius(), assetsSearchRadius);
     await screenshot('wallet-transaction-history-375.png');
     await scrollWalletList();
     await waitForMonthRail(true);
@@ -1577,7 +1825,7 @@ let ws;
   await appState('apform');
   assert.equal(await app(`document.querySelector('.rp20-title b').textContent`), 'Create packet');
   assert.equal(await app(`document.querySelector('.rp20-recipient-name').textContent`), 'To YouApp Products');
-  assert.equal(await app(`document.querySelector('.rp20-recipient-count').textContent`), '3 recipients');
+  assert.equal(await app(`!!document.querySelector('.rp20-recipient-count')`), false);
   assert.equal(await app(`!!document.getElementById('apCount')`), false);
   await appAct('apTheme', '[data-v="raya"]');
   await appAct('apType', '[data-v="random"]');

@@ -17,13 +17,19 @@ const wList = () => wIds().map(k=>W_ALL[k]);
 const wMain = () => { const l = wList(); return l.find(w=>w.id===scen.mainW) || l[0]; };
 const wHasYa = () => wIds().includes('ya');
 const wRM = w => wToks(w).reduce((t,[k,v])=>t+v*(RATE[k]||1),0);
-const wToks = w => Object.entries(w.tok).map(([key, value]) => {
-  const reserved = (S.scanPayments || []).reduce((sum, tx) => {
-    if (tx.status === 'Failed' || tx.funding?.wallet !== w.id) return sum;
-    return sum + (tx.funding.parts.find(part => part.token === key)?.units || 0);
-  }, 0);
-  return [key, Math.max(0, value - reserved)];
-}).filter(([,value])=>value>0).sort((a,b)=>b[1]*(RATE[b[0]]||1)-a[1]*(RATE[a[0]]||1));
+const wToks = w => {
+  const tokens = {...w.tok};
+  for (const tx of window.__receivePreview?.assets(w.id) || []) {
+    tokens[tx.token] = (tokens[tx.token] || 0) + tx.units;
+  }
+  return Object.entries(tokens).map(([key, value]) => {
+    const reserved = (S.scanPayments || []).reduce((sum, tx) => {
+      if (tx.status === 'Failed' || tx.funding?.wallet !== w.id) return sum;
+      return sum + (tx.funding.parts.find(part => part.token === key)?.units || 0);
+    }, 0);
+    return [key, Math.max(0, value - reserved)];
+  }).filter(([,value])=>value>0).sort((a,b)=>b[1]*(RATE[b[0]]||1)-a[1]*(RATE[a[0]]||1));
+};
 const wTokLine = w => wToks(w).slice(0,2).map(([k,v])=>`${k} ${v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}`).join(' · ');
 const wBadge = (w, cls='') => `<span class="mw-bd ${w.ext?'ext':''} ${cls}">${w.ini}</span>`;
 const wMainTag = '<span class="tag mw-main">Main</span>';
@@ -200,6 +206,7 @@ V.xsRecv = () => {
   if (!wallet) return V.wallets();
   const isYouApp = wallet.id === 'ya';
   const address = esc(wallet.addr);
+  const addressBreak = Math.ceil(wallet.addr.length / 2);
   const picker = wallets.length > 1 ? `<button type="button" class="mw-pick1" data-act="sheet" data-s="wRecvPick"><small>Wallet</small><b>${wBadge(wallet, 'sm')}${esc(wallet.name)}${wallet === wMain() ? ' <em>Main</em>' : ''}</b>${ic('chevdown')}</button>` : '';
   const qr = isYouApp ? '<img src="assets/receive-qr.svg" alt="YouApp Wallet QR">'
     : `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(wallet.name)}" shape-rendering="crispEdges"><path d="${stablecoinDemoQrPaths[wallet.addr] || ''}"/></svg>`;
@@ -211,8 +218,8 @@ V.xsRecv = () => {
         <div class="xs-receive-qr">${qr}</div>
         <div class="xs-receive-identity">
           <b>${esc(isYouApp ? XS_ME.n : wallet.name)}${isYouApp ? '<img src="assets/receive-verified.svg" alt="Verified">' : ''}</b>
-          <span class="xs-receive-address">${address}</span>
-          <button type="button" class="xs-receive-copy" data-act="xsCopy" data-v="${address}"><img src="assets/receive-copy.svg" alt="">Copy Address</button>
+          <span class="xs-receive-address">${esc(wallet.addr.slice(0, addressBreak))}<wbr>${esc(wallet.addr.slice(addressBreak))}</span>
+          <button type="button" class="xs-receive-copy" data-act="xsCopy" data-v="${address}"><img src="assets/receive-copy.svg" alt="">Copy Ethereum (erc20) Address</button>
         </div>
       </section>
       <div class="xs-acc xs-acc-receive">

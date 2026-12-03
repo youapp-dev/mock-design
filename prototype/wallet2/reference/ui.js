@@ -120,11 +120,51 @@
   const moneyWalletName = wallet => wallet.id === 'ya' ? 'YouApp Wallet' : wallet.name;
   const dateOf = tx => tx.paidAt.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'});
   const archive = () => TXS.map(tx => ({id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v, wallet:'ya', kind:tx.kind, icon:tx.ic}));
+  const receiveStorageKey = `youapp-receive-${release}`;
+  const received = () => walletHistoryEnabled ? JSON.parse(localStorage.getItem(receiveStorageKey) || '[]') : [];
+  const receiveAmount = tx => `+${tx.units} ${tx.token}`;
+  const receiveName = tx => moneyWalletName(W_ALL[tx.wallet]);
+  if (walletHistoryEnabled) {
+    const save = rows => localStorage.setItem(receiveStorageKey, JSON.stringify(rows));
+    window.__receivePreview = {
+      open() {
+        if (window.__myMoneyPreview) window.__myMoneyPreview.open();
+        else A.walletMoneyOpen();
+      },
+      add(transfers) {
+        const rows = new Map(received().map(tx => [tx.id, tx]));
+        for (const tx of transfers) if (!rows.has(tx.id)) rows.set(tx.id, tx);
+        save([...rows.values()]);
+        const ids = [...new Set([...wIds(), ...transfers.map(tx => tx.wallet)])];
+        if (ids.length !== wIds().length) { scen.wl = ids.join(','); saveScen(); }
+        if (['home', 'wallets', 'walletCurrency', 'wDetail', 'walletItems', 'scanHistory', 'txHist'].includes(S.screen) && !S.sheet) render();
+      },
+      unseen: () => received()
+        .filter(tx => !tx.seen && !(S.screen === 'walletReceiveDetail' && S.receiveId === tx.id))
+        .map(tx => ({...tx, rm:tx.units * RATE[tx.token]})),
+      seen(ids) { save(received().map(tx => ids.includes(tx.id) ? {...tx, seen:true} : tx)); },
+      assets: wallet => received().filter(tx => tx.wallet === wallet),
+      history: () => received().map(tx => {
+        const at = new Date(tx.at);
+        return {...tx, at, m:at.toLocaleDateString('en-MY', {month:'short', year:'numeric'}),
+          t:'Crypto received', d:receiptDate(at), st:'Completed', v:tx.units * RATE[tx.token],
+          currency:tx.token, kind:'receive', ic:'xsDown'};
+      }),
+      view(ids, error, returnToApp) {
+        S.receiveIds = ids;
+        S.receiveId = ids[0];
+        S.receiveDetailError = error;
+        S.receiveReturnToApp = returnToApp;
+        S.receiveEntry = ids.length > 1 ? 'walletReceiveList' : 'walletReceiveDetail';
+        go(S.receiveEntry);
+      },
+    };
+  }
   const transactions = () => [
     ...walletScanHistory().map(tx => {
       const funding = S.scanPayments?.find(payment => payment.id === tx.id)?.funding;
       return {id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v,
-        wallet:funding?.wallet || tx.wallet || 'ya', currency:funding?.key || tx.currency, kind:tx.kind, icon:tx.ic, at:tx.at};
+        wallet:funding?.wallet || tx.wallet || 'ya', currency:funding?.key || tx.currency, kind:tx.kind, icon:tx.ic, at:tx.at, units:tx.units, token:tx.token};
     }),
     ...archive(),
   ];
@@ -136,7 +176,8 @@
     const source = tx.kind === 'pay' && tx.wallet === 'ya' ? currencyInfo(tx.currency || 'MYR')[0] : wallet ? moneyWalletName(wallet) : 'Ringgit';
     const date = tx.date.replace(/\s+(AM|PM)$/i, '\u00a0$1');
     set(row, ':scope > div:not(.rt) small', showSource ? `${date} · ${source}` : date);
-    set(row, '.rt b', S.balHide ? '••••' : (tx.value < 0 ? '−' : '+') + RM(Math.abs(tx.value)));
+    set(row, '.rt b', S.balHide ? '••••' : tx.units && tx.kind === 'receive' ? receiveAmount(tx)
+      : (tx.value < 0 ? '−' : '+') + RM(Math.abs(tx.value)));
     const value = $(row, '.rt b');
     value.classList.add('wr-debit');
     value.classList.toggle('pos', tx.value > 0 && !S.balHide);
@@ -159,6 +200,55 @@
     if (tx.id) bind(row, 'walletReferenceTx', {id:tx.id}, `${tx.merchant}, ${status}`);
     return row;
   }
+
+  function receiveScreen(title, content) {
+    const frame = reference('connect');
+    const bar = $(frame, '.top');
+    frame.replaceChildren($(frame, '.sb'), bar);
+    frame.dataset.reference = 'receive-transaction';
+    set(bar, '.ttl', title);
+    click(bar, '.tb:first-child', 'receiveBack', {}, 'Back');
+    frame.insertAdjacentHTML('beforeend', `<div class="wr-receive-transaction">${content}</div>`);
+    return screen(frame);
+  }
+
+  V.walletReceiveDetail = () => {
+    const tx = received().find(row => row.id === S.receiveId);
+    if (S.receiveDetailError || !tx) return receiveScreen('Transaction Details', `
+      <h2>Couldn’t Load Transaction</h2><p>Try loading the transaction again.</p>
+      <button class="paybtn" type="button" data-act="retryReceiveDetail">Try Again</button>`);
+    return transactionReceipt({
+      status:'Confirmed',
+      currency:tx.token,
+      amount:`+${tx.units.toLocaleString('en-MY', {maximumFractionDigits:20})}`,
+      subtitle:'Crypto received',
+      compact:true,
+      back:'receiveBack',
+      payment:[
+        ['Amount received', receiveAmount(tx)],
+        ['Receiving wallet', receiveName(tx)],
+      ],
+      reference:tx.id,
+      time:receiptDate(new Date(tx.at)),
+      details:[['Network', 'Ethereum']],
+    });
+  };
+  V.walletReceiveList = () => receiveScreen('Received Transfers', `
+    <ul>${received().filter(tx => S.receiveIds.includes(tx.id)).map(tx =>
+      `<li><button type="button" data-act="openReceiveDetail" data-id="${esc(tx.id)}">
+        <span>${esc(receiveName(tx))}</span><strong>${receiveAmount(tx)}</strong></button></li>`).join('')}</ul>`);
+  A.retryReceiveDetail = () => { S.receiveDetailError = false; render(); };
+  A.openReceiveDetail = el => {
+    S.receiveId = el.dataset.id;
+    window.__receivePreview.seen([S.receiveId]);
+    go('walletReceiveDetail');
+  };
+  A.receiveBack = () => {
+    const returnToApp = S.receiveReturnToApp && S.screen === S.receiveEntry;
+    if (returnToApp) S.receiveReturnToApp = false;
+    back();
+    if (returnToApp) window.parent.__bridge?.('w2', '__back');
+  };
 
   function referralState() {
     const friends = scen.refs === 'none' ? [] : RF_F;
@@ -357,19 +447,6 @@
     if (event.key === 'Escape') clearMoneyBreakdown();
   });
 
-  function connectWalletPrompt(frame, rail) {
-    const prompt = $(frame, '.cwal') || $(reference('allone'), '.cwal');
-    $$(prompt, '.ct .wt').slice(1).forEach((badge, index) => {
-      badge.outerHTML = walletBadge(W_ALL[['mm', 'okx', 'tp'][index]], 36);
-    });
-    $(prompt, '.ct').setAttribute('aria-hidden', 'true');
-    nav(prompt, '.cb', 'walletConnect');
-    if (rail) {
-      $(frame, '.conn')?.remove();
-      rail.after(prompt);
-    }
-  }
-
   const moneyAvailability = {
     loading:['Loading balances', 'We’re getting your wallet balances and recent activity.', 'clock'],
     offline:['You’re offline', 'Make sure Wi-Fi or mobile data is on before reconnecting.', 'wifi', 'Retry Connection', 'btn-secondary'],
@@ -405,7 +482,7 @@
     const active = selected ? [selected] : allWallets;
     const groups = currencies(active);
     const total = selected ? wRM(selected) : allTotal;
-    const frame = reference(single ? 'allone' : 'all');
+    const frame = reference('all');
     frame.classList.add('wr-money');
     backButton(frame);
     click(frame, '.hbtn', 'walletScanHistory', {}, 'Transactions');
@@ -413,27 +490,25 @@
     setHTML(frame, '.tot2 > div:first-of-type', `<span>RM</span>${amount(total)}`);
     const bar = $(frame, '.bar');
     renderMoneyBreakdown(bar, active);
-    if (single) connectWalletPrompt(frame);
-    else {
-      nav(frame, '.conn', 'walletConnect');
-      const rail = $(frame, '.wx');
-      rail.setAttribute('role', 'group');
-      rail.setAttribute('aria-label', 'Wallets');
-      if (fiatWalletEnabled) {
-        const fiatActive = fiatWalletActive();
-        const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
-        setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
-          ${moneyWallets(true).map(wallet => wallet === fiatWallet
-            ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
-              ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
-            : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
-              ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
-      } else {
-        chips(frame, '.wcs', wallets, selected?.id || 'all', 'walletMoneyFilter', allTotal);
-      }
-      $(frame, '.wsec a')?.remove();
-      if (fiatWalletEnabled && !wallets.some(wallet => wallet.ext)) connectWalletPrompt(frame, rail);
+    const rail = $(frame, '.wx');
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-label', 'Wallets');
+    if (fiatWalletEnabled) {
+      const fiatActive = fiatWalletActive();
+      const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
+      setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
+        ${moneyWallets(true).map(wallet => wallet === fiatWallet
+          ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
+            ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
+          : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
+            ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
+    } else {
+      chips(frame, '.wcs', wallets, selected?.id || (single ? wallets[0].id : 'all'), 'walletMoneyFilter', single ? null : allTotal);
     }
+    $(frame, '.wsec a')?.remove();
+    $(frame, '.conn')?.remove();
+    $(rail, '.wcs').insertAdjacentHTML('beforeend',
+      `<button type="button" class="wc wr-connect-wallet" data-act="nav" data-to="walletConnect">${ic('plus')}<b>Connect other wallet</b></button>`);
     const list = $(frame, '.lst');
     list.innerHTML = `<div class="grp">${single ? 'In YouApp Wallet' : 'Currencies'} · ${groups.length}</div>${groups.map(currencyRow).join('') || note('No balance in this wallet yet.', 'wr-empty')}`;
     $$(list, '.cr').forEach((el, index) => bind(el, 'walletCurrencyOpen', {key:groups[index].key}));
@@ -1044,6 +1119,11 @@
     },
     walletCurrencyOpen: el => { S.moneyCurrency = el.dataset.key; go('walletCurrency'); },
     walletReferenceTx: el => {
+      if (received().some(tx => tx.id === el.dataset.id)) {
+        window.__receivePreview.view([el.dataset.id], false, false);
+        window.__receivePreview.seen([el.dataset.id]);
+        return;
+      }
       if ((el.dataset.id || '').startsWith('ap-')) { A.txOpen(el); return; }
       S.txId = el.dataset.id;
       S.scanReceiptFrom = 'history';
@@ -1094,12 +1174,25 @@
     /* Top up from the camera (option 4, Figma 3.1 uix:wallet-topup, white like the flash), for when the balance is too low to pay */
     $(frame, '.top .r').insertAdjacentHTML('beforebegin', `<span class="wr-scan-tu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.654 19.5H5.5A2.5 2.5 0 0 1 3 17V6a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 6v9.173"/><path d="M21 6h-3.75a1.75 1.75 0 0 0 0 3.5H21M18 15v6M15 18h6"/></svg></span>`);
     click(frame, '.top .wr-scan-tu', 'walletReferenceTopUp', {}, 'Top up');
+    $(frame, '.top').insertAdjacentHTML('afterend', `<div class="wr-scan-brands">
+      <span><img src="assets/scan-duitnow.png" alt="DuitNow"></span>
+      <span><img src="assets/scan-paynow.png" alt="PayNow"></span>
+    </div>`);
+    const finder = $(frame, '.frame');
+    finder.prepend($(frame, '.stand'));
+    const stage = document.createElement('div');
+    stage.className = 'wr-scan-stage';
+    finder.before(stage);
+    stage.append(finder, $(frame, '.scap'));
     click(frame, '.frame', 'sheet', {s:'scanSim'}, 'Scan a sample DuitNow QR');
-    click(frame, '.sbtm .sb1', 'sheet', {s:'gallery'});
-    const stack = $(frame, '.sbtm .sb2');
-    stack.lastChild.textContent = ringgit(allBalance());
-    setHTML(stack, '.stk', currencies(wList()).slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join(''));
-    bind(stack, 'walletMoneyOpen', {}, 'Open My money');
+    const flags = currencies(wList()).slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join('');
+    setHTML(frame, '.sbtm', `
+      <button class="sb1" type="button" data-act="sheet" data-s="gallery" aria-label="Upload from photos">${ic('upload')}</button>
+      <button class="sb2" type="button" data-act="sheet" data-s="scanSim">
+        <span class="stk" aria-hidden="true">${flags}</span>
+        <span class="wr-scan-pay-label">Pay<small>${esc(ringgit(allBalance()))}</small></span>
+      </button>
+      <button class="sb1" type="button" data-act="xsRecv" aria-label="Show QR">${ic('qr')}</button>`);
     return screen(frame);
   };
 
@@ -2162,9 +2255,8 @@
           ? `<button type="button" data-act="sheet" data-s="walletTopUpWallet" aria-haspopup="dialog">${label}<span class="wr-swap-chevron" aria-hidden="true"></span></button>`
           : `<div class="wr-deposit-single-wallet">${label}</div>`}
       </div>`);
-      setHTML(frame, '.warn span', '<b>Demo only.</b> Do not send funds.');
-      warning.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
-      warning.after(card);
+      warning.remove();
+      card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
       setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
         <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/></svg>`);
       set(card, 'small', `Demo deposit address · ${t.token}`);
@@ -2656,7 +2748,7 @@
   }
 
   const oldTxOpen = A.txOpen;
-  A.txOpen = el => [...(S.walletTopUps || []), ...(S.walletConversions || [])].some(tx => tx.id === el.dataset.id) ? A.walletReferenceTx(el) : oldTxOpen(el);
+  A.txOpen = el => [...received(), ...(S.walletTopUps || []), ...(S.walletConversions || [])].some(tx => tx.id === el.dataset.id) ? A.walletReferenceTx(el) : oldTxOpen(el);
   walletEntryRoutes.walletTopUp = () => {
     S.walletTopUp = null;
   };

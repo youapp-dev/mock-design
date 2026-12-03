@@ -217,25 +217,26 @@ button.hs-sh{border:0; cursor:pointer; font:inherit; font-size:12px; font-weight
 .xs-tk{display:flex; flex:none} .xs-tk img{width:28px; height:28px; border-radius:50%; border:2px solid #fff; background:#fff; object-fit:cover} .xs-tk img + img{margin-left:-9px}
 .xs-acc>span:last-child{display:flex; flex-direction:column; gap:2px} .xs-acc b{font-size:14px; font-weight:600} .xs-acc small{font-size:12px; line-height:1.45; color:#66616b}
 .xs-receive-screen > .scroll{container-type:size; min-height:0}
-.xs-receive-content{--receive-qr-space:290px; padding:16px 16px 12px; display:flex; flex-direction:column; gap:10px}
-.xs-receive-content:has(>.mw-pick1){--receive-qr-space:366px}
+.xs-receive-content{--receive-qr-space:302px; padding:16px 16px 12px; display:flex; flex-direction:column; gap:10px}
+.xs-receive-content:has(>.mw-pick1){--receive-qr-space:378px}
 .xs-receive-network{margin:0; text-align:center; color:#66616b; font-size:12px; line-height:16px}
-.xs-receive-card{margin-left:4px; margin-right:-4px; padding:12px; border:1px solid rgba(9,20,26,.12); border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:8px}
-.xs-receive-qr{width:min(240px,100%); width:min(240px,100%,max(120px,calc(100cqh - var(--receive-qr-space)))); flex:none}
+.xs-receive-card{padding:16px; border:1px solid rgba(9,20,26,.12); border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:12px}
+.xs-receive-qr{width:min(208px,100%); width:min(208px,100%,max(120px,calc(100cqh - var(--receive-qr-space)))); flex:none}
 .xs-receive-qr img,.xs-receive-qr svg{display:block; width:100%; height:auto}
 .xs-receive-identity{display:grid; justify-items:center; gap:4px; width:100%; text-align:center}
-.xs-receive-identity b{display:flex; align-items:center; font-size:16px; line-height:24px; font-weight:600}
-.xs-receive-address{color:#99949e; font-size:14px; line-height:20px; overflow-wrap:anywhere; max-width:100%; user-select:text}
-.xs-receive-copy{display:flex; align-items:center; gap:6px; min-height:24px; padding:4px 8px; border:0; border-radius:999px; background:white; color:#38168e; font:600 12px/16px Inter,sans-serif}
+.xs-receive-identity b{display:flex; align-items:center; justify-content:center; gap:4px; font-size:20px; line-height:24px; font-weight:700}
+.xs-receive-identity b img{flex:none}
+.xs-receive-address{color:#66616b; font-size:16px; line-height:22px; overflow-wrap:anywhere; max-width:100%; user-select:text}
+.xs-receive-copy{display:flex; align-items:center; gap:6px; min-height:24px; padding:4px 8px; border:0; border-radius:999px; background:white; color:#38168e; font:600 13px/16px Inter,sans-serif}
 .xs-acc-receive{margin-top:4px; flex-direction:column; gap:4px; text-align:center}
 .xs-acc-receive img{display:block; object-fit:contain}
 .xs-acc-receive b{line-height:20px}
 @container (max-height:500px){
-  .xs-receive-content{--receive-qr-space:234px; padding-block:8px; gap:8px}
+  .xs-receive-content{--receive-qr-space:234px; padding-block:4px; gap:8px}
   .xs-receive-content:has(>.mw-pick1){--receive-qr-space:308px}
   .xs-receive-card{padding:8px; gap:6px}
   .xs-receive-identity{gap:0}
-  .xs-receive-address{font-size:12px; line-height:16px}
+  .xs-receive-address{line-height:20px}
   .xs-acc-receive{margin-top:0; padding-block:6px}
 }
 .screen .xs-receive-footer{position:relative; padding:12px 24px 34px}
@@ -4237,18 +4238,18 @@ div.sp-fr{cursor:pointer} .sp-fr .rf-chat{margin-left:auto}
 <script src="account-and-settings.js?v=earnings-onboarding-transaction-empty-art"></script>
 <script src="linked-features.js?v=wallet-history"></script>
 <script src="registration.js"></script>
-<script src="wallets.js?v=receive-figma"></script>
-<script src="wallet19nov.js?v=wallet-history"></script>
+<script src="wallets.js?v=receive-preview"></script>
+<script src="wallet19nov.js?v=receive-preview"></script>
 <link rel="stylesheet" href="../wallet-brand.css">
 <link rel="stylesheet" href="reference/frames.css?v=youapp-wallet-watermark">
 <link rel="stylesheet" href="../transaction-receipt.css?v=swap-hash">
-<link rel="stylesheet" href="reference/ui.css?v=stablecoin-top-up-art">
+<link rel="stylesheet" href="reference/ui.css?v=receive-preview-scan-pay">
 <script src="reference/frames.js"></script>
 <script src="sera-tokens.js"></script>
 <script src="../transaction-receipt.js?v=swap-hash"></script>
 <script src="reference/stablecoin-demo-qr.js"></script>
-<script src="reference/ui.js?v=stablecoin-top-up-art"></script>
+<script src="reference/ui.js?v=stablecoin-deposit-layout"></script>
 <script src="../features/phone/countries.js"></script>
-<script src="ewallet.js?v=wallet-lists"></script>
+<script src="ewallet.js?v=fiat-verification-labels"></script>
 <script src="tx-banner.js"></script>
 <script src="../transaction-motion.js?v=swap-scenarios"></script>

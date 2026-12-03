@@ -143,7 +143,7 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin top-up receiving wallet
 
-Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. It shows the selected token, Ethereum (ERC-20), and the demo notice before the QR.
+Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. The selected token and Ethereum (ERC-20) appear directly above the QR card.
 
 | Setup | Expected behavior and recovery |
 | --- | --- |
@@ -154,6 +154,10 @@ Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active
 The prototype uses fixture addresses. The QR encodes demo text with the selected wallet's address, and Share includes the demo notice, wallet, token, network, and address.
 
 **Prototype QA passed** in headless Chrome on Windows for release 3.4.0 at 390, 375, and 320 CSS px. Checks covered the normal Top Up entry, single and multiple wallets, cancel, token and wallet changes, simulated Clipboard and Share calls, the unavailable-wallet state, and return to the method picker. QR codes decoded to the expected demo addresses for YouApp Wallet and MetaMask. The Fiat Wallet regression suite also passed. Native builds and live deposits remain untested.
+
+### Scan to Pay camera controls
+
+The scanner shows the DuitNow and PayNow logos side by side below the title. The bottom row has icon buttons for **Upload from photos** and **Show QR**, with a **Pay** button and wallet balance between them. Upload opens the existing sample photo picker, Pay opens the sample QR chooser, and Show QR opens **My QR**. PayNow artwork appears in the scanner. The prototype payment scenarios use the existing DuitNow samples.
 
 ## Decisions for the next batch
 

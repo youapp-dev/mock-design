@@ -1,5 +1,6 @@
 const RED_PACKET_MIN_CENTS = 100;
 const isLucky = packet => packet.type === 'lucky';
+const luckyLimitReached = packet => isLucky(packet) && packet.count > 0 && packet.slots.length >= packet.count;
 
 function redPacketAmountLeft(packet) {
   const paid = packet.slots.reduce((total, slot) => total + (slot.by ? slot.amt : 0), 0);
@@ -78,7 +79,7 @@ function createRedPacketStore({rates, onMovement, onExpiry, onScheduledExpiry}) 
       .map(amt => ({amt, by:null, at:null}));
     const packet = {
       id:'ap' + (packets.length + 1), token:options.token || token(), creator:options.creator,
-      type:options.type, total, per:options.per || 0, fee:options.fee || 0, count:lucky ? null : options.count,
+      type:options.type, total, per:options.per || 0, fee:options.fee || 0, count:options.count || null,
       msg:options.msg || '', status:'ACTIVE', expiresAt:options.expiresAt || null,
       expLbl:options.expLbl || 'Never expires', createdAt:options.createdAt || Date.now(),
       refunded:0, historical:!!options.historical, slots, sentTo:[], theme:options.theme,
@@ -133,7 +134,7 @@ function createRedPacketStore({rates, onMovement, onExpiry, onScheduledExpiry}) 
     if (packet.status === 'CANCELLED' || packet.status === 'EXPIRED') return 'ended';
     if (packet.creator === by) return 'own';
     if (packet.slots.some(slot => slot.by === by)) return 'claimed';
-    if (packet.status === 'FULLY_CLAIMED') return 'full';
+    if (packet.status === 'FULLY_CLAIMED' || luckyLimitReached(packet)) return 'full';
     return 'ready';
   }
 
