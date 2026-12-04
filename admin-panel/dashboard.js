@@ -1,104 +1,51 @@
-﻿const sections = [
-  ['Dashboard', ['Dashboard', 'Badge Verification', 'Broadcast Notification', 'Announcement Push', 'Behavior Analytics', 'Finance Analytics']],
-  ['Users', ['User List', 'User Update Request', 'Reported User']],
-  ['Content', ['Feed List', 'Reported Feed']],
-  ['Referrals', ['Referral List']],
-  ['Service Management', ['Service Categories', 'Host Management', 'Featured Service', 'Service Management', 'Booking Management', 'Reported Review', 'Meet Setting']],
-  ['Experience Management', ['Experience Categories', 'Experience Management']],
-];
-const links = new Map([['Dashboard', '#overview'], ['Referral List', '#merchant-referral']]);
-const badges = new Set(['Badge Verification', 'Feed List', 'Reported Feed']);
-document.getElementById('admin-nav').innerHTML = sections.map(([title, items]) => `
-  <details class="sidebar-group" open><summary>${title}<i class="chevron down" aria-hidden="true"></i></summary>
-    ${items.map(item => {
-      const body = `<img src="../design-system/assets/Icons/profile.svg" alt="">${item}${badges.has(item) ? '<span class="sidebar-count">99+</span>' : ''}`;
-      return links.has(item) ? `<a class="sidebar-item" href="${links.get(item)}">${body}</a>` : `<span class="sidebar-item">${body}</span>`;
+﻿(() => {
+  const series = [5, 1, 6, 0, 0, 1, 0, 0, 0, 1];
+  const x = i => 102 + i * 81;
+  const y = value => 348 - value * 47;
+  const curve = series.slice(1).map((value, i) => {
+    const midpoint = (x(i) + x(i + 1)) / 2;
+    return `C${midpoint} ${y(series[i])},${midpoint} ${y(value)},${x(i+1)} ${y(value)}`;
+  }).join(' ');
+  const axis = (x, y, value, extra = '') => `<text x="${x}" y="${y}" ${extra}>${value}</text>`;
+  const svg = (box, label, content) => `<svg class="dashboard-chart" viewBox="${box}" role="img" aria-label="${label}">${content}</svg>`;
+
+  document.getElementById('accounts-chart').innerHTML = svg('0 0 864 426', 'New profiles from November 25 to December 4, 2026', `
+    <text x="425" y="21" text-anchor="middle" font-weight="700">Summary Total New Profile</text>
+    <rect x="378" y="43" width="42" height="14" fill="#2d9fec"/><text x="426" y="54">Profiles</text>
+    ${Array.from({length:7}, (_, i) => `<line x1="102" x2="831" y1="${y(i)}" y2="${y(i)}"/>${axis(91,y(i)+4,i,'text-anchor="end"')}`).join('')}
+    ${series.map((value,i) => {
+      const day = i < 6 ? `${25+i} November` : `${i-5} December`;
+      return `<line x1="${x(i)}" x2="${x(i)}" y1="66" y2="348"/>${axis(x(i),369,day+' 2026',`text-anchor="end" transform="rotate(-15 ${x(i)} 369)"`)}`;
     }).join('')}
-  </details>`).join('');
+    <path d="M${x(0)} ${y(series[0])} ${curve}" fill="none" stroke="#2d9fec" stroke-width="3"/>
+    ${series.map((value,i) => `<circle cx="${x(i)}" cy="${y(value)}" r="5" fill="${i === 9 ? '#ffed26' : '#2d9fec'}" stroke="#2d9fec"><title>${value} new profiles</title></circle>`).join('')}
+    ${axis(468,416,'Date of Sign-up','text-anchor="middle"')}
+    ${axis(72,210,'Total','text-anchor="middle" transform="rotate(-90 72 210)"')}`);
 
-const metrics = document.getElementById('admin-metrics');
-const position = document.getElementById('metric-position');
-metrics.innerHTML = ['Total Accounts', 'Total Host', 'Total Services', 'Service Book', 'Total Experiences', 'Bookings'].map(label =>
-  `<article class="metric-card"><b>1,000</b><span>${label}<i class="chevron" aria-hidden="true"></i></span></article>`).join('');
-metrics.addEventListener('scroll', () => {
-  const extent = metrics.scrollWidth - metrics.clientWidth;
-  position.value = extent ? (metrics.scrollLeft / extent) * 100 : 0;
-});
-position.addEventListener('input', () => { metrics.scrollLeft = (metrics.scrollWidth - metrics.clientWidth) * Number(position.value) / 100; });
-document.querySelectorAll('[data-scroll-metrics]').forEach(button => button.addEventListener('click', () => {
-  metrics.scrollBy({left: Number(button.dataset.scrollMetrics) * 258, behavior: 'smooth'});
-}));
+  document.getElementById('users-chart').innerHTML = svg('0 0 344 344', 'Gender distribution, 62 percent male and 38 percent female', `
+    <path d="M172 172V2a170 170 0 1 1-113 297Z" fill="#ffdee4" stroke="#ff5379" stroke-width="2"/>
+    <path d="M172 172 59 299A170 170 0 0 1 172 2Z" fill="#d4eafa" stroke="#329ff3" stroke-width="2"/>`);
+  document.getElementById('users-legend').innerHTML =
+    '<span><i style="--key:#ffdee4;--stroke:#ff5379"></i>Male</span><span><i style="--key:#d4eafa;--stroke:#329ff3"></i>Female</span>';
 
-const range = n => Array.from({length:n}, (_, index) => index);
-const chart = (viewBox, label, children) => `<svg class="dashboard-chart" viewBox="${viewBox}" role="img" aria-label="${label}">${children}</svg>`;
-const axisText = (x, y, text, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#72777a">${text}</text>`;
-const accounts = [10, 5, 0, 0, 8, 1, 0, 0, 3, 0];
-const profiles = [9, 5, 0, 0, 4, 1, 0, 0, 3, 0];
-const x = i => 69 + i * 65.5;
-const y = value => 248 - value * 23.8;
-const series = (values, color) => `<polyline stroke="${color}" points="${values.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>` +
-  values.map((value, i) => `<circle cx="${x(i)}" cy="${y(value)}" r="4.5" fill="${i === 4 ? color : 'white'}" stroke="${color}"><title>${10+i} February: ${value}</title></circle>`).join('');
-document.getElementById('accounts-chart').innerHTML = chart('0 0 691 297', 'New accounts and profiles from 10 to 19 February 2026', `
-  ${range(11).map(value => `<line x1="63" x2="659" y1="${y(value)}" y2="${y(value)}" stroke="#e2e2e2"/>${axisText(45,y(value)+4,value,'end')}`).join('')}
-  ${range(10).map(i => `<line x1="${x(i)}" x2="${x(i)}" y1="10" y2="248" stroke="${i === 4 ? '#adadad' : '#e2e2e2'}"/>${axisText(x(i),272,`${10+i} Feb`)}`).join('')}
-  ${series(accounts, '#d400f5')}${series(profiles, '#0876ff')}
-  <g transform="translate(339 62)"><rect width="135" height="86" rx="7" fill="white" stroke="#ddd"/>
-  <text x="8" y="22" font-size="14" font-weight="700" fill="#0b171e">14 February 2026</text>
-  <circle cx="14" cy="44" r="4" stroke="#d400f5"/><circle cx="14" cy="69" r="4" stroke="#0876ff"/>
-  <text x="30" y="48" font-size="12" fill="#0b171e">Accounts: 8</text>
-  <text x="30" y="73" font-size="12" fill="#0b171e">Profiles: 4</text></g>
-  <text x="11" y="140" transform="rotate(-90 11 140)" text-anchor="middle" font-size="10" fill="#72777a">Total</text>
-  <text x="346" y="294" text-anchor="middle" font-size="10" fill="#72777a">Date of Sign Up</text>`);
-
-const categoryColors = ['#f9ab90', '#f96e80', '#966ab7'];
-const distributions = {
-  age: {names:['25 - 35', '> 35', '< 25'], weights:[25, 46, 29], labels:['32%', '32%', '32%'], counts:[143, 143, 143]},
-  gender: {names:['Women', 'Men', 'Other'], weights:[45, 45, 10], labels:['45%', '45%', '10%'], counts:[193,193,43]},
-  country: {names:['Malaysia', 'Singapore', 'Other'], weights:[42, 32, 26], labels:['42%', '32%', '26%'], counts:[180,137,112]},
-};
-function drawDistribution(key) {
-  const {names, weights, labels, counts} = distributions[key];
-  const circle = document.getElementById('users-chart');
-  let start = 0;
-  circle.innerHTML = '';
-  const slices = weights.map((weight, i) => {
-    const angle = (start + weight / 2) * Math.PI / 50;
-    const label = document.createElement('span');
-    label.className = 'pie-label';
-    label.style.left = `${50 + 29 * Math.sin(angle)}%`;
-    label.style.top = `${50 - 28 * Math.cos(angle)}%`;
-    label.textContent = labels[i];
-    const count = document.createElement('small');
-    count.textContent = `${counts[i]} users`;
-    label.append(count);
-    circle.append(label);
-    const slice = `${categoryColors[i]} ${start}% ${start + weight}%`;
-    start += weight;
-    return slice;
-  });
-  circle.style.background = `conic-gradient(${slices.join(',')})`;
-  circle.setAttribute('aria-label', names.map((name, i) => `${name}: ${counts[i]} users`).join(', '));
-  document.getElementById('users-legend').innerHTML = [2,0,1].map(i => `<span><i style="--key:${categoryColors[i]}"></i>${names[i]}</span>`).join('');
-}
-const filters = [...document.querySelectorAll('[data-distribution]')];
-filters.forEach(button => button.addEventListener('click', () => {
-  filters.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-  drawDistribution(button.dataset.distribution);
-}));
-drawDistribution('age');
-
-const countryBars = [49,22,36,53,10,36,64,41,28,49,10,41,36,28,10,41,64,28,49];
-const barColors = ['#8875ff', '#ff928a', '#36bed5'];
-const barTones = [0,1,0,1,2,0,2,1,2,0,2,1,0,2,2,1,2,2,0];
-document.getElementById('country-chart').innerHTML = chart('0 0 1072 322', 'Sample user distribution across countries', `
-  ${range(6).map(i => `<line x1="30" x2="1072" y1="${317-i*62.8}" y2="${317-i*62.8}" stroke="#d4d9e4" stroke-dasharray="2 2"/>${axisText(24,Math.max(12,321-i*62.8),i*20,'end')}`).join('')}
-  ${countryBars.map((value,i) => {
-    const left = 30 + i * 55;
-    const height = value * 3.14;
-    const color = barColors[barTones[i]];
-    return `<rect x="${left}" y="3" width="51" height="314" fill="#edf0f7" opacity=".82"/><rect x="${left}" y="${317-height}" width="51" height="${height}" fill="${color}" opacity=".58"/><rect x="${left}" y="${317-height}" width="51" height="3" fill="${color}"/>`;
-  }).join('')}
-  <line x1="30" x2="1072" y1="317" y2="317" stroke="#a7a7a7"/>`);
-document.getElementById('country-legend').innerHTML = ['Chinese','Singapore','Thailand','Vietnam','Korean','Malaysia','Indonesia','Myanmar'].map((name,i) =>
-  `<span><i style="--key:${barColors[i === 1 ? 0 : i === 5 ? 1 : 2]}"></i>${name}</span>`).join('');
-window.dispatchEvent(new Event('admin-navigation-ready'));
+  const countries = 'Malaysia|Indonesia|Singapore|Thailand|China|United States|India|Taiwan|Viet Nam|Australia|Japan|Brazil|Hong Kong|Nigeria|United Kingdom|Yemen|Philippines|Cambodia|Germany|South Korea|France|Pakistan|Italy|Bangladesh|Canada|Netherlands|United Arab Emirates|Saudi Arabia|Viet Nam|Lao People’s Democratic Republic|Myanmar|Poland|Spain|Egypt|Sri Lanka|Ireland|Brunei Darussalam|Romania|South Africa|Mexico|Uganda|Russian Federation|Kenya|Ghana|United States of America|Sweden|Morocco|New Zealand|Israel|Austria|Uzbekistan|Chile|Iraq|Bahrain|Tunisia|Portugal|Algeria|Palestine|Iran|Nepal|Tanzania|Finland|Norway|Belgium|Argentina|Switzerland|Armenia|Serbia|Colombia|Somalia|Luxembourg|Bulgaria|Croatia|Malawi|Ukraine|Czechia|Gambia|Peru|Hungary|Macao|Congo|Denmark|Oman|Ecuador|Ethiopia|Mongolia|Chad|Korea, Republic of|Azerbaijan|Iceland|Namibia|Maldives|Afghanistan|Bolivia|Sudan|Greece|Qatar|Kuwait|Slovakia|Estonia|Slovenia|Lithuania|Latvia|Uruguay|Paraguay'.split('|');
+  const values = [61.4, 15.2, 10, 2.5, 1.4, 1.1, .8, .7, .65, .45, .32, .3, .27, .2, .17, .14];
+  const colors = ['#ff88a3','#77c5f4','#ffdb79','#75cfd4','#ae8afa','#ffb875','#c8cdd2','#8f97fa','#64bb7b'];
+  const width = 80 + countries.length * 16;
+  const bottom = 432;
+  const grid = Array.from({length:8}, (_, i) => {
+    const height = bottom - i * 55;
+    return `<line x1="70" x2="${width}" y1="${height}" y2="${height}"/>${axis(60,height+4,i*10+'%','text-anchor="end"')}`;
+  }).join('');
+  const bars = countries.map((country,i) => {
+    const left = 70 + i * 16;
+    const value = values[i] ?? Math.max(.01, .12 * (countries.length - i) / countries.length);
+    const height = value * 5.5;
+    return `<line x1="${left}" x2="${left}" y1="47" y2="${bottom}"/>
+      <rect x="${left+2}" y="${bottom-height}" width="12" height="${height}" fill="${colors[i%colors.length]}"><title>${country}: ${value.toFixed(2)}%</title></rect>
+      ${axis(left+9,bottom+12,country,`text-anchor="end" transform="rotate(-90 ${left+9} ${bottom+12})"`)}`;
+  }).join('');
+  document.getElementById('country-chart').innerHTML = svg(`0 0 ${width} 600`, 'Percentage of users by country', `
+    <text x="1540" y="32" text-anchor="end" font-size="16" font-weight="700">Total User Distribution by Country</text>
+    ${grid}${bars}${axis(24,239,'Percentage (%)','text-anchor="middle" transform="rotate(-90 24 239)"')}${axis(width/2,582,'Countries','text-anchor="middle"')}`);
+})();

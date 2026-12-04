@@ -5,7 +5,7 @@ const login = document.querySelector('.login');
 const workspace = document.querySelector('.workspace');
 const title = document.getElementById('workspace-title');
 const scenarios = document.querySelector('.admin-scenarios');
-const views = {overview:'Dashboard Overview', features:'Features', 'merchant-referral':'Merchant Referral'};
+const views = {overview:'Dashboard Overview', broadcast:'Broadcast Notification', 'badge-verification':'Badge Verification', features:'Features', 'merchant-referral':'Merchant Referral'};
 const session = 'youapp-admin-demo-session';
 
 function render(focus = false) {
@@ -35,6 +35,7 @@ function openScenario(view) {
   }
   scenarios.open = false;
   workspace.querySelector('.admin-profile').open = false;
+  workspace.querySelector('.sidebar-account').open = false;
   if (location.hash === '#' + view) render(true);
   else location.hash = view;
 }

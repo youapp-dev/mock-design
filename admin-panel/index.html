@@ -7,9 +7,14 @@
   <link rel="icon" href="../design-system/assets/Logos/youapp-app-icon-rounded.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../design-system/tokens.css">
   <link rel="stylesheet" href="login.css?v=dashboard">
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="dashboard.css?v=sidebar">
+  <link rel="stylesheet" href="sidebar.css">
   <script src="login.js?v=dashboard" defer></script>
-  <script src="dashboard.js" defer></script>
+  <script src="dashboard.js?v=sidebar" defer></script>
+  <script src="sidebar.js" defer></script>
+  <link rel="stylesheet" href="operations.css">
+  <script src="operations.js" defer></script>
 </head>
 <body>
   <main class="login" aria-labelledby="login-title">
@@ -46,9 +51,21 @@
   </main>
   <main class="workspace" hidden aria-labelledby="workspace-title">
     <aside class="admin-sidebar">
-      <p class="sidebar-caption">Local Market Operator</p>
-      <div class="market-summary"><b>A</b><span><strong>All Market</strong><small>Viewing all market</small></span><i class="chevron down" aria-hidden="true"></i></div>
+      <div class="sidebar-top">
+        <label class="sidebar-search">
+          <img src="../design-system/assets/Icons/search.svg" alt="">
+          <input id="admin-menu-search" type="search" placeholder="Search menu..." aria-label="Search menu">
+          <kbd>Ctrl+K</kbd>
+        </label>
+        <p class="sidebar-caption">Local Market Operator</p>
+        <div class="market-summary"><b>A</b><span><strong>All Local Operators</strong><small>Viewing all Local Operators</small></span><i class="chevron down" aria-hidden="true"></i></div>
+      </div>
       <nav class="workspace-nav" aria-label="Admin navigation" id="admin-nav"></nav>
+      <button class="sidebar-collapse" type="button" aria-label="Collapse side menu" aria-controls="admin-nav" aria-expanded="true"><i class="chevron" aria-hidden="true"></i></button>
+      <details class="sidebar-account">
+        <summary><span class="sidebar-avatar" aria-hidden="true">D</span><span class="sidebar-account-text"><strong>dwinigga</strong><small>YouApp Internal - Admin</small></span><i class="chevron down" aria-hidden="true"></i></summary>
+        <button type="button" data-admin-scenario="login">Log Out</button>
+      </details>
     </aside>
     <div class="workspace-main">
       <header class="workspace-header">
@@ -60,37 +77,27 @@
       </header>
       <section class="workspace-content">
       <div id="admin-overview">
-        <div class="dashboard-greeting"><h2>Welcome back, Superadmin</h2><span class="dashboard-period"><span aria-hidden="true">▦</span> Today <i class="chevron down" aria-hidden="true"></i></span></div>
-        <section class="dashboard-panel" aria-labelledby="overview-heading">
-          <h3 id="overview-heading">Overview <span aria-hidden="true">ⓘ</span></h3>
-          <div class="dashboard-surface metrics">
-            <div id="admin-metrics" class="metric-track" tabindex="0" aria-label="Dashboard statistics"></div>
-            <div class="metric-scroll"><button type="button" data-scroll-metrics="-1" aria-label="Previous statistics">◀</button><input type="range" id="metric-position" aria-label="Statistics scroll position" min="0" max="100" value="0"><button type="button" data-scroll-metrics="1" aria-label="Next statistics">▶</button></div>
-          </div>
-        </section>
+        <div class="dashboard-greeting"><h2>Welcome back, dwinigga</h2></div>
         <div class="dashboard-columns">
           <section class="dashboard-panel" aria-labelledby="accounts-heading">
-            <h3 id="accounts-heading">Summary Total New Account and Profile <span aria-hidden="true">ⓘ</span></h3>
-            <div class="dashboard-surface"><div id="accounts-chart"></div><div class="chart-legend accounts-legend"><span><i></i>Accounts</span><span><i></i>Profiles</span></div></div>
+            <h3 id="accounts-heading">Summary Total New Profile <img src="assets/dashboard-info.svg" alt=""></h3>
+            <div class="dashboard-surface"><div id="accounts-chart"></div></div>
           </section>
           <section class="dashboard-panel" aria-labelledby="users-heading">
-            <h3 id="users-heading">Charts of Data Users <span aria-hidden="true">ⓘ</span></h3>
+            <h3 id="users-heading">Charts of Data Users <img src="assets/dashboard-info.svg" alt=""></h3>
             <div class="dashboard-surface user-distribution">
-              <div class="chart-filters" role="group" aria-label="Group users by">
-                <button type="button" data-distribution="age" aria-pressed="true">Age</button>
-                <button type="button" data-distribution="gender" aria-pressed="false">Gender</button>
-                <button type="button" data-distribution="country" aria-pressed="false">Country</button>
-              </div>
               <div id="users-chart" role="img"></div>
               <div id="users-legend" class="chart-legend"></div>
             </div>
           </section>
         </div>
         <section class="dashboard-panel" aria-labelledby="country-heading">
-          <h3 id="country-heading">Total User Distribution by Country <span aria-hidden="true">ⓘ</span></h3>
-          <div class="dashboard-surface country-distribution"><div id="country-chart"></div><div id="country-legend" class="chart-legend"></div></div>
+          <h3 id="country-heading">Total User Distribution by Country <img src="assets/dashboard-info.svg" alt=""></h3>
+          <div class="dashboard-surface country-distribution"><div id="country-chart" tabindex="0" aria-label="Countries chart, scroll horizontally to see more"></div></div>
         </section>
       </div>
+      <div id="admin-broadcast" hidden></div>
+      <div id="admin-badge-verification" hidden></div>
       <div id="admin-features" hidden>
         <a class="admin-card" href="#merchant-referral"><strong>Merchant Referral</strong><span>Review merchant pools and Red Packet distributions</span></a>
       </div>
@@ -106,6 +113,8 @@
     <div>
       <button type="button" data-admin-scenario="login">Login</button>
       <button type="button" data-admin-scenario="overview">Dashboard</button>
+      <button type="button" data-admin-scenario="broadcast">Broadcast Notification</button>
+      <button type="button" data-admin-scenario="badge-verification">Badge Verification</button>
       <button type="button" data-admin-scenario="features">Features</button>
       <button type="button" data-admin-scenario="merchant-referral">Merchant Referral</button>
     </div>
