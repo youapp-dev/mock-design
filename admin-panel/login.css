@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light;
+  --admin-bg: #f6f7f8;
+  --admin-ink: #111827;
+  --admin-muted: #526074;
+  --admin-placeholder: #68778b;
+  --admin-border: #cfd6df;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px 16px;
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+  font-family: Arial, var(--font-sans);
+}
+
+.login { width: min(100%, 300px); }
+.login-header, footer, .build { text-align: center; }
+.login-header img { display: block; margin: 0 auto 10px; }
+.login-header h1 { margin: 0; font-size: 17px; line-height: 22px; }
+.login-header p { margin: 6px 0 0; color: var(--admin-muted); font-size: 10px; line-height: 14px; }
+
+.login-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 22px 21px;
+  border: 1px solid #e4e7eb;
+  border-radius: 7px;
+  background: var(--brand-white);
+  box-shadow: 0 1px 2px rgb(17 24 39 / 4%);
+}
+
+.login-field { display: grid; gap: 6px; }
+label { font-size: 10px; font-weight: 600; line-height: 12px; }
+.login-input {
+  display: flex;
+  align-items: center;
+  min-height: 31px;
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+}
+.login-input:focus-within { outline: 2px solid var(--brand-indigo); outline-offset: 1px; }
+.login-input input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 6px 5px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 11px/17px Arial, var(--font-sans);
+}
+.login-input input::placeholder { color: var(--admin-placeholder); }
+svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.field-icon { flex: none; margin-left: 7px; color: var(--admin-placeholder); }
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--brand-indigo); outline-offset: 2px; }
+#toggle-password {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  align-self: stretch;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--admin-placeholder);
+}
+#toggle-password svg { width: 12px; height: 12px; }
+.eye-slash { display: none; }
+#toggle-password[aria-pressed="true"] .eye-slash { display: block; }
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 27px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--admin-ink);
+  color: var(--brand-white);
+  font-size: 10px;
+  font-weight: 600;
+}
+.login-submit:hover { background: #263248; }
+.login-submit svg { width: 12px; height: 12px; }
+.build { margin: -6px 0 0; color: var(--admin-placeholder); font-size: 8px; line-height: 12px; }
+footer { margin-top: 16px; color: var(--admin-muted); font-size: 8px; line-height: 12px; }
+
+@media (pointer: coarse) {
+  .login-input, .login-submit { min-height: 44px; }
+  .login-input input { font-size: 16px; }
+  #toggle-password { flex-basis: 44px; }
+}
+
+[hidden] { display: none !important; }
+body.is-signed-in { display: block; padding: 0; }
+.workspace { max-width: 1200px; margin-inline: auto; padding: 0 24px 88px; }
+.workspace-header, .workspace-nav { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--admin-border); }
+.workspace-header { justify-content: space-between; min-height: 64px; }
+.workspace-header a { display: flex; align-items: center; gap: 8px; color: inherit; font-weight: 700; text-decoration: none; }
+.workspace-nav a { padding: 14px 10px; color: var(--admin-muted); text-decoration: none; }
+.workspace-nav a[aria-current] { color: var(--brand-indigo); box-shadow: inset 0 -2px var(--brand-indigo); }
+.workspace-content { padding-top: 16px; }
+.workspace-content p { color: var(--admin-muted); }
+.admin-card { display: grid; gap: 6px; max-width: 420px; padding: 16px; border: 1px solid var(--admin-border); border-radius: 8px; background: white; color: inherit; text-decoration: none; }
+.admin-card span { color: var(--admin-muted); }
+.admin-card:hover { border-color: var(--brand-indigo); }
+.admin-scenarios { position: fixed; right: 16px; bottom: 16px; z-index: 1; padding: 8px; border: 1px solid var(--admin-border); border-radius: 8px; background: white; font-size: 13px; }
+.admin-scenarios summary { padding: 6px; cursor: pointer; }
+.admin-scenarios div { display: grid; gap: 4px; }
+.admin-scenarios button, .workspace-header button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--admin-border); border-radius: 5px; background: white; color: var(--admin-ink); text-align: left; }

@@ -309,12 +309,12 @@ V.apReceipt = () => {
   const amount = Math.abs(x.v);
   const reference = '2378' + String([...x.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1e9, 7)).padStart(9, '0');
   return transactionReceipt({
-    status, currency:'RM', amount:myrt(amount), subtitle:`Red Packet · ${sent ? r.people : refund ? r.reason || 'Unclaimed balance' : 'from ' + r.from}`,
+    status, currency:x.currency || 'RM', amount:myrt(amount), subtitle:`Red Packet · ${sent ? r.people : refund ? r.reason || 'Unclaimed balance' : 'from ' + r.from}`,
     payment:[sent || refund ? ['Red packet', RM(r.total)] : ['Amount received', RM(amount)],
       sent && ['Fee', RM(r.fee)], refund && ['Refund', RM(amount)],
-      [sent ? 'Paid with' : 'Received in', 'YouApp Wallet · MYRT'],
+      [sent ? 'Paid with' : 'Received in', `${x.wallet && W_ALL[x.wallet] ? W_ALL[x.wallet].name : 'YouApp Wallet'} · MYRT`],
       {label:'Total', value:`MYRT ${myrt(amount)}`, total:true}],
-    reference, time:x.d, hash:x.hash || x.txHash, explorerUrl:x.explorerUrl,
+    reference, time:x.d, hash:x.hash || x.txHash, explorerUrl:x.explorerUrl, demoHash:x.demoHash,
     details:[refund ? ['Reason', r.reason] : ['Packet type', r.type], r.msg && ['Message', r.msg], sent && ['Expiry', r.expiry]],
     extra:'<button class="link tr-extra" data-act="apReceiptOpen">View red packet</button>',
   });
@@ -322,6 +322,7 @@ V.apReceipt = () => {
 A.apReceiptOpen = () => {
   const x = apReceiptRow(S.txId);
   if (!x) return;
+  if (x.apTok?.startsWith('moon-') && window.__moonReferral) { window.__moonReferral.viewPacket(); return; }
   try { window.parent.__bridge('w2', `apReceipt:${x.id.slice(3)}`); } catch { toast('Opens the red packet in the full flow.'); }
 };
 META.apReceipt = {name:'Red Packet receipt', ph:1, rules:['View red packet opens the packet in the app. Back returns to this receipt.']};
@@ -891,7 +892,7 @@ function render(){
   const ph = document.getElementById('phone');
   const v = V[S.screen] || V.home;
   let html = v();
-  if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+scen.tier:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':S.sheet==='moonClaim'?' aria-labelledby="moon-claim-title"':''}>${SHEETS[S.sheet]()}</div>`;
+  if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+scen.tier:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':''}>${SHEETS[S.sheet]()}</div>`;
   ph.innerHTML = html + '<div class="home-ind"></div>';
   renderToast(); renderPanel(); syncCar();
 }

@@ -7,6 +7,7 @@ const renderPrototypeVersionLinks = (() => {
     ['3.2.0', '3.2.0/'],
     ['3.3.0', '3.3.0/'],
     ['3.4.0', '3.4.0/'],
+    ['Admin Panel', 'admin-panel/'],
   ];
 
   return () => `<div class="pgroup"><h2>Version</h2>

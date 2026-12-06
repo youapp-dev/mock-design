@@ -122,7 +122,7 @@
   const archive = () => TXS.map(tx => ({id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v, wallet:'ya', kind:tx.kind, icon:tx.ic}));
   const receiveStorageKey = `youapp-receive-${release}`;
   const storedReceives = () => walletHistoryEnabled ? JSON.parse(localStorage.getItem(receiveStorageKey) || '[]') : [];
-  const received = () => [...storedReceives(), ...(window.__moonReferral?.transfers() || [])];
+  const received = storedReceives;
   const receiveAmount = tx => `+${tx.units} ${tx.token}`;
   const receiveName = tx => tx.wallet === 'fiat' ? fiatWallet.name
     : tx.wallet === 'wc' ? W_ALL.wc.app : moneyWalletName(W_ALL[tx.wallet]);
@@ -145,7 +145,7 @@
         .filter(tx => !tx.seen && !(S.screen === 'walletReceiveDetail' && S.receiveId === tx.id))
         .map(tx => ({...tx, rm:tx.wallet === 'fiat' ? tx.units : tx.units * RATE[tx.token]})),
       seen(ids) { save(storedReceives().map(tx => ids.includes(tx.id) ? {...tx, seen:true} : tx)); },
-      assets: wallet => received().filter(tx => tx.wallet === wallet),
+      assets: wallet => [...received(), ...(window.__moonReferral?.transfers() || [])].filter(tx => tx.wallet === wallet),
       history: () => received().map(tx => {
         const at = new Date(tx.at);
         return {...tx, at, m:at.toLocaleDateString('en-MY', {month:'short', year:'numeric'}),

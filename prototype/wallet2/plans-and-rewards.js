@@ -566,7 +566,8 @@ V.refCode = () => {
   const by = enterMoonCode ? null : rfRefBy();
   const paid = !enterMoonCode && scen.paid==='yes';
   const c = S.rfCode||''; const e = S.rfErr;
-  const body = by ? `<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div><section class="rc-card">${img('s2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
+  const body = by ? `<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div><section class="rc-card">${img(by.avatar || 's2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
+      ${window.__moonReferral?.settingsRecord() || ''}
       <div class="hint">${ic('lock')}<span>Linked to your account. It can’t be changed.</span></div>`
     : paid ? `<div class="rc-empty"><span class="rc-ic">${ic('lock')}</span><b>Referral codes are closed</b><p>A referral code can only be added before your first payment. Your account has no referrer.</p></div>`
     : `<div><h1 class="t-title" style="margin:0 0 6px">Add a referral code</h1><p class="t-body muted" style="margin:0">Enter the code a friend shared with you. You can add one before your first payment.</p></div>

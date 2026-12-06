@@ -139,6 +139,7 @@
   });
   moonReferralScenarios?.querySelectorAll('[data-moon-preview]').forEach(button => {
     button.addEventListener('click', () => {
+      if (active !== 'w2') show('w2');
       win('w2').__moonReferral.scenario(button.dataset.moonPreview);
       closeFeatureDrawer();
     });
@@ -239,7 +240,8 @@
       swapButtons.forEach(button => button.setAttribute('aria-pressed', String(preview === button.dataset.swapPreview)));
     }
     if (moonReferralScenarios) {
-      const visible = active === 'w2' && !!win('w2').__moonReferral?.featuresActive();
+      const visible = active === 'w2' ? !!win('w2').__moonReferral?.featuresActive()
+        : !!win('a30').__moonPacketContext?.();
       if (!visible && moonReferralScenarios.contains(document.activeElement)) openMoonReferral.focus();
       moonReferralScenarios.hidden = !visible;
     }
