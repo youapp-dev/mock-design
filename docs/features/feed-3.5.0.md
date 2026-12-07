@@ -7,7 +7,7 @@ Decision owner &nbsp; YouApp Product
 
 The Discover screen gains a Feed where people can find local services and experiences through posts. The supplied Culture Feed screenshot guides the visual structure. The prototype uses existing YouApp catalog photos, hosts, and listings. The linked Claude artifact returned its viewer shell without accessible design content.
 
-Discover opens Feed by default. The filter icon switches between Feed, Hosts, Activities, and Merchants. The header places YouProfile on the left, the YouApp logo in the center, and the view filter on the right. Bottom navigation provides Discover, Scan, and Locals. Locals opens Chats.
+Discover opens Feed by default. The active-view pill expands to switch between Feed, Hosts, Activities, and Merchants. The header places YouProfile on the left, the YouApp logo in the center, and the active-view pill on the right. Bottom navigation provides Discover, Scan, and Locals. Locals opens Chats.
 
 ## Main scenario and sub-scenarios
 
@@ -78,3 +78,15 @@ Chrome at 360 px verified the action row, comment submission, guest sign-in, rec
 ## Booking and directions in post actions
 
 The trailing action is Book Now for services and bookable activities, Manage for the signed-in host's own activity, or Directions for merchants. The booking shortcut uses the existing listing's reservation or activity join flow. Directions remains a Maps simulation. Chrome at 320 px verified placement in Feed and Post Detail, service scheduling, activity session selection, and the guest sign-in gate.
+
+## Field note in listing editors
+
+In 3.5.0, hosts can add an optional Field note of up to 300 characters below the description in Add Service and in the title and description step of Create Activity. Use it for practical information such as what to bring. The note is stored with the listing and can be changed or cleared on edit. It appears in the service preview and My activity detail. The existing Feed continues to use its sample posts.
+
+Chrome verified save, reopen, and clear behavior, plus form isolation in 3.2.0, 3.3.0, and 3.4.0. The prototype uses simulated review and session data.
+
+## Discover view picker
+
+The closed pill shows the current view's icon and label. Opening it reveals a full-width 52 px bar over the header and a scrim below. The active segment shows an icon and label and uses 2.4 times the flex weight of other segments. Selecting a different view updates the content and closes the picker. Selecting the current view, tapping the scrim, or pressing Escape closes it without switching. The open and view transitions respect reduced-motion preferences. Each view uses its existing content and interactions.
+
+Chrome at 320 px verified all four selections, the closed labels, tapping the active view, scrim dismissal, and Escape.

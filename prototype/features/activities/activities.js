@@ -119,6 +119,7 @@ V.actd = () => { const a = cur(); if (!a) return V.actmine(); const s = stOf(a);
       <button data-act="actGroup" ${g?'':'disabled'}><i>${ic('chat')}</i><b>Group</b><small>${g?'Open chat':'Not created'}</small></button></div>` : ''}
     <p class="gx-sl">Sessions</p><div class="gx-sg">${a.sess.map(([id,d,t]) => `<div class="act-sess"><span class="gx-si">${ic('cal')}</span><span><b>${d}</b><small>${t}</small></span><em>${a.appl.filter(x=>x.sess===id && x.st==='accepted').reduce((n,x)=>n+x.pax,0)} joined</em></div>`).join('')}</div>
     <p class="gx-sl">Manage</p><div class="gx-sg">${rows.join('')}</div>
+    ${fieldNoteEnabled && a.fieldNote ? `<p class="gx-sl">Field note</p><p class="t-body">${esc(a.fieldNote)}</p>` : ''}
     <p class="gx-sl">Details</p><div class="gx-sg act-kv"><div><span>Category</span><b>${esc(a.cat)} · ${esc(a.sub)}</b></div><div><span>Meeting point</span><b>${esc(a.loc[0])}</b></div><div><span>Participants</span><b>Min ${a.min}${a.maxOn?' · max '+a.max:' · no max'}</b></div><div><span>Join approval</span><b>Required</b></div></div>
   </div></div>`; };
 
@@ -136,7 +137,7 @@ V.actedit = () => { const a = cur(), c = S.cx; if (!a || !c || !c.editId) return
     <div class="act-banner"><span><b>Changes require admin review</b>Resubmitting this activity sends it back for review.</span></div>
     <div class="boxcard" style="margin-top:12px; gap:8px"><div class="row-between"><b>Photos</b><button class="link" data-act="actEditSection" data-stage="3">Change</button></div>${photos}</div>
     ${section('Category', `${esc(c.cat)} · ${esc(c.sub)}`, 1)}
-    ${section('Title and description', `${esc(c.title)}<br>${esc(c.desc)}`, 2)}
+    ${section('Title and description', `${esc(c.title)}<br>${esc(c.desc)}${fieldNoteEnabled && c.fieldNote ? `<br><b>Field note</b><br>${esc(c.fieldNote)}` : ''}`, 2)}
     ${section('Activities', activities, 4)}
     ${section('Location', `${esc(loc[0])}${loc[1]?` · ${esc(loc[1])}`:''}`, 5)}
     ${section('Schedule', schedule, 6)}
@@ -274,6 +275,7 @@ Object.assign(A, {
     if (c.editId) { a = mineById(c.editId); Object.assign(a, {title:c.title, desc:c.desc, img:c.photos[0]||a.img, photos:c.photos, cat:c.cat, sub:c.sub, loc:c.loc||a.loc, min:c.min, maxOn:c.maxOn, max:c.max, acts:c.acts.map(x=>({...x})), sess:sess.length?sess:a.sess, status:'review', ended:false, note:null}); }
     else { a = {id:'a'+(++AV.seq), createdAt:Date.now(), title:c.title, img:c.photos[0]||'act1', photos:c.photos, cat:c.cat, sub:c.sub, desc:c.desc, acts:c.acts.map(x=>({...x})), loc:c.loc||['Meeting point',''], min:c.min, maxOn:c.maxOn, max:c.max, status:'review', ended:false, listed:true, sess, appl:[]}; AV.mine.unshift(a); }
     a.price = Number(c.price.trim());
+    Object.assign(a,fieldNoteData(c.fieldNote));
     S.actId = a.id; S.actDoneName = a.title; S.actDoneEdit = !!c.editId; S.cx = null;
     const i = S.hist.lastIndexOf('actmine'); if (i >= 0) S.hist = S.hist.slice(0, i); else S.hist = S.hist.filter(x => x !== 'cexp' && x !== 'actd');
     S.actTab = 'created'; go('actmine', {replace:true}); S.dialog = 'actDone'; render(); },
@@ -301,7 +303,7 @@ Object.assign(A, {
       sched[key].push(hours);
     }
     const acts = a.acts && a.acts.length ? a.acts.map(x=>({...x})) : [{img:'', t:a.title, d:a.desc||''}];
-    S.cx = {step:1, act:true, editId:a.id, cat:a.cat, sub:a.sub, title:a.title, desc:a.desc, photos:[...a.photos], acts, loc:a.loc, sched, min:a.min, maxOn:a.maxOn, max:a.max, price:String(a.price || ''), priceErr:false};
+    S.cx = {step:1, act:true, editId:a.id, cat:a.cat, sub:a.sub, title:a.title, desc:a.desc, ...fieldNoteData(a.fieldNote), photos:[...a.photos], acts, loc:a.loc, sched, min:a.min, maxOn:a.maxOn, max:a.max, price:String(a.price || ''), priceErr:false};
     const firstDate = Object.keys(sched).sort()[0] || null;
     const now = new Date(); S.cxMon = firstDate ? Number(firstDate.split('-')[1])-1 : now.getMonth(); S.cxYear = firstDate ? Number(firstDate.split('-')[0]) : now.getFullYear(); S.cxDate=firstDate; go('actedit'); },
   actUnlist: () => { const a = cur(); if (isActive(a)) { lock('unlist'); return; } a.listed = !a.listed; render(); toast(a.listed ? 'Activity is listed again.' : 'Activity unlisted. The group chat stays active.'); },

@@ -196,7 +196,7 @@ Local Windows Chrome checks passed for 3.2.0 at 320 px and 3.3.0 at 375 px. Cove
 App Review reported that the reviewer could not access the subscription purchase flow and requested a demo account with an expired subscription. The YouPage design gives former VIP members a place to see their status and resubscribe.
 
 - **State and placement.** An approved member on Free with an expired VIP subscription sees an illustrated card immediately above Invite Friends. Free members without expired VIP history and active VIP or SVIP members do not see it.
-- **Resubscribe.** The card explains the move to Free and the return of lower fees and higher limits. **Resubscribe to VIP** opens the existing plan picker on VIP. Successful checkout restores VIP and removes the card.
+- **Resubscribe.** Tap the expiry notice to open **Free Tier Benefits**, which explains the move to Free and the benefits of VIP. **Dismiss** hides the notice for the session. **Resubscribe to VIP** in the benefits dialog opens the existing plan picker on VIP. Successful checkout restores VIP and removes the card.
 - **Preview.** In prototype controls, select **VIP end date → Expired**, then open **YouPage**. The scenario sets the account to Free.
 - **QA.** Chrome passed in shell 3.2.0 at a 1440 px browser viewport and 3.3.0 at 375 px. Checks covered visibility by state, placement, card width, entry to VIP, cancelling the period picker, and successful simulated monthly checkout. Native subscription behavior and demo-account access remain unverified.
 

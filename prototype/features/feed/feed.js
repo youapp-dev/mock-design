@@ -55,6 +55,13 @@
   };
 
   const sections = {feed:'Feed', locals:'Hosts', activities:'Activities', merchants:'Merchants'};
+  const viewIcons = {
+    feed: sv6('<rect x="4" y="3.5" width="16" height="12" rx="2.5"/><path d="M6 19h12m-10 3h8"/>'),
+    locals: SVG.group,
+    activities: SVG.bolt,
+    merchants: sv6('<path d="M4 10v10h16V10M3 9l2.5-5h13L21 9v1a3 3 0 0 1-4.5 2.6A3 3 0 0 1 12 12.6a3 3 0 0 1-4.5 0A3 3 0 0 1 3 10V9Zm7 11v-5h4v5"/>'),
+  };
+  const viewIcon = key => `<span class="ico" aria-hidden="true">${viewIcons[key]}</span>`;
   const view = () => S.discoverView || 'feed';
 
   function header() {
@@ -69,9 +76,10 @@
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>
       <details class="service-feed-picker">
-        <summary class="iconbtn" aria-label="Change Discover view, current view: ${sections[active]}">${ic('grid')}</summary>
+        <summary aria-label="Change Discover view, current view: ${sections[active]}">${viewIcon(active)}<span>${sections[active]}</span></summary>
         <div class="service-feed-options" role="group" aria-label="Discover views">${Object.entries(sections).map(([id,label]) =>
-          `<button type="button" data-act="serviceFeedTab" data-k="${id}" aria-pressed="${id === active}">${label}${id === active ? ic('check') : ''}</button>`).join('')}</div>
+          `<button type="button" data-act="serviceFeedTab" data-k="${id}" aria-label="${label}" aria-pressed="${id === active}">${viewIcon(id)}${id === active ? `<span>${label}</span>` : ''}</button>`).join('')}</div>
+        <div class="service-feed-view-scrim" data-act="serviceFeedDismissPicker" aria-hidden="true"></div>
       </details>
     </header>`;
   }
@@ -176,12 +184,26 @@
     return cards.join('');
   }
 
+  function feedSkeleton() {
+    return `<div class="service-feed-skeleton" aria-hidden="true">
+      <div class="service-feed-skeleton-heading"><div class="skel"></div><div class="skel"></div></div>
+      <div class="service-feed-author">
+        <div class="skel service-feed-skeleton-avatar"></div>
+        <div class="service-feed-skeleton-author"><div class="skel"></div><div class="skel"></div></div>
+        <div class="skel service-feed-skeleton-follow"></div>
+      </div>
+      <div class="skel service-feed-skeleton-photo"></div>
+      <div class="service-feed-actions"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="service-feed-skeleton-heading"><div class="skel"></div><div class="skel"></div></div>
+    </div>`;
+  }
+
   function feedBody() {
     const {category, mode} = current();
     const visible = posts.filter(post => category === 'all' || category === post.category);
     const title = category === 'all' ? 'This week in the city' : categories[category];
     const state = mode === 'loading'
-      ? '<div class="service-feed-message" role="status"><h2>Loading Feed…</h2></div>'
+      ? feedSkeleton()
       : mode === 'error'
         ? '<div class="service-feed-message" role="status"><h2>Feed couldn’t load</h2><p>Check your connection and try again.</p><button data-act="serviceFeedRetry">Retry</button></div>'
         : mode === 'empty'
@@ -191,7 +213,7 @@
       const cover = posts.find(post => post.category === id);
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}"><span>${cover ? img(cover.listing.img) : '<i>all</i>'}</span>${label}</button>`;
     }).join('')}</div>
-    <div class="service-feed-intro"><h1>${title}</h1>${category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>
+    ${mode === 'loading' ? '' : `<div class="service-feed-intro"><h1>${title}</h1>${category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
 
@@ -208,7 +230,7 @@
       if (scroll) scroll.scrollTop = offset;
     });
     return `<div class="screen service-feed">${statusBar()}${header()}
-      <main class="scroll" id="mainScroll" aria-busy="${current().mode === 'loading'}">${feedBody()}</main>
+      <main class="scroll" id="mainScroll" aria-label="Feed" aria-busy="${current().mode === 'loading'}">${feedBody()}</main>
       ${bottomNav('discover')}</div>`;
   };
 
@@ -228,17 +250,28 @@
     if (focus) document.querySelector(focus)?.focus({preventScroll:true});
   }
 
+  function closeViewPicker(picker) {
+    if (!picker) return;
+    picker.open = false;
+    picker.querySelector('summary').focus({preventScroll:true});
+  }
+
   A.serviceFeedTab = button => {
     const key = button.dataset.k;
     if (!Object.hasOwn(sections,key)) return;
     if (view() === key) {
-      const picker = button.closest('details');
-      picker.open = false;
-      picker.querySelector('summary').focus();
+      closeViewPicker(button.closest('details'));
       return;
     }
     selectView(key,'.service-feed-picker summary');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelector('#mainScroll')?.animate([
+        {opacity:0,transform:'translateY(14px)'},
+        {opacity:1,transform:'translateY(0)'},
+      ],{duration:350,easing:'ease'});
+    }
   };
+  A.serviceFeedDismissPicker = button => closeViewPicker(button.closest('details'));
   A.discoverHostsHome = () => selectView('locals','.service-feed-home');
 
   const navigate = A.nav;
@@ -264,16 +297,13 @@
     return openDiscover ? openDiscover(open,context) : open('discover',context);
   };
 
-  document.addEventListener('pointerdown',event => {
-    const picker = document.querySelector('.service-feed-picker[open]');
-    if (picker && !picker.contains(event.target)) picker.open = false;
-  });
-  document.addEventListener('keydown',event => {
-    const picker = document.querySelector('.service-feed-picker[open]');
-    if (picker && event.key === 'Escape') {
-      picker.open = false;
-      picker.querySelector('summary').focus();
+  document.addEventListener('toggle',event => {
+    if (event.target.matches?.('.service-feed-picker[open]')) {
+      event.target.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
     }
+  },true);
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape') closeViewPicker(document.querySelector('.service-feed-picker[open]'));
   });
 
   A.serviceFeedCategory = button => {

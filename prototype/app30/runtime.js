@@ -3025,6 +3025,13 @@ V.hstep = () => { const h = H(); const f = h.f; const n = S.hs || 1;
   return `<div class="screen">${statusBar()}<div class="topbar"><button class="iconbtn" data-act="hStepBack" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; margin-right:32px">${n}/7</span></div>${prog}
   <div class="scroll pad16" style="padding-bottom:16px; padding-top:12px">${body}</div>
   <div class="cta">${btn(n===7?'Review listing':'Next','hNext',{disabled:!stepValid(n)})}<p class="t-caption subtle" style="text-align:center; margin:8px 0 0">Progress is saved as a draft at every step.</p></div></div>`; };
+const fieldNoteEnabled = prototypeVersion === '3.5.0';
+const fieldNoteInput = (id, value) => fieldNoteEnabled ? `<div class="field" style="margin-top:12px">
+  <label class="t-body" style="font-weight:600" for="${id}">Field note <span class="subtle">(optional)</span></label>
+  <textarea class="input" id="${id}" data-model="${id}" rows="3" maxlength="300" style="height:auto; padding:12px 14px; resize:vertical" placeholder="What should guests bring or know before they arrive?">${esc(value || '')}</textarea>
+</div>` : '';
+const fieldNoteData = value => fieldNoteEnabled ? {fieldNote:(value || '').trim()} : {};
+
 V.hsvcform = () => { const s = S.sf; const p = parseFloat(s.price)||0; const ok = s.img && s.title.trim() && s.desc.trim() && p>0;
   return `<div class="screen">${statusBar()}${topBar(S.sfMode==='edit'?'Edit Service':'Create Service')}
   <div class="scroll pad16" style="padding-bottom:16px">
@@ -3032,7 +3039,7 @@ V.hsvcform = () => { const s = S.sf; const p = parseFloat(s.price)||0; const ok 
     <p class="t-body" style="font-weight:600; margin:0">Add service photo <span style="color:var(--a-error)">*</span></p><p class="t-caption subtle" style="margin:2px 0 8px">This photo represents the service you are offering. Minimal 1 photo.</p>
     <button class="kslot ${s.img?'':'empty'}" style="aspect-ratio:16/9" data-act="sfPhoto">${s.img?img(s.img,'Service photo'):`${ic('plus')}<span>Add photo</span>`}</button>
     <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfT">Service title <span style="color:var(--a-error)">*</span></label><input class="input" id="sfT" data-model="sfT" maxlength="60" value="${esc(s.title)}" placeholder="Enter service title"></div>
-    <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfD">Service description <span style="color:var(--a-error)">*</span></label><textarea class="input" id="sfD" data-model="sfD" rows="3" maxlength="200" style="height:auto; padding:12px 14px; resize:none" placeholder="Enter service description">${esc(s.desc)}</textarea></div>
+    <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfD">Service description <span style="color:var(--a-error)">*</span></label><textarea class="input" id="sfD" data-model="sfD" rows="3" maxlength="200" style="height:auto; padding:12px 14px; resize:none" placeholder="Enter service description">${esc(s.desc)}</textarea></div>${fieldNoteInput('sfNote',s.fieldNote)}
     <p class="t-body" style="font-weight:600; margin:12px 0 6px">Duration</p><div style="display:flex; gap:8px">${[60,90,120].map(m=>`<button class="amtchip ${s.mins===m?'on':''}" data-act="sfMins" data-m="${m}">${m} mins</button>`).join('')}</div>
     <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfP">Price per hour <span style="color:var(--a-error)">*</span></label><span class="t-caption subtle">This service’s price per hour per guest</span><div class="amtbox" style="margin:4px 0 0"><span class="curchip">RM</span><input id="sfP" data-model="sfP" inputmode="decimal" value="${esc(s.price)}" placeholder="0.00"></div>
       <span class="helper neutral" id="sfEarn">You will earn: ${RM(earn(p))} (after the ${FEE*100}% YouApp fee)</span></div>
@@ -3118,7 +3125,7 @@ V.cexp = () => { const c = S.cx; const n = c.step;
     ${c.cat?`<p class="t-body subtle" style="text-align:center; margin:14px 0 8px">Select Subcategory</p><div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center">${HCATS[c.cat].map(s=>`<button class="amtchip ${c.sub===s?'on':''}" style="font-size:13px" data-act="cxSub" data-s="${s}">${s}</button>`).join('')}</div>`:''}`;
   if (n===2) body = `<h1 class="t-headline" style="margin:4px 0 4px">What’s the title of the experience?</h1><p class="t-body muted" style="margin:0 0 10px">Give it a clear and catchy title.</p>
     <div class="field"><label class="t-body" style="font-weight:600" for="cxT">Title <span style="color:var(--a-error)">*</span></label><input class="input" id="cxT" data-model="cxT" maxlength="120" value="${esc(c.title)}" placeholder="Enter title"><span class="helper neutral" style="text-align:right" id="cxTn">${c.title.length}/120 characters</span></div>
-    <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="cxD">How would you describe the experience? <span style="color:var(--a-error)">*</span></label><textarea class="input" id="cxD" data-model="cxD" maxlength="500" rows="5" style="height:auto; padding:12px 14px; resize:none" placeholder="Share the details, vibe and what guests can expect">${esc(c.desc)}</textarea><span class="helper neutral" style="text-align:right" id="cxDn">${c.desc.length}/500 characters</span></div>`;
+    <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="cxD">How would you describe the experience? <span style="color:var(--a-error)">*</span></label><textarea class="input" id="cxD" data-model="cxD" maxlength="500" rows="5" style="height:auto; padding:12px 14px; resize:none" placeholder="Share the details, vibe and what guests can expect">${esc(c.desc)}</textarea><span class="helper neutral" style="text-align:right" id="cxDn">${c.desc.length}/500 characters</span></div>${fieldNoteInput('cxNote',c.fieldNote)}`;
   if (n===3) body = `<h1 class="t-headline" style="margin:4px 0 4px">Add photos that represent the experience</h1><p class="t-body muted" style="margin:0 0 12px">Upload at least 3 clear and attractive photos. No videos here.</p>
     <div class="kgrid" style="grid-template-columns:repeat(3,1fr)">${c.photos.map((p,i)=>`<span class="kslot">${img(p,'Photo')}<button class="cxrm" data-act="cxRmPhoto" data-i="${i}" aria-label="Remove photo">${ic('close')}</button></span>`).join('')}<button class="kslot empty" data-act="cxAddPhoto">${ic('plus')}<span>Add</span></button></div>
     <p class="t-caption ${c.photos.length<3?'':'subtle'}" style="margin:8px 0 0; ${c.photos.length<3?'color:var(--a-error)':''}">${c.photos.length}/3 minimum photos${c.photos.length<3?` · add ${3-c.photos.length} more`:''}</p>`;
@@ -3385,10 +3392,10 @@ Object.assign(A, {
   hRmSvc: el => { H().f.services.splice(+el.dataset.i,1); render(); },
   sfPhoto: () => { S.phMulti=false; S.phSel=[]; S.phFor='sf'; openSheet('photoSrc'); },
   sfMins: el => { S.sf.mins = +el.dataset.m; render(); },
-  sfSave: el => { if (el.getAttribute('aria-disabled')) { toast('Fill in the photo, title, description and price.','err'); return; } const s = {...S.sf, price:parseFloat(S.sf.price)};
+  sfSave: el => { if (el.getAttribute('aria-disabled')) { toast('Fill in the photo, title, description and price.','err'); return; } const s = {...S.sf,...fieldNoteData(S.sf.fieldNote),price:parseFloat(S.sf.price)};
     if (S.sfMode==='step') { H().f.services.push(s); back(); toast('Service added.'); return; }
-    if (S.sfMode==='edit') { const l = H().listings.find(x=>x.id===S.sfId); Object.assign(l, {title:s.title, img:s.img, price:s.price, status:'review', note:null}); back(); toast('Service resubmitted for review.'); return; }
-    H().listings.push({id:'L'+Date.now(), kind:'service', title:s.title, img:s.img, price:s.price, status:'review', cat:S.hcat||'Photography Walks'}); back(); toast('Service submitted for review.'); },
+    if (S.sfMode==='edit') { const l = H().listings.find(x=>x.id===S.sfId); Object.assign(l, {title:s.title, img:s.img, price:s.price, ...fieldNoteData(s.fieldNote), status:'review', note:null}); back(); toast('Service resubmitted for review.'); return; }
+    H().listings.push({id:'L'+Date.now(), kind:'service', title:s.title, img:s.img, price:s.price, ...fieldNoteData(s.fieldNote), status:'review', cat:S.hcat||'Photography Walks'}); back(); toast('Service submitted for review.'); },
   hAddAw: el => { S.awk = el.dataset.k; S.aw = {t:'', d:''}; openSheet('hAw'); },
   hAwSave: el => { if (el.getAttribute('aria-disabled')) return; H().f[S.awk].push({...S.aw}); S.sheet=null; render(); },
   hRmAw: el => { H().f[el.dataset.k].splice(+el.dataset.i,1); render(); },
@@ -3424,7 +3431,7 @@ Object.assign(A, {
     if (l.kind==='experience') { go('hexp'); return; } if (l.status==='rejected') { A.editSvc({dataset:{id:l.id}}); return; } S.svc = 's-photo'; go('svc'); },
   newSvc: () => { S.sheet=null; S.sf = {img:'', title:'', desc:'', mins:60, price:''}; S.sfMode='new'; S.hcat='Photography Walks'; go('hsvcform'); },
   newSvcInCat: () => { S.sf = {img:'', title:'', desc:'', mins:60, price:''}; S.sfMode='new'; go('hsvcform'); },
-  editSvc: el => { const l = H().listings.find(x=>x.id===el.dataset.id); S.sfId = l.id; S.sf = {img:l.img, title:l.title, desc:'Hands-on session with a working photographer.', mins:60, price:String(l.price), note:l.status==='rejected'?l.note:null}; S.sfMode='edit'; go('hsvcform'); },
+  editSvc: el => { const l = H().listings.find(x=>x.id===el.dataset.id); S.sfId = l.id; S.sf = {img:l.img, title:l.title, desc:'Hands-on session with a working photographer.', mins:60, price:String(l.price), ...fieldNoteData(l.fieldNote), note:l.status==='rejected'?l.note:null}; S.sfMode='edit'; go('hsvcform'); },
   hsetToggle: () => { if (S.hsetActive && H().reqs.some(r=>r.status==='accepted'||r.status==='pending')) { S.blockMsg='You can’t turn off your services while a booking is in progress. Complete or cancel it first.'; S.dialog='catBlocked'; render(); return; } S.hsetActive = !S.hsetActive; render(); },
   hsetSave: () => { H().active = S.hsetActive; render(); toast(S.hsetActive?'Your services are active.':'Your services are hidden from guests.'); },
   hAddCat: () => { toast('Adding a category runs the same steps as Create your first Service (category, profile, services, awards, locations).'); },
@@ -3467,7 +3474,7 @@ Object.assign(A, {
     if (el.getAttribute('aria-disabled')) { toast({1:'Pick a category and a subcategory.',2:'Add a title and a description.',3:'Add at least 3 photos.',4:'Each activity needs a title and a description.',5:'Select a location.',6:'Add at least one session.',7:'Check the participant numbers.'}[n],'err'); return; }
     c.step++; render(); },
   cxCreate: () => { const c = S.cx; S.dialog=null; if (scen.network==='offline') { toast('No internet connection. Your answers are kept, try again.','err'); render(); return; }
-    H().listings.push({id:'L'+Date.now(), kind:'experience', title:c.title, img:c.photos[0], status:'review', price:parseFloat(c.price)});
+    H().listings.push({id:'L'+Date.now(), kind:'experience', title:c.title, img:c.photos[0], status:'review', price:parseFloat(c.price), ...fieldNoteData(c.fieldNote)});
     S.cxName = c.title; S.hres='exp'; S.cx=null; go('hostres',{replace:true}); },
   cxCat: el => { if (S.cx.cat!==el.dataset.c) S.cx.sub=''; S.cx.cat = el.dataset.c; render(); },
   cxSub: el => { S.cx.sub = el.dataset.s; render(); },
@@ -3535,6 +3542,8 @@ document.addEventListener('input', e => { const m = e.target.dataset && e.target
     const b = document.querySelector('[data-act=hNext]'); if (b) { if (stepValid(1)) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled','true'); } }
   if (m==='hTitle') { f.title = e.target.value; keep('hTitle'); }
   if (m==='sfT') { S.sf.title = e.target.value; keep('sfT'); }
+  if (fieldNoteEnabled && m==='sfNote') S.sf.fieldNote = e.target.value;
+  if (fieldNoteEnabled && m==='cxNote') S.cx.fieldNote = e.target.value;
   if (m==='sfD') { S.sf.desc = e.target.value; keep('sfD'); }
   if (m==='sfP') { S.sf.price = e.target.value.replace(/[^\d.]/g,''); keep('sfP'); }
   if (m==='awT') { S.aw.t = e.target.value; keep('awT'); }
