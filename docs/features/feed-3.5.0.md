@@ -63,8 +63,18 @@ Like, Save, and comments are simulated for the current prototype session. Sharin
 
 The Merchants category includes a sample post from Kedai Kopi Lima. View merchant opens the existing merchant detail. Directions uses the prototype's existing Maps feedback.
 
-If this moves you appears below the comment composer on the merchant post. It presents three related food and coffee merchants. Around you appears once, after the second visible post or after the last post in a shorter category. It shows up to three merchants in distance order and prioritizes places that have not already appeared in the recommendations above. See all opens the Merchants view with Nearest sorting.
+You might also like appears below the merchant post in Feed and presents related merchants. Around you appears once, after the second visible post or after the last post in a shorter category. It shows up to three merchants in distance order and prioritizes places that differ from the merchant post and its related picks. See all opens the Merchants view with Nearest sorting.
 
 Location Unavailable previews the city-based list without device-distance labels. Merchant locations, distances, opening hours, and availability are catalog fixtures.
 
 Chrome at 360 px verified placement, duplicate avoidance, merchant and recommendation taps, Directions feedback, See all, and the location fallback. The two states have shortcuts under Feed scenarios.
+
+### Post detail
+
+Comment opens a dedicated Post screen with the post, comments, and composer. Back returns to the same Feed position. Like and Save share the same state across both screens. The linked Figma frame could not be retrieved because the connected seat reached its call limit. The prototype uses the existing YouApp Post header, comment rows, composer, and button styling.
+
+Chrome at 360 px verified the action row, comment submission, guest sign-in, recommendations, merchant detail navigation, and Back to the previous Feed position.
+
+## Booking and directions in post actions
+
+The trailing action is Book Now for services and bookable activities, Manage for the signed-in host's own activity, or Directions for merchants. The booking shortcut uses the existing listing's reservation or activity join flow. Directions remains a Maps simulation. Chrome at 320 px verified placement in Feed and Post Detail, service scheduling, activity session selection, and the guest sign-in gate.
