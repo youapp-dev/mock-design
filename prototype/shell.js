@@ -270,7 +270,11 @@
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();
-    if (launchJump) jump(launchJump);
+    if (openMoonReferral && params.has('ref')) {
+      jump('signup');
+      win('w2').__moonReferral?.captureInvite(params.get('ref'));
+      status();
+    } else if (launchJump) jump(launchJump);
   }
   Object.keys(F).forEach(key => {
     F[key].addEventListener('load', () => frameLoaded(key));

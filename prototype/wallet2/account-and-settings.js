@@ -51,6 +51,7 @@ const obInit = () => { if (!S.ob) S.ob = {name:'', nameErr:'', dob:'', gender:''
     if (referrerEligible(owner)) { S.ob.ref=owner.id; S.ob.refCode=S.su.code.toUpperCase(); S.ob.refSt='locked'; S.ob.refLink=true; }
     else S.ob.refQuery=S.su.code;
   }
+  window.__moonReferral?.applyInvite(S.ob);
   return S.ob; };
 
 V.signup = () => { const s = S.su; const bad = s.err==='email';
@@ -132,6 +133,7 @@ V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); cons
   return `<div class="screen ob ob-ref-page">${statusBar()}${obTop(3, !locked)}
   <div class="scroll"><div class="pad16 ob-ref-content">
     <div><h1 class="ob-h">Who referred you?</h1><p class="ob-p">${window.__moonReferral ? 'Enter a YouApp username or referral code.' : 'Enter your friend’s YouApp username to connect your referral.'}</p></div>
+    ${window.__moonReferral?.inviteHint(o) || ''}
     ${field}${selected?picked:rows?`<div class="ob-ref-results" role="list">${rows}</div>`:`${hero}${initialHint}${emptyMessage}`}
   </div></div>${obFoot('obRefGo', !selected, label)}</div>`; };
 
