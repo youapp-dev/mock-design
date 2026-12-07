@@ -54,11 +54,10 @@
     selector?.()?.focus({preventScroll:true});
   };
 
-  const sections = {feed:'Feed', locals:'Hosts', activities:'Activities', merchants:'Merchants'};
+  const sections = {feed:'Feed', locals:'Locals', merchants:'Merchants'};
   const viewIcons = {
     feed: sv6('<rect x="4" y="3.5" width="16" height="12" rx="2.5"/><path d="M6 19h12m-10 3h8"/>'),
     locals: SVG.group,
-    activities: SVG.bolt,
     merchants: sv6('<path d="M4 10v10h16V10M3 9l2.5-5h13L21 9v1a3 3 0 0 1-4.5 2.6A3 3 0 0 1 12 12.6a3 3 0 0 1-4.5 0A3 3 0 0 1 3 10V9Zm7 11v-5h4v5"/>'),
   };
   const viewIcon = key => `<span class="ico" aria-hidden="true">${viewIcons[key]}</span>`;

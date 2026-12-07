@@ -7,7 +7,7 @@ Decision owner &nbsp; YouApp Product
 
 The Discover screen gains a Feed where people can find local services and experiences through posts. The supplied Culture Feed screenshot guides the visual structure. The prototype uses existing YouApp catalog photos, hosts, and listings. The linked Claude artifact returned its viewer shell without accessible design content.
 
-Discover opens Feed by default. The active-view pill expands to switch between Feed, Hosts, Activities, and Merchants. The header places YouProfile on the left, the YouApp logo in the center, and the active-view pill on the right. Bottom navigation provides Discover, Scan, and Locals. Locals opens Chats.
+Discover opens Feed by default. The active-view pill expands to switch between Feed, Locals, and Merchants. Locals contains the Hosts and Activities tabs. The header places YouProfile on the left, the YouApp logo in the center, and the active-view pill on the right. Bottom navigation provides Discover, Scan, and Locals. Locals opens Chats.
 
 ## Main scenario and sub-scenarios
 
@@ -15,7 +15,7 @@ Discover opens Feed by default. The active-view pill expands to switch between F
 | --- | --- | --- |
 | 3.5.0 → Features → Feed | Open Feed | Everything is selected. Posts show the host, city, photo, listing title, and price. |
 | Discover → Discovery | Tap Feed, then Pickleball, Personal Training, Photography, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows the service, activity, and merchant posts. |
-| Discover | Open the filter and select Hosts, Activities, Merchants, or Feed | Discover shows the chosen view and marks it selected in the picker. |
+| Discover | Open the picker and select Feed, Locals, or Merchants | Discover shows the chosen view and marks it selected in the picker. |
 | Bottom navigation | Select Locals | Signed-in users open Chats. Guests see the sign-in sheet. |
 | Feed → Pickleball Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
 | Feed → Photography | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |

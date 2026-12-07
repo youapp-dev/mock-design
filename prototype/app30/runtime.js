@@ -659,7 +659,7 @@ function discoverBody(){
   }
   const head = `${discoverBanner()}
     ${discoverHostCTA()}
-    ${prototypeVersion === '3.5.0' ? '' : `<div class="seg" role="tablist">${['locals','activities'].map(k=>`<button role="tab" aria-selected="${seg===k}" data-act="seg" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`}
+    <div class="seg" role="tablist">${['locals','activities'].map(k=>`<button role="tab" aria-selected="${seg===k}" data-act="seg" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
     <button class="search" data-act="openSearch" data-k="${seg}">${ic('search')}${SEG[seg].search}</button>`;
   if (c==='loading') return head + skeletonList();
   if (c==='error') return head + errorBlock();
