@@ -360,19 +360,19 @@
     return h.replace(/(<span class="t-headline">)Locals(<\/span>)/, '$1Trips$2').replace(/<h1>[^<]*<\/h1><p>[^<]*<\/p>/, '<h1>Keep every trip in one place</h1><p>Sign in to add your trips, count your cities and miles, and see who you’re travelling with.</p>'); };
 
   /* entry points for the control panel */
-  appEntryRoutes.trips = (open, c) => open('locals', c);
+  appEntryRoutes.trips = (open, c) => open(prototypeVersion === '3.5.0' ? 'trips' : 'locals', c);
   appEntryRoutes.inbox = (open, c) => { open('locals', c); if (S.screen === 'trips') go('chats'); };
 
   /* Inbox: the old chat list, opened from Trips, with a back button and the Liked people heart */
   const _rTp = render;
   render = function(){ _rTp.apply(this, arguments); const ph = document.getElementById('phone'); if (!ph) return;
-    ph.querySelectorAll('.bnav [data-to="locals"]').forEach(b => { b.innerHTML = `${ti('globe','tp-navi')}Trips`; });
+    if (prototypeVersion !== '3.5.0') ph.querySelectorAll('.bnav [data-to="locals"]').forEach(b => { b.innerHTML = `${ti('globe','tp-navi')}Trips`; });
     /* Discover: the More options menu is replaced by the same Inbox button as Trips */
     if (S.screen === 'discover') ph.querySelectorAll('.appbar [data-act="menu"]').forEach(b => { b.outerHTML = inboxBtn(); });
     if (S.screen === 'chats') { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
       if (bar && !bar.dataset.tpInbox) { bar.dataset.tpInbox = '1'; bar.classList.add('tp-inboxbar');
         /* heart (Liked people) stays on the right: opens People (1 Dec) */
-        bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">Inbox</span><button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`; } }
+        bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">${prototypeVersion === '3.5.0' ? 'Locals' : 'Inbox'}</span><button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`; } }
     if (S.tpGate && S.screen === S.tpGate) S.tpGate = null;
     ph.classList.toggle('tp-on', ['trips','trip','tripAdd'].includes(S.screen)); };
   A.tpInboxBack = () => { if (['trips','discover'].includes(S.hist[S.hist.length-1])) back(); else goTrips(); };

@@ -219,12 +219,10 @@ V.gender = () => `<div class="screen onb">${statusBar()}${onbTop(100,'skipGender
   </div>
   <div style="padding:16px 16px 34px; background:#fff">${btn('Continue','genderNext')}</div></div>`;
 
-const bottomNav = active => `<nav class="bnav${prototypeVersion === '3.5.0' ? ' bnav-five' : ''}" aria-label="Main">
+const bottomNav = active => `<nav class="bnav" aria-label="Main">
   <button data-act="nav" data-to="discover" ${active==='discover'?'aria-current="page"':''}>${ic('compass')}Discover</button>
-  ${prototypeVersion === '3.5.0' ? `<button data-act="nav" data-to="feed" ${active==='feed'?'aria-current="page"':''}><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 16h5"/></svg></span>Feed</button>` : ''}
   <button class="scanbtn" data-act="nav" data-to="scan" ${active==='scan'?'aria-current="page"':''}><span class="fab">${ic('scan')}</span><span class="lbl">Scan</span></button>
-  <button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic('group')}Locals</button>
-  ${prototypeVersion === '3.5.0' ? `<button data-act="nav" data-to="profile" ${active==='profile'?'aria-current="page"':''}>${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar', '', 'bnav-profile-photo')}YouProfile</button>` : ''}</nav>`;
+  <button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(prototypeVersion === '3.5.0' ? 'chat' : 'group')}Locals</button></nav>`;
 
 const SEG = {locals:{search:'Search locals', title:'Explore by passion'}, activities:{search:'Search activities', title:'Activities in Malaysia'}, merchants:{search:'Search merchants', title:'Where locals eat, play and unwind'}};
 V.discover = () => { const guest = S.session==='guest'; const feed = S.htab==='feed'; return `<div class="screen">${statusBar()}

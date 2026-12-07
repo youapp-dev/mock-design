@@ -293,7 +293,12 @@
       jump('signup');
       win('w2').__moonReferral?.captureInvite(params.get('ref'));
       status();
-    } else if (launchJump) jump(launchJump);
+    } else if (launchJump) {
+      jump(launchJump);
+      if (launchJump === 'discover' && serviceFeedScenarios && params.has('post')) {
+        win('a30').__serviceFeedOpenPost?.(params.get('post'));
+      }
+    }
   }
   Object.keys(F).forEach(key => {
     F[key].addEventListener('load', () => frameLoaded(key));
