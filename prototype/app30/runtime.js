@@ -3038,11 +3038,20 @@ V.hsvcform = () => { const s = S.sf; const p = parseFloat(s.price)||0; const ok 
       <span class="helper neutral" id="sfEarn">You will earn: ${RM(earn(p))} (after the ${FEE*100}% YouApp fee)</span></div>
   </div>
   <div class="cta">${btn(S.sfMode==='edit'?'Resubmit':S.sfMode==='new'?'Submit for review':'Create Service','sfSave',{disabled:!ok})}</div></div>`; };
+function activityCurrentPlace() {
+  if (S.mFor !== 'cx' || !S.cx?.act) return null;
+  const place = FLOC7.find(p => p.cur);
+  return place ? [place.n, place.a] : null;
+}
 V.hmap = () => { const q = (S.mq||'').toLowerCase(); const list = PLACES.filter(p=>(p[0]+p[1]).toLowerCase().includes(q)); const pick = S.mpick;
+  const current = activityCurrentPlace();
   return `<div class="screen">${statusBar()}${topBar('Select Location')}
   <div class="scroll pad16"><p class="t-body" style="font-weight:600; margin:0">Can you point the exact location on the map?</p><p class="t-caption subtle" style="margin:2px 0 10px">Pin the precise spot so guests can easily find the meeting point.</p>
     <label class="search" style="margin:0 0 10px; width:100%">${ic('search')}<input data-model="mq" id="mq" value="${esc(S.mq||'')}" placeholder="Search" style="border:0; outline:0; flex:1; font:inherit; font-size:16px; background:none"></label>
     <div class="mapbox" style="height:200px">${img('map','Map')}</div>
+    ${current ? `<div style="margin-top:8px"><button type="button" class="chat-location-row" data-act="mPick" data-n="${esc(current[0])}" aria-pressed="${pick === current[0]}">
+      <span class="chat-location-icon">${ic('locate7')}</span><span class="chat-location-copy"><b>Use Current Location</b><small>Simulated current location</small></span>
+      ${pick === current[0] ? ic('check') : ''}</button><h2 class="t-body" style="margin:12px 0 0">Other locations</h2></div>` : ''}
     <div style="display:grid; margin-top:8px">${list.map(p=>`<button class="radrow" data-act="mPick" data-n="${esc(p[0])}"><span><b>${esc(p[0])}</b><small class="subtle" style="display:block">${esc(p[1])}</small></span><i class="${pick===p[0]?'on':''}"></i></button>`).join('') || '<p class="t-body subtle">No place found. Try “KLCC”.</p>'}</div></div>
   <div class="cta">${btn('Save','mSave',{disabled:!pick})}</div></div>`; };
 V.hreview = () => { const f = H().f; const s0 = f.services[0];
@@ -3386,7 +3395,8 @@ Object.assign(A, {
   hAddLoc: () => { S.mq=''; S.mpick=null; S.mFor='step'; go('hmap'); },
   hRmLoc: el => { H().f.locs.splice(+el.dataset.i,1); render(); },
   mPick: el => { S.mpick = el.dataset.n; render(); },
-  mSave: el => { if (el.getAttribute('aria-disabled')) return; const p = PLACES.find(x=>x[0]===S.mpick);
+  mSave: el => { if (el.getAttribute('aria-disabled')) return; const current = activityCurrentPlace(); const p = current?.[0] === S.mpick ? current : PLACES.find(x=>x[0]===S.mpick);
+    if (!p) return;
     if (S.mFor==='cx') { S.cx.loc = p; back(); return; } const f = H().f; if (f.locs.some(l=>l[0]===p[0])) { toast('That location is already added.','err'); return; } f.locs.push(p); back(); },
   /* photo picker shared */
   photoSrcGo: el => { if (el.dataset.t==='Camera') toast('Camera opens the media editor (Phase 6). Pick from your gallery for now.'); S.sheet='pickPh'; render(); },
