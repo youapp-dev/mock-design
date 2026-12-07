@@ -14,24 +14,24 @@ Discover shows Hosts, Activities, and Merchants in one row. Bottom navigation pr
 | Setup | Action | Expected result |
 | --- | --- | --- |
 | 3.5.0 → Features → Feed | Open Feed | Everything is selected. Posts show the host, city, photo, listing title, and price. |
-| Discover → Discovery | Tap Feed, then Taste, Streets, Ritual, Play, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows all four sample posts. |
-| Feed → Taste Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
-| Feed → Streets | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |
+| Discover → Discovery | Tap Feed, then Pickleball, Personal Training, Photography, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows all four sample posts. |
+| Feed → Pickleball Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
+| Feed → Photography | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |
 | Signed-in Feed | Tap Follow, then Following | The control toggles for that host. Switching categories preserves the selection for the current prototype session. |
 | Feed → Guest Browse and Follow | Browse listings and tap Follow | Listings remain readable. The existing sign-in sheet opens. Dismissing it returns to the same Feed position. |
 | Discover → Feed | Tap the inbox icon | Signed-in users reach Chats. Guests see the existing sign-in sheet. |
 | Bottom navigation | Tap YouProfile | The signed-in user opens the existing YouPage, where Your Profile is available. Guests see the existing sign-in sheet. |
 
-Tap the YouApp logo from Discover or Feed to return to the top of Discover ? Hosts.
+Tap the YouApp logo from Discover or Feed to return to the top of Discover → Hosts.
 
 ## Edge cases and recovery
 
 | Scenario shortcut | Expected behavior |
 | --- | --- |
 | Loading | The Feed shows an announced loading state with categories visible. This shortcut holds the state for review. |
-| Empty Category | Ritual shows no posts in the simulation. See everything returns to the full Feed. Choosing another category also recovers. |
+| Empty Category | Personal Training shows no posts in the simulation. See everything returns to the full Feed. Choosing another category also recovers. |
 | Load Error and Retry | Feed shows retry guidance. Retry simulates loading and restores posts in the selected category. |
-| Unavailable Service | The Taste post keeps its context and shows Currently unavailable in place of the listing action. Users can browse another category. |
+| Unavailable Service | The Pickleball post keeps its context and shows Currently unavailable in place of the listing action. Users can browse another category. |
 
 ## Implementation and QA
 

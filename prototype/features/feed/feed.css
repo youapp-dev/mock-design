@@ -6,8 +6,8 @@
 .service-feed-tabs button { min-height:40px; padding:0 3px; border-bottom:2px solid transparent; color:var(--a-subtle,#68646e); font-size:13px; font-weight:700; }
 .service-feed-tabs button[aria-pressed="true"] { color:var(--a-indigo); border-color:currentColor; }
 .service-feed #mainScroll { overscroll-behavior:contain; }
-.service-feed-categories { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:12px 12px 14px; border-bottom:1px solid var(--a-line,#e8e5ed); }
-.service-feed-categories button { display:grid; justify-items:center; gap:6px; min-width:0; color:inherit; font-size:clamp(9px,2.9cqw,12px); }
+.service-feed-categories { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:12px 12px 14px; border-bottom:1px solid var(--a-line,#e8e5ed); }
+.service-feed-categories button { display:grid; justify-items:center; align-content:start; gap:6px; min-width:0; padding:0; text-align:center; color:inherit; font-size:clamp(9px,2.9cqw,12px); }
 .service-feed-categories button > span { display:grid; place-items:center; width:100%; max-width:60px; aspect-ratio:1; overflow:hidden; padding:3px; border:1px solid #e8e5ed; border-radius:50%; }
 .service-feed-categories button[aria-pressed="true"] { font-weight:700; }
 .service-feed-categories button[aria-pressed="true"] > span { border:3px solid var(--a-indigo); }

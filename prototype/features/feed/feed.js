@@ -1,12 +1,12 @@
 (function () {
   if (prototypeVersion !== '3.5.0') return;
 
-  const categories = {all: 'Everything', taste: 'Taste', streets: 'Streets', ritual: 'Ritual', play: 'Play'};
+  const categories = {all: 'Everything', pickleball: 'Pickleball', training: 'Personal Training', photography: 'Photography'};
   const posts = [
-    {category:'taste', service:'s-cd1', location:'Kuala Lumpur', caption:'Explore local desserts with a host who knows where to stop.'},
-    {category:'streets', experience:'e-batu', location:'Kuala Lumpur', caption:'Walk through the streets that tell the story of Kuala Lumpur.'},
-    {category:'ritual', experience:'e-pet', location:'Kuala Lumpur', caption:'Hear the stories behind local traditions from a local guide.'},
-    {category:'play', service:'s-pb1', location:'Kuala Lumpur', caption:'Get on court with a local coach and learn the basics of pickleball.'},
+    {category:'pickleball', service:'s-pb1', location:'Kuala Lumpur', caption:'Get on court with a local coach and learn the basics of pickleball.'},
+    {category:'training', service:'s-pt1', location:'Kuala Lumpur', caption:'Work on your fitness goals with a local personal trainer.'},
+    {category:'photography', service:'s-photo', location:'Kuala Lumpur', caption:'Build your photography skills with a local photographer.'},
+    {category:'photography', experience:'e-art', location:'Kuala Lumpur', caption:'Explore Kuala Lumpur street art and find new angles with a local photographer.'},
   ].map(post => ({...post, listing:post.service ? svcById(post.service) : expById(post.experience)}));
 
   const current = () => S.serviceFeed ??= {category:'all', mode:'ready', following:new Set(), offset:0};
@@ -177,10 +177,10 @@
     clearTimeout(loadingTimer);
     const feed = current();
     feed.mode = mode === 'guest' ? 'ready' : mode;
-    feed.category = ({category:'taste', empty:'ritual', unavailable:'taste'})[mode] || 'all';
+    feed.category = ({category:'pickleball', empty:'training', unavailable:'pickleball'})[mode] || 'all';
     if (['category','service','experience'].includes(mode)) feed.mode = 'ready';
-    if (mode === 'service') feed.category = 'taste';
-    if (mode === 'experience') feed.category = 'streets';
+    if (mode === 'service') feed.category = 'pickleball';
+    if (mode === 'experience') feed.category = 'photography';
     feed.offset = 0;
     if (mode === 'guest') S.session = 'guest';
     else if (S.session === 'guest') S.session = 'user';
@@ -188,7 +188,8 @@
     S.hist = [];
     go('discover', {replace:true});
     if (mode === 'service' || mode === 'experience') {
-      A.serviceFeedListing(document.querySelector('[data-act="serviceFeedListing"]'));
+      const post = posts.find(item => item.category === feed.category && item[mode]);
+      A.serviceFeedListing(match('serviceFeedListing', post.listing.id));
     }
   };
 })();

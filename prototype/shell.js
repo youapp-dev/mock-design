@@ -27,6 +27,7 @@
   const ready = k => { try { return !!win(k).__open; } catch(e){ return false; } };
   window.YouAppPrototypeWallet = {
     hostProgress: () => win('a30').__hostProgress?.(),
+    hostListings: () => win('a30').__createServiceListings?.() ?? [],
     baseCents: () => win('w2').__apBal?.(),
     connectedNames: () => win('w2').__apConnectedNames?.() ?? [],
     redPacketDelta: () => win('a30').__apWalletDelta?.() ?? 0,

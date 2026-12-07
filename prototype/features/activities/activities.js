@@ -272,7 +272,7 @@ Object.assign(A, {
     const sess = []; Object.entries(c.sched).forEach(([k, arr]) => { const [y,m,d] = k.split('-').map(Number); const dt = new Date(y, m-1, d); arr.forEach(([s,e2], i) => sess.push([k+'-'+i, dt.toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short', year:'numeric'}), `${hh(s)} - ${hh(e2)}`])); });
     let a;
     if (c.editId) { a = mineById(c.editId); Object.assign(a, {title:c.title, desc:c.desc, img:c.photos[0]||a.img, photos:c.photos, cat:c.cat, sub:c.sub, loc:c.loc||a.loc, min:c.min, maxOn:c.maxOn, max:c.max, acts:c.acts.map(x=>({...x})), sess:sess.length?sess:a.sess, status:'review', ended:false, note:null}); }
-    else { a = {id:'a'+(++AV.seq), title:c.title, img:c.photos[0]||'act1', photos:c.photos, cat:c.cat, sub:c.sub, desc:c.desc, acts:c.acts.map(x=>({...x})), loc:c.loc||['Meeting point',''], min:c.min, maxOn:c.maxOn, max:c.max, status:'review', ended:false, listed:true, sess, appl:[]}; AV.mine.unshift(a); }
+    else { a = {id:'a'+(++AV.seq), createdAt:Date.now(), title:c.title, img:c.photos[0]||'act1', photos:c.photos, cat:c.cat, sub:c.sub, desc:c.desc, acts:c.acts.map(x=>({...x})), loc:c.loc||['Meeting point',''], min:c.min, maxOn:c.maxOn, max:c.max, status:'review', ended:false, listed:true, sess, appl:[]}; AV.mine.unshift(a); }
     a.price = Number(c.price.trim());
     S.actId = a.id; S.actDoneName = a.title; S.actDoneEdit = !!c.editId; S.cx = null;
     const i = S.hist.lastIndexOf('actmine'); if (i >= 0) S.hist = S.hist.slice(0, i); else S.hist = S.hist.filter(x => x !== 'cexp' && x !== 'actd');
@@ -510,7 +510,7 @@ try { render(); } catch(e) {}
 /* ===== Activity V3 · PRD 6.9.3: "Experience" reads "Activity" in menus, buttons and statuses ===== */
 (function(){
   /* brand copy, the host's "Years of Experience" stat and real listing titles keep their wording */
-  const KEEP = /Experience life like a local|Years of Experience|Local Experiences/;
+  const KEEP = /Experience life like a local|[Yy]ears of [Ee]xperience|Local Experiences|Culinary Experiences/;
   const titles = () => new Set([...(typeof EXPERIENCES !== 'undefined' ? EXPERIENCES : []).map(e => e.title), ...(AV && AV.mine || []).map(a => a.title)]);
   const swap = t => t.replace(/^(\s*)Experience\s*:\s*/, '$1Activity: ')
     .replace(/\bExperiences\b/g, 'Activities').replace(/\bExperience\b/g, 'Activity')

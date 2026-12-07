@@ -1,0 +1,36 @@
+﻿.cs-body { display:grid; align-content:start; gap:10px; padding-top:12px; padding-bottom:16px; }
+.cs-body h2,.cs-categories h2 { margin:0 0 4px; font-size:14px; font-weight:650; }
+.cs-body .field { margin:0; gap:4px; }
+.cs-body label,.cs-body .cs-card > b { font-size:13px; font-weight:650; }
+.cs-body .input { border-radius:8px; min-height:44px; height:44px; font-size:14px; }
+.cs-body textarea.input { min-height:144px; padding:10px 12px; resize:vertical; }
+.cs-required,.cs-error,.cs-delete { color:var(--a-error); }
+.cs-error,.cs-hint,.cs-row p,.cs-card p { margin:4px 0 0; font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+.cs-hint { color:var(--a-ink-3); margin:0 0 8px; }
+.cs-preview { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--a-ink-3); }
+.cs-preview button,.cs-delete { min-height:40px; flex:none; font-size:13px; }
+.cs-preview button .ico { width:14px; height:14px; }
+.cs-action { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; margin-top:6px; padding:7px 10px; border:1px solid var(--a-line); border-radius:8px; background:white; color:var(--a-ink); text-align:left; font-size:13px; }
+.cs-action .ico,.cs-row > .ico { flex:none; color:var(--a-indigo); width:20px; height:20px; }
+.cs-action .ico:empty { display:none; }
+.cs-action.cs-outline { min-height:40px; justify-content:center; border-color:var(--a-indigo); color:var(--a-indigo); font-weight:650; }
+.cs-row { display:flex; align-items:center; gap:9px; padding:8px 0; font-size:13px; }
+.cs-row > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+.cs-row > img { width:52px; height:48px; object-fit:cover; border-radius:6px; }
+.cs-row .cs-edit { flex:none; width:36px; height:36px; margin:0; color:var(--a-indigo); }
+.cs-row .cs-edit .ico { width:17px; height:17px; }
+.cs-card { padding:8px; margin-bottom:8px; border:1px solid var(--a-line); border-radius:12px; }
+.cs-card > .cs-row { padding:0 0 8px; }
+.cs-category-sheet.sheet { display:flex; flex-direction:column; max-height:82%; overflow:hidden; }
+.cs-category-sheet > .grab,.cs-category-sheet > h2 { flex:none; }
+.cs-categories { min-height:0; overflow:auto; overscroll-behavior-y:contain; scrollbar-width:none; }
+.cs-categories::-webkit-scrollbar { display:none; }
+.cs-categories section + section { margin-top:12px; }
+.cs-categories .cs-action { justify-content:center; font-weight:650; }
+.cs-search.search { display:flex; width:100%; margin:0 0 10px; }
+.cs-search input { flex:1; min-width:0; border:0; background:transparent; font:inherit; }
+.cs-map { position:relative; height:clamp(190px,42vh,430px); margin-bottom:10px; }
+.cs-map > img { width:100%; height:100%; object-fit:cover; }
+.cs-map .iconbtn { position:absolute; right:12px; bottom:12px; background:white; border-radius:50%; }
+.cs-screen .radrow small { display:block; color:var(--a-ink-3); }
+.cs-category-sheet > h2 { margin:12px 0 20px; text-align:center; }
