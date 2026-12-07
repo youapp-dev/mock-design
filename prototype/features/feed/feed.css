@@ -1,0 +1,46 @@
+.service-feed-header.appbar { display:flex; justify-content:space-between; gap:12px; min-height:48px; }
+.service-feed-home { display:grid; align-items:center; min-height:44px; padding:0; background:none; border:0; }
+.service-feed-brand { display:block; width:108px; max-width:100%; }
+.service-feed-header .iconbtn { width:36px; height:36px; }
+.service-feed-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 10px; gap:4px; flex:none; border-bottom:1px solid var(--a-line,#e8e5ed); }
+.service-feed-tabs button { min-height:40px; padding:0 3px; border-bottom:2px solid transparent; color:var(--a-subtle,#68646e); font-size:13px; font-weight:700; }
+.service-feed-tabs button[aria-pressed="true"] { color:var(--a-indigo); border-color:currentColor; }
+.service-feed #mainScroll { overscroll-behavior:contain; }
+.service-feed-categories { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:12px 12px 14px; border-bottom:1px solid var(--a-line,#e8e5ed); }
+.service-feed-categories button { display:grid; justify-items:center; gap:6px; min-width:0; color:inherit; font-size:clamp(9px,2.9cqw,12px); }
+.service-feed-categories button > span { display:grid; place-items:center; width:100%; max-width:60px; aspect-ratio:1; overflow:hidden; padding:3px; border:1px solid #e8e5ed; border-radius:50%; }
+.service-feed-categories button[aria-pressed="true"] { font-weight:700; }
+.service-feed-categories button[aria-pressed="true"] > span { border:3px solid var(--a-indigo); }
+.service-feed-categories img, .service-feed-categories i { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.service-feed-categories i { display:grid; place-items:center; background:#f5f3f6; color:var(--a-ink,#19151d); font:italic 21px Georgia,serif; }
+.service-feed-intro { padding:16px 15px 9px; }
+.service-feed-intro h1 { font-size:clamp(24px,7cqw,30px); line-height:1.1; margin:0; letter-spacing:-.035em; }
+.service-feed-intro p, .service-feed-listing p, .service-feed-message p { margin:6px 0 0; color:var(--a-subtle,#68646e); font-size:13px; line-height:1.45; }
+.service-feed-post + .service-feed-post { border-top:6px solid #f5f3f6; }
+.service-feed-author { display:flex; align-items:center; gap:9px; padding:10px 15px; }
+.service-feed-author > img { width:34px; height:34px; border-radius:50%; object-fit:cover; }
+.service-feed-author > div { display:grid; gap:2px; flex:1; min-width:0; font-size:13px; }
+.service-feed-author span { color:var(--a-subtle,#68646e); font-size:11px; }
+.service-feed-follow { min-height:34px; padding:0 12px; border-radius:999px; background:linear-gradient(100deg,#986db5,var(--a-indigo)); color:white; font-size:12px; font-weight:700; }
+.service-feed-follow[aria-pressed="true"] { background:#f0eaf9; color:var(--a-indigo); }
+.service-feed-photo { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#f0eaf9; }
+.service-feed-listing { padding:13px 15px 15px; }
+.service-feed-listing h2,.service-feed-message h2 { margin:0; font-size:16px; }
+.service-feed-listing > div { display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:12px; margin-top:7px; }
+.service-feed-listing button,.service-feed-message button { display:inline-flex; gap:3px; align-items:center; min-height:40px; color:var(--a-indigo); font-size:13px; font-weight:700; }
+.service-feed-listing button .ico { width:14px; height:14px; }
+.service-feed-listing span { color:var(--a-subtle,#68646e); }
+.service-feed-message { text-align:center; padding:38px 22px; }
+.service-feed button:focus-visible,.service-feed-tabs button:focus-visible { outline:2px solid var(--a-indigo); outline-offset:2px; }
+.service-feed-tabs button,.service-feed-categories button,.service-feed-listing button,.service-feed-message button { background:transparent; box-shadow:none; border:0; }
+.service-feed-tabs button { border-bottom:2px solid transparent; }
+.service-feed-follow { border:0; box-shadow:none; }
+.bnav.bnav-five { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.bnav.bnav-five button { min-width:0; font-size:12px; gap:4px; }
+.bnav.bnav-five button .ico,.bnav.bnav-five button .tp-i { width:24px; height:24px; }
+.bnav.bnav-five button .ico svg { width:100%; height:100%; }
+.bnav.bnav-five .bnav-profile-photo { width:24px; height:24px; border-radius:50%; object-fit:cover; outline:1px solid transparent; outline-offset:2px; }
+.bnav.bnav-five [aria-current="page"] .bnav-profile-photo { outline-color:var(--a-indigo); }
+.bnav.bnav-five .scanbtn .fab { width:50px; height:50px; top:-17px; }
+.bnav.bnav-five .scanbtn .lbl { margin-top:31px; }
+.bnav.bnav-five button:focus-visible { outline:2px solid var(--a-indigo); outline-offset:-3px; }

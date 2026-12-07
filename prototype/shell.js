@@ -130,6 +130,19 @@
     closeP();
     document.getElementById('fab').focus();
   }
+  const openServiceFeed = document.getElementById('openServiceFeed');
+  const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
+  function previewServiceFeed(mode) {
+    if (!ready('a30') || !win('a30').__serviceFeedPreview) return;
+    show('a30');
+    win('a30').__serviceFeedPreview(mode);
+    status();
+    closeFeatureDrawer();
+  }
+  openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
+  serviceFeedScenarios?.querySelectorAll('[data-feed-preview]').forEach(button => {
+    button.addEventListener('click', () => previewServiceFeed(button.dataset.feedPreview));
+  });
   openMoonReferral?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
     jump('signup');
@@ -220,6 +233,11 @@
     checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
+    if (serviceFeedScenarios) {
+      const visible = active === 'a30' && st.serviceFeedContext;
+      if (!visible && serviceFeedScenarios.contains(document.activeElement)) openServiceFeed.focus();
+      serviceFeedScenarios.hidden = !visible;
+    }
     if (myMoneyScenarios) {
       const visible = active === 'w2' && st.screen === 'wallets';
       if (!visible && myMoneyScenarios.contains(document.activeElement)) openMyMoney.focus();
@@ -261,7 +279,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios || myMoneyScenarios || moonReferralScenarios) status();
+      if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);

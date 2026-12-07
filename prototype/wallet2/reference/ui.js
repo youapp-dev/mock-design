@@ -2,8 +2,8 @@
 (() => {
   const original = {...V};
   const release = new URLSearchParams(location.search).get('version');
-  const convertEnabled = ['3.3.0', '3.4.0'].includes(release);
-  const walletHistoryEnabled = ['3.3.0', '3.4.0'].includes(release);
+  const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
+  const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const templates = new Map();
   const $ = (root, selector) => root.querySelector(selector);
   const $$ = (root, selector) => [...root.querySelectorAll(selector)];
