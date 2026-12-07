@@ -2433,14 +2433,14 @@
       }
       if (k === current && current === 'vip') {
         cta.textContent = 'Renew VIP';
-        bind(cta, 'sheet', {s:'walletVipPeriod'});
+        bind(cta, 'walletVipCheckout');
       } else if (PLAN_ORDER.indexOf(k) <= PLAN_ORDER.indexOf(current)) {
         cta.textContent = k === current ? 'Your current plan' : `Included in ${T().name}`;
         cta.classList.add('off');
         cta.setAttribute('aria-disabled', 'true');
       } else if (k === 'vip' || k === 'svip') {
         cta.textContent = k === 'vip' ? 'Get VIP' : `Get SVIP · ${SVIP_RM()}`;
-        bind(cta, k === 'vip' ? 'sheet' : 'svipStart', k === 'vip' ? {s:'walletVipPeriod'} : {});
+        bind(cta, k === 'vip' ? 'walletVipCheckout' : 'svipStart');
       }
     });
     const dots = $(frame, '.dots');
@@ -2454,7 +2454,6 @@
     return screen(frame);
   };
 
-  SHEETS.walletVipPeriod = () => `<div class="grab"></div><h2 class="t-title">${T().key === 'vip' ? 'Renew VIP' : 'Get VIP'}</h2><div class="stack" style="gap:10px;margin-top:12px">${btn('Monthly · RM10', 'walletVipPeriod', {data:'data-period="m"'})}${btn('Yearly · RM120', 'walletVipPeriod', {data:'data-period="y"'})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}</div>`;
   Object.assign(A, {
     walletReferencePlan: el => {
       if (P() < 3) { A.upgrade(); return; }
@@ -2478,8 +2477,8 @@
       retainScroll();
       if (focusGroup) document.querySelector(`${focusGroup} [data-key="${key}"]`)?.focus({preventScroll:true});
     },
-    walletVipPeriod: el => {
-      S.sub.plan = el.dataset.period;
+    walletVipCheckout: () => {
+      S.sub.plan = 'm';
       if (!kycOk()) { S.sheet = null; A.kycStart(); }
       else if (T().key === 'vip') A.renewVip();
       else A.subGo();
