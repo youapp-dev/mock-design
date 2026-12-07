@@ -9,7 +9,8 @@ Decision owner **Client for campaign rules. Product, Finance, and Engineering fo
 - Moon is the first merchant campaign. Both MOON and MOONEXE link a new signup to @moonexe and qualify that account for one fixed 8.88 MYRT welcome Red Packet. Adding a code through Settings shows the signup-only rule.
 - The welcome packet is delivered on wallet activation if the merchant pool has enough available funds. Reconnection restores access to an existing packet. An active wallet is required to open it.
 - The existing YouApp Red Packet opening and result screens replace the previous standalone claim flow. The prototype shows no separate signature, PIN, or recipient fee. Opening credits 8.88 MYRT, adds one Received row and one wallet history entry, and hides the YouPage card. Settings shows the dated opened record.
-- An empty pool leaves the referral relationship intact and shows an unavailable state. Changing groups leaves the original campaign and one-time reward identity intact. Referral links remain deferred.
+- An empty pool leaves the referral relationship intact and shows an unavailable state. Changing groups leaves the original campaign and one-time reward identity intact.
+- The **3.4.0** invite URL accepts Moon and prefills a locked referral during new signup. The prototype keeps the first valid attribution captured during signup. A later different referral does not replace it. Either Moon alias resolves to the same attribution. Returning accounts preserve their existing status. Deferred installation is simulated.
 
 ## Merchant setup and accounting
 
@@ -25,6 +26,10 @@ Open [3.4.0](../../3.4.0/index.html) → **Features → Moon Referral**. To insp
 | Scenario | Expected result and recovery |
 | --- | --- |
 | Signup · MOON, Signup · MOONEXE, Invalid Code | Both aliases resolve to Moon and show the Red Packet offer. Invalid codes can be edited or skipped. |
+| Open Moon Signup Link, Link Applied, Link Restored After Install | Start at signup from the link or preview the applied referral. Signup confirms Moon without manual entry. |
+| Link Lost After Install, Invalid Link | Show the recovery message and offer manual code entry or Skip. |
+| Moon Link First, Different Referral; Manual Code First, Moon Link Later; Moon Link Opened Twice | Preserve the first attribution. Repeated links to the same merchant do not create another attribution. |
+| Returning Account Opens Link, Already Claimed Opens Link | Show the existing-account outcome. The link does not start a second reward. |
 | Settings · Enter Code, Settings · Already Linked | Entry shows the signup-only rule. The linked fixture shows a dated welcome packet entry. |
 | Wallet Inactive, Wallet Needs Reconnect | Both the wallet balance and campaign cards show the corresponding wallet action. Successful activation delivers the packet and successful reconnect restores access. |
 | Red Packet Delivered, Open Red Packet | The eligible user can open the YouApp-themed packet from moonexe. Closing it before tapping Open preserves the pending packet. |
@@ -33,6 +38,8 @@ Open [3.4.0](../../3.4.0/index.html) → **Features → Moon Referral**. To insp
 | Merchant Referral Admin | Manual KYB confirmation is required for demo provisioning. A simulated deposit changes only the selected merchant's pool. An opened packet moves 8.88 MYRT from reserved to distributed. Changing the referral group preserves the opening record and TxHash. |
 
 Windows Chrome verified signup through wallet OTP and activation confirmation with identity approval preset, opening the packet, Received, Settings, receipt, pool availability, duplicate open prevention after group reassignment, and separate merchant funding. The opening screen was checked at 320 px and 390 px and visually compared at 390 px. The 3.3.0 release was checked for isolation. No native build or actual MYRT payout was exercised.
+
+Windows Chrome also exercised the 3.4.0 invite URL through demo OTP and signup confirmation, link conflicts, install recovery scenarios, existing accounts, and 3.3.0 isolation. Native deep-link routing and deferred install attribution remain untested.
 
 ## Open questions
 

@@ -200,7 +200,7 @@ searchNearbyMerchants = query => {
 };
 merchantBody = function(c){
   const f = MX.flt, srt = MX.sort, ar = AREA(MX.area), km = MX.km;
-  let list = ar.cnt[km] ? PLACES.map(p => ({...p, m: p.m + ar.off})).filter(p => p.m <= km * 1000) : [];
+  let list = placesInArea(ar,km);
   list = list.filter(p => f === 'all' || f === 'hot' || (f === 'cb' ? p.cb > 0 : p.cat === f));
   list = f === 'hot' ? [...list].sort((a, b) => b.today - a.today) : srt === 'top' ? [...list].sort((a, b) => b.rating - a.rating) : [...list].sort((a, b) => a.m - b.m);
   const head = `${redesignHome ? '' : `<button class="search mx-search" data-act="openSearch" data-k="merchants">${ic('search')}Search shops, food and places</button>`}
@@ -236,6 +236,18 @@ const AREAS = [
   {id:'orchard', name:'Orchard Road', short:'Orchard Rd, SG', addr:'Orchard Road, Singapore 238839', off:0, cnt:{1:0, 3:0, 5:0}, out:true},
 ];
 const AREA = id => AREAS.find(a => a.id === id) || AREAS[0];
+const placesInArea = (area, km) => area.cnt[km] ? PLACES.map(place => ({...place, m:place.m + area.off})).filter(place => place.m <= km * 1000) : [];
+MX.feedPlace = placeById;
+MX.feedArea = withoutLocation => {
+  const current = AREA(MX.area);
+  const nearby = current.gps && !MX.gpsOff && !withoutLocation && userCountry() === 'MY';
+  const area = current.gps && !nearby ? AREA(userCountry() === 'SG' ? 'orchard' : 'klcc') : current;
+  const city = current.gps && !nearby ? CITY[userCountry()] : area.name;
+  const list = current.gps && !nearby && userCountry() !== 'MY' ? [] : placesInArea(area,MX.km);
+  return {nearby, city, area:area.id, list:list.sort((a,b)=>a.m-b.m)};
+};
+MX.feedDistance = dist;
+
 V.merArea = () => { const d = MX.ad; const a = AREA(d.id); const n = a.cnt[d.km]; const q = (d.q || '').trim().toLowerCase();
   const list = AREAS.filter(x => !x.gps && (!q || (x.name + ' ' + x.addr).toLowerCase().includes(q)));
   const card = a.out ? `<p class="mx-acn"><b>YouApp merchants aren’t available here yet</b><small>Choose an area in Malaysia.</small></p>`

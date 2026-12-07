@@ -27,6 +27,7 @@
   const ready = k => { try { return !!win(k).__open; } catch(e){ return false; } };
   window.YouAppPrototypeWallet = {
     hostProgress: () => win('a30').__hostProgress?.(),
+    hostListings: () => win('a30').__createServiceListings?.() ?? [],
     baseCents: () => win('w2').__apBal?.(),
     connectedNames: () => win('w2').__apConnectedNames?.() ?? [],
     redPacketDelta: () => win('a30').__apWalletDelta?.() ?? 0,
@@ -130,6 +131,19 @@
     closeP();
     document.getElementById('fab').focus();
   }
+  const openServiceFeed = document.getElementById('openServiceFeed');
+  const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
+  function previewServiceFeed(mode) {
+    if (!ready('a30') || !win('a30').__serviceFeedPreview) return;
+    show('a30');
+    win('a30').__serviceFeedPreview(mode);
+    status();
+    closeFeatureDrawer();
+  }
+  openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
+  serviceFeedScenarios?.querySelectorAll('[data-feed-preview]').forEach(button => {
+    button.addEventListener('click', () => previewServiceFeed(button.dataset.feedPreview));
+  });
   openMoonReferral?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
     jump('signup');
@@ -220,6 +234,11 @@
     checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
+    if (serviceFeedScenarios) {
+      const visible = active === 'a30' && st.serviceFeedContext;
+      if (!visible && serviceFeedScenarios.contains(document.activeElement)) openServiceFeed.focus();
+      serviceFeedScenarios.hidden = !visible;
+    }
     if (myMoneyScenarios) {
       const visible = active === 'w2' && st.screen === 'wallets';
       if (!visible && myMoneyScenarios.contains(document.activeElement)) openMyMoney.focus();
@@ -261,7 +280,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios || myMoneyScenarios || moonReferralScenarios) status();
+      if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);
@@ -270,7 +289,16 @@
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();
-    if (launchJump) jump(launchJump);
+    if (openMoonReferral && params.has('ref')) {
+      jump('signup');
+      win('w2').__moonReferral?.captureInvite(params.get('ref'));
+      status();
+    } else if (launchJump) {
+      jump(launchJump);
+      if (launchJump === 'discover' && serviceFeedScenarios && params.has('post')) {
+        win('a30').__serviceFeedOpenPost?.(params.get('post'));
+      }
+    }
   }
   Object.keys(F).forEach(key => {
     F[key].addEventListener('load', () => frameLoaded(key));

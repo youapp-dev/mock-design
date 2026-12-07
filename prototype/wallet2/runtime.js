@@ -60,7 +60,7 @@ const fresh = () => ({screen:'home', hist:[], sheet:null, toast:null, rtab:'all'
 let S = fresh();
 const T = () => TIERS[scen.tier];
 const P = () => +scen.phase;
-const fiatWalletEnabled = ['3.3.0', '3.4.0'].includes(new URLSearchParams(location.search).get('version') || '3.4.0');
+const fiatWalletEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(new URLSearchParams(location.search).get('version') || '3.4.0');
 const fiatWalletReceives = () => window.__receivePreview?.assets('fiat') || [];
 const fiatWalletActive = () => scen.ew === 'on' || fiatWalletReceives().length > 0;
 const fiatWalletBalance = () => (scen.ewBalance === 'funded' ? 125.50 : S.ewBal || 0) +

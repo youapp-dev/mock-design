@@ -138,10 +138,7 @@
   bottom: max(22px, env(safe-area-inset-bottom));
   z-index: 3;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 4px 0 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
   border: 1px solid var(--lav2);
   border-radius: 16px;
   background: white;
@@ -157,8 +154,7 @@
   background: var(--goldbg);
 }
 .wallet-reference .wr-vip-notice .ico { width: 17px; height: 17px; }
-.wallet-reference .wr-vip-notice p {
-  margin: 5px 0 -5px;
+.wallet-reference .wr-vip-notice-copy strong {
   color: var(--ink);
   font: 700 14px/1.3 Inter, sans-serif;
 }
@@ -170,15 +166,27 @@
   background: transparent;
   cursor: pointer;
 }
-.wallet-reference .wr-vip-notice-copy button {
-  font: 700 13px/1.3 Inter, sans-serif;
+.wallet-reference button.wr-vip-notice-main {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 15px 0 0 15px;
   text-align: left;
 }
-.wallet-reference .wr-vip-dismiss {
+.wallet-reference .wr-vip-notice-copy {
+  display: grid;
+  gap: 4px;
+  font: 700 13px/1.3 Inter, sans-serif;
+}
+.wallet-reference button.wr-vip-dismiss {
   display: grid;
   place-items: center;
-  width: 44px;
-  border-radius: 50%;
+  min-width: 44px;
+  padding-inline: 10px;
+  border-radius: 0 15px 15px 0;
+  font: 600 12px/1.3 Inter, sans-serif;
 }
 
 .wallet-reference .wr-home-referral { padding: 12px 14px; }

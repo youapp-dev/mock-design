@@ -2,8 +2,8 @@
 (() => {
   const original = {...V};
   const release = new URLSearchParams(location.search).get('version');
-  const convertEnabled = ['3.3.0', '3.4.0'].includes(release);
-  const walletHistoryEnabled = ['3.3.0', '3.4.0'].includes(release);
+  const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
+  const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const templates = new Map();
   const $ = (root, selector) => root.querySelector(selector);
   const $$ = (root, selector) => [...root.querySelectorAll(selector)];
@@ -327,12 +327,14 @@
     const state = expired ? 'expired' : vipSoon() ? 'soon' : null;
     if (!state || S.sheet || S.dismissedVipReminder === state) return '';
     return `<aside class="wr-vip-notice" aria-label="VIP membership reminder">
-      <span class="wr-vip-notice-icon" aria-hidden="true">${ic(expired ? 'crown' : 'clock')}</span>
-      <div class="wr-vip-notice-copy">
-        <p role="status">${expired ? 'Your VIP has expired' : 'VIP ends in 3 days'}</p>
-        <button type="button" data-act="walletVipPlans" data-reminder="${state}">${expired ? 'Resubscribe to VIP' : 'Renew VIP'}</button>
-      </div>
-      <button type="button" class="wr-vip-dismiss" aria-label="Dismiss VIP reminder" data-act="walletVipDismiss" data-reminder="${state}">${ic('close')}</button>
+      <button type="button" class="wr-vip-notice-main" data-act="${expired ? 'tierInfo' : 'walletVipPlans'}" data-reminder="${state}"${expired ? ' aria-haspopup="dialog"' : ''}>
+        <span class="wr-vip-notice-icon" aria-hidden="true">${ic(expired ? 'crown' : 'clock')}</span>
+        <span class="wr-vip-notice-copy">
+          <strong>${expired ? 'Your VIP has expired' : 'VIP ends in 3 days'}</strong>
+          <span>${expired ? 'Resubscribe to VIP' : 'Renew VIP'}</span>
+        </span>
+      </button>
+      <button type="button" class="wr-vip-dismiss" aria-label="Dismiss VIP reminder" data-act="walletVipDismiss" data-reminder="${state}">${expired ? 'Dismiss' : ic('close')}</button>
     </aside>`;
   }
 

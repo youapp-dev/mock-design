@@ -14,6 +14,7 @@
   const amount = '8.88 MYRT';
   const ledgerKey = 'youapp-merchant-referral-3.4.0';
   const accountKey = 'youapp-moon-account-3.4.0';
+  const inviteKey = 'youapp-referral-invite-3.4.0';
   const account = () => sessionStorage.getItem(accountKey) || '';
   const app = () => window.parent.document.getElementById('a30')?.contentWindow;
   const thumb = '../features/red-packet/art/youapp-packet.svg';
@@ -26,6 +27,7 @@
   let delivery = null;
   let leavingForPacket = false;
   let activationAccount = '';
+  let inviteMessage = '';
   const persistent = () => JSON.parse(localStorage.getItem(ledgerKey) || 'null') || seeded(8880);
   const read = () => preview ? preview.ledger : persistent();
   const actor = () => preview ? demoUser : account();
@@ -33,6 +35,13 @@
   const walletState = () => preview ? preview.wallet : app()?.__state?.().wallet || (kycOk() ? 'active' : 'off');
   const activeWallet = () => walletState() === 'active' && !!wMain();
   const match = query => merchant.codes.includes(String(query).trim().toUpperCase()) ? merchant : null;
+  const invite = () => preview ? preview.invite : sessionStorage.getItem(inviteKey);
+  const notice = () => preview ? preview.notice : inviteMessage;
+  function clearInvite() {
+    if (preview) { preview.invite = null; preview.notice = ''; }
+    else { sessionStorage.removeItem(inviteKey); inviteMessage = ''; }
+  }
+  const moonCode = o => match(o.refLink ? o.refCode : o.refQuery);
 
   function totals(ledger, merchantId) {
     const funded = ledger.merchants[merchantId].funding.reduce((sum, entry) => sum + entry.cents, 0);
@@ -130,7 +139,10 @@
   A.signup = el => { S.moonSocialAccount = ''; signup(el); };
   const otpKey = A.otk;
   A.otk = el => {
-    if (S.screen === 'otp' && S.otp === '11111' && el.dataset.k === '1') api.identify();
+    if (S.screen === 'otp' && S.otp === '11111' && el.dataset.k === '1') {
+      clearInvite();
+      api.identify();
+    }
     otpKey(el);
   };
   const linkReferrer = A.rfLink;
@@ -144,7 +156,37 @@
   const api = window.__moonReferral = {
     match,
     referrer: id => id === merchant.id ? merchant : null,
-    offer: o => o.ref === merchant.id && o.refSt === 'selected' && !o.refLink && match(o.refQuery)
+    captureInvite(value) {
+      const code = String(value).trim().toUpperCase();
+      const referrer = match(code) || referrerByCode(code);
+      const saved = invite();
+      const firstReferrer = saved ? (match(saved) || referrerByCode(saved))?.id : S.ob?.ref;
+      if (firstReferrer) {
+        if (firstReferrer !== referrer?.id) {
+          const message = 'Your first referral selection is kept.';
+          if (preview) preview.notice = message;
+          else inviteMessage = message;
+        }
+        return;
+      }
+      if (referrerEligible(referrer)) {
+        if (preview) preview.invite = code;
+        else sessionStorage.setItem(inviteKey, code);
+      } else if (preview) preview.notice = 'This referral link could not be applied. Enter a code or skip this step.';
+      else inviteMessage = 'This referral link could not be applied. Enter a code or skip this step.';
+    },
+    applyInvite(o) {
+      const code = invite();
+      if (!code || o.ref || o.refSt !== 'idle') return;
+      const owner = match(code) || referrerByCode(code);
+      if (!referrerEligible(owner)) return;
+      Object.assign(o, {ref:owner.id, refCode:code, refSt:'locked', refLink:true});
+    },
+    inviteHint(o) {
+      const copy = notice() || (o.refLink && moonCode(o) ? 'Moon was applied from your referral link.' : '');
+      return copy ? `<p class="ob-p" role="status" style="margin:0">${esc(copy)}</p>` : '';
+    },
+    offer: o => o.ref === merchant.id && ['selected','locked'].includes(o.refSt) && moonCode(o)
       ? rewardCard(`Get ${amount}`, 'moonexe sends you a welcome red packet once your wallet is active.', '', 'moon-reward-onboarding') : '',
     homeCard() {
       const user = current();
@@ -169,6 +211,8 @@
       if (!preview && email) { sessionStorage.setItem(accountKey, email); importLegacy(email); }
     },
     complete(o, referrer) {
+      const code = o.refLink ? o.refCode : o.refQuery;
+      clearInvite();
       this.identify();
       activationAccount = '';
       if (preview && referrer !== merchant) {
@@ -176,7 +220,7 @@
         window.__open('home', {});
         return true;
       }
-      if (referrer !== merchant || o.refLink || !match(o.refQuery) || !actor()) return false;
+      if (referrer !== merchant || !match(code) || !actor()) return false;
       const id = actor();
       o.refSt = 'ok';
       if (!preview && !current()) {
@@ -187,7 +231,7 @@
       }
       update(ledger => {
         if (ledger.users[id]) return false;
-        ledger.users[id] = {campaign:merchant.id, group:merchant.id, code:o.refQuery.trim().toUpperCase(), packet:null};
+        ledger.users[id] = {campaign:merchant.id, group:merchant.id, code:code.trim().toUpperCase(), packet:null};
         return true;
       }).then(() => { if (actor() === id) window.__open('home', {}); });
       return true;
@@ -227,7 +271,7 @@
       return true;
     },
     isSettingsEntryPreview: () => !!preview?.settingsEntry,
-    featuresActive: () => S.screen === 'obRef' ||
+    featuresActive: () => S.screen === 'obRef' || (['signup','otp','obName','obDob','obGender'].includes(S.screen) && !!(invite() || notice())) ||
       (['home', 'settings', 'refCode', 'apReceipt'].includes(S.screen) && !!(preview || current())),
     startPreview() {
       this.clearPreview();
@@ -238,25 +282,47 @@
     },
     scenario(name) {
       this.clearPreview();
-      const onboarding = ['moon', 'moonexe', 'invalid'].includes(name);
+      const linkScenarios = ['link-valid','link-install','link-conflict','link-repeat','code-first','link-lost','link-invalid'];
+      const onboarding = ['moon', 'moonexe', 'invalid', ...linkScenarios].includes(name);
       const wallet = name === 'reconnect' ? 'reconnect' : onboarding || name === 'inactive' ? 'off' : 'active';
       preview = {ledger:seeded(name === 'pool-empty' ? 0 : 8880), wallet};
       if (onboarding) {
         S.ob = null;
+        S.su = {email:'', code:'', err:'', from:''};
+        if (linkScenarios.includes(name)) {
+          if (name === 'link-lost') preview.notice = 'The invite could not be restored after installation. Enter a referral code or skip this step.';
+          else if (name === 'link-invalid') this.captureInvite('INVALID-LINK');
+          else if (name === 'code-first') {
+            Object.assign(obInit(), {ref:'scarlette', refQuery:'SCAR88', refSt:'selected'});
+            this.captureInvite('MOONEXE');
+          } else {
+            this.captureInvite('MOONEXE');
+            if (name === 'link-conflict') this.captureInvite('SCAR88');
+            if (name === 'link-repeat') this.captureInvite('MOON');
+            if (name === 'link-install') preview.notice = 'Your Moon referral was restored after the simulated installation.';
+          }
+          window.__open('obRef', {});
+          return;
+        }
         window.__open('obRef', {});
         const input = document.getElementById('obRef');
         input.value = name === 'invalid' ? 'INVALIDCODE' : name;
         input.dispatchEvent(new Event('input', {bubbles:true}));
         return;
       }
+      if (name === 'link-returning') {
+        window.__open('home', {});
+        toast('Welcome back. Referral rewards are for new signups.');
+        return;
+      }
       if (name !== 'settings-code') {
         const user = preview.ledger.users[demoUser] = {campaign:merchant.id, group:merchant.id, code:'MOONEXE'};
         if (wallet === 'active' && name !== 'pool-empty') user.packet = newPacket(merchant.id);
-        if (['success', 'received', 'receipt', 'settings-linked'].includes(name)) {
+        if (['success', 'received', 'receipt', 'settings-linked', 'link-already-claimed'].includes(name)) {
           Object.assign(user.packet, {openedAt:Date.now(), txHash:demoHash(), wallet:wMain()?.id || 'ya'});
         }
       }
-      if (name === 'settings-code' || name === 'settings-linked') {
+      if (['settings-code','settings-linked','link-already-claimed'].includes(name)) {
         preview.settingsEntry = name === 'settings-code';
         S.rfCode = preview.settingsEntry ? 'MOON' : '';
         S.rfErr = '';
@@ -317,6 +383,7 @@
       }, null);
     },
     reset() {
+      clearInvite();
       localStorage.removeItem(ledgerKey);
       for (const key of Object.keys(localStorage)) {
         if (key.startsWith('youapp-moon-claim-3.4.0:')) localStorage.removeItem(key);

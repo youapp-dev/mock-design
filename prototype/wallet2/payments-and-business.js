@@ -180,6 +180,16 @@ const mEmpty = (cls='') => `<div class="hs-emp ${cls}"><span class="hs-empi">${i
 const hsState = m => !mOn(m) ? ['paused','Paused'] : hsPct(m)<20 ? ['low','Low'] : ['ok','Healthy'];
 const hsThumb = (m, cls='') => m.img ? `<img class="hs-th ${cls}" src="${HS_IMG[m.img]}" alt="">` : `<span class="hs-th ini ${cls}">${m.ini}</span>`;
 const hsMid = m => `<b>${m.name}</b><small>DuitNow merchant · YouApp partner</small><small>Registered in ${m.reg}</small>`;
+const savedHostRows = () => (window.parent.YouAppPrototypeWallet?.hostListings?.() || []).map(item => {
+  const status = {live:['Live','ok'],review:['In review','pend'],rejected:['Rejected','ref']}[item.status] || [item.status,''];
+  const activity = item.kind === 'activity';
+  const price = activity && !item.price ? 'Free' : `RM${item.price} / ${activity ? 'person' : 'hour'}`;
+  return `<button class="hs-ev" data-act="hsSavedService" data-kind="${item.kind}" data-id="${esc(item.id)}"><span class="hs-imw"><img src="${item.image}" alt="">${hsTag(status[0],'lb '+status[1])}</span><span class="hs-evb"><b>${esc(item.title)}</b><span class="hs-tags">${hsTag(activity ? 'Activity' : 'Service')}</span><em>${price}</em></span></button>`;
+}).join('');
+A.hsSavedService = button => {
+  const route = button.dataset.kind === 'activity' ? 'hostActivityListing' : 'serviceListing';
+  window.parent.__bridge?.('w2',`${route}:${button.dataset.id}`);
+};
 const hsSec = (t, to) => `<div class="hs-sech"><h2>${t}</h2>${to?`<button data-act="${to}">See All</button>`:''}</div>`;
 const hsBar = (p, cls='') => `<span class="hs-bar ${cls}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`;
 const hsTag = (t, cls='') => `<span class="hs-tag ${cls}">${t}</span>`;
@@ -198,6 +208,10 @@ const HS_LS = [
   {img:'ten', t:'Tennis with Jackson Neo', k:'Service', l:['Tennis Coach','Kuala Lumpur• 1.2 km'], p:'RM45/hour', st:['Live','live']},
   {img:'pick', t:'Pickleball fun match', k:'Service', l:['Pickleball Coach','Kuala Lumpur• 1.2 km'], p:'RM45/hour', st:['In review','rev']},
 ];
+
+const hostListingRows = () => `${savedHostRows()}${HS_LS.map((u,i)=>`<button class="hs-ev" data-act="lsOpen" data-i="${i}"><span class="hs-imw"><img src="${HS_IMG[u.img]}" alt="">${hsTag(u.st[0],'lb '+u.st[1])}</span><span class="hs-evb"><b>${u.t}</b><span class="hs-tags">${hsTag(u.k)}</span>${u.l.map(x=>`<small>${x}</small>`).join('')}<em>${u.p}</em></span></button>`).join('')}`;
+A.hsAllListings = () => go('hostListings');
+V.hostListings = () => `<div class="screen hs">${statusBar()}${topBar('My Listing')}<div class="scroll hs-pad hs-col">${hostListingRows()}</div></div>`;
 
 V.business = () => { const sh = shActive(); const hide = S.hsHide; const ms = hsList();
   const merch = (!sh || !ms.length) ? '' : `<section class="hs-sec">${hsSec('Registered Merchant', ms.length?'hsAll':'')}
@@ -218,7 +232,7 @@ V.business = () => { const sh = shActive(); const hide = S.hsHide; const ms = hs
         </div>
     </div>
     <section class="hs-sec">${hsSec('Upcoming','hsSoon')}<div class="hs-pad hs-col">${HS_UP.map((u,i)=>`<button class="hs-ev" data-act="bkOpen" data-i="${i}"><img src="${HS_IMG[u.img]}" alt=""><span class="hs-evb"><b>${u.t}</b><span class="hs-tags">${hsTag(u.k)}${hsTag(u.d,'dt')}</span><small>Subang Jaya • 1.2 km</small><em>${u.p}</em></span>${hsTag(u.st[0],'st '+u.st[1])}</button>`).join('')}</div></section>
-    <section class="hs-sec">${hsSec('My Listing','hsSoon')}<div class="hs-pad hs-col">${HS_LS.map((u,i)=>`<button class="hs-ev" data-act="lsOpen" data-i="${i}"><span class="hs-imw"><img src="${HS_IMG[u.img]}" alt="">${hsTag(u.st[0],'lb '+u.st[1])}</span><span class="hs-evb"><b>${u.t}</b><span class="hs-tags">${hsTag(u.k)}</span>${u.l.map(x=>`<small>${x}</small>`).join('')}<em>${u.p}</em></span></button>`).join('')}</div></section>
+    <section class="hs-sec">${hsSec('My Listing','hsAllListings')}<div class="hs-pad hs-col">${hostListingRows()}</div></section>
     <section class="hs-sec">${hsSec('Recent Review','hsSoon')}<div class="hs-strip">${[0,1].map(()=>`<div class="hs-rv"><div class="hs-rvh"><img src="${HS_IMG.fad}" alt=""><span><b>Fadil Jaidi</b><small>@theweekend</small></span><span class="hs-rate">${ic('starf')}4.0</span></div><a>Landscape photography</a><p>I can be a fun conversation partner. I can sing and am not shy about performing at karaoke. Although I don’t drink alcohol, I can still liven up the atmosphere, but I still can’t drink the alcohol.</p><small>23 August 2026</small></div>`).join('')}</div></section>
   </div></div>`; };
 
