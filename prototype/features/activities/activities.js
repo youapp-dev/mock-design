@@ -1,4 +1,4 @@
-/* ===== Activity V3: free activities, owner-approved requests, linked group chat and schedule locks ===== */
+﻿/* ===== Activity V3: activity listings, owner-approved requests, linked group chat and schedule locks ===== */
 (function(){
 const AV = window.AV = {mine:[], req:{}, seeded:false, seq:10, joinSeq:2};
 GMI.check = '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff"/>';
@@ -84,7 +84,7 @@ V.actmine = () => { C6(); const tab = S.actTab || 'created';
   if (tab === 'created') {
     body = AV.mine.length ? `<p class="gx-sl">Your activities · ${AV.mine.length}</p><div class="gx-sg">${AV.mine.map(a => { const s = stOf(a); const nw = a.appl.filter(x=>x.st==='new').length;
       return `<button class="act-row" data-act="actOpen" data-id="${a.id}">${img(a.img, a.title, 'act-th')}<span class="cm"><b>${esc(a.title)}</b><small>${a.status==='live' ? `${accPax(a)} joined${a.maxOn?' of '+a.max:''}${nw?` · <em>${nw} new request${nw>1?'s':''}</em>`:''}` : a.status==='review' ? 'Waiting for admin review' : 'Tap to see why'}</small></span><i class="act-st ${s[1]}">${s[0]}</i></button>`; }).join('')}</div>`
-      : `<div class="gx-empty"><span>${ic('cal')}</span><b>No activities yet</b><small>Create a free activity and invite people to join.</small></div>`;
+      : `<div class="gx-empty"><span>${ic('cal')}</span><b>No activities yet</b><small>Create an activity and invite people to join.</small></div>`;
   } else {
     const reqs = Object.entries(AV.req);
     body = reqs.length ? `<p class="gx-sl">Requests you sent · ${reqs.length}</p><div class="gx-sg">${reqs.map(([id, r]) => { const e = expById(id); const s = sessOf(id).find(x=>x[0]===r.sess) || sessOf(id)[0];
@@ -111,7 +111,7 @@ V.actd = () => { const a = cur(); if (!a) return V.actmine(); const s = stOf(a);
   return `<div class="screen">${statusBar()}${topBar('My activity')}<div class="scroll" style="padding:4px 16px 24px">
     <div class="act-hero">${img(a.img, a.title)}<i class="act-st ${s[1]}">${s[0]}</i></div>
     <h1 class="act-t">${esc(a.title)}</h1>
-    <p class="act-price"><b>Free</b> · you approve each request</p>
+    <p class="act-price"><b>${activityPrice(a.price)}</b> · you approve each request</p>
     ${note}
     ${a.status==='live' ? `<div class="act-tiles">
       <button data-act="actAppl"><i>${ic('person')}</i><b>${nw}</b><small>New requests</small></button>
@@ -141,6 +141,7 @@ V.actedit = () => { const a = cur(), c = S.cx; if (!a || !c || !c.editId) return
     ${section('Location', `${esc(loc[0])}${loc[1]?` · ${esc(loc[1])}`:''}`, 5)}
     ${section('Schedule', schedule, 6)}
     ${section('Participants', `Min ${c.min} · ${c.maxOn?'Max '+c.max:'No maximum'}<br>Owner approval required`, 7)}
+    ${section('Price', activityPrice(Number(c.price)), 8)}
   </div><div class="cta">${btn('Save & resubmit','actSubmit')}</div></div>`; };
 
 V.actappl = () => { const a = cur(); const t = S.actAt || 'new';
@@ -155,21 +156,21 @@ V.actappl = () => { const a = cur(); const t = S.actAt || 'new';
         : `<div class="gx-empty"><span>${ic('person')}</span><b>${t==='new'?'No new requests':t==='accepted'?'No one accepted yet':'No rejected requests'}</b><small>${t==='new'?'Requests stay here until you answer them.':''}</small></div>`}
     </div></div>`; };
 
-/* ---------- Create Activity: reuse the experience form, 7 steps, no price ---------- */
-const CX_ACT_EDIT_ORDER = [3,1,2,4,5,6,7];
+/* ---------- Create Activity: reuse the experience form with optional pricing ---------- */
+const activityPrice = price => price > 0 ? `${RM(price)} per participant` : 'Free';
+const CX_ACT_EDIT_ORDER = [3,1,2,4,5,6,7,8];
 const _cexp = V.cexp;
 V.cexp = () => { const c = S.cx; if (!c || !c.act) return _cexp();
   const displayStep = c.step; const n = c.editId ? CX_ACT_EDIT_ORDER[displayStep-1] : displayStep;
   c.step = n;
   let h = _cexp();
   c.step = displayStep;
-  h = h.replace(/<div class="hprog">[\s\S]*?<\/div>/, `<div class="hprog">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=displayStep?'on':''}"></i>`).join('')}</div>`);
-  h = h.replace(`>${n}/8<`, `>${displayStep}/7<`).replace(/experience/g, 'activity').replace(/Experience/g, 'Activity');
+  h = h.replace(`>${n}/8<`, `>${displayStep}/8<`).replace(/experience/g, 'activity').replace(/Experience/g, 'Activity');
   if (c.editId) {
     h = h.replace(/<div class="hprog">[\s\S]*?<\/div>/, '');
     h = h.replace(/<button\b(?=[^>]*data-act="cxLeave")[^>]*>[\s\S]*?<\/button>/, '');
-    const titles = {1:'Change Category',2:'Change Title',3:'Edit Photos',4:'Change Activity',5:'Change Location',6:'Change Schedule',7:'Participants'};
-    h = h.replace(/<span class="t-headline" style="flex:1; text-align:center">\d+\/7<\/span>/, '<span class="t-headline" style="flex:1; text-align:center">Edit activity</span>');
+    const titles = {1:'Change Category',2:'Change Title',3:'Edit Photos',4:'Change Activity',5:'Change Location',6:'Change Schedule',7:'Participants',8:'Change Price'};
+    h = h.replace(/<span class="t-headline" style="flex:1; text-align:center">\d+\/8<\/span>/, '<span class="t-headline" style="flex:1; text-align:center">Edit activity</span>');
     h = h.replace(/<h1 class="t-headline" style="margin:4px 0 4px">[\s\S]*?<\/h1>/, `<h1 class="t-headline" style="margin:4px 0 4px">${titles[n]}</h1>`);
     const descriptions = {
       1:'Choose the category and subcategory for this activity.',
@@ -184,15 +185,15 @@ V.cexp = () => { const c = S.cx; if (!c || !c.act) return _cexp();
   if (c.editSection) h = h.replace(/data-act="cx(?:Back|Leave)"/g, 'data-act="actEditSectionBack"');
   if (c.editSection) {
     h = h.replace(/<div class="cta">[\s\S]*$/, `<div class="cta">${btn('Save changes','cxNext',{disabled:!cxValid(n)})}</div></div>`);
-  } else if (displayStep === 7) {
-    h = h.replace(/<div class="cta">[\s\S]*$/, `<div class="cta">${btn(c.editId?'Save & resubmit':'Create Activity','actSubmit',{disabled:!cxValid(7)})}</div></div>`);
+  } else if (displayStep === 8) {
+    h = h.replace(/<div class="cta">[\s\S]*$/, `<div class="cta">${btn(c.editId?'Save & resubmit':'Create Activity','actSubmit',{disabled:!cxValid(8)})}</div></div>`);
   }
   return h; };
 A.cxNext = (orig => el => { const c = S.cx; if (c && c.act) {
   const stage = c.editId ? CX_ACT_EDIT_ORDER[c.step-1] : c.step;
   if (!cxValid(stage)) { toast({1:'Pick a category and a subcategory.',2:'Add a title and a description.',3:'Add at least 3 photos.',4:'Each activity needs a title and a description.',5:'Select a location.',6:'Add at least one session.'}[stage]||'Check the activity details.','err'); return; }
   if (c.editSection) { c.editSection = false; back(); return; }
-  if (c.step === 7) { A.actSubmit(); return; }
+  if (c.step === 8) { A.actSubmit(); return; }
   c.step++; render(); return;
 } orig(el); })(A.cxNext);
 
@@ -262,16 +263,17 @@ Object.assign(A, {
   actMine: () => { S.actTab = S.actTab || 'created'; go('actmine'); },
   actTab: el => { S.actTab = el.dataset.k; render(); },
   actOpen: el => { S.actId = el.dataset.id; go('actd'); },
-  actCreate: () => actGate(() => { const now = new Date(); S.cx = {step:1, act:true, cat:'', sub:'', title:'', desc:'', photos:[], acts:[{img:'', t:'', d:''}], loc:null, sched:{}, min:1, maxOn:true, max:10, price:'0', priceErr:false}; S.cxMon=now.getMonth(); S.cxYear=now.getFullYear(); S.cxDate=null; go('cexp'); }),
+  actCreate: () => actGate(() => { const now = new Date(); S.cx = {step:1, act:true, cat:'', sub:'', title:'', desc:'', photos:[], acts:[{img:'', t:'', d:''}], loc:null, sched:{}, min:1, maxOn:true, max:10, price:'', priceErr:false}; S.cxMon=now.getMonth(); S.cxYear=now.getFullYear(); S.cxDate=null; go('cexp'); }),
   actKycGo: () => { S.sheet = null; A.kycGate({dataset:{from:'activity'}}); },
   actSheetX: () => { S.sheet = null; render(); },
-  actSubmit: () => { if (!cxValid(7)) { toast('Check the participant numbers.','err'); return; } S.dialog = 'actConfirm'; render(); },
+  actSubmit: () => { if (!cxValid(7) || !cxValid(8)) { toast('Check the participant numbers and price.','err'); return; } S.dialog = 'actConfirm'; render(); },
   actCreateOk: () => { const c = S.cx; S.dialog = null;
     if (scen.network==='offline') { toast('No internet connection. Your answers are kept, try again.','err'); render(); return; }
     const sess = []; Object.entries(c.sched).forEach(([k, arr]) => { const [y,m,d] = k.split('-').map(Number); const dt = new Date(y, m-1, d); arr.forEach(([s,e2], i) => sess.push([k+'-'+i, dt.toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short', year:'numeric'}), `${hh(s)} - ${hh(e2)}`])); });
     let a;
     if (c.editId) { a = mineById(c.editId); Object.assign(a, {title:c.title, desc:c.desc, img:c.photos[0]||a.img, photos:c.photos, cat:c.cat, sub:c.sub, loc:c.loc||a.loc, min:c.min, maxOn:c.maxOn, max:c.max, acts:c.acts.map(x=>({...x})), sess:sess.length?sess:a.sess, status:'review', ended:false, note:null}); }
     else { a = {id:'a'+(++AV.seq), title:c.title, img:c.photos[0]||'act1', photos:c.photos, cat:c.cat, sub:c.sub, desc:c.desc, acts:c.acts.map(x=>({...x})), loc:c.loc||['Meeting point',''], min:c.min, maxOn:c.maxOn, max:c.max, status:'review', ended:false, listed:true, sess, appl:[]}; AV.mine.unshift(a); }
+    a.price = Number(c.price.trim());
     S.actId = a.id; S.actDoneName = a.title; S.actDoneEdit = !!c.editId; S.cx = null;
     const i = S.hist.lastIndexOf('actmine'); if (i >= 0) S.hist = S.hist.slice(0, i); else S.hist = S.hist.filter(x => x !== 'cexp' && x !== 'actd');
     S.actTab = 'created'; go('actmine', {replace:true}); S.dialog = 'actDone'; render(); },
@@ -299,7 +301,7 @@ Object.assign(A, {
       sched[key].push(hours);
     }
     const acts = a.acts && a.acts.length ? a.acts.map(x=>({...x})) : [{img:'', t:a.title, d:a.desc||''}];
-    S.cx = {step:1, act:true, editId:a.id, cat:a.cat, sub:a.sub, title:a.title, desc:a.desc, photos:[...a.photos], acts, loc:a.loc, sched, min:a.min, maxOn:a.maxOn, max:a.max, price:'0', priceErr:false};
+    S.cx = {step:1, act:true, editId:a.id, cat:a.cat, sub:a.sub, title:a.title, desc:a.desc, photos:[...a.photos], acts, loc:a.loc, sched, min:a.min, maxOn:a.maxOn, max:a.max, price:String(a.price || ''), priceErr:false};
     const firstDate = Object.keys(sched).sort()[0] || null;
     const now = new Date(); S.cxMon = firstDate ? Number(firstDate.split('-')[1])-1 : now.getMonth(); S.cxYear = firstDate ? Number(firstDate.split('-')[0]) : now.getFullYear(); S.cxDate=firstDate; go('actedit'); },
   actUnlist: () => { const a = cur(); if (isActive(a)) { lock('unlist'); return; } a.listed = !a.listed; render(); toast(a.listed ? 'Activity is listed again.' : 'Activity unlisted. The group chat stays active.'); },

@@ -3098,7 +3098,9 @@ function cxValid(n){ const c = S.cx;
   if (n===5) return !!c.loc;
   if (n===6) return Object.values(c.sched).some(a=>a.length);
   if (n===7) return c.min>=1 && (!c.maxOn || c.max>=c.min);
-  if (n===8) return c.price!=='' && !isNaN(parseFloat(c.price)) && parseFloat(c.price)>=0; return true; }
+  if (n===8) return c.act
+    ? !c.price.trim() || (/^\d+(?:\.\d{1,2})?$/.test(c.price.trim()) && Number.isSafeInteger(Math.round(Number(c.price) * 100)))
+    : c.price!=='' && !isNaN(parseFloat(c.price)) && parseFloat(c.price)>=0; return true; }
 V.cexp = () => { const c = S.cx; const n = c.step;
   const prog = `<div class="hprog">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
   let body = '';
@@ -3119,7 +3121,7 @@ V.cexp = () => { const c = S.cx; const n = c.step;
     ${c.acts.length<5?`<button class="upbtn" data-act="cxAddAct">${ic('plus')}Add Activity</button>`:'<p class="t-caption subtle">Maximum 5 activities.</p>'}`;
   if (n===5) body = `<h1 class="t-headline" style="margin:4px 0 4px">Can you drop the exact location on the map?</h1><p class="t-body muted" style="margin:0 0 12px">One meeting point per experience.</p>
     <div class="mapbox" style="height:200px">${img('map','Map')}</div>
-    <button class="selrow" style="margin-top:10px" data-act="cxLoc"><span class="selv" style="margin-left:0">${ic('pin')}<span><b>${esc(c.loc?c.loc[0]:'Select Location')}</b>${c.loc?`<small>${esc(c.loc[1])}</small>`:''}</span></span>${ic('chev')}</button>`;
+    <button class="selrow" style="margin-top:10px" data-act="cxMeetingPoint"><span class="selv" style="margin-left:0">${ic('pin')}<span><b>${esc(c.loc?c.loc[0]:'Select Location')}</b>${c.loc?`<small>${esc(c.loc[1])}</small>`:''}</span></span>${ic('chev')}</button>`;
   if (n===6) { const today = new Date(); const m = S.cxMon==null ? 9 : S.cxMon; const year = c.act ? (S.cxYear||today.getFullYear()) : 2026; const first = new Date(year,m,1); const days = new Date(year,m+1,0).getDate(); const pad = (first.getDay()+6)%7; const sel = S.cxDate;
     const key = d => `${year}-${m+1}-${d}`;
     const prevDisabled = c.act ? new Date(year,m,1) <= new Date(today.getFullYear(),today.getMonth(),1) : m<=9;
@@ -3135,7 +3137,12 @@ V.cexp = () => { const c = S.cx; const n = c.step;
     <div class="boxcard" style="margin-top:10px; gap:8px"><div class="row-between"><span><b>Minimum</b><small class="subtle" style="display:block">The minimum number of people needed, at least 1</small></span>${stepper('cxMin', c.min, 1, 50, 'people')}</div></div>
     <div class="boxcard" style="margin-top:10px; gap:8px"><div class="row-between"><span><b>Maximum</b><small class="subtle" style="display:block">Enable to have a maximum number of participants</small></span><button class="switch ${c.maxOn?'on':''}" role="switch" aria-checked="${c.maxOn}" data-act="cxMaxOn" aria-label="Maximum participants"><i></i></button></div>
       ${c.maxOn?`<div class="row-between">${c.max<c.min?'<span class="err-text">Maximum can’t be lower than minimum.</span>':'<span></span>'}${stepper('cxMax', c.max, 1, 200, 'people')}</div>`:'<p class="t-caption subtle" style="margin:0">No cap: this experience can never be Fully Booked.</p>'}</div>`;
-  if (n===8) { const p = c.price; const zero = p!=='' && parseFloat(p)===0;
+  if (n===8 && c.act) {
+    const valid = cxValid(8);
+    body = `<h1 class="t-headline" style="margin:4px 0 4px">Set a price per participant</h1><p class="t-body muted" style="margin:0 0 12px">Leave the price blank or enter 0 to make this activity free.</p>
+      <div class="field ${valid?'':'err'}"><label for="cxP">Price (optional)</label><div class="amtbox" style="margin:0"><span class="curchip">MYR</span><input id="cxP" data-model="cxP" inputmode="decimal" value="${esc(c.price)}" placeholder="0.00" aria-describedby="cxPh" aria-invalid="${!valid}"></div>
+      <span class="helper ${valid?'neutral':''}" id="cxPh">${!valid?'Enter a non-negative price with up to two decimal places.':Number(c.price)>0?'Paid activity · per participant':'Free activity'}</span></div>`;
+  } else if (n===8) { const p = c.price; const zero = p!=='' && parseFloat(p)===0;
     body = `<h1 class="t-headline" style="margin:4px 0 4px">What’s the price per participant?</h1><p class="t-body muted" style="margin:0 0 10px">Set the cost for one person to join this experience.</p>
       <div class="field ${c.priceErr?'err':''}"><div class="amtbox" style="margin:0"><span class="curchip">MYR</span><input id="cxP" data-model="cxP" inputmode="decimal" value="${esc(p)}" placeholder="0.00"></div>
       <span class="helper ${c.priceErr?'':'neutral'}" id="cxPh">${c.priceErr?'Please enter the price.':zero?'If you set price as zero, your experience will be listed as FREE.':p?`You will earn ${RM(earn(parseFloat(p)||0))} per participant after the ${FEE*100}% YouApp fee.`:'Currency is MYR for all listings.'}</span></div>`; }
@@ -3460,7 +3467,7 @@ Object.assign(A, {
   cxRmAct: el => { S.delAct = +el.dataset.i; S.dialog='delAct'; render(); },
   cxRmActOk: () => { S.cx.acts.splice(S.delAct,1); S.dialog=null; render(); },
   cxActImg: el => { S.phMulti=false; S.phFor='act'; S.phIdx = +el.dataset.i; openSheet('photoSrc'); },
-  cxLoc: () => { S.mq=''; S.mpick = S.cx.loc ? S.cx.loc[0] : null; S.mFor='cx'; go('hmap'); },
+  cxMeetingPoint: () => { S.mq=''; S.mpick = S.cx.loc ? S.cx.loc[0] : null; S.mFor='cx'; go('hmap'); },
   cxMon: el => { if (el.disabled) return;
     if (S.cx && S.cx.act) { const now = new Date(); const next = new Date(S.cxYear||now.getFullYear(), (S.cxMon==null?now.getMonth():S.cxMon) + +el.dataset.d, 1); S.cxYear = next.getFullYear(); S.cxMon = next.getMonth(); }
     else S.cxMon = Math.min(11, Math.max(9, (S.cxMon||9) + +el.dataset.d));
@@ -3527,7 +3534,7 @@ document.addEventListener('input', e => { const m = e.target.dataset && e.target
   if (m==='cxD') { S.cx.desc = e.target.value; keep('cxD'); }
   if (m==='cxAT') { const i = +e.target.dataset.i; S.cx.acts[i].t = e.target.value; keep('cxAT'+i); }
   if (m==='cxAD') { const i = +e.target.dataset.i; S.cx.acts[i].d = e.target.value; keep('cxAD'+i); }
-  if (m==='cxP') { S.cx.price = e.target.value.replace(/[^\d.]/g,''); S.cx.priceErr = false; keep('cxP'); }
+  if (m==='cxP') { S.cx.price = S.cx.act ? e.target.value : e.target.value.replace(/[^\d.]/g,''); S.cx.priceErr = false; keep('cxP'); }
   if (m==='hxV') { S.hxe.v = S.hxe.field==='Price' ? e.target.value.replace(/[^\d.]/g,'') : e.target.value; keep('hxV'); }
   if (m==='bf') { const k = e.target.dataset.k; S.bf[k] = k==='acct' ? e.target.value.replace(/\D/g,'') : e.target.value; if (S.bfErr) delete S.bfErr[k]; keep('bf_'+k); }
 });

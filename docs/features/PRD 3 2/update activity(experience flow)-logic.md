@@ -1,21 +1,22 @@
 # Activity Flow Logic V3
 
-This document defines Activity behavior in the prototype. Activities are free. Services remain paid, are available only to Hosts, and carry a 30% fee.
+This document defines Activity behavior in the prototype. Activities can be created with an optional price. Services remain paid, are available only to Hosts, and carry a 30% fee.
 
 ## 1. Access and creation
 
 - Create an activity through **Discover → Activities → Manage Activity → My Activities → Create Activity**. This is the only creation path. The **Manage Activity** floating button shows on the Activities tab for logged-in users and is hidden for guests.
 - The Host dashboard shows **Create Service**.
 - Guests who try to create an activity are directed to log in. Signed-in users without approved KYC see the **Verify your identity first** sheet. Users with approved KYC enter the form.
-- The Create Activity form has 7 steps.
+- The Create Activity form has 8 steps.
   1. Category and subcategory.
   2. Title (maximum 120 characters) and description (maximum 500 characters).
   3. Photos (minimum 3).
   4. Activities (1–5 items).
   5. Location.
   6. Schedule and sessions. Sessions cannot overlap or start in the past.
-  7. Minimum and maximum participants. The maximum can be turned off. An activity with no maximum never reaches **Fully Booked**.
-- The form has no price, payment, PIN, promo, fee, or draft step. Leaving the form shows **Leave without saving?**.
+   7. Minimum and maximum participants. The maximum can be turned off. An activity with no maximum never reaches **Fully Booked**.
+   8. Optional price per participant in MYR. Blank or zero creates a free activity. A valid positive amount is saved and shown on the activity's management screen. The host can update it in **Edit activity**.
+- Checkout, fees, and refunds for paid activities remain outside this prototype flow. Leaving the form shows **Leave without saving?**.
 - After the final step is confirmed, the activity changes to **In review**.
 
 ## 2. Status and groups
@@ -40,7 +41,7 @@ This document defines Activity behavior in the prototype. Activities are free. S
 
 - **My Activities** shows created activities and submitted requests.
 - The owner's applicant list has **New Request**, **Accepted**, and **Rejected** tabs.
-- Pending requests count toward the maximum number of participants. Rejection requires no refund because the activity is free.
+- Pending requests count toward the maximum number of participants. The existing request flow does not collect payment.
 - The owner cannot remove accepted participants from the group.
 - Editing is locked while the schedule is active if the activity already has accepted participants. Saved changes go back to admin review.
 
