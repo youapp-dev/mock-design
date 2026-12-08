@@ -18,41 +18,44 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   };
   const ACCT = fiatWalletAccountNumber;
   const on = fiatWalletActive;
-  const NEXT = {bills:['Pay bills', 'bills'], mreload:['Reload a number', 'mreload'], ewRecv:['Receive money', 'ewRecv']};
   const ewTx = () => S.ewTx || (S.ewTx = []);
   const ewBal = fiatWalletBalance;
   const now = () => new Date();
   /* Fiat Wallet illustration */
-  const ART = (w = 168, softBackdrop = false) => `<svg class="ew-art" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
-    <defs><linearGradient id="ewg" x1="40" y1="44" x2="150" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF0"/><stop offset="1" stop-color="#4B2A9E"/></linearGradient>
-      ${softBackdrop ? '<radialGradient id="ew-review-halo"><stop offset=".2" stop-color="#E9DEFA"/><stop offset=".65" stop-color="#F4EFFF" stop-opacity=".8"/><stop offset="1" stop-color="#F4EFFF" stop-opacity="0"/></radialGradient>' : ''}</defs>
-    <ellipse cx="103" cy="76" rx="${softBackdrop ? 97 : 81}" ry="${softBackdrop ? 66 : 57}" fill="${softBackdrop ? 'url(#ew-review-halo)' : '#F4EFFF'}"/>
-    <g transform="rotate(-12 96 51)">
-      <rect x="49" y="24" width="94" height="54" rx="12" fill="#fff" stroke="#C9B6F5" stroke-width="2"/>
-      <path d="M64 39h63" stroke="#E9E0FB" stroke-width="8" stroke-linecap="round"/>
-      <rect x="63" y="51" width="17" height="11" rx="3" fill="#C9B6F5"/>
+  const artBackdrop = `<ellipse cx="100" cy="82" rx="86" ry="56" fill="#F4EFFF"/>
+    <path d="M38 132c20-6 104-6 124 0" stroke="#E9E0FB" stroke-width="6" stroke-linecap="round"/>`;
+  const artAccents = `<path d="M154 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F5B82E"/>
+    <path d="M30 104l1.5 3.5L35 109l-3.5 1.5L30 114l-1.5-3.5L25 109l3.5-1.5z" fill="#C05CA8"/>
+    <circle cx="48" cy="28" r="3" fill="#C9B6F5"/><circle cx="170" cy="118" r="2.5" fill="#C9B6F5"/>`;
+  const ART = w => `<svg class="ew-art" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
+    <defs><linearGradient id="ew-wallet-gradient" x1="40" y1="63" x2="128" y2="123" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF0"/><stop offset="1" stop-color="#4B2A9E"/></linearGradient></defs>
+    ${artBackdrop}
+    ${artAccents}
+    <g transform="translate(9 5) scale(.88)">
+    <path d="M27 62a14 14 0 0 1 14-14h87a14 14 0 0 1 14 14v42H27Z" fill="#4B2A9E"/>
+    <g transform="rotate(-13 76 56)">
+      <rect x="39" y="29" width="91" height="47" rx="8" fill="#E5D7FA" stroke="#986DB5" stroke-width="2"/>
+      <rect x="47" y="37" width="75" height="31" rx="5" stroke="#B79ADD" stroke-width="2"/>
+      <circle cx="84" cy="52" r="8" fill="#B79ADD"/>
     </g>
-    <rect x="40" y="52" width="124" height="72" rx="20" fill="url(#ewg)"/>
-    <path d="M57 66h90" stroke="#fff" stroke-opacity=".23" stroke-width="2" stroke-linecap="round"/>
-    <path d="M164 76h-25a12 12 0 0 0 0 24h25" fill="#fff" fill-opacity=".24"/>
-    <circle cx="140" cy="88" r="4" fill="#fff"/>
-    <circle cx="51" cy="111" r="23" fill="#F5B82E" stroke="#fff" stroke-width="3"/>
-    <circle cx="51" cy="111" r="17" stroke="#9B5908" stroke-opacity=".42"/>
-    <text x="51" y="116" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="#5A3305">RM</text>
-    <path d="M167 22v16m-8-8h16M27 49v10m-5-5h10" stroke="#986DB5" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M27 67h38a9 9 0 0 1 8 5l4 6h13l4-6a9 9 0 0 1 8-5h40v40a14 14 0 0 1-14 14H41a14 14 0 0 1-14-14Z" fill="url(#ew-wallet-gradient)"/>
+    <path d="M43 104h49" stroke="#C9B6F5" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="150" cy="99" r="31" fill="#F8C651" stroke="#fff" stroke-width="4"/>
+    <circle cx="150" cy="99" r="23" stroke="#C58C20" stroke-width="2"/>
+    <text x="150" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="19" font-weight="800" fill="#5A3305">RM</text>
+    </g>
   </svg>`;
   /* phone step illustration: phone, SMS bubble with the 6-digit code, verified shield (same style as ART) */
   const PHONE_ART = (w = 160) => `<svg class="ew-art ew-phart" width="${w}" height="${Math.round(w * 0.72)}" viewBox="0 0 200 144" fill="none" aria-hidden="true">
     <defs><linearGradient id="ewpg" x1="70" y1="20" x2="130" y2="132" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF0"/><stop offset="1" stop-color="#4B2A9E"/></linearGradient></defs>
-    <ellipse cx="100" cy="82" rx="86" ry="56" fill="#F4EFFF"/>
-    <path d="M38 132c20-6 104-6 124 0" stroke="#E9E0FB" stroke-width="6" stroke-linecap="round"/>
+    ${artBackdrop}
     <rect x="70" y="18" width="60" height="112" rx="14" fill="url(#ewpg)"/>
     <rect x="76" y="28" width="48" height="92" rx="8" fill="#fff" fill-opacity=".14"/>
     <rect x="92" y="22" width="16" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/>
     <g><rect x="40" y="46" width="86" height="34" rx="12" fill="#fff" stroke="#E9E0FB" stroke-width="2"/><path d="M58 79l-6 9 14-8" fill="#fff"/><path d="M58 79.5l-6 8.5 13-7.5" stroke="#E9E0FB" stroke-width="2" stroke-linejoin="round"/>
       ${[0,1,2,3,4,5].map(i => `<circle cx="${54 + i * 11.6}" cy="63" r="3.6" fill="${i < 4 ? '#5E35B8' : '#C9B6F5'}"/>`).join('')}</g>
     <g><path d="M146 70l18 7v11c0 11-8 19-18 23-10-4-18-12-18-23V77z" fill="#fff" stroke="#E9E0FB" stroke-width="2"/><path d="M139 90l5 5 9-10" stroke="#2FA36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
-    <path d="M154 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F5B82E"/><path d="M30 104l1.5 3.5L35 109l-3.5 1.5L30 114l-1.5-3.5L25 109l3.5-1.5z" fill="#C05CA8"/><circle cx="48" cy="28" r="3" fill="#C9B6F5"/><circle cx="170" cy="118" r="2.5" fill="#C9B6F5"/>
+    ${artAccents}
   </svg>`;
   const fmtD = d => d.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'});
 
@@ -65,9 +68,9 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   .ew-art{display:block; margin:0 auto; max-width:100%; height:auto}
   .ew-intro{display:grid; justify-items:center; gap:6px; text-align:center}
   .ew-intro .t-title{margin:6px 0 0}
-  .ew-intro p{margin:0; max-inline-size:30ch; text-wrap:pretty}
-  .ew-gate-requirements{display:grid; gap:8px}
-  .ew-gate-requirements h3{margin:0; color:var(--a-ink); font:600 14px/20px Inter,sans-serif}
+  .ew-gate-requirements h3{margin:0 0 8px; color:var(--a-ink-2); font:400 14px/20px Inter,sans-serif}
+  .ew-gate-requirements .sp-box{padding:4px 12px}
+  .ew-gate-requirements .kv{align-items:center; padding-block:8px}
   .ew-gate-check{padding:4px 8px; border-radius:999px; background:#F2EEF8; color:#513D71; font-size:12px}
   .ew-gate-check[data-status="Completed"]{background:#E4F5EC; color:#195D3C}
   .ew-gate-check[data-status="Pending"]{background:#FFF4D8; color:#745014}
@@ -83,17 +86,15 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   .ew-confirm-content .ew-hero{gap:6px; padding-block:4px 0}
   .ew-confirm-content .ew-hero .t-title{max-inline-size:none; font-size:24px; line-height:28px; text-wrap:balance}
   .ew-confirm-content .ew-hero p{font-size:15px; line-height:20px}
-  .ew-benefits{display:flex; justify-content:center; width:100%; list-style:none; margin:6px 0 0; padding:0}
-  .ew-benefits li{display:flex; align-items:center; gap:6px; padding-inline:10px; color:var(--a-ink); font:500 13px/18px Inter,sans-serif; white-space:nowrap}
-  .ew-benefits li + li{border-left:1px solid var(--a-line)}
-  .ew-benefits .ico{display:grid; place-items:center; flex:none; width:18px; height:18px; border-radius:50%; background:var(--a-indigo); color:#fff}
-  .ew-benefits .ico svg{width:12px; height:12px}
+  .ew-benefits{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; list-style:none; margin:6px 0 0; padding:8px 4px; border-radius:12px; background:var(--a-indigo-100)}
+  .ew-benefits li{display:flex; justify-content:center; align-items:center; gap:5px; color:var(--a-ink); font:500 12px/18px Inter,sans-serif}
+  .ew-benefits .ico{display:grid; place-items:center; flex:none; width:16px; height:16px; color:var(--a-indigo)}
+  .ew-benefits .ico svg{width:16px; height:16px}
   @media (max-width:350px){
-    .ew-benefits li{gap:4px; padding-inline:6px; font-size:12px}
-    .ew-benefits .ico{width:16px; height:16px}
+    .ew-benefits li{gap:4px; font-size:11px}
   }
   .ew-confirm-phone{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--a-line); border-radius:16px}
-  .ew-confirm-phone small,.ew-fee-contribution small{display:block; color:var(--a-ink-2); font-size:12px}
+  .ew-confirm-phone small{display:block; color:var(--a-ink-2); font-size:12px}
   .ew-method-summary button{min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--a-indigo); font-weight:700}
   .ew-fee-contribution b{color:#195D3C}
   .ew-method-summary .pmrow{cursor:default}
@@ -236,19 +237,18 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   const nav = A.nav;
   A.nav = el => el.dataset.to === 'ewRecv' ? gate('ewRecv') : nav(el);
 
-  SHEETS.ewGate = () => { const n = NEXT[S.ewNext];
+  SHEETS.ewGate = () => {
     const identityStatus = kycOk() ? 'Completed' : ({review:'Pending', rejected:'Rejected'}[scen.kyc] || 'Not started');
     const phoneStatus = phSaved() ? 'Completed' : 'Pending';
     const statusLabel = status => `<b class="ew-gate-check" data-status="${status}">${status}</b>`;
     const shortfall = FEE - bal();
     return `<div class="grab"></div><div class="stack" style="gap:14px">
-      <div class="ew-intro">${ART(152)}<h2 class="t-title">${ACTIVATION_TITLE}</h2>
-        <p class="t-body muted">${n ? `Activate your Fiat Wallet to ${n[0].toLowerCase()}.` : 'Receive ringgit, pay bills, and top up mobile credit.'}</p></div>
+      <div class="ew-intro">${ART(144)}<h2 class="t-title">Set up your Fiat Wallet</h2></div>
       <section class="ew-gate-requirements" aria-labelledby="ew-gate-requirements-title">
         <h3 id="ew-gate-requirements-title">What you’ll need</h3>
         <div class="kvbox sp-box"><div class="kv"><span>One-time activation fee</span><b>${RM(FEE)}</b></div><div class="kv"><span>Identity verification</span>${statusLabel(identityStatus)}</div><div class="kv"><span>Phone verification</span>${statusLabel(phoneStatus)}</div></div>
       </section>
-      ${shortfall > 0 ? `<p class="t-caption ew-gate-shortfall">You’re ${RM(shortfall)} short. You can top up on the next step.</p>` : ''}
+      ${shortfall > 0 ? `<p class="t-caption ew-gate-shortfall">Top up <strong>${RM(shortfall)}</strong> to cover the activation fee.</p>` : ''}
       ${btn('Continue', 'ewStart')}${btn('Not now', 'closeSheet', {kind:'btn-tertiary'})}</div>`; };
 
   /* ---------- activation step 1–2: phone number + SMS OTP (verify before paying) ---------- */
@@ -303,8 +303,10 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   /* ---------- activation ---------- */
   const topUpMethods = () => PM.filter(method => method.group === 'Card' || method.group === 'Stablecoins');
   const topUpMethod = key => topUpMethods().find(method => method.k === key) || topUpMethods()[0];
-  const myrtNote = contribution => `<p class="t-caption ew-topup-info">Your MYRT covers <strong>${RM(contribution)}</strong>.${contribution < FEE ? ` Top up <strong>${RM(FEE - contribution)}</strong>.` : ''}</p>`;
-  const feeNote = () => `<p class="t-caption ew-confirm-note">The ${RM(FEE)} activation fee appears in Transaction History. It won’t be added to your Fiat Wallet balance.</p>`;
+  const myrtNote = contribution => `<p class="t-caption ew-topup-info">${contribution
+    ? `Your MYRT covers <strong>${RM(contribution)}</strong>. Top up <strong>${RM(FEE - contribution)}</strong>.`
+    : `Top up <strong>${RM(FEE)}</strong> to cover the activation fee.`}</p>`;
+  const feeNote = () => `<p class="t-caption ew-confirm-note">The fee appears in Transaction History. It doesn’t add to your Fiat Wallet balance.</p>`;
   const methodContent = method => {
     const tokenLogo = window.XS_TOKW?.[method.k.toUpperCase()];
     const logo = tokenLogo ? `<img class="pml" src="${esc(tokenLogo)}" alt="">` : pmIcon(method);
@@ -322,20 +324,18 @@ const fiatWalletAccountNumber = '8812 0045 7731';
 
     return `<div class="screen bz">${statusBar()}${topBar(ACTIVATION_TITLE)}
       <div class="scroll"><div class="pad16 stack ew-confirm-content">
-        <div class="ew-hero">${failed ? '' : ART(152, true)}
-          <h1 class="t-title">Receive and pay in ringgit</h1>
-          <p>Opens instantly with the ID you already verified.</p>
-          ${failed ? '' : `<ul class="ew-benefits">${['Receive ringgit', 'Pay bills', 'Mobile reload'].map(label => `<li>${ic('check')}${label}</li>`).join('')}</ul>`}
+        <div class="ew-hero">${failed ? '' : ART(144)}
+          <h1 class="t-title">Review and activate</h1>
+          <p>Pay the one-time fee to open your Fiat Wallet.</p>
+          ${failed ? '' : `<ul class="ew-benefits">${[['xsDown', 'Receive ringgit'], ['bill', 'Pay bills'], ['mreload', 'Mobile reload']].map(([icon, label]) => `<li>${ic(icon)}${label}</li>`).join('')}</ul>`}
         </div>
         ${phone ? `<div class="ew-confirm-phone"><div><small>Phone number</small><b class="ew-okph">${esc(phone)} ${ic('check')}</b></div></div>` : ''}
         <div class="kvbox sp-box">
-          <div class="kv"><span>Opening fee</span><b>${RM(FEE)}</b></div>
-          <div class="kv ew-fee-contribution"><span>${short ? 'Your MYRT balance' : 'Paid from MYRT balance'}
-            <small>${short ? myrt(contribution) + ' MYRT · ' : ''}1 MYRT = RM1</small></span><b>${contribution ? '−' : ''}${RM(contribution)}</b></div>
-          ${short ? `<div class="kv"><span>${card ? 'Card top up' : method.k.toUpperCase() + ' top up'}</span><b>${RM(short)}</b></div>` : ''}
-          <div class="kv total"><span>${short ? (card ? 'Charged to card now' : 'Top-up amount') : 'You pay'}</span><b>${RM(short || FEE)}</b></div>
+          <div class="kv"><span>Activation fee</span><b>${RM(FEE)}</b></div>
+          ${short ? `<div class="kv ew-fee-contribution"><span>Covered by MYRT</span><b>${RM(contribution)}</b></div>
+            <div class="kv total"><span>${card ? 'Card charge' : method.k.toUpperCase() + ' top-up amount'}</span><b>${RM(short)}</b></div>`
+            : '<div class="kv"><span>Pay from</span><b>YouApp Wallet · MYRT</b></div>'}
         </div>
-        ${feeNote()}
         ${failed ? `<div class="ew-card-error t-body" role="alert"><b>${card ? 'Card declined' : 'Top up failed'}</b>
           <span>Your MYRT hasn’t been used and your wallet isn’t active yet. Try again or pick another method.</span></div>` : ''}
         ${short ? `<section class="ew-topup-methods ew-method-summary" aria-labelledby="ew-topup-method-title">
@@ -343,7 +343,7 @@ const fiatWalletAccountNumber = '8812 0045 7731';
           <div class="pmlist"><div class="pmrow">${methodContent(method)}
             <button type="button" data-act="ewMethodOpen" aria-label="Change top-up method" ${busy ? 'disabled' : ''}>Change</button></div></div>
         </section>` : ''}
-        ${myrtNote(contribution)}
+        ${feeNote()}
       </div></div>
       <div class="w2foot ew-activation-actions">${btn(busy ? 'Opening your Fiat Wallet…' : failed ? 'Try again' : short ? `Top up ${RM(short)} &amp; activate` : `Pay ${RM(FEE)} &amp; activate`,
         failed ? 'ewRetry' : 'ewPay', {disabled:busy, loading:busy})}
@@ -526,7 +526,7 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   const _set = window.__set; window.__set = (k, v) => { if (k === 'ew' && v === 'off') P.clear(); return _set ? _set(k, v) : undefined; };
   /* panel state + META */
   const _st = window.__state;
-  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || (S.screen === 'walletItems' && S.walletItems?.id === 'fiat') || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal === 'low' ? 'low' : 'enough', ewBalance:scen.ewBalance || 'default', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
+  window.__state = () => Object.assign(_st ? _st() : {}, {fiatWalletContext:S.sheet === 'ewGate' || S.screen === 'wallets' || (S.screen === 'walletItems' && S.walletItems?.id === 'fiat') || isFiatWalletScreen(S.screen), ew: scen.ew === 'on' ? 'on' : scen.ew === 'fail' ? 'fail' : 'off', bal: scen.bal || 'enough', ewBalance:scen.ewBalance || 'default', ewMyrtActivity:scen.ewMyrtActivity || 'none'});
   Object.assign(META, {
     ewPhone:{name:'Fiat Wallet · phone number', ph:1, rules:['Shown when paid activation has no saved verified number. Verify the phone before paying','Country field (flag, name) opens Choose country: full screen, A–Z, flag, name and dial code, search from the header; Malaysia by default','Phone number field shows the dial code before the number','Send code enabled once the number has the right length for that country','Number already linked to another Fiat Wallet: error under the field (demo 12-345 0000)']},
     ewCountry:{name:'Fiat Wallet · choose country', ph:1, rules:['A–Z list with flag, name and dial code; the current country is highlighted','Search icon turns the header into a search field (name or code); no match shows No country found','Tap a country to go back with it selected']},

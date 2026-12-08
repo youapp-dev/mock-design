@@ -848,7 +848,7 @@ function renderPanel(){ const m = META[S.screen] || META.home;
     ${segCtl('VIP end date','vipEnd',[['far','20 Nov'],['soon','In 3 days'],['expired','Expired']],'In 3 days shows the reminder for active VIP. Expired previews a former VIP member on Free.')}
     ${segCtl('KYC','kyc',[['none','Not started'],['review','In review'],['passed','Passed'],['rejected','Rejected']])}
     ${segCtl('KYC result','kycOut',[['pass','Pass'],['reject','Reject']],'What happens at the end of the verify flow.')}
-    ${segCtl('Wallet balance','bal',[['enough','RM1,240.50'],['low','RM12.40']])}
+    ${segCtl('Wallet balance','bal',[['enough','RM1,240.50'],['low','RM12.40'],['zero','RM0.00']])}
     ${segCtl('Scan payment outcome','scanResult',[['ok','Success'],['pending','Pending Next Attempt'],['fail','Fail Next Attempt']])}
     ${segCtl('Referral at sign-up','ref',[['scarlette','Scarlette'],['none','No code']])}
     ${segCtl('Referred friends','refs',[['has','Has friends'],['none','None yet']],'Refer a Friend empty state.')}

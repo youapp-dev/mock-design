@@ -68,7 +68,7 @@ const fiatWalletBalance = () => (scen.ewBalance === 'funded' ? 125.50 : S.ewBal 
 const isFiatWalletScreen = screen => /^(?:bills?|mreload|ewallet|bill[A-Z]\w*|ew[A-Z]\w*)$/.test(screen);
 const kycOk = () => scen.kyc === 'passed';
 const walletCashBaseCents = () => {
-  const seed = scen.bal === 'enough' ? 124050 : 1240;
+  const seed = scen.bal === 'zero' ? 0 : scen.bal === 'enough' ? 124050 : 1240;
   const reserved = (S.scanPayments || []).reduce((sum, tx) =>
     sum + (tx.status === 'Failed' || tx.funding ? 0 : tx.totalCents), 0);
   return seed + (S.scanTopUpCents || 0) + (S.walletRewardCents || 0) - reserved;
