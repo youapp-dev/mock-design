@@ -408,8 +408,13 @@
     const profile = walletProfile();
     renderProfile($(frame, '.prof'), profile);
     click(frame, '.prof a', 'editProfile');
+    if (release === '3.5.0') {
+      let count;
+      try { count = window.parent.document.getElementById('a30')?.contentWindow.__serviceFollowingCount?.(); } catch {}
+      const label = Number.isInteger(count) ? `${count} Following` : 'Following';
+      $(frame, '.prof .pi small').insertAdjacentHTML('afterend',`<button type="button" class="wr-following-entry" data-act="wp19Following">${label}</button>`);
+    }
     if (profile.interests) setHTML(frame, '.pas', profile.interests.map(interest => `<span>${esc(interest)}</span>`).join(''));
-    if (release === '3.5.0') $(frame,'.pas').insertAdjacentHTML('afterend',`<button type="button" class="wr-following-entry" data-act="wp19Following">${ic('group')}<b>Following</b>${ic('chev')}</button>`);
     if (!$(frame, '.pas').children.length) $(frame, '.pas').remove();
     return screen(frame, vipNotice());
   };

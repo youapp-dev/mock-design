@@ -60,6 +60,7 @@
     const pending = pendingFollows.has(id);
     return `<button type="button" class="service-feed-follow" data-act="serviceFeedFollow" data-k="${id}" aria-pressed="${on}" aria-label="${on ? 'Following' : 'Follow'} ${esc(HOSTS[id].name)}" ${pending ? 'disabled aria-busy="true"' : ''}>${pending ? 'Please wait' : on ? 'Following' : 'Follow'}</button>`;
   }
+  window.__serviceFollowingCount = () => isGuest() ? 0 : following().ids.size;
 
   function postState(id) {
     const feed = current();
@@ -250,7 +251,7 @@
       const cover = posts.find(post => post.category === id);
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}"><span>${cover ? img(cover.listing.img) : '<i>all</i>'}</span>${label}</button>`;
     }).join('')}</div>
-    ${mode === 'loading' ? '' : `<div class="service-feed-intro"><h1>${title}</h1>${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
+    ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('group')}</button>` : ''}${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
 
@@ -374,6 +375,11 @@
     feed.category = 'all';
     feed.offset = 0;
     redraw(() => document.querySelector('.service-feed-audience summary'));
+  };
+  A.serviceFeedManageFollowing = () => {
+    keepFeedPosition();
+    S.followingQuery = '';
+    go('feedFollowingList');
   };
   A.serviceFeedExploreHosts = () => {
     if (S.screen === 'feedFollowingList' && S.hist.at(-1) === '__back') {

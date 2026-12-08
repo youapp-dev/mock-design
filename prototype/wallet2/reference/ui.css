@@ -1328,5 +1328,4 @@
 .wr-receive-transaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-top: 24px; padding: 16px; border-radius: 16px; background: var(--lav); text-align: left; }
 .wr-receive-transaction dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 
-#phone .wr-following-entry { display:flex; align-items:center; gap:10px; width:calc(100% - 32px); min-height:44px; margin:8px 16px 12px; padding:0 12px; border:1px solid var(--a-line); border-radius:12px; background:white; color:var(--a-indigo); font:inherit; font-size:13px; text-align:left }
-#phone .wr-following-entry b { flex:1 }
+#phone .wr-following-entry { display:inline-flex; align-items:center; min-height:32px; padding:0; border:0; background:transparent; color:var(--a-indigo); font:inherit; font-size:13px; font-weight:600; text-align:left }

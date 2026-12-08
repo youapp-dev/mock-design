@@ -20,6 +20,8 @@ Discover opens Feed by default. The active-view pill expands to switch between F
 | Feed → Pickleball Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
 | Feed → Photography | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |
 | Signed-in Feed | Tap Follow, then Following | The control toggles for that host. Switching categories preserves the selection for the current prototype session. |
+| Discover → YouApp logo → Following | Tap the Manage following icon next to the heading | Opens the followed hosts list. Back returns to the Following feed. |
+| YouPage → Your profile | Tap the Following count below the username | Opens the same list. Returning to YouPage refreshes the count. |
 | Other Profile → Host | Tap Like, then Liked | The profile toggles the same follow state used by Feed and the Following list. Guests are prompted to sign in. |
 | Other Profile → Media | Swipe the header in either direction, then tap the active photo | The header loops through the host’s prototype listing photos. The same photos appear in the Media grid and open in the shared, read-only profile media viewer. |
 | Feed → Guest Browse and Follow | Browse listings and tap Follow | Listings remain readable. The existing sign-in sheet opens. Dismissing it returns to the same Feed position. |
