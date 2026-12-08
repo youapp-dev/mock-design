@@ -23,13 +23,20 @@
   const TARGETS = [['whatsapp','WhatsApp'],['telegram','Telegram'],['copy','Copy link'],['instagram','Instagram'],['x','X'],['more','More'],['facebook','Facebook'],['sms','SMS'],['email','Email'],['wechat','Wechat'],['threads','Threads'],['messenger','Messenger'],['discord','Discord']];
   const CONTACTS = [['Aaron Lim','ca5'],['Clarissa','ca3'],['Cherie Tan','ca2'],['Justin Ng','ca4'],['Daniel Ed','ca1'],['Lara','ca2'],['Fionna','ca4']];
   const ST = () => S.sh31 || (S.sh31 = {sel:[], q:'', search:false, what:'service'});
-  const open31 = (what, merchantId) => {
+  const open31 = (what, merchantId, post) => {
     const hasVariant = S.mxShareVariant && window.YouAppMerchantPreviews.items[S.mxShareVariant]?.id === merchantId;
-    S.sh31 = {sel:[], q:'', search:false, what, merchantId, previewKey:hasVariant ? S.mxShareVariant : merchantId};
+    S.sh31 = {sel:[], q:'', search:false, what, merchantId, post, previewKey:hasVariant ? S.mxShareVariant : merchantId};
     openSheet('share31');
   };
-  const shareContacts = () => ST().what === 'place'
-    ? CONTACTS.filter(([name]) => !C6().blocked.some(person => person.name === name)) : CONTACTS;
+  const postContacts = [...new Map([
+    ...CONTACTS.map(([name,avatar])=>[name,[name,avatar]]),
+    ...GPEOPLE.map(person=>[person.n,[person.n,person.av,null,person.u]]),
+  ]).values()];
+  const shareContacts = () => {
+    const what = ST().what;
+    const contacts = what === 'post' ? postContacts : CONTACTS;
+    return ['place','post'].includes(what) ? contacts.filter(([name])=>!C6().blocked.some(person=>person.name === name)) : contacts;
+  };
   const shareGroups = () => groups().filter(g => !g.gone && (myRole(g) !== 'member' || g.perm.send));
   const shareRecipients = () => [
     ...shareContacts(),
@@ -94,6 +101,26 @@
   .sh31-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   @media (max-width:360px){.sh31-top{margin-inline:12px}.sh31-row,.sh31-results,.sh31-send{padding-inline:12px}.sh31-c,.sh31-t{flex-basis:64px}}
   @media (prefers-reduced-motion:reduce){.sh31.anim{animation:none}}
+  .sh31-post:not(.is-search) { gap:12px; }
+  .sh31-post-top { display:grid; grid-template-columns:44px 1fr 44px; }
+  .sh31-post-top h2 { margin:0; text-align:center; font-size:17px; }
+  .sh31-post-top .sh31-ib { background:transparent; color:var(--a-ink); }
+  .sh31-post .sh31-row[aria-label="Share options"] { border-top:1px solid var(--a-line); padding-top:12px; }
+  .sh31-post .sh31-row[aria-label="Share options"] { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+  .sh31-post .sh31-t { width:100%; padding-inline:0; }
+  .sh31-post .sh31-t > svg { width:min(100%,54px); height:auto; aspect-ratio:1; }
+  #phone .sh31-post.is-inline-search { height:92%; overflow:hidden; }
+  .sh31-post.is-inline-search .sh31-results { flex:1 1 0; min-height:0; max-height:none; padding-bottom:4px; scrollbar-width:none; touch-action:pan-y; }
+  .sh31-post.is-inline-search .sh31-results::-webkit-scrollbar { display:none; }
+  .sh31-post.is-inline-search .sh31-row[aria-label="Share options"] { flex:none; }
+  .sh31-post .sh31-selected { flex:none; margin:0; padding:4px 16px; scrollbar-width:none; }
+  .sh31-post .sh31-selected::-webkit-scrollbar { display:none; }
+  .sh31-post .sh31-results .gpk-row { min-height:58px; }
+  .sh31-post .sh31-results .gpk-row .cm { margin:0; gap:2px; }
+  .sh31-post.is-inline-search .sh31-empty { padding:20px 16px; }
+  .sh31-clear { display:grid; place-items:center; flex:none; width:36px; height:40px; padding:0; border:0; background:transparent; color:var(--a-ink-2); }
+  .sh31-clear[hidden] { display:none; }
+  .sh31-clear .ico { width:18px; height:18px; }
   .sh31-preview{display:flex; align-items:center; gap:10px; margin:0 16px; padding:8px; min-height:64px; border:1px solid var(--a-line); border-radius:10px; color:var(--a-ink); text-decoration:none}
   .sh31-preview img{width:72px; height:48px; flex:none; object-fit:cover; border-radius:6px}
   .sh31-preview-copy{flex:1; min-width:0}
@@ -104,9 +131,14 @@
   `;
   document.head.appendChild(css);
 
-  function personButton([name, avatar, group], expanded) {
+  function personButton([name, avatar, group, username], expanded) {
     const key = group?.id || name;
     const on = ST().sel.includes(key);
+    if (expanded && ST().post) {
+      return `<button type="button" class="gpk-row${on ? ' on' : ''}" data-act="sh31Pick" data-n="${esc(key)}" aria-pressed="${on}">
+        <span class="gpk-av">${img(avatar,'')}${on ? `<i aria-hidden="true">${ic('check')}</i>` : ''}</span>
+        <span class="cm"><b>${esc(name)} ${vbadge()}</b>${username ? `<small>${esc(username)}</small>` : ''}</span></button>`;
+    }
     return `<button type="button" class="${expanded ? 'sh31-profile' : 'sh31-c'}${on ? ' on' : ''}" data-act="sh31Pick" data-n="${esc(key)}" aria-pressed="${on}" aria-label="${esc(name)}">
       <span class="sh31-av">${group ? gAv(group) : img(avatar, '')}${on && !expanded ? `<i class="sh31-ck" aria-hidden="true">${ic('check')}</i>` : ''}</span>
       <span class="sh31-nm" aria-hidden="true"><span>${esc(expanded || group ? name : name.split(' ')[0])}</span>${group ? '' : ICON.tagVerified + ICON.tagHost}</span>
@@ -115,7 +147,7 @@
 
   function searchResults() {
     const query = ST().q.trim().toLowerCase();
-    const list = query ? shareRecipients().filter(([name]) => name.toLowerCase().includes(query)) : [];
+    const list = query ? shareRecipients().filter(([name,,,username]) => name.toLowerCase().includes(query) || username?.toLowerCase().includes(query)) : ST().post ? shareRecipients() : [];
     if (list.length) return {status:`${list.length} ${list.length === 1 ? 'person found' : 'people found'}`, html:list.map(person => personButton(person, true)).join('')};
     const title = query ? 'No people found' : 'Find someone to share with';
     const detail = query ? 'Try a different name or check the spelling.' : 'Start typing a name to find a friend on YouApp.';
@@ -128,20 +160,26 @@
     const results = expanded ? searchResults() : null;
     const searchLabel = st.merchantId ? 'Search people and groups' : 'Search people';
     const recipients = shareRecipients();
-    const targets = st.merchantId ? TARGETS.filter(([key]) => ['whatsapp','telegram','copy','more'].includes(key)) : TARGETS;
+    const post = st.post;
+    const targets = st.merchantId ? TARGETS.filter(([key]) => ['whatsapp','telegram','copy','more'].includes(key)) : post ? ['whatsapp','telegram','instagram','x','copy'].map(key=>TARGETS.find(([id])=>id===key)) : TARGETS;
     const top = expanded
-      ? `<div class="sh31-top"><button type="button" class="sh31-ib" data-act="sh31Search" aria-label="Back to share options">${ic('back')}</button><label class="sh31-q">${ic('search')}<input type="search" data-in="sh31Q" value="${esc(st.q)}" placeholder="Search by name" aria-label="${searchLabel}" autocomplete="off"></label></div>`
+      ? `<div class="sh31-top"><button type="button" class="sh31-ib" data-act="sh31Search" aria-label="Back to share options">${ic('back')}</button><${post ? 'div' : 'label'} class="sh31-q">${ic('search')}<input type="search" data-in="sh31Q" value="${esc(st.q)}" placeholder="${post ? 'Search by name or username' : 'Search by name'}" aria-label="${searchLabel}" autocomplete="off">${post ? `<button type="button" class="sh31-clear" data-act="sh31ClearSearch" aria-label="Clear search" ${st.q ? '' : 'hidden'}>${ic('close')}</button>` : ''}</${post ? 'div' : 'label'}></div>`
+      : post ? `<div class="sh31-top sh31-post-top"><button type="button" class="sh31-ib" data-act="sh31Search" aria-label="${searchLabel}">${ic('search')}</button><h2>Send to</h2></div>`
       : `<div class="sh31-top"><button type="button" class="sh31-q" data-act="sh31Search">${ic('search')}<span>${searchLabel}</span></button></div>`;
+    const targetRow = `<div class="sh31-row" role="group" aria-label="Share options">${targets.map(([key,label])=>`<button type="button" class="sh31-t" data-act="sh31To" data-k="${key}">${ICON[key]}<span>${label}</span></button>`).join('')}</div>`;
+    const selected = expanded && post && st.sel.length ? `<div class="gpk-chips sh31-selected" aria-label="Selected people">${st.sel.map(name=>{
+      const person = recipients.find(([label])=>label === name);
+      return person ? `<button type="button" class="gpk-chip" data-act="sh31Pick" data-n="${esc(name)}" aria-label="Remove ${esc(name)}">${img(person[1],'')}<span>${esc(name.split(' ')[0])}</span><i aria-hidden="true">${ic('close')}</i></button>` : '';
+    }).join('')}</div>` : '';
     const body = expanded
-      ? `<div class="sh31-status" role="status">${results.status}</div><div class="sh31-results" role="group" aria-label="Search results">${results.html}</div>`
-      : `<div class="sh31-row" role="group" aria-label="${st.merchantId ? 'People and groups' : 'People'}">${recipients.map(person => personButton(person, false)).join('')}</div>
-        <div class="sh31-row" role="group" aria-label="Share options">${targets.map(([key, label]) => `<button type="button" class="sh31-t" data-act="sh31To" data-k="${key}">${ICON[key]}<span>${label}</span></button>`).join('')}</div>`;
+      ? `${selected}<div class="sh31-status" role="status">${results.status}</div><div class="sh31-results" role="group" aria-label="Search results">${results.html}</div>${post ? targetRow : ''}`
+      : `<div class="sh31-row" role="group" aria-label="${st.merchantId ? 'People and groups' : 'People'}">${recipients.map(person => personButton(person, false)).join('')}</div>${targetRow}`;
     const preview = st.merchantId ? merchantPreview(st.previewKey) : null;
     const previewCard = preview ? `<a class="sh31-preview" href="${esc(preview.local.href)}" target="_blank" rel="noopener" aria-label="Open link preview for ${esc(preview.item.title)}"><img src="${esc(new URL(preview.item.image, preview.local).href)}" alt=""><span class="sh31-preview-copy"><b>${esc(preview.item.title)}</b><small>${esc(preview.item.description)}</small></span>${ic('chev')}</a>` : '';
     const manualLink = preview && st.showLink ? `<label class="sh31-link-field">Copy this message<input readonly value="${esc(preview.copyText)}"></label>` : '';
     const selectedName = recipients.find(([name, , group]) => (group?.id || name) === st.sel[0])?.[0];
     const send = st.sel.length ? `<div class="sh31-send">${btn(st.sel.length > 1 ? `Send to ${st.sel.length} ${st.merchantId ? "recipients" : "people"}` : `Send to ${esc(selectedName || "1 recipient")}`, 'sh31Send')}</div>` : '';
-    return `<div class="scrim ${S.sheetAnim ? 'anim' : ''}" data-act="closeSheet2"></div><div class="sheet sh31${expanded ? ' is-search' : ''}${S.sheetAnim ? ' anim' : ''}" role="dialog" aria-modal="true" aria-label="${expanded ? searchLabel : 'Share'}">${expanded ? statusBar() : '<div class="grab" aria-hidden="true"></div>'}${top}${body}${expanded ? '' : previewCard + manualLink}${send}</div>`;
+    return `<div class="scrim ${S.sheetAnim ? 'anim' : ''}" data-act="closeSheet2"></div><div class="sheet sh31${expanded ? post ? ' is-inline-search' : ' is-search' : ''}${post ? ' sh31-post' : ''}${S.sheetAnim ? ' anim' : ''}" role="dialog" aria-modal="true" aria-label="${expanded ? searchLabel : post ? 'Send to' : 'Share'}">${expanded && !post ? statusBar() : '<div class="grab" aria-hidden="true"></div>'}${top}${body}${expanded ? '' : previewCard + manualLink}${send}</div>`;
   };
 
   const _ov = overlayHTML;
@@ -151,27 +189,50 @@
   const KIND = {service:'service', experience:'activity', activity:'activity'};
   const _share = A.share;
   A.share = el => { const k = el && el.dataset && KIND[el.dataset.kind]; if (k && !isGuest()) { open31(k); return; } return _share(el); };
+  A.shareFeedPost = post => open31('post',undefined,post);
   const _mx = A.mxShare;
   if (_mx) A.mxShare = el => { if (isGuest()) return _mx(el); open31('place', S.mer); };
   const keep = () => { S.sheetAnim = false; render(); };
   Object.assign(A, {
     sh31Search: () => {
       const st = ST();
+      const before = st.post ? document.querySelector('.sh31')?.getBoundingClientRect().height : 0;
       st.search = !st.search;
       if (!st.search) st.q = '';
       keep();
-      document.querySelector(st.search ? '.sh31-q input' : 'button.sh31-q')?.focus({preventScroll:true});
+      const sheet = document.querySelector('.sh31');
+      const after = sheet?.getBoundingClientRect().height;
+      if (st.post && st.search && before && after > before && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        sheet.animate([{transform:`translateY(${after-before}px)`},{transform:'translateY(0)'}],{duration:250,easing:'ease-out'});
+      }
+      document.querySelector(st.search ? '.sh31-q input' : '.sh31 [data-act="sh31Search"]')?.focus({preventScroll:true});
+    },
+    sh31ClearSearch: () => {
+      const input = document.querySelector('.sh31-q input');
+      if (!input) return;
+      input.value = '';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.focus({preventScroll:true});
     },
     sh31Pick: el => {
       const st = ST();
       const name = el.dataset.n;
-      const row = el.closest('.sh31-row, .sh31-results');
-      const scroll = st.search ? row.scrollTop : row.scrollLeft;
+      const row = el.closest('.sh31-row, .sh31-results, .sh31-selected');
+      const inSelection = row.matches('.sh31-selected');
+      const axis = st.search && !inSelection ? 'scrollTop' : 'scrollLeft';
+      const scroll = row[axis];
       st.sel = st.sel.includes(name) ? st.sel.filter(selected => selected !== name) : [...st.sel, name];
       keep();
-      const button = [...document.querySelectorAll('.sh31 [data-act="sh31Pick"]')].find(person => person.dataset.n === name);
+      if (inSelection) {
+        const selected = document.querySelector('.sh31-selected');
+        if (selected) selected.scrollLeft = scroll;
+        const next = [...(selected?.querySelectorAll('button') || [])].at(-1) || document.querySelector('.sh31-q input');
+        next?.focus({preventScroll:true});
+        return;
+      }
+      const button = [...document.querySelectorAll('.sh31-row [data-act="sh31Pick"], .sh31-results [data-act="sh31Pick"]')].find(person => person.dataset.n === name);
       if (button) {
-        button.closest('.sh31-row, .sh31-results')[st.search ? 'scrollTop' : 'scrollLeft'] = scroll;
+        button.closest('.sh31-row, .sh31-results')[axis] = scroll;
         button.focus({preventScroll:true});
       }
     },
@@ -210,7 +271,7 @@
       }
       if (k === 'copy') {
         const state = ST();
-        try { await navigator.clipboard.writeText('https://youapp.ai/share/demo'); }
+        try { await navigator.clipboard.writeText(state.post?.url || 'https://youapp.ai/share/demo'); }
         catch { toast('Could not copy the link. Try again.'); return; }
         if (S.sheet === 'share31' && ST() === state) { S.sheet = null; render(); }
         toast('Link copied.');
@@ -232,6 +293,20 @@
         MX.shareInChat(st.merchantId, selected);
         return;
       }
+      if (st.post) {
+        if (isGuest()) return openSheet('loginGuest');
+        if (scen.network === 'offline') return toast('No internet connection. Try again when connected.','err');
+        const conversations = C6().convs;
+        for (const [name,avatar] of shareContacts().filter(([name])=>st.sel.includes(name))) {
+          let chat = conversations.find(item=>!item.group && item.name === name);
+          if (!chat) {
+            chat = {id:`c-feed-${nid()}`,name,av:avatar,msgs:[]};
+            conversations.unshift(chat);
+          }
+          chat.at = 'Today';
+          addMsg(chat.msgs,{id:nid(),me:true,t:'text',text:`${st.post.title} ${st.post.url}`,at:nowHM()});
+        }
+      }
       S.sheet = null; render(); toast(st.sel.length > 1 ? `Sent to ${st.sel.length} people.` : `Sent to ${st.sel[0]}.`);
     },
   });
@@ -243,6 +318,8 @@
     results.innerHTML = html;
     results.scrollTop = 0;
     document.querySelector('.sh31-status').textContent = status;
+    const clear = document.querySelector('.sh31-clear');
+    if (clear) clear.hidden = !ST().q;
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Tab' || S.sheet !== 'share31') return;

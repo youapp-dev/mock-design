@@ -37,7 +37,7 @@
 .service-feed-actions .iconbtn[aria-pressed="true"] { color:var(--a-indigo); }
 .service-feed-actions .iconbtn[aria-pressed="true"] svg { fill:currentColor; }
 .service-feed-actions .service-feed-primary-action.bookhost { flex:none; min-height:44px; margin-inline-start:auto; gap:5px; padding-inline:12px!important; border:0!important; background:var(--a-grad)!important; color:white!important; font-size:12px; white-space:nowrap; }
-.service-feed-primary-action .service-feed-post-icon { width:16px; height:16px; }
+.service-feed-post-icon { width:16px; height:16px; }
 .service-feed-post-icon { display:block; width:22px; height:22px; flex:none; }
 .service-feed-story { padding:13px 15px 16px; }
 .service-feed-story-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }

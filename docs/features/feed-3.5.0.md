@@ -90,3 +90,9 @@ Chrome verified save, reopen, and clear behavior, plus form isolation in 3.2.0, 
 The closed pill shows the current view's icon and label. Opening it reveals a full-width 52 px bar over the header and a scrim below. The active segment shows an icon and label and uses 2.4 times the flex weight of other segments. Selecting a different view updates the content and closes the picker. Selecting the current view, tapping the scrim, or pressing Escape closes it without switching. The open and view transitions respect reduced-motion preferences. Each view uses its existing content and interactions.
 
 Chrome at 320 px verified all four selections, the closed labels, tapping the active view, scrim dismissal, and Escape.
+
+## Share a post
+
+Share on a Feed card or Post Detail opens the shared Send to sheet. It includes recipient search, WhatsApp, Telegram, Instagram, X, and Copy Link. Copy Link copies the selected post's deep link. Chat sends update the local prototype session. Expanded search uses the Create Group recipient pattern with username search, checked rows, and removable selected avatars. External app handoffs use the existing simulation.
+
+Chrome at 360 px verified the sheet, recipient search, chat send, Copy Link, and the same entry point on Post Detail. The updated contact picker was verified with username search, multiple selections, and chip removal.

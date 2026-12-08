@@ -86,7 +86,7 @@
   const postIconPaths = {
     like:'<path d="M20.84 4.89a5.5 5.5 0 0 0-7.78 0L12 5.95l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.5l8.84-8.83a5.5 5.5 0 0 0 0-7.78Z"/>',
     comment:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.7 8.7 0 0 1-3.5-.75L4 21l1.75-5a8.7 8.7 0 0 1-.75-3.5A8.5 8.5 0 0 1 13.5 4H14a7 7 0 0 1 7 7Z"/>',
-    share:'<path d="M21.4 3.5 3.6 10a.7.7 0 0 0 .05 1.34L11 13l1.66 7.35a.7.7 0 0 0 1.34.05l7.9-16.05a.62.62 0 0 0-.5-.85Z"/><path d="m11 13 5.2-4.85"/>',
+    share:'<path d="M8.5 10.5 15.5 6m-7 7.5 7 4.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="4.5" r="2.5"/><circle cx="18" cy="19.5" r="2.5"/>',
     directions:'<path d="m4 10 15-6-6 15-2.2-6.8L4 10Z"/>',
   };
   const postIcon = name => `<svg class="service-feed-post-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${postIconPaths[name]}</svg>`;
@@ -226,7 +226,7 @@
     const offset = current().offset;
     if (offset) queueMicrotask(() => {
       const scroll = document.querySelector('.service-feed #mainScroll');
-      if (scroll) scroll.scrollTop = offset;
+      if (scroll) scroll.scrollTop = current().offset;
     });
     return `<div class="screen service-feed">${statusBar()}${header()}
       <main class="scroll" id="mainScroll" aria-label="Feed" aria-busy="${current().mode === 'loading'}">${feedBody()}</main>
@@ -352,15 +352,17 @@
     S.feedDetailId = post.listing.id;
     go('serviceFeedDetail');
   };
-  A.serviceFeedShare = async button => {
-    const url = new URL('../../3.5.0/', location.href);
-    url.search = new URLSearchParams({app:'app30',jump:'discover',post:button.dataset.k});
-    try {
-      await navigator.clipboard.writeText(url.href);
-      toast('Link copied.');
-    } catch {
-      toast('Could not copy the link. Try again.','err');
-    }
+  A.serviceFeedShare = button => {
+    const post = findPost(button.dataset.k);
+    if (!post) return;
+    keepFeedPosition();
+    const url = new URL('../../3.5.0/',location.href);
+    url.search = new URLSearchParams({app:'app30',jump:'discover',post:post.listing.id});
+    A.shareFeedPost({
+      url:url.href,
+      title:post.merchant ? post.listing.name : post.listing.title,
+
+    });
   };
 
   document.addEventListener('input',event => {
@@ -438,7 +440,7 @@
   };
 
   const state = window.__state;
-  window.__state = () => ({...state(), serviceFeedContext:view() === 'feed' &&
+  window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:view() === 'feed' &&
     (['discover','serviceFeedDetail'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1))))});
   window.__serviceFeedPreview = (mode = 'ready') => {
     clearTimeout(loadingTimer);

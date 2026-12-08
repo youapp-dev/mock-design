@@ -235,6 +235,7 @@
     updateDemoInputs();
     const st = ctxOf(active);
     if (serviceFeedScenarios) {
+      document.getElementById('fab').hidden = active === 'a30' && Boolean(st.feedShareOpen);
       const visible = active === 'a30' && st.serviceFeedContext;
       if (!visible && serviceFeedScenarios.contains(document.activeElement)) openServiceFeed.focus();
       serviceFeedScenarios.hidden = !visible;
