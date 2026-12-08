@@ -105,7 +105,7 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
       case 'ewConfirm':
         if (S.ewBusy) return flow('purchase', 'Processing opening fee', {duration:1200, description:'RM50.00 · Fiat Wallet'});
         break;
-      case 'ewDone': return result('purchase', 'Fiat Wallet activated', {description:'RM50.00 opening fee paid.', useOriginalActions:true, details:true});
+      case 'ewDone': return result('purchase', 'Fiat Wallet activated', {description:'RM50.00 opening fee paid.', useOriginalActions:true});
       case 'ewFail': return failed('purchase', 'Fiat Wallet activation failed', {
         description:'If the opening fee was taken, it will be returned to your wallet.',
         actions:[action('Try again', 'ewRetry'), action('Back', 'ewFinish')],
@@ -120,7 +120,8 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
       case 'walletTopUpDone': {
         const topup = S.walletTopUps?.[0];
         if (topup) return result('topup', 'Top up complete!', {
-          description:`${myrt(topup.units)} ${topup.key === 'MYR' ? 'MYRT' : topup.key} added to your wallet.`,
+          description:topup.wallet === 'fiat' ? `${RM(topup.units)} added to your Fiat Wallet.`
+            : `${myrt(topup.units)} ${topup.key === 'MYR' ? 'MYRT' : topup.key} added to your wallet.`,
           useOriginalActions:true,
         });
         break;

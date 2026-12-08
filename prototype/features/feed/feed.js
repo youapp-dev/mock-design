@@ -1,15 +1,62 @@
 (function () {
   if (prototypeVersion !== '3.5.0') return;
 
-  const categories = {all: 'Everything', pickleball: 'Pickleball', training: 'Personal Training', photography: 'Photography'};
+  const categories = {
+    all:'Everything',
+    nearby:'Nearby',
+    pickleball:'Pickleball',
+    'local-flavours':'The Best In Local Flavours',
+    'local-culture':'Local Culture And History',
+    photography:'Photography Experiences',
+    'other-sports':'Other Sports'
+  };
+  const hostShortcuts = {
+    openHset:['sliders','Host Settings'],
+    actCreate:['plus','Create Activity'],
+    openHexps:['phase','Manage Experiences'],
+    hPlans:['cal','Plans']
+  };
+  const nearbyRegions = {
+    johor:['Johor','Johor Bahru'],
+    kedah:['Kedah','Alor Setar'],
+    kelantan:['Kelantan','Kota Bharu'],
+    melaka:['Melaka','Malacca City'],
+    'negeri-sembilan':['Negeri Sembilan','Seremban'],
+    pahang:['Pahang','Kuantan'],
+    penang:['Penang','George Town','Pulau Pinang'],
+    perak:['Perak','Ipoh'],
+    perlis:['Perlis','Kangar'],
+    sabah:['Sabah','Kota Kinabalu'],
+    sarawak:['Sarawak','Kuching'],
+    selangor:['Selangor','Shah Alam','Petaling Jaya'],
+    terengganu:['Terengganu','Kuala Terengganu'],
+    'kuala-lumpur':['Kuala Lumpur','Kuala Lumpur'],
+    labuan:['Labuan','Labuan'],
+    putrajaya:['Putrajaya','Putrajaya']
+  };
+  for (const [,city] of Object.values(nearbyRegions)) {
+    if (!CITIES.Malaysia.includes(city)) CITIES.Malaysia.push(city);
+  }
+
+  function nearbyRegion() {
+    const feed = current();
+    if (feed.withoutLocation || userCountry() !== 'MY') return;
+    if (feed.previewRegion) return feed.previewRegion;
+    if (MX.gpsOff) return;
+    const {country,city} = C6().prof.city;
+    if (country !== 'Malaysia') return;
+    return Object.keys(nearbyRegions).find(key => nearbyRegions[key].includes(city));
+  }
   const posts = [
     {category:'pickleball', service:'s-pb1', location:'Kuala Lumpur', caption:'Get on court with a local coach and learn the basics of pickleball.', note:'Bring court shoes. The session starts with scoring and serving practice.'},
-    {category:'merchants', merchant:'px-kopi', location:'Bangsar, Kuala Lumpur', caption:'Take a coffee break just off Jalan Telawi and watch the neighbourhood go by.', note:'Check the merchant page for opening hours before you visit.', related:['px-noodle','px-dimsum','px-bread']},
-    {category:'training', service:'s-pt1', location:'Kuala Lumpur', caption:'Work on your fitness goals with a local personal trainer.', note:'Bring water and tell your trainer about any movements you want to adapt.'},
+    {category:'local-flavours', merchant:'px-kopi', location:'Bangsar, Kuala Lumpur', caption:'Take a coffee break just off Jalan Telawi and watch the neighbourhood go by.', note:'Check the merchant page for opening hours before you visit.', related:['px-noodle','px-dimsum','px-bread']},
+    {category:'other-sports', service:'s-pt1', location:'Kuala Lumpur', caption:'Work on your fitness goals with a local personal trainer.', note:'Bring water and tell your trainer about any movements you want to adapt.'},
     {category:'photography', service:'s-photo', location:'Kuala Lumpur', caption:'Build your photography skills with a local photographer.', note:'A phone camera works too. Bring a few photos you would like to discuss.'},
-    {category:'photography', experience:'e-art', location:'Kuala Lumpur', caption:'Explore Kuala Lumpur street art and find new angles with a local photographer.', note:'Wear comfortable shoes and bring a camera or phone for the walk.'},
+    {category:'local-culture', experience:'e-art', location:'Kuala Lumpur', caption:'Explore Kuala Lumpur street art and find new angles with a local photographer.', note:'Wear comfortable shoes and bring a camera or phone for the walk.'},
     {category:'photography', experience:'e-sky', location:'Kuala Lumpur', caption:'Learn how to photograph the Kuala Lumpur skyline after dark.', note:'Bring a camera or phone with a night mode.'},
   ].map(post => ({...post, listing:post.merchant ? MX.feedPlace(post.merchant) : post.service ? svcById(post.service) : expById(post.experience)}));
+  const matchesCategory = (post, category) => category === 'all' || category === post.category ||
+    (category === 'photography' && post.experience === 'e-art');
 
   const engagement = {
     's-pb1': {likes:12, comments:[
@@ -79,38 +126,37 @@
     selector?.()?.focus({preventScroll:true});
   };
 
-  const sections = {feed:'Feed', locals:'Locals', merchants:'Merchants'};
   const viewIcons = {
     feed: sv6('<rect x="4" y="3.5" width="16" height="12" rx="2.5"/><path d="M6 19h12m-10 3h8"/>'),
     locals: SVG.group,
-    merchants: sv6('<path d="M4 10v10h16V10M3 9l2.5-5h13L21 9v1a3 3 0 0 1-4.5 2.6A3 3 0 0 1 12 12.6a3 3 0 0 1-4.5 0A3 3 0 0 1 3 10V9Zm7 11v-5h4v5"/>'),
   };
   const viewIcon = key => `<span class="ico" aria-hidden="true">${viewIcons[key]}</span>`;
   const view = () => S.discoverView || 'feed';
 
+  function hostMenuItems() {
+    return Object.entries(hostShortcuts).map(([action,[icon,label]]) =>
+      `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`).join('');
+  }
+
   function header() {
     const active = view();
+    const nextView = active === 'feed' ? 'locals' : 'feed';
     return `<header class="appbar service-feed-header">
       ${active === 'merchants' && S.discoverFromAroundYou
         ? `<button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>`
         : `<button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
       </button>`}
-      ${active === 'feed' ? `<details class="service-feed-audience">
-        <summary class="service-feed-home" aria-label="Feed audience, current: ${current().audience === 'following' ? 'Following' : 'Everything'}">
+      ${active !== 'merchants' ? `<details class="service-feed-audience">
+        <summary class="service-feed-home" aria-label="${active === 'feed' ? 'Feed options' : 'Host options'}">
           <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">${ic('chevdown')}
         </summary>
-        <div class="service-feed-audience-options">${[['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
-          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('')}</div>
+        <div class="service-feed-audience-options">${active === 'feed' ? [['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
+          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('') : hostMenuItems()}</div>
       </details>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
-      <details class="service-feed-picker">
-        <summary aria-label="Change Discover view, current view: ${sections[active]}">${viewIcon(active)}<span>${sections[active]}</span></summary>
-        <div class="service-feed-options" role="group" aria-label="Discover views">${Object.entries(sections).map(([id,label]) =>
-          `<button type="button" data-act="serviceFeedTab" data-k="${id}" aria-label="${label}" aria-pressed="${id === active}">${viewIcon(id)}${id === active ? `<span>${label}</span>` : ''}</button>`).join('')}</div>
-        <div class="service-feed-view-scrim" data-act="serviceFeedDismissPicker" aria-hidden="true"></div>
-      </details>
+      <button type="button" class="iconbtn service-feed-view-toggle" data-act="serviceFeedSwitchView" aria-label="Switch to ${nextView === 'feed' ? 'Feed' : 'Locals'}">${viewIcon(nextView)}</button>
     </header>`;
   }
 
@@ -230,28 +276,50 @@
     </div>`;
   }
 
+  function nearbyEmpty(region) {
+    const title = region ? 'No posts nearby yet' : 'Nearby needs a location';
+    const description = region
+      ? `Explore posts from other areas while we wait for new ones in ${nearbyRegions[region][0]}.`
+      : 'We couldn’t determine your area. You can still browse posts from all locations.';
+    return `<div class="service-feed-message service-feed-nearby-empty" role="status">
+      <div class="service-feed-nearby-art${region ? '' : ' is-unavailable'}" aria-hidden="true"><span></span></div>
+      <h2>${title}</h2><p>${description}</p>
+      <button type="button" data-act="serviceFeedCategory" data-k="all">Browse all posts</button>
+    </div>`;
+  }
+
   function feedBody() {
     const {category,mode,audience} = current();
     const filtered = audience === 'following';
     const ids = filtered && !isGuest() ? following().ids : new Set();
-    const visible = posts.filter(post => (!filtered || ids.has(post.listing.host)) && (category === 'all' || category === post.category));
-    const title = filtered ? 'Following' : category === 'all' ? 'This week in the city' : categories[category];
+    const region = nearbyRegion();
+    const area = category === 'nearby' && region === 'kuala-lumpur' ? MX.feedArea(false) : null;
+    const nearbyMerchants = new Set(area?.nearby ? area.list.map(place=>place.id) : []);
+    const visible = posts.filter(post => (!filtered || ids.has(post.listing.host)) &&
+      (matchesCategory(post, category) || nearbyMerchants.has(post.merchant)));
+    const title = filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
     const followingEmpty = isGuest()
       ? '<h2>Sign in to see Following</h2><button data-act="loginGuestSheet">Sign in</button>'
       : ids.size ? '<h2>No posts here yet</h2><p>Posts from hosts you follow will appear here.</p><button data-act="serviceFeedAudience" data-k="all">See everything</button>'
-      : '<h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button>';
+      : `<div class="service-feed-following-art" aria-hidden="true"><span class="service-feed-following-art-card">${ic('group')}<span>${ic('plus')}</span></span></div><h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button>`;
     const state = mode === 'loading'
       ? feedSkeleton()
       : mode === 'error'
         ? '<div class="service-feed-message" role="status"><h2>Feed couldn’t load</h2><p>Check your connection and try again.</p><button data-act="serviceFeedRetry">Retry</button></div>'
         : mode === 'empty'
           ? '<div class="service-feed-message" role="status"><h2>No posts in this category yet</h2><p>Explore another category to find local services and experiences.</p><button data-act="serviceFeedCategory" data-k="all">See everything</button></div>'
-          : filtered ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${followingEmpty}</div>` : feedPosts(visible);
+          : category === 'nearby' && !area?.nearby
+            ? nearbyEmpty(region)
+            : filtered ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${followingEmpty}</div>`
+              : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
-      const cover = posts.find(post => post.category === id);
-      return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}"><span>${cover ? img(cover.listing.img) : '<i>all</i>'}</span>${label}</button>`;
+      const landmark = region && id === 'nearby';
+      const cover = id === 'all' ? '<i>all</i>' : id === 'nearby'
+        ? landmark ? `<img src="../features/feed/nearby/${region}.webp?v=landmark" alt="">` : ic('pin')
+        : `<img src="../features/feed/categories/${id}.webp" alt="">`;
+      return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}"${landmark ? ` aria-label="Nearby in ${nearbyRegions[region][0]}"` : ''}><span>${cover}</span>${label}</button>`;
     }).join('')}</div>
-    ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('group')}</button>` : ''}${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
+    ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
 
@@ -288,20 +356,8 @@
     if (focus) document.querySelector(focus)?.focus({preventScroll:true});
   }
 
-  function closeViewPicker(picker) {
-    if (!picker) return;
-    picker.open = false;
-    picker.querySelector('summary').focus({preventScroll:true});
-  }
-
-  A.serviceFeedTab = button => {
-    const key = button.dataset.k;
-    if (!Object.hasOwn(sections,key)) return;
-    if (view() === key) {
-      closeViewPicker(button.closest('details'));
-      return;
-    }
-    selectView(key,'.service-feed-picker summary');
+  A.serviceFeedSwitchView = () => {
+    selectView(view() === 'feed' ? 'locals' : 'feed','.service-feed-view-toggle');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelector('#mainScroll')?.animate([
         {opacity:0,transform:'translateY(14px)'},
@@ -309,7 +365,6 @@
       ],{duration:350,easing:'ease'});
     }
   };
-  A.serviceFeedDismissPicker = button => closeViewPicker(button.closest('details'));
   A.discoverHostsHome = () => selectView('locals','.service-feed-home');
 
   const navigate = A.nav;
@@ -342,32 +397,41 @@
     return result;
   };
 
-  document.addEventListener('toggle',event => {
-    if (event.target.matches?.('.service-feed-picker[open]')) {
-      event.target.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
-    }
-  },true);
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape') {
-      const audience = document.querySelector('.service-feed-audience[open]');
-      if (audience) { audience.open = false; audience.querySelector('summary').focus(); }
+      const menus = document.querySelectorAll('.service-feed-audience[open]');
+      for (const menu of menus) { menu.open = false; menu.querySelector('summary').focus(); }
     }
-    if (event.key === 'Escape') closeViewPicker(document.querySelector('.service-feed-picker[open]'));
   });
 
   document.addEventListener('pointerdown',event => {
-    const menu = document.querySelector('.service-feed-audience[open]');
-    if (menu && !menu.contains(event.target)) menu.open = false;
+    for (const menu of document.querySelectorAll('.service-feed-audience[open]')) {
+      if (!menu.contains(event.target)) menu.open = false;
+    }
   });
+
+  A.serviceFeedHostShortcut = button => {
+    const action = button.dataset.k;
+    if (!Object.hasOwn(hostShortcuts, action)) return;
+    button.closest('details').open = false;
+    keepFeedPosition();
+    if (isGuest()) return openSheet('loginGuest');
+    A[action]();
+  };
 
   A.serviceFeedCategory = button => {
     const category = button.dataset.k;
     if (!Object.hasOwn(categories, category)) return;
+    const rail = document.querySelector('.service-feed-categories');
+    const offset = rail?.scrollLeft || 0;
     const feed = current();
     if (feed.category !== category && feed.mode === 'empty') feed.mode = 'ready';
     feed.category = category;
     feed.offset = 0;
-    redraw(() => match('serviceFeedCategory', category));
+    const active = () => match('serviceFeedCategory', category);
+    redraw(active);
+    const updatedRail = document.querySelector('.service-feed-categories');
+    if (updatedRail) updatedRail.scrollLeft = offset;
   };
   A.serviceFeedAudience = button => {
     const feed = current();
@@ -385,7 +449,7 @@
     if (S.screen === 'feedFollowingList' && S.hist.at(-1) === '__back') {
       S.hist = [];
     }
-    selectView('locals','.service-feed-picker summary');
+    selectView('locals','.service-feed-view-toggle');
   };
   A.serviceFeedHostService = button => {
     const post = findPost(button.dataset.k);
@@ -583,11 +647,14 @@
   window.__serviceFeedPreview = (mode = 'ready') => {
     clearTimeout(loadingTimer);
     const feed = current();
+    const requestedRegion = mode.startsWith('nearby:') ? mode.slice(7) : '';
+    feed.previewRegion = Object.hasOwn(nearbyRegions, requestedRegion) ? requestedRegion : null;
     feed.withoutLocation = mode === 'no-location';
     feed.audience = mode === 'following' ? 'following' : 'all';
     feed.followFailure = mode === 'follow-error';
     feed.mode = ['guest','no-location','merchant','post-detail','following','following-list','follow-error'].includes(mode) ? 'ready' : mode;
-    feed.category = ({category:'pickleball', empty:'training', unavailable:'pickleball'})[mode] || 'all';
+    feed.category = ({category:'pickleball', empty:'other-sports', unavailable:'pickleball'})[mode] || 'all';
+    if (feed.previewRegion) { feed.category = 'nearby'; feed.mode = 'ready'; }
     if (['category','service','experience'].includes(mode)) feed.mode = 'ready';
     if (mode === 'service') feed.category = 'pickleball';
     if (mode === 'experience') feed.category = 'photography';
@@ -603,7 +670,7 @@
     if (mode === 'merchant') window.__serviceFeedOpenPost('px-kopi');
     if (mode === 'post-detail') A.serviceFeedComment({dataset:{k:'px-kopi'}});
     if (mode === 'service' || mode === 'experience') {
-      const post = posts.find(item => item.category === feed.category && item[mode]);
+      const post = posts.find(item => matchesCategory(item, feed.category) && item[mode]);
       A.serviceFeedListing(match('serviceFeedListing', post.listing.id));
     }
   };

@@ -307,16 +307,12 @@
     const [topUpIcon, rewardsIcon] = $$(row, 'i').map(icon => icon.innerHTML);
     const rewardsBalance = ringgit(rfBal());
     const rewardsLabel = S.balHide ? 'Rewards balance hidden' : `Rewards balance ${rewardsBalance}`;
-    row.className = convertAccess() ? 'wr-quick-actions wr-quick-actions-convert' : 'wr-quick-actions';
+    row.className = 'wr-quick-actions';
     row.innerHTML = `
       <button type="button" class="wr-quick-action" data-act="walletReferenceTopUp">
         <span class="wr-quick-icon" aria-hidden="true">${topUpIcon}</span>
         <span class="wr-quick-copy"><b>Top up</b></span>
       </button>
-      ${convertAccess() ? `<button type="button" class="wr-quick-action" data-act="walletConvertOpen">
-        <span class="wr-quick-icon" aria-hidden="true"><i class="wr-swap-arrows"></i></span>
-        <span class="wr-quick-copy"><b>Swap</b></span>
-      </button>` : ''}
       <button type="button" class="wr-quick-action" data-act="rewards" aria-label="${esc(rewardsLabel)}">
         <span class="wr-quick-icon" aria-hidden="true">${rewardsIcon}</span>
         <span class="wr-quick-copy"><b>Rewards</b><small class="wr-quick-value">${esc(rewardsBalance)}</small></span>
@@ -345,6 +341,11 @@
     const frame = reference('youlong');
     backButton(frame);
     nav(frame, '.top .r', 'settings', 'Settings');
+    if (release === '3.5.0') {
+      const accountMenu = $(frame, '.top .r');
+      accountMenu.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+      accountMenu.setAttribute('aria-label', 'Account settings');
+    }
     click(frame, '.tabs div:nth-child(2)', 'hostTab');
     const balance = $(frame, '.bal');
     set(balance, '.lbl0', 'YouWallet Balance');
@@ -628,7 +629,7 @@
     return alternatives.find(wallet => !wallet.ext) || alternatives[0];
   }
 
-  const walletPreviewLimit = 5;
+  const walletPreviewLimit = 3;
   const walletListBatch = 20;
   const assetCurrencyNames = new Intl.DisplayNames('en-MY', {type:'currency'});
 
@@ -653,11 +654,11 @@
     const expanded = !S.walletAssetsCollapsed?.[wallet.id];
     return `<section class="wr-asset-wallet wr-wallet-assets" aria-labelledby="wr-wallet-assets">
       <h2 id="wr-wallet-assets"><button type="button" class="wr-assets-toggle" data-act="walletAssetsToggle" data-id="${esc(wallet.id)}" aria-expanded="${expanded}" aria-controls="wr-wallet-assets-content">
-        <span>Assets</span><small>${assets.length} ${wallet === fiatWallet ? 'currency' : 'tokens'}</small>${ic('chevdown')}
+        <span>Assets</span><small>${assets.length} ${assets.length === 1 ? 'asset' : 'assets'}</small>${ic('chevdown')}
       </button></h2>
       <div id="wr-wallet-assets-content"${expanded ? '' : ' hidden'}>
         <ul>${walletAssetRows(assets.slice(0, walletPreviewLimit))}</ul>
-        ${walletSeeAll(wallet, 'assets', 'assets')}
+        ${assets.length > walletPreviewLimit ? walletSeeAll(wallet, 'assets', 'assets') : ''}
       </div>
     </section>`;
   }
@@ -683,7 +684,7 @@
       <header><h2 id="wr-wallet-history">Transaction history</h2></header>
       ${rows.length ? `<ul>${walletHistoryRows(rows.slice(0, walletPreviewLimit))}</ul>`
         : note('No transactions yet.', 'wr-history-empty')}
-      ${walletSeeAll(wallet, 'history', 'transactions')}
+      ${rows.length > walletPreviewLimit ? walletSeeAll(wallet, 'history', 'transactions') : ''}
     </section>`;
   }
 
@@ -997,21 +998,25 @@
       ${watermark?.outerHTML || ''}
       <div class="wr-asset-summary-top"><div class="wr-wallet-identity"><span aria-hidden="true">${walletBadge(wallet, 32)}</span><small>${balanceLabel}</small></div><span>${isFiat ? 'DuitNow' : 'Ethereum'}${!wallet.ext && isMain ? ' · Main' : ''}</span></div>
       <strong class="wr-asset-total">${ringgit(moneyWalletBalance(wallet))}</strong>
+      ${isFiat ? `<div class="wr-fiat-account-name"><span>Account name</span><b>${esc(XS_ME.n)}</b></div>` : ''}
       <div class="wr-wallet-address">
         <span class="wr-asset-estimate">${esc(isFiat ? address : xsShort(address))}</span>
         <button type="button" data-act="${isFiat ? 'copy' : 'xsCopy'}" data-v="${esc(isFiat ? address.replaceAll(' ', '') : address)}" aria-label="${isFiat ? 'Copy account number' : 'Copy wallet address'}">${ic('copy')}</button>
       </div>
-      <div class="wr-wallet-actions${convertEnabled && !isFiat && !wallet.ext ? ' wr-wallet-actions-convert' : ''}" role="group" aria-label="Wallet actions">
-        ${isFiat ? `<button type="button" data-act="nav" data-to="ewRecv">${ic('xsDown')}Receive</button>
-        <button type="button" data-act="bills">${ic('bill')}Pay bills</button>` : `<button type="button" data-act="xsOpen" data-from-wallet="${esc(wallet.id)}">${ic('xsUp')}Send</button>
+      <div class="wr-wallet-actions${!isFiat && convertAccess(wallet.id) ? ' wr-wallet-actions-convert' : ''}" role="group" aria-label="Wallet actions">
+        ${isFiat ? `<button type="button" data-act="ewWalletTopUp">${ic('plus')}Top Up</button>
+        <button type="button" data-act="nav" data-to="ewRecv">${ic('xsDown')}Receive</button>` : `<button type="button" data-act="xsOpen" data-from-wallet="${esc(wallet.id)}">${ic('xsUp')}Send</button>
         <button type="button" data-act="ewCryptoRecv" data-id="${esc(wallet.id)}">${ic('xsDown')}Receive</button>
-        ${convertEnabled && !wallet.ext ? '<button type="button" data-act="walletConvertOpen">Swap</button>' : ''}`}
+        ${convertAccess(wallet.id) ? `<button type="button" data-act="walletConvertOpen" data-wallet="${esc(wallet.id)}">${ic('swap')}Swap</button>` : ''}`}
       </div>
     </section>
     <div class="wr-asset-holdings">
-      ${isFiat ? `<section class="wr-wallet-settings" aria-labelledby="wr-wallet-settings">
-        <h2 id="wr-wallet-settings">Account details</h2>
-        <div class="kvbox sp-box"><div class="kv"><span>Account name</span><b>${esc(XS_ME.n)}</b></div></div>
+      ${isFiat ? `<section class="wr-wallet-settings" aria-labelledby="wr-fiat-services-title">
+        <h2 id="wr-fiat-services-title">Payments</h2>
+        <div class="wr-fiat-services">
+          ${naturalButton('Pay bills', 'bills', 'bill')}
+          ${naturalButton('Mobile reload', 'mreload', 'mreload')}
+        </div>
       </section>` : `<section class="wr-wallet-settings" aria-labelledby="wr-wallet-settings">
         <h2 id="wr-wallet-settings">Wallet settings</h2>
         <button type="button" class="wr-wallet-main" role="switch" aria-checked="${isMain}"${onlyWallet ? ' aria-disabled="true"' : ''} aria-labelledby="wr-wallet-main-label" aria-describedby="wr-wallet-main-help" data-act="walletMainToggle">
@@ -1543,7 +1548,7 @@
   const topUp = () => S.walletTopUp ||= {currency:'MYR', method:'card', token:'MYRT', amount:'', card:'4242'};
 
   const paymentExpired = () => S.pay?.expires != null && Date.now() >= S.pay.expires;
-  const walletAvailable = token => wToks(W_ALL.ya).find(([asset]) => asset === token)?.[1] || 0;
+  const walletAvailable = (token, wallet = 'ya') => wToks(W_ALL[wallet]).find(([asset]) => asset === token)?.[1] || 0;
   const paymentShortfall = () => Math.max(0, Math.round((spTotal() - walletAvailable('MYRT')) * 100) / 100);
   const paymentConversionAmount = token => {
     const scale = 10 ** conversionDigits(token);
@@ -1555,7 +1560,7 @@
   const conversionAssets = () => Object.keys(RATE).sort();
   const conversionDigits = token => token === 'MYRT' ? 2 : 6;
   const assetAmount = (token, units) => `${units.toLocaleString('en-MY', {maximumFractionDigits:conversionDigits(token)})} ${token}`;
-  const convertAccess = () => convertEnabled && kycOk() && wHasYa();
+  const convertAccess = (wallet = 'ya') => convertEnabled && kycOk() && wIds().includes(wallet);
   const conversionRate = draft => RATE[draft.from] / RATE[draft.to];
   const conversionDebit = draft => draft.payment ? paymentConversionAmount(draft.from) : Number(draft.amount);
   const conversionCredit = (draft, debit) => {
@@ -1564,14 +1569,14 @@
   };
 
   function conversionError(draft) {
-    if (!convertAccess()) return 'An active YouApp Wallet is required.';
+    if (!convertAccess(draft.wallet)) return 'Connect the wallet again to continue.';
     if (draft.payment && (draft.payment !== S.pay || paymentExpired())) return 'This payment QR has expired. Scan it again to continue.';
     if (!Object.hasOwn(RATE, draft.from) || !Object.hasOwn(RATE, draft.to) || draft.from === draft.to) return 'Choose two different supported assets.';
     if (draft.payment && !paymentShortfall()) return 'Your Ringgit balance now covers this payment.';
     const debit = conversionDebit(draft);
     if (!draft.payment && !new RegExp(`^\\d{1,7}(?:\\.\\d{1,${conversionDigits(draft.from)}})?$`).test(draft.amount)) return 'Enter a valid amount using the asset’s supported decimal places.';
     if (!Number.isFinite(debit) || debit <= 0 || !conversionCredit(draft, debit)) return 'Enter an amount large enough to receive funds.';
-    if (debit > walletAvailable(draft.from) + 1e-8) return 'There is not enough available balance in this asset.';
+    if (debit > walletAvailable(draft.from, draft.wallet) + 1e-8) return 'There is not enough available balance in this asset.';
     return '';
   }
 
@@ -1610,7 +1615,7 @@
     const other = field === 'from' ? draft.to : draft.from;
     const assets = conversionAssets()
       .filter(token => field === 'from' ? !draft.payment || token !== 'MYRT' : token !== other)
-      .map(token => ({token, units: walletAvailable(token)}));
+      .map(token => ({token, units: walletAvailable(token, draft.wallet)}));
     const held = assets.filter(({units}) => units > 0)
       .sort((a, b) => b.units * RATE[b.token] - a.units * RATE[a.token] || a.token.localeCompare(b.token));
     const otherAssets = assets.filter(({units}) => units <= 0);
@@ -1741,12 +1746,13 @@
 
   V.walletConvert = () => {
     const draft = S.walletConvertDraft;
-    if (!draft || !convertAccess()) return convertScreen('Swap', '<p class="wr-convert-label">An active YouApp Wallet is required.</p>', btn('Back', 'back'));
-    const balance = S.balHide ? 'Balance hidden' : `Available ${assetAmount(draft.from, walletAvailable(draft.from))}`;
+    if (!draft || !convertAccess(draft.wallet)) return convertScreen('Swap', '<p class="wr-convert-label">Connect the wallet again to continue.</p>', btn('Back', 'back'));
+    const balance = S.balHide ? 'Balance hidden' : `Available ${assetAmount(draft.from, walletAvailable(draft.from, draft.wallet))}`;
     const receive = draft.loadingQuote ? '&mdash;' : draft.quote ? assetAmount(draft.to, draft.quote.credit).split(' ')[0] : '0';
     return convertScreen(draft.payment ? 'Swap & Pay' : 'Swap', `
       ${draft.payment ? convertSteps('convert') : ''}
       ${draft.payment ? convertRows([['Pay to', MERCH[draft.payment.id].name], ['Payment total', RM(spTotal())], ['Ringgit needed', RM(paymentShortfall())]]) : ''}
+      ${W_ALL[draft.wallet]?.ext ? convertRows([['Wallet', moneyWalletName(W_ALL[draft.wallet])]]) : ''}
       <div class="wr-swap-panel">
         <div class="wr-swap-pair">
           <section class="wr-convert-card wr-swap-card" aria-label="You pay">
@@ -1790,7 +1796,7 @@
 
     return transactionReceipt({
       status:'Swapped', currency:tx.to, amount:assetAmount(tx.to, tx.credit).split(' ')[0], compact:true,
-      subtitle:'Added to your YouApp Wallet',
+      subtitle:W_ALL[tx.wallet]?.ext ? `Added to ${moneyWalletName(W_ALL[tx.wallet])}` : 'Added to your YouApp Wallet',
       payment:[['Swapped from', assetAmount(tx.from, tx.debit)], ['Swap fee', 'None'],
         {label:'Received', value:assetAmount(tx.to, tx.credit), total:true}],
       reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}), hash:tx.hash || tx.txHash,
@@ -1858,10 +1864,12 @@
 
   Object.assign(A, {
     walletConvertOpen: el => {
-      if (!convertAccess() || S.busy) return;
-      const to = el?.dataset.token || 'MYRT';
-      const from = wToks(W_ALL.ya).find(([asset]) => asset !== to && RATE[asset])?.[0] || (to === 'USDC' ? 'MYRT' : 'USDC');
-      S.walletConvertDraft = {from, to, amount:''};
+      const wallet = el?.dataset.wallet || 'ya';
+      if (!convertAccess(wallet) || S.busy) return;
+      const held = wToks(W_ALL[wallet]).filter(([asset]) => RATE[asset]);
+      const to = el?.dataset.token || (held.length === 1 && held[0][0] === 'MYRT' ? 'USDC' : 'MYRT');
+      const from = held.find(([asset]) => asset !== to)?.[0] || (to === 'USDC' ? 'MYRT' : 'USDC');
+      S.walletConvertDraft = {wallet, from, to, amount:''};
       go('walletConvert');
       requestSwapQuote(S.walletConvertDraft);
     },
@@ -1922,7 +1930,7 @@
     walletConvertMax: () => {
       const draft = S.walletConvertDraft;
       const scale = 10 ** conversionDigits(draft.from);
-      draft.amount = String(Math.floor(walletAvailable(draft.from) * scale + 1e-8) / scale);
+      draft.amount = String(Math.floor(walletAvailable(draft.from, draft.wallet) * scale + 1e-8) / scale);
       draft.error = '';
       render();
       document.getElementById('wr-convert-amount')?.focus();
@@ -1960,10 +1968,12 @@
         render();
         return;
       }
-      changeAssetBalance(draft.from, -quote.debit);
-      changeAssetBalance(draft.to, quote.credit);
+      if (!W_ALL[draft.wallet]?.ext) {
+        changeAssetBalance(draft.from, -quote.debit);
+        changeAssetBalance(draft.to, quote.credit);
+      }
       const hash = '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
-      const tx = {id:`convert-${Date.now()}`, at:new Date(), from:draft.from, to:draft.to, debit:quote.debit, credit:quote.credit, hash, demoHash:true};
+      const tx = {id:`convert-${Date.now()}`, at:new Date(), wallet:draft.wallet || 'ya', from:draft.from, to:draft.to, debit:quote.debit, credit:quote.credit, hash, demoHash:true};
       (S.walletConversions ||= []).unshift(tx);
       S.txId = draft.result = tx.id;
       S.scanReceiptFrom = null;
@@ -2220,9 +2230,9 @@
     backButton(frame);
     const {value, subtotal, fee, total, method} = topUpQuote();
     const symbol = currencyInfo(t.currency)[1];
-    set(frame, '.ttl', t.method === 'card' ? 'Top up with card' : `Top up · ${method[1]}`);
+    set(frame, '.ttl', t.wallet === 'fiat' ? 'Top Up Fiat Wallet' : t.method === 'card' ? 'Top up with card' : `Top up · ${method[1]}`);
     setHTML(frame, '.bigamt', `<span>${symbol}</span>${esc(t.amount || '0.00')}<i></i>`);
-    set(frame, '.tcs', `You get ${moneyIn(t.currency, value)} in ${currencyInfo(t.currency)[0].toLowerCase()}`);
+    set(frame, '.tcs', t.wallet === 'fiat' ? `Add ${RM(value)} to your Fiat Wallet` : `You get ${moneyIn(t.currency, value)} in ${currencyInfo(t.currency)[0].toLowerCase()}`);
     if (t.method === 'card') {
       set(frame, '.cardi', t.card === '4242' ? 'VISA' : 'MC');
       set(frame, '.sel b', `${t.card === '4242' ? 'Visa' : 'Mastercard'} •••• ${t.card}`);
@@ -2310,7 +2320,7 @@
     const latest = S.walletTopUps?.[0];
     if (!latest) return V.walletTopUp();
     const resume = topUp().payment && topUp().payment === S.pay;
-    return `<div class="screen">${statusBar()}${topBar('Top up complete')}<div class="scroll wp19-hero">${cele()}<h1 class="wp19-amount"><small>Added to YouApp Wallet</small>${moneyIn(latest.key, latest.units)}</h1><p>Demo payment · ${esc(latest.method)}</p></div><div class="w2foot">${btn(resume ? paymentExpired() ? 'Scan again' : 'Continue to payment' : 'Done', 'walletReferenceTopUpDone')}</div></div>`;
+    return `<div class="screen">${statusBar()}${topBar('Top up complete')}<div class="scroll wp19-hero">${cele()}<h1 class="wp19-amount"><small>Added to ${latest.wallet === 'fiat' ? 'Fiat Wallet' : 'YouApp Wallet'}</small>${moneyIn(latest.key, latest.units)}</h1><p>Demo payment · ${esc(latest.method)}</p></div><div class="w2foot">${btn(resume ? paymentExpired() ? 'Scan again' : 'Continue to payment' : 'Done', 'walletReferenceTopUpDone')}</div></div>`;
   };
 
   SHEETS.walletTopUpCard = () => `<div class="grab"></div><h2 class="t-title">Choose a demo card</h2><div class="stack" style="gap:10px;margin-top:12px">${btn('Visa •••• 4242', 'walletTopUpCard', {data:'data-card="4242"'})}${btn('Mastercard •••• 4444', 'walletTopUpCard', {data:'data-card="4444"'})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}</div>`;
@@ -2320,6 +2330,12 @@
   };
 
   Object.assign(A, {
+    ewWalletTopUp: () => {
+      if (!fiatWalletActive() || !kycOk()) return;
+      S.walletTopUp = null;
+      topUp().wallet = 'fiat';
+      go('walletTopUpAmount');
+    },
     walletPaymentTopUp: () => {
       if (!convertAccess() || S.busy || !S.pay) return;
       if (paymentExpired()) { A.walletPaymentRescan(); return; }
@@ -2371,16 +2387,18 @@
     },
     walletTopUpDelete: () => { topUp().amount = topUp().amount.slice(0, -1); retainScroll(); },
     walletTopUpConfirm: () => {
-      if (S.sheet !== 'walletTopUpConfirm' || !wHasYa() || !kycOk()) return;
+      if (S.sheet !== 'walletTopUpConfirm' || !kycOk()) return;
       const t = topUp();
+      const isFiat = t.wallet === 'fiat';
+      if (isFiat ? !fiatWalletActive() : !wHasYa()) return;
       const quote = topUpQuote();
       if (quote.subtotal < 20 || !quote.value) return;
       const currency = t.currency;
       runTransactionPreview('Processing top up', () => {
         const token = topUpAssets[currency];
-        changeAssetBalance(token, quote.value);
+        if (!isFiat) changeAssetBalance(token, quote.value);
         (S.walletTopUps ||= []).unshift({key:currency, units:quote.value, method:quote.method[1], at:new Date(), value:quote.subtotal, fee:quote.fee, total:quote.total,
-          id:`scan-topup-${Date.now()}`});
+          id:`scan-topup-${Date.now()}`, wallet:isFiat ? 'fiat' : 'ya'});
         go('walletTopUpDone', {replace:true});
       });
     },
@@ -2519,7 +2537,7 @@
 
     return transactionReceipt({
       status:'Topped up', currency:currencyInfo(tx.key)[1].trim(), amount:format(tx.units),
-      subtitle:'Added to YouApp Wallet', reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}),
+      subtitle:tx.wallet === 'fiat' ? 'Added to Fiat Wallet' : 'Added to YouApp Wallet', reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}),
       payment:[['Amount added', moneyIn(tx.key, tx.units)], ['Top-up fee', tx.fee == null ? null : RM(tx.fee)],
         tx.total != null && {label:'Total paid', value:RM(tx.total), total:true}, ['Paid with', tx.method]],
       hash:tx.hash || tx.txHash, explorerUrl:tx.explorerUrl,

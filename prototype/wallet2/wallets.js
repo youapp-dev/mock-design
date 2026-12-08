@@ -19,6 +19,11 @@ const wHasYa = () => wIds().includes('ya');
 const wRM = w => wToks(w).reduce((t,[k,v])=>t+v*(RATE[k]||1),0);
 const wToks = w => {
   const tokens = {...w.tok};
+  if (w.ext) for (const tx of S.walletConversions || []) {
+    if (tx.wallet !== w.id) continue;
+    tokens[tx.from] = (tokens[tx.from] || 0) - tx.debit;
+    tokens[tx.to] = (tokens[tx.to] || 0) + tx.credit;
+  }
   for (const tx of window.__receivePreview?.assets(w.id) || []) {
     tokens[tx.token] = (tokens[tx.token] || 0) + tx.units;
   }

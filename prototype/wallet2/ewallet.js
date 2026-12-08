@@ -128,7 +128,6 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   .ew-assume{font-size:12px; color:#8A6D00; background:#FFF6D6; border-radius:12px; padding:8px 10px; margin:0}
   .wr-quick-actions + .wr-quick-actions{margin-top:10px}
   .wr-qa6{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); row-gap:16px; column-gap:8px; margin:12px 16px 0; padding:18px 8px; border:1px solid #ECE7F7; border-radius:20px; background:#fff}
-  .wr-qa6-with-convert{grid-template-columns:repeat(4,minmax(0,1fr))}
   .wr-qa6-b{display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; min-height:44px; padding:0; border:0; background:none; font:inherit; color:#1a181b; cursor:pointer}
   .wr-qa6-b > span:last-child{font:500 13px/18px Inter, sans-serif; text-align:center}
   .wr-qa6-ic{display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#F4EFFF; color:#4B2A9E; transition:transform .12s, background .12s} .wr-qa6-ic .ico, .wr-qa6-ic svg{width:22px; height:22px}
@@ -146,12 +145,10 @@ const fiatWalletAccountNumber = '8812 0045 7731';
     const t = document.createElement('template'); t.innerHTML = h;
     const row = t.content.querySelector('.wr-quick-actions');
     if (!row) return h;
-    const canConvert = !!row.querySelector('[data-act="walletConvertOpen"]');
-    if (!fiatWalletEnabled && !canConvert) row.insertAdjacentHTML('afterend', `<div class="wr-quick-actions" role="group" aria-label="Send and receive">${qa('xsOpen', 'xsUp', 'Send')}${qa('xsRecv', 'xsDown', 'Receive')}</div>`);
+    if (!fiatWalletEnabled) row.insertAdjacentHTML('afterend', `<div class="wr-quick-actions" role="group" aria-label="Send and receive">${qa('xsOpen', 'xsUp', 'Send')}${qa('xsRecv', 'xsDown', 'Receive')}</div>`);
     else {
-      const b = (a, i, l) => `<button type="button" class="wr-qa6-b" data-act="${a}"><span class="wr-qa6-ic" aria-hidden="true">${i === null ? '<i class="wr-swap-arrows"></i>' : ic(i)}</span><span>${l}</span></button>`;
-      const fiatActions = fiatWalletEnabled ? b('qaBills', 'bill', 'Bill payment') + b('qaReload', 'mreload', 'Mobile reload') : '';
-      row.outerHTML = `<div class="wr-qa6${canConvert && fiatWalletEnabled ? ' wr-qa6-with-convert' : ''}" role="group" aria-label="Quick actions">${b('walletReferenceTopUp', 'plus', 'Top up')}${canConvert ? b('walletConvertOpen', null, 'Swap') : ''}${b('xsOpen', 'xsUp', 'Send')}${b('xsRecv', 'xsDown', 'Receive')}${fiatActions}${b('qaRewards', 'gift', 'Rewards')}</div>`; }
+      const b = (a, i, l) => `<button type="button" class="wr-qa6-b" data-act="${a}"><span class="wr-qa6-ic" aria-hidden="true">${ic(i)}</span><span>${l}</span></button>`;
+      row.outerHTML = `<div class="wr-qa6" role="group" aria-label="Quick actions">${b('walletReferenceTopUp', 'plus', 'Top up')}${b('xsOpen', 'xsUp', 'Send')}${b('xsRecv', 'xsDown', 'Receive')}${b('qaBills', 'bill', 'Bill payment')}${b('qaReload', 'mreload', 'Mobile reload')}${b('qaRewards', 'gift', 'Rewards')}</div>`; }
     return t.innerHTML; };
   Object.assign(A, {
     qaRewards: () => { S.sheet = null; A.rewards ? A.rewards() : go('rewards'); },
@@ -332,7 +329,7 @@ const fiatWalletAccountNumber = '8812 0045 7731';
         ${phone ? `<div class="ew-confirm-phone"><div><small>Phone number</small><b class="ew-okph">${esc(phone)} ${ic('check')}</b></div></div>` : ''}
         <div class="kvbox sp-box">
           <div class="kv"><span>Activation fee</span><b>${RM(FEE)}</b></div>
-          ${short ? `<div class="kv ew-fee-contribution"><span>Covered by MYRT</span><b>${RM(contribution)}</b></div>
+          ${short ? `<div class="kv ew-fee-contribution"><span>MYRT applied</span><b>${RM(contribution)}</b></div>
             <div class="kv total"><span>${card ? 'Card charge' : method.k.toUpperCase() + ' top-up amount'}</span><b>${RM(short)}</b></div>`
             : '<div class="kv"><span>Pay from</span><b>YouApp Wallet · MYRT</b></div>'}
         </div>
