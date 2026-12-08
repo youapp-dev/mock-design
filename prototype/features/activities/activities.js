@@ -512,7 +512,7 @@ try { render(); } catch(e) {}
 /* ===== Activity V3 · PRD 6.9.3: "Experience" reads "Activity" in menus, buttons and statuses ===== */
 (function(){
   /* brand copy, the host's "Years of Experience" stat and real listing titles keep their wording */
-  const KEEP = /Experience life like a local|[Yy]ears of [Ee]xperience|Local Experiences|Culinary Experiences/;
+  const KEEP = /Experience life like a local|[Yy]ears of [Ee]xperience|Local Experiences|Culinary Experiences|Photography Experiences|Manage Experiences/;
   const titles = () => new Set([...(typeof EXPERIENCES !== 'undefined' ? EXPERIENCES : []).map(e => e.title), ...(AV && AV.mine || []).map(a => a.title)]);
   const swap = t => t.replace(/^(\s*)Experience\s*:\s*/, '$1Activity: ')
     .replace(/\bExperiences\b/g, 'Activities').replace(/\bExperience\b/g, 'Activity')

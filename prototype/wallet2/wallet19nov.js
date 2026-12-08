@@ -246,11 +246,11 @@ function walletScanHistory() {
   const payments = (S.scanPayments || []).map(tx => ({id:tx.id, m:month(tx.paidAt), at:tx.paidAt,
     t:tx.merchant, d:formatDate(tx), st:tx.status, v:-tx.totalCents / 100, ic:'store', kind:'pay'}));
   const topUps = (S.walletTopUps || []).map(tx => ({id:tx.id, m:month(tx.at), at:tx.at,
-    t:`Top up · ${tx.method}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.value, ic:'plus', kind:'top', currency:tx.key}));
+    t:`Top up · ${tx.method}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.value, ic:'plus', kind:'top', currency:tx.key, wallet:tx.wallet}));
   let redPackets = [];
   try { redPackets = window.parent.YouAppPrototypeWallet?.redPacketHistory?.() || []; } catch (error) {}
   const conversions = (S.walletConversions || []).map(tx => ({id:tx.id, m:month(tx.at), at:tx.at,
-    t:`Swap ${tx.from} to ${tx.to}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.credit * RATE[tx.to], ic:'wallet2', kind:'convert'}));
+    t:`Swap ${tx.from} to ${tx.to}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.credit * RATE[tx.to], ic:'wallet2', kind:'convert', wallet:tx.wallet}));
   const recorded = walletRecordedReceipts().map(tx => ({id:tx.id, at:tx.at, m:month(tx.at),
     t:tx.subtitle, d:receiptDate(tx.at), st:'Completed', v:-tx.amount, ic:tx.icon, kind:tx.kind, wallet:tx.wallet, currency:tx.currency}));
   return [...payments, ...topUps, ...conversions, ...recorded, ...redPackets,

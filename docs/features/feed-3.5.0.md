@@ -7,15 +7,17 @@ Decision owner &nbsp; YouApp Product
 
 The Discover screen gains a Feed where people can find local services and experiences through posts. The supplied Culture Feed screenshot guides the visual structure. The prototype uses existing YouApp catalog photos, hosts, and listings. The linked Claude artifact returned its viewer shell without accessible design content.
 
-Discover opens Feed by default. The active-view pill expands to switch between Feed, Locals, and Merchants. Locals contains the Hosts and Activities tabs. The header places YouProfile on the left, the YouApp logo in the center, and the active-view pill on the right. Bottom navigation provides Discover, Scan, and Locals. Locals opens Chats.
+Discover opens Feed by default. The header places YouProfile on the left, the YouApp logo in the center, and a button on the right that switches directly between Feed and Locals. The Locals view contains Hosts and Activities. Bottom navigation provides Discover, Scan, and Locals. The bottom Locals tab opens Chats.
 
 ## Main scenario and sub-scenarios
 
 | Setup | Action | Expected result |
 | --- | --- | --- |
 | 3.5.0 → Features → Feed | Open Feed | Everything is selected. Posts show the host, city, photo, listing title, and price. |
-| Discover → Discovery | Tap Feed, then Pickleball, Personal Training, Photography, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows the service, activity, and merchant posts. |
-| Discover | Open the picker and select Feed, Locals, or Merchants | Discover shows the chosen view and marks it selected in the picker. |
+| Discover → Feed | Tap Pickleball, The Best In Local Flavours, Local Culture And History, Photography Experiences, Other Sports, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows the service, activity, and merchant posts. |
+| Discover | Tap the top-right view icon twice | The first tap opens Locals. The next tap returns to Feed. |
+| Discover → Feed | Tap Nearby next to Everything | The tile uses a generated landmark thumbnail for the user's Malaysian Home City region. Kuala Lumpur uses the existing nearby catalog. The other regions show an empty state until listings are available. An unavailable location shows the pin and a way back to Everything. |
+| Feed scenarios → Nearby in Malaysia | Choose any of the 13 states or 3 federal territories | The prototype selects Nearby and shows the matching thumbnail and heading without changing the user's saved Home City. |
 | Bottom navigation | Select Locals | Signed-in users open Chats. Guests see the sign-in sheet. |
 | Feed → Pickleball Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
 | Feed → Photography | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |

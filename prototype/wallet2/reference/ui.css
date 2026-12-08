@@ -538,15 +538,6 @@
   color: var(--ink);
   font: inherit;
 }
-.wallet-reference .wr-quick-actions-convert { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.wallet-reference .wr-quick-actions-convert .wr-quick-action {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 5px;
-  padding: 8px 4px;
-  text-align: center;
-}
-.wr-quick-actions-convert .wr-quick-icon { font-size: 24px; font-weight: 700; }
 .wr-swap-panel { display: grid; gap: 14px; }
 .wr-swap-pair { position: relative; display: grid; gap: 5px; }
 .wr-swap-card {
@@ -695,9 +686,6 @@
   height: 24px;
   background: currentColor;
   mask: url("../assets/swap-arrows.png") center / contain no-repeat;
-}
-.wr-qa6-b[data-act="walletConvertOpen"] .wr-qa6-ic {
-  box-shadow: inset 0 0 0 1px #e1d4f6;
 }
 .wr-convert-reverse .wr-swap-arrows { width: 17px; height: 17px; }
 .wr-convert-reverse span {
@@ -1001,6 +989,16 @@
 
 .wallet-reference .wr-wallet-settings { display: grid; gap: 8px; }
 .wallet-reference .wr-wallet-settings h2 { padding-inline: 4px; font: 750 14px Inter, sans-serif; }
+.wallet-reference .wr-fiat-services { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.wallet-reference .wr-fiat-services button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  padding: 8px; border: 1px solid var(--line); border-radius: 14px;
+  background: white; color: var(--deep); font: 650 13px/18px Inter, sans-serif;
+}
+.wallet-reference .wr-fiat-services .ico { width: 16px; height: 16px; flex: none; }
+.wallet-reference .wr-fiat-services button:active { background: var(--lav2); }
+.wallet-reference .wr-fiat-account-name { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; font: 500 13px/18px Inter, sans-serif; }
+.wallet-reference .wr-fiat-account-name span { color: rgb(255 255 255 / 82%); }
 .wallet-reference .wr-wallet-main {
   display: flex;
   align-items: center;
