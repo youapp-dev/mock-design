@@ -57,31 +57,57 @@
   ].map(post => ({...post, listing:post.merchant ? MX.feedPlace(post.merchant) : post.service ? svcById(post.service) : expById(post.experience)}));
   const matchesCategory = (post, category) => category === 'all' || category === post.category ||
     (category === 'photography' && post.experience === 'e-art');
+  const guideRecommendations = {
+    's-pb1':['s-pb2','s-pb3','s-sc1'],
+    's-pt1':['s-pb1','s-sc1','s-pb2'],
+    's-photo':['e-art','e-sky'],
+    'e-art':['e-pet','e-batu','e-kl'],
+    'e-sky':['s-photo','e-art'],
+  };
+  const feedPhotoKeys = new Set([
+    'pb1','pb2','pb3','sc1','pt1','svc1','act1','act3','act4','act5','act6','mx_cafe',
+  ]);
+
+  function feedPhoto(key, className = '') {
+    if (!feedPhotoKeys.has(key)) return img(key, '', className);
+    return `<img src="../features/feed/photos/${key}.webp" alt="" class="${className}" loading="lazy" decoding="async">`;
+  }
 
   const engagement = {
     's-pb1': {likes:12, comments:[
-      {name:'Jordan',text:'Is this suitable for a first-time player?'},
-      {text:'Yes, we start with the basics.',host:true},
+      {name:'Jordan',verified:true,text:'Is this suitable for a first-time player?'},
+      {text:'Yes, we start with the basics.',host:true,parent:'sample-0'},
     ]},
     'px-kopi': {likes:248, comments:[
-      {name:'Aina',text:'Is it quieter on weekday mornings?'},
-      {text:'Yes, there are usually more tables before noon.',host:true},
-      {name:'Jordan',text:'The iced coffee was my favourite.'},
+      {name:'Aina',verified:true,text:'Is it quieter on weekday mornings?'},
+      {text:'Yes, there are usually more tables before noon.',host:true,parent:'sample-0'},
+      {name:'Jordan',verified:true,text:'The iced coffee was my favourite.'},
       {name:'Mei',text:'Adding this to my Bangsar walk.'},
       {name:'Ravi',text:'Do you have outdoor seats?'},
-      {text:'Yes, there are a few outside by the entrance.',host:true},
+      {text:'Yes, there are a few outside by the entrance.',host:true,parent:'sample-4'},
       {name:'Hafiz',text:'The toast goes really well with the coffee.'},
       {name:'Priya',text:'I stopped by after lunch last week. Lovely spot.'},
     ]},
     's-photo': {likes:67, comments:[
       {name:'Priya',text:'Can I join with just my phone camera?'},
-      {text:'Yes. We can work on framing and light with any camera.',host:true},
+      {text:'Yes. We can work on framing and light with any camera.',host:true,parent:'sample-0'},
       {name:'Mei',text:'Looking forward to trying this before my trip.'},
     ]},
     'e-art': {likes:3, comments:[]},
   };
   const countFormat = new Intl.NumberFormat('en');
+  const commentPreviewLimit = 3;
   const countLabel = (action,count,noun) => `${action}, ${countFormat.format(count)} ${noun}${count === 1 ? '' : 's'}`;
+  const sampleCommentStart = Date.now();
+  const commentDateFormat = new Intl.DateTimeFormat('en', {dateStyle:'medium',timeStyle:'short'});
+
+  function commentTime(createdAt) {
+    const minutes = Math.max(0, Math.floor((Date.now() - createdAt) / 60000));
+    const label = minutes < 1 ? 'Now' : minutes < 60 ? `${minutes}m` :
+      minutes < 1440 ? `${Math.floor(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
+    const date = new Date(createdAt);
+    return `<time datetime="${date.toISOString()}" title="${esc(commentDateFormat.format(date))}">${label}</time>`;
+  }
 
   const current = () => S.serviceFeed ??= {category:'all', mode:'ready', audience:'all', posts:new Map(), offset:0};
   const followingByAccount = new Map();
@@ -161,10 +187,12 @@
   }
 
   const postIconPaths = {
+    crown:'<path d="M4 17 3 8l5 4 4-6 4 6 5-4-1 9zM4 20h16"/>',
     like:'<path d="M20.84 4.89a5.5 5.5 0 0 0-7.78 0L12 5.95l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.5l8.84-8.83a5.5 5.5 0 0 0 0-7.78Z"/>',
-    comment:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.7 8.7 0 0 1-3.5-.75L4 21l1.75-5a8.7 8.7 0 0 1-.75-3.5A8.5 8.5 0 0 1 13.5 4H14a7 7 0 0 1 7 7Z"/>',
-    share:'<path d="M8.5 10.5 15.5 6m-7 7.5 7 4.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="4.5" r="2.5"/><circle cx="18" cy="19.5" r="2.5"/>',
-    directions:'<path d="m4 10 15-6-6 15-2.2-6.8L4 10Z"/>',
+    comment:'<path d="M12 3a9 9 0 1 0 4.2 17l4.8 1-1-4.8A9 9 0 0 0 12 3Z"/>',
+    share:'<path d="m3 10 18-7-7 18-3.5-7.5L3 10Zm7.5 3.5L21 3"/>',
+    directions:'<path d="m12 2 10 10-10 10L2 12 12 2Z"/><path d="M9 16v-5h6m-2-2 2 2-2 2"/>',
+    save:'<path d="M6 4h12v16l-6-4-6 4z"/>',
   };
   const postIcon = name => `<svg class="service-feed-post-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${postIconPaths[name]}</svg>`;
 
@@ -172,12 +200,16 @@
     const {listing, location, caption, note} = post;
     const host = post.merchant ? {name:listing.name,av:listing.img} : HOSTS[listing.host];
     const title = post.merchant ? listing.name : listing.title;
-    const ownActivity = post.experience && listing.host === 'elsa' && !isGuest();
     const available = current().mode !== 'unavailable' || post !== posts[0];
     const id = listing.id;
     const interaction = postState(id);
     const sample = engagement[id];
-    const comments = [...(sample?.comments || []), ...interaction.comments];
+    const comments = [
+      ...(sample?.comments || []).map((comment,index) => ({
+        ...comment,id:`sample-${index}`,createdAt:sampleCommentStart - (75 - index * 5) * 60000,
+      })),
+      ...interaction.comments,
+    ];
     const likes = (sample?.likes || 0) + Number(interaction.liked);
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
@@ -185,51 +217,99 @@
           `<button type="button" class="feed-host-link" data-act="serviceFeedHostService" data-k="${id}">
             ${img(host.av,'')}<span><strong>${esc(host.name)}</strong><small>${esc(location)}</small></span>
           </button>`}
-        ${post.merchant ? '<span class="service-feed-merchant-label">Merchant</span>' : followButton(listing.host)}
+        ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
+        <button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>
       </div>
-      ${img(listing.img, '', 'service-feed-photo')}
+      ${feedPhoto(listing.img, 'service-feed-photo')}
       <div class="service-feed-listing">
         <div class="service-feed-actions" role="group" aria-label="Post actions">
           <button type="button" class="iconbtn" data-act="serviceFeedLike" data-k="${id}" aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${interaction.liked}">${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedComment" data-k="${id}" aria-label="${countLabel('Comment',comments.length,'comment')}">${postIcon('comment')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(comments.length)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedShare" data-k="${id}" aria-label="Share">${postIcon('share')}</button>
-          ${post.merchant && listing.full ? `<button type="button" class="bookhost service-feed-primary-action" data-act="serviceFeedDirections" data-k="${id}">${postIcon('directions')}Directions</button>`
-            : !post.merchant && available ? `<button type="button" class="bookhost service-feed-primary-action" data-act="serviceFeedBook" data-k="${id}">${ic('cal')}${ownActivity ? 'Manage' : 'Book Now'}</button>` : ''}
+          <button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${Boolean(interaction.saved)}">${postIcon('save')}</button>
         </div>
         <div class="service-feed-story">
           <div class="service-feed-story-head">
-            <div><p class="service-feed-topic">${post.merchant ? 'Merchant' : categories[post.category]}</p><h2>${esc(title)}</h2></div>
+            <div>${post.merchant ? `<div class="service-feed-merchant-title"><h2>${esc(title)}</h2><span class="service-feed-merchant-label">Merchant</span></div>`
+              : `<p class="service-feed-topic">${categories[post.category]}</p><h2>${esc(title)}</h2>`}
+              ${listing.localTitle ? `<p class="service-feed-local-title" dir="auto">${esc(listing.localTitle)}</p>` : ''}</div>
           </div>
           <p class="service-feed-byline">${esc(host.name)} &middot; ${esc(location)}</p>
           <p class="service-feed-caption"><strong>${esc(host.name)}</strong> ${esc(caption)}</p>
-          <div class="service-feed-note-body">
-            <strong>${post.merchant ? merchantHours(listing) : `${rm(listing.price)}${post.service ? '/hour' : '/person'}`}</strong>
-            ${available ? `<button type="button" class="service-feed-link" data-act="serviceFeedListing" data-k="${id}" aria-label="View ${esc(title)}">${post.merchant ? 'View merchant' : post.service ? 'View service' : 'View experience'} ${ic('chev')}</button>` : '<span>Currently unavailable</span>'}
-          </div>
+          ${post.merchant ? `<div class="service-feed-note-body">
+            <strong>${merchantHours(listing)}</strong>
+            <button type="button" class="service-feed-link" data-act="serviceFeedListing" data-k="${id}" aria-label="View ${esc(title)}">View merchant ${ic('chev')}</button>
+          </div>` : available ? '' : '<p>Currently unavailable</p>'}
           <details class="service-feed-note">
             <summary>Field note</summary>
             <p>${esc(note)}</p>
           </details>
-          ${detail ? `<section class="service-feed-comments" aria-labelledby="feed-comments-title">
-            <h2 id="feed-comments-title">Comments${comments.length ? ` (${comments.length})` : ''}</h2>
-            ${comments.map(comment => `<div class="cm service-feed-comment-row">${img(comment.host ? host.av : comment.av || 'avatar', '', 'av36r')}<div><b>${esc(comment.host ? host.name : comment.name)}</b>${comment.host ? ' <span class="service-feed-host-label">Host</span>' : ''}<p>${esc(comment.text)}</p></div></div>`).join('') || '<p class="service-feed-comment-empty">Be the first to comment.</p>'}
-            ${isGuest() ? '' : `<form class="cbar service-feed-composer" data-post="${id}">
-              <input class="cinput" maxlength="240" name="comment" value="${esc(interaction.draft)}" placeholder="Write a comment..." aria-label="Comment for ${esc(host.name)}">
-              <button type="submit" class="iconbtn" aria-label="Post comment">${ic('send')}</button>
-            </form>`}
-            ${isGuest() ? '<button type="button" class="service-feed-link" data-act="loginGuestSheet">Sign in to comment</button>' : ''}
-          </section>` : ''}
+          ${commentSection(id, host, comments, interaction, detail)}
+          ${!post.merchant && available ? guideSection(id, host.name, categories[post.category]) : ''}
         </div>
       </div>
       ${!detail && post.related ? relatedSection(post) : ''}
     </article>`;
   }
 
+  function commentSection(id, host, comments, interaction, detail) {
+    const ordered = comments.filter(comment => !comment.parent).flatMap(comment =>
+      [comment, ...comments.filter(reply => reply.parent === comment.id)]);
+    const preview = ordered.slice(0, commentPreviewLimit);
+    const latest = interaction.comments.findLast(comment => !comment.parent);
+    if (latest && !preview.includes(latest)) preview[commentPreviewLimit - 1] = latest;
+    const rows = (detail ? ordered : preview).map(comment => {
+      const name = comment.host ? host.name : comment.name;
+      const username = comment.host ? host.handle : comment.handle;
+      return `<div class="service-feed-comment-row${detail && comment.parent ? ' service-feed-reply-row' : ''}" id="feed-comment-${id}-${comment.id}" tabindex="-1">
+        ${detail ? img(comment.host ? host.av : comment.av || 'avatar', '', 'av36r') : ''}
+        <div><p><b>${esc(name)}</b>${comment.verified ? ` ${vbadge()}` : ''}${comment.host ? ` <span class="service-feed-host-crown" role="img" aria-label="Host">${postIcon('crown')}</span>` : ''}
+          ${comment.mention ? `<span class="service-feed-mention">${esc(comment.mention)}</span> ` : ''}${esc(comment.text)}</p>
+          <div class="service-feed-comment-meta">
+            ${commentTime(comment.createdAt)}
+            ${detail ? `<button type="button" data-act="serviceFeedReply" data-k="${id}" data-parent="${comment.parent || comment.id}" data-handle="${esc(username || '@' + name.toLowerCase().replace(/\s+/g,'.'))}" data-nested="${Boolean(comment.parent)}" aria-label="Reply to ${esc(name)}">Reply</button>
+              <button type="button" data-act="serviceFeedReportMenu" data-k="${id}" data-comment="${comment.id}" aria-label="Comment options for ${esc(name)}" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    const reply = detail ? interaction.reply : null;
+    const draft = reply ? reply.draft : interaction.draft;
+    const total = countFormat.format(comments.length);
+    return `<section class="service-feed-comments" ${detail ? `aria-labelledby="feed-comments-${id}"` : 'aria-label="Comments"'}>
+      ${detail ? `<h2 id="feed-comments-${id}" tabindex="-1">Comments${comments.length ? ` (${total})` : ''}</h2>` : ''}
+      ${rows || (detail ? '<p class="service-feed-comment-empty">Be the first to comment.</p>' : '')}
+      ${!detail && comments.length > commentPreviewLimit ? `<button type="button" class="service-feed-link" data-act="serviceFeedShowAllComments" data-k="${id}">View all ${total} comments ${ic('chev')}</button>` : ''}
+      ${isGuest() ? '<button type="button" class="service-feed-link" data-act="loginGuestSheet">Sign in to comment</button>' : `
+        ${reply ? `<div class="service-feed-reply-context"><span>Replying to ${esc(reply.handle)}</span><button type="button" class="service-feed-link" data-act="serviceFeedCancelReply" data-k="${id}">Cancel</button></div>` : ''}
+        <form class="cbar service-feed-composer" data-post="${id}">
+          ${img(C6().prof.media[0]?.k || 'avatar', '', 'av36r')}
+          <input class="cinput" maxlength="240" name="comment" value="${esc(draft)}" placeholder="${reply ? 'Write a reply…' : 'Add a comment…'}" aria-label="${reply ? `Reply to ${esc(reply.handle)}` : `Comment for ${esc(host.name)}`}">
+          <button type="submit" class="service-feed-link" ${draft.trim() ? '' : 'disabled'}>Post</button>
+        </form>`}
+    </section>`;
+  }
+
   const merchantHours = place => place.open ? `Open until ${esc(place.close)}` : `Closed &middot; opens ${esc(place.opens || 'later')}`;
+
+  function guideSection(id, hostName, category) {
+    const cards = (guideRecommendations[id] || []).map(id => {
+      const service = svcById(id);
+      const listing = service || expById(id);
+      return `<button type="button" class="service-feed-place" data-act="serviceFeedGuideRecommendation" data-k="${id}">
+        ${feedPhoto(listing.img)}<strong>${esc(listing.short || listing.title)}</strong>
+        <span>${esc(HOSTS[listing.host].name)} &middot; ${esc(listing.cat)}</span>
+      </button>`;
+    }).join('');
+    return `<section class="service-feed-guide" aria-label="Host guide">
+      <button type="button" class="service-feed-link service-feed-guide-link" data-act="serviceFeedListing" data-k="${id}">Let ${esc(hostName)} guide you ${ic('chev')}</button>
+      ${cards ? `<h3>If this moves you <span>&middot; more in ${esc(category)}</span></h3><div class="service-feed-card-grid">${cards}</div>` : ''}
+    </section>`;
+  }
 
   function merchantCards(places, nearby, hours) {
     return `<div class="service-feed-card-grid">${places.map(place=>`<button type="button" data-act="serviceFeedMerchant" data-k="${place.id}" class="service-feed-place">
-      ${img(place.img, '')}<strong>${esc(place.name)}</strong>
+      ${feedPhoto(place.img)}<strong>${esc(place.name)}</strong>
       <span aria-label="Rated ${place.rating} out of 5">${ic('star')}${place.rating.toFixed(1)}${nearby ? ` &middot; ${MX.feedDistance(place.m)}` : ''}</span>
       ${hours ? `<span class="service-feed-hours">${merchantHours(place)}</span>` : ''}
     </button>`).join('')}</div>`;
@@ -537,6 +617,13 @@
     button.querySelector('.service-feed-count').textContent = countFormat.format(count);
     button.setAttribute('aria-label',countLabel('Like',count,'like'));
   };
+  A.serviceFeedSave = button => {
+    keepFeedPosition();
+    if (isGuest()) return openSheet('loginGuest');
+    const state = postState(button.dataset.k);
+    state.saved = !state.saved;
+    button.setAttribute('aria-pressed',String(state.saved));
+  };
   V.serviceFeedDetail = () => {
     const post = findPost(S.feedDetailId);
     if (!post) return V.discover();
@@ -545,7 +632,7 @@
   };
   A.serviceFeedComment = button => {
     if (S.screen === 'serviceFeedDetail') {
-      document.querySelector('#feed-comments-title')?.scrollIntoView({block:'start'});
+      document.getElementById(`feed-comments-${S.feedDetailId}`)?.scrollIntoView({block:'start'});
       return;
     }
     const post = findPost(button.dataset.k);
@@ -553,6 +640,113 @@
     keepFeedPosition();
     S.feedDetailId = post.listing.id;
     go('serviceFeedDetail');
+  };
+  A.serviceFeedShowAllComments = button => {
+    A.serviceFeedComment(button);
+    const heading = document.querySelector('.service-feed-detail .service-feed-comments h2');
+    heading?.scrollIntoView({block:'start'});
+    heading?.focus({preventScroll:true});
+  };
+  function updateCommentForm(id, offset) {
+    redraw(() => document.querySelector(`#feed-post-${id} input[name="comment"]`),offset);
+    document.activeElement?.scrollIntoView({block:'nearest'});
+    keepFeedPosition();
+  }
+  A.serviceFeedReply = button => {
+    if (isGuest()) return openSheet('loginGuest');
+    const {k:id,parent,handle,nested} = button.dataset;
+    const state = postState(id);
+    state.reply = {parent,handle,mention:nested === 'true' ? handle : '',draft:state.reply?.draft || ''};
+    updateCommentForm(id,document.querySelector('#mainScroll').scrollTop);
+  };
+  A.serviceFeedCancelReply = button => {
+    const id = button.dataset.k;
+    postState(id).reply = null;
+    updateCommentForm(id,document.querySelector('#mainScroll').scrollTop);
+  };
+  A.serviceFeedReportMenu = button => {
+    const {k:postId,comment:commentId} = button.dataset;
+    if (!findPost(postId) || (commentId && S.screen !== 'serviceFeedDetail')) return;
+    if (button.getAttribute('aria-expanded') === 'true') {
+      document.querySelector('.service-feed-report-popover:popover-open')?.hidePopover();
+      return;
+    }
+    const kind = commentId ? 'comment' : 'post';
+    const popover = document.createElement('div');
+    popover.className = 'service-feed-report-popover';
+    popover.setAttribute('popover','auto');
+    popover.setAttribute('role','dialog');
+    popover.setAttribute('aria-label',kind === 'comment' ? 'Comment options' : 'Post options');
+    popover.innerHTML = `<button type="button" class="service-feed-report-action">${ic('flag')}${commentId ? 'Report comment' : 'Report'}</button>`;
+    const scroll = button.closest('#mainScroll');
+    scroll.append(popover);
+
+    function position() {
+      const anchor = button.getBoundingClientRect();
+      const viewport = scroll.getBoundingClientRect();
+      if (anchor.bottom < viewport.top || anchor.top > viewport.bottom) {
+        popover.hidePopover();
+        return;
+      }
+      const gap = 4;
+      const edge = 8;
+      const below = innerHeight - anchor.bottom - gap - edge;
+      const above = anchor.top - gap - edge;
+      const opensAbove = popover.scrollHeight > below && above > below;
+      popover.style.maxHeight = `${Math.max(0, opensAbove ? above : below)}px`;
+      popover.style.left = `${Math.max(edge, Math.min(anchor.right - popover.offsetWidth, innerWidth - popover.offsetWidth - edge))}px`;
+      popover.style.top = `${opensAbove ? anchor.top - gap - popover.offsetHeight : anchor.bottom + gap}px`;
+    }
+
+    popover.addEventListener('toggle', event => {
+      if (event.newState !== 'closed') return;
+      button.setAttribute('aria-expanded','false');
+      scroll.removeEventListener('scroll',position);
+      popover.remove();
+    });
+    popover.querySelector('button').addEventListener('click', () => {
+      if (isGuest()) {
+        popover.hidePopover();
+        keepFeedPosition();
+        S.feedReportTarget = {postId,commentId};
+        openSheet('loginGuest');
+        return;
+      }
+      const reasons = ['Inappropriate content','Spam or misleading content','Scam or fraud','Harassment or hate','Something else'];
+      popover.setAttribute('aria-label',`Report ${kind}`);
+      popover.innerHTML = `<form>
+        <fieldset><legend>Report ${kind}</legend>
+          ${reasons.map(reason => `<label><input type="radio" name="reason" value="${esc(reason)}" required>${esc(reason)}</label>`).join('')}
+        </fieldset>
+        <button type="submit" class="service-feed-report-send" disabled>Send report</button>
+        <p class="service-feed-report-error" role="alert" hidden></p>
+      </form>`;
+      position();
+      popover.querySelector('input').focus({preventScroll:true});
+    });
+    popover.addEventListener('change', event => {
+      event.target.form.querySelector('[type=submit]').disabled = false;
+    });
+    popover.addEventListener('submit', event => {
+      event.preventDefault();
+      if (scen.network === 'offline') {
+        const error = popover.querySelector('.service-feed-report-error');
+        error.hidden = false;
+        error.textContent = 'Could not send report. Check your connection and try again.';
+        position();
+        error.scrollIntoView({block:'nearest'});
+        return;
+      }
+      popover.hidePopover();
+      button.focus({preventScroll:true});
+      toast('Report has been sent.');
+    });
+    button.setAttribute('aria-expanded','true');
+    button.focus({preventScroll:true});
+    popover.showPopover({source:button});
+    position();
+    scroll.addEventListener('scroll',position,{passive:true});
+    popover.querySelector('button').focus({preventScroll:true});
   };
   A.serviceFeedShare = button => {
     const post = findPost(button.dataset.k);
@@ -569,22 +763,34 @@
 
   document.addEventListener('input',event => {
     const composer = event.target.closest('.service-feed-composer');
-    if (composer) postState(composer.dataset.post).draft = event.target.value;
+    if (!composer) return;
+    const state = postState(composer.dataset.post);
+    const draft = S.screen === 'serviceFeedDetail' && state.reply ? state.reply : state;
+    draft.draft = event.target.value;
+    composer.querySelector('[type="submit"]').disabled = !draft.draft.trim();
   });
   document.addEventListener('submit',event => {
     if (!event.target.matches('.service-feed-composer')) return;
     event.preventDefault();
     const text = event.target.elements.comment.value.trim();
     if (!text) return;
-    keepFeedPosition();
     if (isGuest()) return openSheet('loginGuest');
+    if (scen.network === 'offline') return toast('Could not post. Check your connection and try again.','err');
     const id = event.target.dataset.post;
     const state = postState(id);
     const profile = C6().prof;
-    state.comments.push({name:profile.name,av:profile.media[0]?.k,text});
-    state.draft = '';
-    const offset = document.querySelector('#mainScroll').scrollTop;
-    redraw(() => document.querySelector(`#feed-post-${id} input[name="comment"]`),offset);
+    const reply = S.screen === 'serviceFeedDetail' ? state.reply : null;
+    const comment = {id:`local-${state.comments.length}`,name:profile.name,handle:`@${profile.uname.replace(/^@/,'')}`,av:profile.media[0]?.k,verified:kyc()==='approved',text,createdAt:Date.now()};
+    if (reply) {
+      Object.assign(comment,{parent:reply.parent,mention:reply.mention});
+      state.reply = null;
+    } else state.draft = '';
+    state.comments.push(comment);
+    redraw(() => document.getElementById(`feed-comment-${id}-${comment.id}`),
+      document.querySelector('#mainScroll').scrollTop);
+    document.getElementById(`feed-comment-${id}-${comment.id}`)?.scrollIntoView({block:'nearest'});
+    keepFeedPosition();
+    toast(reply ? 'Reply posted' : 'Comment posted');
   });
 
   window.__serviceFeedOpenPost = id => {
@@ -617,14 +823,11 @@
     else if (post.service) A.openSvc({dataset:{id:post.service}});
     else A.openExp({dataset:{id:post.experience}});
   };
-  A.serviceFeedBook = button => {
-    const post = findPost(button.dataset.k);
-    if (!post || post.merchant || (current().mode === 'unavailable' && post === posts[0])) return;
+  A.serviceFeedGuideRecommendation = button => {
+    const id = button.dataset.k;
     keepFeedPosition();
-    if (isGuest()) return openSheet('loginGuest');
-    A.serviceFeedListing(button);
-    const entry = document.querySelector('#phone .screen [data-act="reserve"], #phone .screen [data-act="actJoin"], #phone .screen [data-act="actManageOwn"]');
-    if (entry) A[entry.dataset.act](entry);
+    if (svcById(id)) A.openSvc({dataset:{id}});
+    else if (expById(id)) A.openExp({dataset:{id}});
   };
   A.serviceFeedRetry = () => {
     const session = S;
@@ -652,7 +855,7 @@
     feed.withoutLocation = mode === 'no-location';
     feed.audience = mode === 'following' ? 'following' : 'all';
     feed.followFailure = mode === 'follow-error';
-    feed.mode = ['guest','no-location','merchant','post-detail','following','following-list','follow-error'].includes(mode) ? 'ready' : mode;
+    feed.mode = ['guest','no-location','merchant','local-title','post-detail','following','following-list','follow-error'].includes(mode) ? 'ready' : mode;
     feed.category = ({category:'pickleball', empty:'other-sports', unavailable:'pickleball'})[mode] || 'all';
     if (feed.previewRegion) { feed.category = 'nearby'; feed.mode = 'ready'; }
     if (['category','service','experience'].includes(mode)) feed.mode = 'ready';
@@ -668,6 +871,7 @@
     go('discover', {replace:true});
     if (mode === 'following-list') { S.followingQuery = ''; go('feedFollowingList'); }
     if (mode === 'merchant') window.__serviceFeedOpenPost('px-kopi');
+    if (mode === 'local-title') window.__serviceFeedOpenPost('e-art');
     if (mode === 'post-detail') A.serviceFeedComment({dataset:{k:'px-kopi'}});
     if (mode === 'service' || mode === 'experience') {
       const post = posts.find(item => matchesCategory(item, feed.category) && item[mode]);

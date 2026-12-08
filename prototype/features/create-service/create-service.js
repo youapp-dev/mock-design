@@ -34,7 +34,7 @@
   }
 
   function serviceRows(draft, editable) {
-    return draft.services.map((item,index) => `<article class="cs-card"><div class="cs-row">${img(item.img,'')}<div><b>${esc(item.title)}</b><p>${rm(item.price)} / hour</p></div>${editable ? edit('services',index,item.title) : ''}</div><b>Description</b><p>${esc(item.desc)}</p>${fieldNoteEnabled && item.fieldNote ? `<b>Field note</b><p>${esc(item.fieldNote)}</p>` : ''}</article>`).join('');
+    return draft.services.map((item,index) => `<article class="cs-card"><div class="cs-row">${img(item.img,'')}<div><b>${esc(item.title)}</b>${fieldNoteEnabled && item.localTitle ? `<p dir="auto">${esc(item.localTitle)}</p>` : ''}<p>${rm(item.price)} / hour</p></div>${editable ? edit('services',index,item.title) : ''}</div><b>Description</b><p>${esc(item.desc)}</p>${fieldNoteEnabled && item.fieldNote ? `<b>Field note</b><p>${esc(item.fieldNote)}</p>` : ''}</article>`).join('');
   }
 
   V.csSetup = () => {
@@ -156,7 +156,7 @@
   const saveService = A.sfSave;
   A.sfSave = button => {
     if (S.sfMode !== 'category') return saveService(button);
-    const service = {...S.sf,title:S.sf.title.trim(),desc:S.sf.desc.trim(),...fieldNoteData(S.sf.fieldNote),price:Number(S.sf.price)};
+    const service = {...S.sf,title:S.sf.title.trim(),desc:S.sf.desc.trim(),...fieldNoteData(S.sf.fieldNote),...localTitleData(S.sf.localTitle),price:Number(S.sf.price)};
     if (!service.img || !service.title || !service.desc || !Number.isFinite(service.price) || service.price <= 0) {
       toast('Fill in the photo, title, description and valid price.','err');
       return;

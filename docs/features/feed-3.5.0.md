@@ -5,7 +5,7 @@ Decision owner &nbsp; YouApp Product
 
 ## Idea and scope
 
-The Discover screen gains a Feed where people can find local services and experiences through posts. The supplied Culture Feed screenshot guides the visual structure. The prototype uses existing YouApp catalog photos, hosts, and listings. The linked Claude artifact returned its viewer shell without accessible design content.
+The Discover screen gains a Feed where people can find local services and experiences through posts. The supplied Culture Feed screenshot guides the visual structure. The prototype uses existing YouApp hosts and listings with generated sample post and guide photos. The linked Claude artifact returned its viewer shell without accessible design content.
 
 Discover opens Feed by default. The header places YouProfile on the left, the YouApp logo in the center, and a button on the right that switches directly between Feed and Locals. The Locals view contains Hosts and Activities. Bottom navigation provides Discover, Scan, and Locals. The bottom Locals tab opens Chats.
 
@@ -45,6 +45,7 @@ Tap the YouApp logo from Discover or Feed to return to the top of Discover → H
 - Feed data, host follow state, availability, and recovery are simulated. Service and experience views reuse the existing prototype detail routes.
 - The Claude reference screenshot shows a Locals bottom tab. This prototype keeps the 3.5.0 Trips entry point and uses Discovery for Locals and Merchants.
 - Headless Chrome desktop at 1440 × 1024 with the mobile prototype embedded. Verified Features → Feed, Discovery ↔ Feed, category filtering, Follow and Following, service and experience details from posts and shortcuts, Back to the selected category, loading, empty recovery, retry, unavailable listing, guest sign-in prompt, and signed-in Inbox. Checked 3.2.0 and 3.3.0 Discover for version isolation.
+- Orca desktop browser on Windows with a 390 CSS-pixel-wide embedded prototype. Opened Features → Feed and verified that all six 1254 × 1254 WebP post photos decode when scrolled into view. Checked the five post category filters, the merchant and post detail scenarios, the guide and merchant recommendation photos, and the landmark thumbnails in all 16 Nearby scenarios.
 - Native iOS and Android builds are pending. Feed sourcing, real Follow persistence, and authoritative availability are open for the production handoff.
 
 ## Decision history
@@ -61,7 +62,9 @@ Chrome QA verified the default Feed, all four picker choices, Locals chat, YouPr
 
 ## Post layout and interactions
 
-The post layout follows the supplied reference and uses the existing 3.5.0 light palette and catalog imagery. Below the photo, users can like, comment on, share, or save the post. The story lists its category, title, host, location, and caption, followed by the price, listing link, expandable Field note, and comments.
+Like, Comment, and Share use lavender buttons with indigo icons and 44 px minimum touch targets. Like fills the heart and switches to a solid indigo button when active. Orca on Windows verified the merchant action row at embedded widths of 320 and 390 CSS pixels, including the Like toggle, Post Detail entry, and Share sheet.
+
+The post layout follows the supplied reference and uses the existing 3.5.0 light palette and high-resolution sample imagery. Below the photo, users can like, comment on, share, or save the post. The story lists its category, title, host, location, and caption, followed by Field note and comments. Merchant posts also show opening hours and View merchant above Field note.
 
 Like, Save, and comments are simulated for the current prototype session. Sharing copies a link that opens Discover at the selected post. Chrome at 360 px verified the transparent listing button, Like and Save toggles, Field note, comment submission, service detail and Back, clipboard action, and post deep link.
 
@@ -81,9 +84,40 @@ Comment opens a dedicated Post screen with the post, comments, and composer. Bac
 
 Chrome at 360 px verified the action row, comment submission, guest sign-in, recommendations, merchant detail navigation, and Back to the previous Feed position.
 
-## Booking and directions in post actions
+Feed shows up to three comments beneath Field note and offers an inline composer even when a post has no comments. A newly submitted top-level comment is visible in the preview. View all comments appears from the fourth comment and opens the Post screen at the full comment list. The comment icon also opens Post. Guests see a sign-in action. An offline submission keeps the draft and can be retried when the connection returns.
 
-The trailing action is Book Now for services and bookable activities, Manage for the signed-in host's own activity, or Directions for merchants. The booking shortcut uses the existing listing's reservation or activity join flow. Directions remains a Maps simulation. Chrome at 320 px verified placement in Feed and Post Detail, service scheduling, activity session selection, and the guest sign-in gate.
+In Post, users can select Reply on a comment or an existing reply. All replies sit one level below the original comment. A reply to another reply starts with the target username followed by the message. Cancel returns to the top-level composer and restores its draft. Comment counts include replies. Use Everything, Merchant Post, or Post Detail & Comments in Feed scenarios. Counts, drafts, and submissions use sample data and prototype session state.
+
+Comment rows show a relative timestamp in Feed and Post Detail. New comments and replies start at Now. Post Detail places Reply and Comment options on the timestamp row. Post options appear in the author row on both screens.
+
+Report options and reasons appear in a compact popover anchored to the three-dot button. The popover opens below the button when there is room and can open above it near the bottom edge. Tapping outside or pressing Escape dismisses it.
+
+| Setup | Action | Expected result |
+| --- | --- | --- |
+| Feed scenarios → Merchant Post | Open Post options, choose Report post, and select a reason | Send Report becomes available. Sending shows a simulated confirmation and restores the source position. |
+| Feed scenarios → Post Detail & Comments | Open Comment options and choose Report comment | The reason form applies to that comment. Escape and successful submission return focus to the three-dot button. |
+| Report popover with network set to Offline | Choose a reason and send, then switch to Online and retry | The popover keeps the selected reason and shows an error. Retry shows confirmation. |
+| Feed scenarios → Guest Browse and Follow | Choose Report post | The existing sign-in sheet opens. |
+
+Orca desktop browser on Windows verified compact comment rows at embedded widths of 320 and 390 CSS pixels, detail-only comment actions, reply submission, anchored report popovers and submission for both targets, offline retry, and guest sign-in.
+
+Available service and activity posts include a “Let [host name] guide you” link below the conversation in Feed and Post detail. It opens the featured listing. The “If this moves you” cards use sample recommendations and open their own listing details.
+
+Windows headless Chrome at 390 px and 320 px verified the zero-, two-, three-, and eight-comment fixtures, View all comments, return to Feed, guide and recommendation links, inline posting, offline retry, and the transition from three to four comments. It also verified reply cancellation and that a reply to a reply mentions the target and stays at the same indentation.
+
+## Save and Directions in post actions
+
+Save is the trailing action below the photo. It toggles for signed-in viewers and shares session state between Feed and Post Detail. The merchant-only Directions icon sits immediately before Post options in the author row and uses the existing Maps simulation. The Merchant chip sits beside the post title. Service and activity booking remains available from the listing opened through the guide link.
+
+Windows Chrome at 320 px and 390 px verified action placement, the Save toggle across both screens, and the merchant Directions feedback.
+
+## Local language title
+
+Hosts can enter an optional local language title of up to 60 characters in Create or Edit Service and in the Title and description step of Create or Edit Activity. The title is saved with the listing and appears under the main title in Discover and Post Detail when present. Clearing the field removes the subtitle after approval. No translation is generated.
+
+In the **Local Language Title** Feed scenario, the Street Art Photo Walk has a sample Mandarin subtitle. Existing service and activity fixtures with linked owner listings reflect edits after simulated approval. New owner listings follow their existing review flow. The Discover sample feed continues to use its existing set of posts.
+
+Windows Chrome at 320 px and 390 px verified display in Discover and Post Detail, the empty state, service save and clear, activity edit, and updates after simulated approval.
 
 ## Field note in listing editors
 

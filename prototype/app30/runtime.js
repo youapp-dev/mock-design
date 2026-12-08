@@ -311,6 +311,8 @@ function renderToast(){
 let renderedDiscoverState;
 function render(){
   const ph = document.getElementById('phone');
+  const feedReport = S.feedReportTarget;
+  const feedReportScroll = feedReport && ph.querySelector('.service-feed #mainScroll')?.scrollTop;
   if (redesignHome && renderedDiscoverState === S) {
     const previous = ph.querySelector('[data-discover-scroll]');
     if (previous) {
@@ -323,6 +325,22 @@ function render(){
   const dark = S.screen==='splash' || (S.screen==='welcome' && !S.sheet);
   const closingPhotoRules = ph.querySelector('.pf-upload-rules') && S.sheet!=='pfUploadRules';
   ph.innerHTML = screenHTML + overlayHTML() + `<div class="home-ind" style="${dark?'background:#fff':''}"></div>`;
+  if (feedReport) {
+    const scroll = ph.querySelector('.service-feed #mainScroll');
+    if (scroll && feedReportScroll !== undefined) scroll.scrollTop = feedReportScroll;
+    if (S.sheet) {
+      const dialog = ph.querySelector('.sheet[role="dialog"]');
+      if (dialog) {
+        ph.firstElementChild.inert = true;
+        (dialog.querySelector('[aria-checked="true"]') || dialog.querySelector('button'))?.focus({preventScroll:true});
+      }
+    } else {
+      const {postId,commentId} = feedReport;
+      const source = document.getElementById(commentId ? `feed-comment-${postId}-${commentId}` : `feed-post-${postId}`);
+      source?.querySelector('[data-act="serviceFeedReportMenu"]')?.focus({preventScroll:true});
+      S.feedReportTarget = null;
+    }
+  }
   const photoStage = ph.querySelector('[data-profile-swipe]');
   if (photoStage) bindProfileSwipe(photoStage);
   const photoStrip = ph.querySelector('.pfthumbs');
@@ -575,7 +593,7 @@ const EXPERIENCES = [
   {id:'e-kl', title:'Discover Kuala Lumpur’s Hidden Spots on Foot', host:'ismaul', country:'MY', cat:'Guided Exploration', price:60, rating:4.95, pax:17, img:'act1', full:true},
   {id:'e-batu', title:'A Cultural Walk Through Kuala Lumpur’s Heritage Streets', host:'ismaul', country:'MY', cat:'Cultural Tour', price:60, rating:4.95, pax:17, img:'act3'},
   {id:'e-pet', title:'Traditions & Stories of Kuala Lumpur with a Local Guide', host:'elsa', country:'MY', cat:'Cultural Tour', price:60, rating:4.95, pax:17, img:'act4'},
-  {id:'e-art', title:'Street Art Photo Walk in Kuala Lumpur', host:'elsa', country:'MY', cat:'Photography', price:80, rating:4.9, pax:10, img:'act5'},
+  {id:'e-art', title:'Street Art Photo Walk in Kuala Lumpur', localTitle:'吉隆坡街头艺术摄影漫步', host:'elsa', country:'MY', cat:'Photography', price:80, rating:4.9, pax:10, img:'act5'},
   {id:'e-sky', title:'KL Skyline Night Photography', host:'ismail', country:'MY', cat:'Photography', price:90, rating:4.8, pax:8, img:'act6'},
   {id:'e-boro', title:'Private Tour Borobudur Temple in Yogyakarta', host:'maulana', country:'ID', cat:'Guided Exploration', price:100, rating:4.8, pax:12, img:'act2', gal:['exp1','exp2','exp3']},
   {id:'e-jkt', title:'Old Batavia Food Walk', host:'maulida', country:'ID', cat:'Cultural Tour', price:70, rating:4.7, pax:15, img:'exp3'},
@@ -1060,8 +1078,9 @@ function ov2(){
       <div style="margin-top:14px">${btn('Send','sendShare',{disabled:!S.shareSel})}</div>`, 'Share');
   }
   if (S.sheet==='report'){
+    const kind = ['user','post','comment'].includes(S.reportKind) ? S.reportKind : 'listing';
     const reasons = ['Inappropriate content','Fake or misleading listing','Scam or fraud','Harassment or hate','Something else'];
-    h += sheet(`<b class="t-headline" style="display:block">Report this ${S.reportKind==='user'?'user':'listing'}</b><p class="t-body muted" style="margin:4px 0 12px">Tell us what’s wrong. Your report is anonymous.</p>
+    h += sheet(`<b class="t-headline" style="display:block">Report this ${kind}</b><p class="t-body muted" style="margin:4px 0 12px">Tell us what’s wrong. Your report is anonymous.</p>
       <div role="radiogroup" style="display:grid">${reasons.map(r=>`<button role="radio" aria-checked="${S.reportReason===r}" class="radrow" data-act="reportReason" data-r="${esc(r)}"><span>${r}</span><i class="${S.reportReason===r?'on':''}"></i></button>`).join('')}</div>
       <div style="margin-top:14px">${btn('Send Report','sendReport',{disabled:!S.reportReason})}</div>`, 'Report');
   }
@@ -1157,7 +1176,12 @@ Object.assign(A, {
   extShare: () => { S.sheet=null; render(); toast('Opens the phone’s share options.'); },
   report: guard(el => { S.reportKind = el.dataset.kind; S.reportReason=null; openSheet('report'); }),
   reportReason: el => { S.reportReason = el.dataset.r; render(); },
-  sendReport: el => { if (el.getAttribute('aria-disabled')) return; S.sheet=null; render(); toast('Report has been sent.'); },
+  sendReport: el => {
+    if (el.getAttribute('aria-disabled') || !S.reportReason) return;
+    S.sheet=null;
+    render();
+    toast('Report has been sent.');
+  },
   viewGal: () => toast('Opens the photo viewer.'),
   bookHost: guard(el => { const h = el.dataset.h; const s = SERVICES.find(x=>x.host===h); if (s){ S.svc = s.id; go('svc'); } }),
   like: guard(el => { const id = el.dataset.id; D.likes[id] = !D.likes[id]; render(); }),
@@ -2931,7 +2955,7 @@ function H(){
     svc:'none', vh:'none', draftStep:0, rejReason:'Please set a clearer photo of your face as your cover photo.',
     f:{lang:'English', bio:{English:''}, hours:{Mon:[],Tue:[[10,13],[14,19]],Wed:[[9,12]],Thu:[],Fri:[[15,20]],Sat:[[9,17]],Sun:[]}, cat:'', sub:'', title:'', since:'', services:[], awards:[], certs:[], locs:[]},
     active:true,
-    listings:[{id:'L1', kind:'service', title:'Photography Course', img:'svct1', status:'live', price:100, cat:'Photography Walks'},
+    listings:[{id:'L1', kind:'service', svcId:'s-photo', title:'Photography Course', img:'svct1', status:'live', price:100, cat:'Photography Walks'},
               {id:'L2', kind:'experience', title:'Street Art Photo Walk in Kuala Lumpur', img:'act5', status:'live', price:80, joined:'3 of 10', expId:'e-art'},
               {id:'L3', kind:'service', title:'Toy Photography Art', img:'svct3', status:'rejected', price:90, cat:'Photography Walks', note:'The cover photo shows a brand logo. Please use your own photo without logos.'}],
     reqs:[{id:'R1', kind:'service', guest:'Emma Carter', av:'avEmma', title:'Photography Course', when:'Sat, 17 Oct 2026 · 10:00 AM - 12:00 PM', total:200, status:'pending'},
@@ -3046,6 +3070,11 @@ const fieldNoteInput = (id, value) => fieldNoteEnabled ? `<div class="field" sty
   <textarea class="input" id="${id}" data-model="${id}" rows="3" maxlength="300" style="height:auto; padding:12px 14px; resize:vertical" placeholder="What should guests bring or know before they arrive?">${esc(value || '')}</textarea>
 </div>` : '';
 const fieldNoteData = value => fieldNoteEnabled ? {fieldNote:(value || '').trim()} : {};
+const localTitleInput = (id, value) => fieldNoteEnabled ? `<div class="field" style="margin-top:12px">
+  <label class="t-body" style="font-weight:600" for="${id}">Local language title <span class="subtle">(optional)</span></label>
+  <input class="input" id="${id}" data-model="${id}" maxlength="60" dir="auto" value="${esc(value || '')}" placeholder="Enter a title in a local language">
+</div>` : '';
+const localTitleData = value => fieldNoteEnabled ? {localTitle:(value || '').trim()} : {};
 
 V.hsvcform = () => { const s = S.sf; const p = parseFloat(s.price)||0; const ok = s.img && s.title.trim() && s.desc.trim() && p>0;
   return `<div class="screen">${statusBar()}${topBar(S.sfMode==='edit'?'Edit Service':'Create Service')}
@@ -3054,6 +3083,7 @@ V.hsvcform = () => { const s = S.sf; const p = parseFloat(s.price)||0; const ok 
     <p class="t-body" style="font-weight:600; margin:0">Add service photo <span style="color:var(--a-error)">*</span></p><p class="t-caption subtle" style="margin:2px 0 8px">This photo represents the service you are offering. Minimal 1 photo.</p>
     <button class="kslot ${s.img?'':'empty'}" style="aspect-ratio:16/9" data-act="sfPhoto">${s.img?img(s.img,'Service photo'):`${ic('plus')}<span>Add photo</span>`}</button>
     <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfT">Service title <span style="color:var(--a-error)">*</span></label><input class="input" id="sfT" data-model="sfT" maxlength="60" value="${esc(s.title)}" placeholder="Enter service title"></div>
+    ${localTitleInput('sfLocalTitle',s.localTitle)}
     <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfD">Service description <span style="color:var(--a-error)">*</span></label><textarea class="input" id="sfD" data-model="sfD" rows="3" maxlength="200" style="height:auto; padding:12px 14px; resize:none" placeholder="Enter service description">${esc(s.desc)}</textarea></div>${fieldNoteInput('sfNote',s.fieldNote)}
     <p class="t-body" style="font-weight:600; margin:12px 0 6px">Duration</p><div style="display:flex; gap:8px">${[60,90,120].map(m=>`<button class="amtchip ${s.mins===m?'on':''}" data-act="sfMins" data-m="${m}">${m} mins</button>`).join('')}</div>
     <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="sfP">Price per hour <span style="color:var(--a-error)">*</span></label><span class="t-caption subtle">This service’s price per hour per guest</span><div class="amtbox" style="margin:4px 0 0"><span class="curchip">RM</span><input id="sfP" data-model="sfP" inputmode="decimal" value="${esc(s.price)}" placeholder="0.00"></div>
@@ -3140,6 +3170,7 @@ V.cexp = () => { const c = S.cx; const n = c.step;
     ${c.cat?`<p class="t-body subtle" style="text-align:center; margin:14px 0 8px">Select Subcategory</p><div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center">${HCATS[c.cat].map(s=>`<button class="amtchip ${c.sub===s?'on':''}" style="font-size:13px" data-act="cxSub" data-s="${s}">${s}</button>`).join('')}</div>`:''}`;
   if (n===2) body = `<h1 class="t-headline" style="margin:4px 0 4px">What’s the title of the experience?</h1><p class="t-body muted" style="margin:0 0 10px">Give it a clear and catchy title.</p>
     <div class="field"><label class="t-body" style="font-weight:600" for="cxT">Title <span style="color:var(--a-error)">*</span></label><input class="input" id="cxT" data-model="cxT" maxlength="120" value="${esc(c.title)}" placeholder="Enter title"><span class="helper neutral" style="text-align:right" id="cxTn">${c.title.length}/120 characters</span></div>
+    ${localTitleInput('cxLocalTitle',c.localTitle)}
     <div class="field" style="margin-top:12px"><label class="t-body" style="font-weight:600" for="cxD">How would you describe the experience? <span style="color:var(--a-error)">*</span></label><textarea class="input" id="cxD" data-model="cxD" maxlength="500" rows="5" style="height:auto; padding:12px 14px; resize:none" placeholder="Share the details, vibe and what guests can expect">${esc(c.desc)}</textarea><span class="helper neutral" style="text-align:right" id="cxDn">${c.desc.length}/500 characters</span></div>${fieldNoteInput('cxNote',c.fieldNote)}`;
   if (n===3) body = `<h1 class="t-headline" style="margin:4px 0 4px">Add photos that represent the experience</h1><p class="t-body muted" style="margin:0 0 12px">Upload at least 3 clear and attractive photos. No videos here.</p>
     <div class="kgrid" style="grid-template-columns:repeat(3,1fr)">${c.photos.map((p,i)=>`<span class="kslot">${img(p,'Photo')}<button class="cxrm" data-act="cxRmPhoto" data-i="${i}" aria-label="Remove photo">${ic('close')}</button></span>`).join('')}<button class="kslot empty" data-act="cxAddPhoto">${ic('plus')}<span>Add</span></button></div>
@@ -3407,9 +3438,9 @@ Object.assign(A, {
   hRmSvc: el => { H().f.services.splice(+el.dataset.i,1); render(); },
   sfPhoto: () => { S.phMulti=false; S.phSel=[]; S.phFor='sf'; openSheet('photoSrc'); },
   sfMins: el => { S.sf.mins = +el.dataset.m; render(); },
-  sfSave: el => { if (el.getAttribute('aria-disabled')) { toast('Fill in the photo, title, description and price.','err'); return; } const s = {...S.sf,...fieldNoteData(S.sf.fieldNote),price:parseFloat(S.sf.price)};
+  sfSave: el => { if (el.getAttribute('aria-disabled')) { toast('Fill in the photo, title, description and price.','err'); return; } const s = {...S.sf,...fieldNoteData(S.sf.fieldNote),...localTitleData(S.sf.localTitle),price:parseFloat(S.sf.price)};
     if (S.sfMode==='step') { H().f.services.push(s); back(); toast('Service added.'); return; }
-    if (S.sfMode==='edit') { const l = H().listings.find(x=>x.id===S.sfId); Object.assign(l, {title:s.title, img:s.img, price:s.price, ...fieldNoteData(s.fieldNote), status:'review', note:null}); back(); toast('Service resubmitted for review.'); return; }
+    if (S.sfMode==='edit') { const l = H().listings.find(x=>x.id===S.sfId); Object.assign(l, {title:s.title, img:s.img, price:s.price, ...fieldNoteData(s.fieldNote), ...localTitleData(s.localTitle), status:'review', note:null}); back(); toast('Service resubmitted for review.'); return; }
     H().listings.push({id:'L'+Date.now(), kind:'service', title:s.title, img:s.img, price:s.price, ...fieldNoteData(s.fieldNote), status:'review', cat:S.hcat||'Photography Walks'}); back(); toast('Service submitted for review.'); },
   hAddAw: el => { S.awk = el.dataset.k; S.aw = {t:'', d:''}; openSheet('hAw'); },
   hAwSave: el => { if (el.getAttribute('aria-disabled')) return; H().f[S.awk].push({...S.aw}); S.sheet=null; render(); },
@@ -3446,7 +3477,7 @@ Object.assign(A, {
     if (l.kind==='experience') { go('hexp'); return; } if (l.status==='rejected') { A.editSvc({dataset:{id:l.id}}); return; } S.svc = 's-photo'; go('svc'); },
   newSvc: () => { S.sheet=null; S.sf = {img:'', title:'', desc:'', mins:60, price:''}; S.sfMode='new'; S.hcat='Photography Walks'; go('hsvcform'); },
   newSvcInCat: () => { S.sf = {img:'', title:'', desc:'', mins:60, price:''}; S.sfMode='new'; go('hsvcform'); },
-  editSvc: el => { const l = H().listings.find(x=>x.id===el.dataset.id); S.sfId = l.id; S.sf = {img:l.img, title:l.title, desc:'Hands-on session with a working photographer.', mins:60, price:String(l.price), ...fieldNoteData(l.fieldNote), note:l.status==='rejected'?l.note:null}; S.sfMode='edit'; go('hsvcform'); },
+  editSvc: el => { const l = H().listings.find(x=>x.id===el.dataset.id); S.sfId = l.id; S.sf = {img:l.img, title:l.title, desc:'Hands-on session with a working photographer.', mins:60, price:String(l.price), ...fieldNoteData(l.fieldNote), ...localTitleData(l.localTitle), note:l.status==='rejected'?l.note:null}; S.sfMode='edit'; go('hsvcform'); },
   hsetToggle: () => { if (S.hsetActive && H().reqs.some(r=>r.status==='accepted'||r.status==='pending')) { S.blockMsg='You can’t turn off your services while a booking is in progress. Complete or cancel it first.'; S.dialog='catBlocked'; render(); return; } S.hsetActive = !S.hsetActive; render(); },
   hsetSave: () => { H().active = S.hsetActive; render(); toast(S.hsetActive?'Your services are active.':'Your services are hidden from guests.'); },
   hAddCat: () => { toast('Adding a category runs the same steps as Create your first Service (category, profile, services, awards, locations).'); },
@@ -3489,7 +3520,7 @@ Object.assign(A, {
     if (el.getAttribute('aria-disabled')) { toast({1:'Pick a category and a subcategory.',2:'Add a title and a description.',3:'Add at least 3 photos.',4:'Each activity needs a title and a description.',5:'Select a location.',6:'Add at least one session.',7:'Check the participant numbers.'}[n],'err'); return; }
     c.step++; render(); },
   cxCreate: () => { const c = S.cx; S.dialog=null; if (scen.network==='offline') { toast('No internet connection. Your answers are kept, try again.','err'); render(); return; }
-    H().listings.push({id:'L'+Date.now(), kind:'experience', title:c.title, img:c.photos[0], status:'review', price:parseFloat(c.price), ...fieldNoteData(c.fieldNote)});
+    H().listings.push({id:'L'+Date.now(), kind:'experience', title:c.title, img:c.photos[0], status:'review', price:parseFloat(c.price), ...fieldNoteData(c.fieldNote), ...localTitleData(c.localTitle)});
     S.cxName = c.title; S.hres='exp'; S.cx=null; go('hostres',{replace:true}); },
   cxCat: el => { if (S.cx.cat!==el.dataset.c) S.cx.sub=''; S.cx.cat = el.dataset.c; render(); },
   cxSub: el => { S.cx.sub = el.dataset.s; render(); },
@@ -3557,6 +3588,8 @@ document.addEventListener('input', e => { const m = e.target.dataset && e.target
     const b = document.querySelector('[data-act=hNext]'); if (b) { if (stepValid(1)) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled','true'); } }
   if (m==='hTitle') { f.title = e.target.value; keep('hTitle'); }
   if (m==='sfT') { S.sf.title = e.target.value; keep('sfT'); }
+  if (fieldNoteEnabled && m==='sfLocalTitle') S.sf.localTitle = e.target.value;
+  if (fieldNoteEnabled && m==='cxLocalTitle') S.cx.localTitle = e.target.value;
   if (fieldNoteEnabled && m==='sfNote') S.sf.fieldNote = e.target.value;
   if (fieldNoteEnabled && m==='cxNote') S.cx.fieldNote = e.target.value;
   if (m==='sfD') { S.sf.desc = e.target.value; keep('sfD'); }
@@ -3586,7 +3619,17 @@ Object.assign(P, {
       if (S.screen==='hosttab' || S.screen==='hostres') { S.hres='accepted'; go('hostres',{replace:true}); } else render(); return; }
     if (h.vh!=='pending') { toast('No host verification is pending.','err'); return; }
     h.vh='rejected'; push('Host Registration Failed', h.rejReason); if (S.screen==='hosttab' || S.screen==='hostres') { S.hres='failed'; go('hostres',{replace:true}); } else render(); },
-  listingsOk: () => { const n = H().listings.filter(l=>l.status==='review'); if (!n.length) { toast('No listings in review.','err'); return; } n.forEach(l=>l.status='live'); push('Listing approved', `${n.length} listing${n.length>1?'s are':' is'} now live on YouApp.`); render(); },
+  listingsOk: () => {
+    const pending = H().listings.filter(l=>l.status==='review');
+    if (!pending.length) { toast('No listings in review.','err'); return; }
+    for (const listing of pending) {
+      listing.status = 'live';
+      const published = svcById(listing.svcId) || expById(listing.expId);
+      if (published && Object.hasOwn(listing,'localTitle')) Object.assign(published,localTitleData(listing.localTitle));
+    }
+    push('Listing approved', `${pending.length} listing${pending.length>1?'s are':' is'} now live on YouApp.`);
+    render();
+  },
   newReq: () => { const h = H(); h.reqs.unshift({id:'R'+Date.now(), kind:'service', guest:'Mei Ling', av:'ca2', title:'Photography Course', when:'Sun, 18 Oct 2026 · 09:00 AM - 11:00 AM', total:200, status:'pending'}); h.appl.push({id:'A'+Date.now(), guest:'Justin Ng', av:'ca4', pax:1, total:80, status:'new'}); push('New booking request','Mei Ling requested Photography Course. Justin Ng applied to Street Art Photo Walk.'); render(); },
   bankOk: () => { const b = H().banks.find(x=>x.st==='verifying'); if (!b) { toast('No bank account is being verified.','err'); return; } b.st='verified'; push('Bank account verified', `${b.bank} ••${b.acct.slice(-4)} is ready for withdrawals.`); render(); },
   wdDecide: el => { const h = H(); const w = h.earn.find(x=>x.id===h.wd && x.status==='Pending'); if (!w) { toast('No withdrawal is pending.','err'); return; }
