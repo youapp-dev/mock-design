@@ -55,7 +55,7 @@ The prototype uses the layout, illustrations, colors, logos, and icons from `Des
 | 0 | YouPage | View YouWallet Balance, swipe to Booking Balance, hide balances, see referrals and the last transaction, and view the profile with interest chips. |
 | 1 and 1b | Scan to Pay, Pay, Pay with, approval, Paid, Receipt, and Connect a wallet | Use open-amount or fixed-amount QR codes, choose a funding source, approve in an external wallet, test expired quotes, pending payments, failures and retries, and reopen a receipt from History. |
 | 2 through 2c | Top up, card, stablecoin, My money, and Connect a wallet | Choose a currency and method, check the fee, confirm a demo top-up, view balances by currency, and filter by wallet. A **Connect a wallet** prompt appears when no external wallet is connected. |
-| 3 | Choose your plan | Compare Free, VIP, and SVIP. Selecting a VIP billing period opens checkout. SVIP uses the existing application flow. |
+| 3 | Choose your plan | Compare Free, VIP, and SVIP. Get VIP opens Confirmation directly. Choose Monthly or Yearly on that screen. SVIP uses the existing application flow. |
 | 4 | Rewards and Invite friends | View empty and populated states, filter referrals and cashback, check which friends have yet to verify, open the QR code, and share the link. |
 | 5 | Settings | Open Transactions, Connected wallets, PIN, Limits, referrals, and Coupons. Preferences and the waitlist work within the demo session. |
 

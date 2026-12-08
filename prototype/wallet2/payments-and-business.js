@@ -751,10 +751,12 @@ V.subscribe = () => { const s = S.sub; const cur = scen.tier;
       : c.renew ? (d => [['refresh',`Runs from ${d.start}`,'Right after your current VIP ends, so you lose no days'],['cal',`Ends ${d.end}`,'It doesn’t renew on its own'],['bell',`Reminder on ${d.rem}`,'3 days before it ends']])(vipDates(true, c.period, ckN()))
       : (d => [['bolt','VIP starts today','Your 1.85% fee applies to your next payment'],['cal',`Ends ${d.end}`,'It doesn’t renew on its own'],['bell',`Reminder on ${d.rem}`,'3 days before it ends'],['swap','Then back to Free','Unless you renew']].concat(c.period==='y'?[['gift','RM20 back to your wallet','Right after payment']]:[]))(vipDates(false, c.period, ckN()));
     const tl = `<section class="ck-next"><h2 class="sec" style="margin:0 0 10px">What happens next</h2>${steps.map(([ic_,a,b])=>`<div class="ck-st"><span class="n">${ic(ic_)}</span><span><b>${a}</b><small>${b}</small></span></div>`).join('')}</section>`;
-    h = h.replace('<div class="kvbox"><div class="kv total"', tl+'<div class="kvbox"><div class="kv total"');
+    h = sv ? h.replace('<div class="kvbox"><div class="kv total"', tl+'<div class="kvbox"><div class="kv total"')
+      : h.replace(`<div class="kvbox"><div class="kv total" style="border-top:0; margin-top:0; padding-top:10px"><span>Total</span><b>${RM(i.amt)}</b></div></div>`,
+        `<details class="ck-next-disclosure"><summary>What happens next</summary>${tl.replace('<h2 class="sec" style="margin:0 0 10px">What happens next</h2>', '')}</details>`);
     h = h.replace(/<p class="t-caption subtle" style="margin:0">Your VIP plan doesn't renew on its own\.[^<]*<\/p>/, '');
     const [sn, sp, su] = PL_SUM(c.plan); const lbl = c.renew ? 'Renew VIP · '+(c.period==='m'?'Monthly':'Yearly') : c.plan==='vip' ? (c.period==='m'?'VIP · Monthly':'VIP · Yearly') : sn;
-    const nn = ckN(); const amt = sv ? SVIP_RM() : c.period==='m' ? 'RM'+(10*nn) : 'RM120'; const un = sv ? '/ once' : c.period==='m' ? (nn>1?`/ ${nn} months`:'/ month') : '/ year';
+    const nn = ckN(); const amt = sv ? SVIP_RM() : c.method === 'wallet' ? `MYRT ${myrt(i.amt)}` : `RM${i.amt}`; const un = sv ? '/ once' : c.period==='m' ? `/ ${nn} month${nn === 1 ? '' : 's'}` : '/ year';
     h = h.replace('<div class="w2foot">', `<div class="w2foot"><div class="pl-sum"><span>${lbl}</span><span><b>${amt}</b> ${un}</span></div>`);
     return h; }; }
 Object.assign(META.subscribe||{}, {rules:['Current plan chip with today’s fee and per-payment limit.','Corner tag: Current on your plan, Popular on VIP (Save RM20 when Yearly), Best value on SVIP.','Every card lists the same benefits: ✓ included, ✕ not included. Better values show your current value under them.','Upgrade cards show the monthly fee saving from the last 30 days of payments (hidden when there is nothing to save).','VIP: Good to know. SVIP: How SVIP works (proof, review in 48h, pay after approval, permanent).','Sticky bar: plan and price above the button.']});
@@ -984,7 +986,21 @@ Object.assign(A, {
   withdrawGo: () => { const v = S.wd===''?Math.floor(rewardsTotal()):+S.wd; S.wd=''; back(); toast(RM(v)+' moved to your wallet balance.'); },
   plan: el => { S.sub.plan = el.dataset.v; render(); },
   ckN: el => { const c = S.ck; c.n = Math.min(VIP_MAX_M, Math.max(1, (c.n||1) + (+el.dataset.d))); render(); },
-  ckYearly: () => { S.ck.period='y'; S.ck.n=1; S.sub.plan='y'; render(); toast('Switched to Yearly · RM120 with RM20 back to your wallet'); },
+  ckPeriod: el => {
+    const period = el.dataset.period;
+    if (S.ck.busy || S.ck.period === period) return;
+    S.ck.period = S.sub.plan = period;
+    render();
+    document.querySelector(`[data-act="ckPeriod"][data-period="${period}"]`)?.focus({preventScroll:true});
+  },
+  ckPromoToggle: () => {
+    const top = document.querySelector('#phone .scroll').scrollTop;
+    S.ck.promoOpen = !S.ck.promoOpen;
+    render();
+    document.querySelector('#phone .scroll').scrollTop = top;
+    document.querySelector('[data-act="ckPromoToggle"]').focus({preventScroll:true});
+  },
+  ckYearly: () => A.ckPeriod({dataset:{period:'y'}}),
   planSel: el => { S.sub.sel = el.dataset.k; S.carSmooth = true; render(); },
   svipStart: () => { go('svip'); },
   renewVip: () => { S.sub.sel='vip'; S.ck = {plan:'vip', period:S.sub.plan, method:'wallet', busy:false, result:null, renew:true}; go('checkout'); },

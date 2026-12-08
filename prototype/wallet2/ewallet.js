@@ -69,7 +69,7 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   .ew-gate-requirements{display:grid; gap:8px}
   .ew-gate-requirements h3{margin:0; color:var(--a-ink); font:600 14px/20px Inter,sans-serif}
   .ew-gate-check{padding:4px 8px; border-radius:999px; background:#F2EEF8; color:#513D71; font-size:12px}
-  .ew-gate-check[data-status="Confirmed"]{background:#E4F5EC; color:#195D3C}
+  .ew-gate-check[data-status="Completed"]{background:#E4F5EC; color:#195D3C}
   .ew-gate-check[data-status="Pending"]{background:#FFF4D8; color:#745014}
   .ew-gate-shortfall{margin:0; text-align:center; color:var(--a-ink-2); text-wrap:pretty}
   .ew-topup-methods{display:grid; gap:8px}
@@ -237,8 +237,8 @@ const fiatWalletAccountNumber = '8812 0045 7731';
   A.nav = el => el.dataset.to === 'ewRecv' ? gate('ewRecv') : nav(el);
 
   SHEETS.ewGate = () => { const n = NEXT[S.ewNext];
-    const identityStatus = kycOk() ? 'Confirmed' : ({review:'Pending', rejected:'Rejected'}[scen.kyc] || 'Not started');
-    const phoneStatus = phSaved() ? 'Confirmed' : 'Pending';
+    const identityStatus = kycOk() ? 'Completed' : ({review:'Pending', rejected:'Rejected'}[scen.kyc] || 'Not started');
+    const phoneStatus = phSaved() ? 'Completed' : 'Pending';
     const statusLabel = status => `<b class="ew-gate-check" data-status="${status}">${status}</b>`;
     const shortfall = FEE - bal();
     return `<div class="grab"></div><div class="stack" style="gap:14px">

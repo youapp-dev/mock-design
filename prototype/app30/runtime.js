@@ -777,7 +777,10 @@ V.sub = () => { const cat = S.cat||'Pickleball'; const list = SERVICES.filter(s=
   </div></div>`; };
 
 /* ---------- service detail ---------- */
+SVG.serviceLanguage = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="12" height="12" rx="2"/><path d="m5 18 3-6 3 6m-5-2h4"/><path d="M9 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-4m-4-9h7m-3.5-2v2m2.5 0c-.4 2.3-1.3 3.7-2.5 4.8m-2-3.1c1.1 1.9 2.8 3.1 4.7 3.8"/></svg>';
+SVG.serviceLevel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 15h3m-1.5-1.5v3M7 8h3m5 7h2m-2-5 1-2 1 2"/></svg>';
 V.svc = () => { const s = svcById(S.svc)||SERVICES[0]; const h = HOSTS[s.host]; const cross = h.country!==userCountry();
+  const detail350 = prototypeVersion === '3.5.0';
   const gal = s.gal || [s.img,'svc2','svc3']; const emptyRev = content()==='empty';
   const others = SERVICES.filter(x=>x.host===s.host).slice(0,3); const svcList = others.length>1?others:[s, svcById('s-photo'), svcById('s-pt1')];
   return `<div class="screen">${statusBar()}
@@ -785,19 +788,19 @@ V.svc = () => { const s = svcById(S.svc)||SERVICES[0]; const h = HOSTS[s.host]; 
     <button class="iconbtn" data-act="detailMenu" data-kind="service" aria-label="More options">${ic('dots')}</button></div>
   <div class="scroll" style="padding-bottom:16px">
     <div class="gal3"><button data-act="viewGal" data-i="0">${img(gal[0],s.title)}</button><button data-act="viewGal" data-i="1">${img(gal[1],'')}</button><button class="wide" data-act="viewGal" data-i="2">${img(gal[2],'')}</button></div>
-    <div class="pad16">
+    <div class="pad16${detail350 ? ' svc-credentials' : ''}">
       <h1 class="t-title-lg" style="color:var(--a-indigo); margin:16px 0 12px">${esc(s.title)}</h1>
-      <button class="hostedby" data-act="openProfile" data-h="${s.host}">${img(h.av,h.name,'mini')}<b>Hosted by ${esc(h.name)}</b> ${vbadge()}<span class="vtag">Verified on 22 Dec 2024</span></button>
-      <p class="t-caption subtle" style="margin:2px 0 14px 30px">${esc(h.title)}</p>
+      <button class="hostedby${detail350 ? ' svc-host' : ''}" data-act="openProfile" data-h="${s.host}">${img(h.av,h.name,'mini')}${detail350 ? `<span class="svc-host-copy"><span class="svc-host-meta"><span><b>Hosted by ${esc(h.name)}</b> ${vbadge()}</span><span class="svc-host-verified">Verified on 22 Dec 2024</span></span><span class="t-caption subtle">${esc(h.title)}</span></span>` : `<b>Hosted by ${esc(h.name)}</b> ${vbadge()}<span class="vtag">Verified on 22 Dec 2024</span>`}</button>
+      ${detail350 ? '' : `<p class="t-caption subtle" style="margin:2px 0 14px 30px">${esc(h.title)}</p>`}
       ${[['cal','Years of Experience','Since 2021 with 4 years of experience'],['image','Documentary Film Class Certified 2022','Certification of Documentary Film Class 2022'],['vetted','Honorary RDS Visual Art Award 2024','Honorary winner for RDS Visual Art Award contest 2024']].map(([i,t,d])=>`<div class="cred">${ic(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}
       ${cross?`<div class="notice">${ic('info')}<span>Booking is currently available only for hosts in your own country. This host is in ${COUNTRY[h.country]}.</span></div>`:''}
     </div>
     <h2 class="h2">Services</h2>
-    <div class="pad16" style="display:grid; gap:12px">${svcList.map((x,i)=>`<button class="srow" data-act="pickService" data-i="${i}">${img(svcThumb(x,i),x.title)}<span><b>${esc(x.short||x.title)}</b><span class="price">${rm(x.price)}/hour</span><span class="subtle">${esc(svcDesc(x,i))}</span></span>${ic('chev')}</button>`).join('')}</div>
+    <div class="pad16${prototypeVersion === '3.5.0' ? ' svc-detail-rows' : ''}" style="display:grid; gap:12px">${svcList.map((x,i)=>`<button class="srow" data-act="pickService" data-i="${i}">${img(svcThumb(x,i),x.title)}<span><b>${esc(x.short||x.title)}</b><span class="price">${rm(x.price)}/hour</span><span class="subtle">${esc(svcDesc(x,i))}</span></span>${ic('chev')}</button>`).join('')}</div>
     <h2 class="h2">Service locations</h2>
-    <div class="pad16" style="display:grid; gap:12px">${[['Barka Studio','Jl. Lilin Emas Blok B4, Kota Batu, Jawa Timur 65233'],['Amora Photography','Jl. Jupiter No.33, Tlogomas, Kota Malang 65144']].map(([n,a])=>`<button class="srow" data-act="toast" data-msg="Opens ${esc(n)} in Maps.">${img('map','Map','loc')}<span><b>${n}</b><span class="subtle">${a}</span></span>${ic('chev')}</button>`).join('')}</div>
+    <div class="pad16${prototypeVersion === '3.5.0' ? ' svc-detail-rows' : ''}" style="display:grid; gap:12px">${[['Barka Studio','Jl. Lilin Emas Blok B4, Kota Batu, Jawa Timur 65233'],['Amora Photography','Jl. Jupiter No.33, Tlogomas, Kota Malang 65144']].map(([n,a])=>`<button class="srow" data-act="toast" data-msg="Opens ${esc(n)} in Maps.">${img('map','Map','loc')}<span><b>${n}</b><span class="subtle">${a}</span></span>${ic('chev')}</button>`).join('')}</div>
     <h2 class="h2">Things to know</h2>
-    <div class="pad16" style="display:grid; gap:12px">${[['globe','Language Spoken','English · Bahasa Melayu · Mandarin'],['person','Activity Level','Moderate'],['warn','Cancellation Policy','No refund after cancellation']].map(([i,t,d])=>`<div class="cred">${ic(i)}<div><span>${t}</span><b>${d}</b></div></div>`).join('')}</div>
+    <div class="pad16${detail350 ? ' svc-facts' : ''}" style="display:grid; gap:12px">${[[detail350 ? 'serviceLanguage' : 'globe','Language Spoken','English · Bahasa Melayu · Mandarin'],[detail350 ? 'serviceLevel' : 'person','Activity Level','Moderate'],['warn','Cancellation Policy','No refund after cancellation']].map(([i,t,d])=>`<div class="cred">${ic(i)}<div><span>${t}</span><b>${d}</b></div></div>`).join('')}</div>
     <h2 class="h2">About the Host</h2>
     <div class="pad16"><div class="aboutcard"><button data-act="openProfile" data-h="${s.host}" class="abav">${img(h.av,h.name)}</button><b>${esc(h.name)} ${vbadge()}</b><span class="subtle">${esc(h.title)}</span>
       <p class="t-body" style="margin:6px 0 0; text-align:left">${esc((h.bio||'Local host on YouApp. Friendly, punctual and happy to share the best spots in town.').slice(0,170))}… <button class="link" data-act="openProfile" data-h="${s.host}">Read more</button></p></div></div>
@@ -1012,13 +1015,24 @@ V.gate = () => { const rej = kyc()==='rejected'; const from = S.gateFrom||'post'
   <div class="cta">${btn(rej?'Re-Submit':'Verify me · takes 2 minutes','kycStart')}</div></div>`; };
 
 /* ---------- other profile ---------- */
-V.profile = () => { const id = S.prof||'elsa'; const h = HOSTS[id] || HOSTS.elsa; const tab = S.profTab||'profil'; const guest = isGuest(); const liked = D.likes['u-'+id];
+function otherProfileMedia() {
+  const id = S.prof || 'elsa';
+  const listings = SERVICES.filter(service => service.host === id);
+  const photos = listings.flatMap(service => service.gal || [service.img]);
+  const media = photos.length ? [...new Set(photos)] : [id === 'elsa' ? 'profhero' : HOSTS[id].av];
+  return media.map(k => ({k}));
+}
+V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] || HOSTS.elsa; const tab = S.profTab||'profil'; const guest = isGuest(); const liked = follow?.active ?? D.likes['u-'+id];
+  const likeAction = follow ? 'serviceFeedFollow' : 'profLike';
+  const media350 = prototypeVersion === '3.5.0';
+  const media = media350 ? otherProfileMedia() : [];
+  const selected = S.otherPhoto || 0;
   const theirPosts = D.posts.filter(p=>p.by===id);
-  return `<div class="screen">
-  <div class="phero">${img(id==='elsa'?'profhero':h.av,h.name)}<div class="pbars">${[0,1,2,3].map(i=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
+  return `<div class="screen${prototypeVersion === '3.5.0' ? ' other-profile-350' : ''}">
+  <div class="phero">${media350 ? `<button class="other-profile-cover" data-profile-swipe data-act="openOtherMedia" data-i="${selected}" aria-label="Open photo ${selected+1} of ${media.length}">${img(media[selected].k,'')}</button>` : img(id==='elsa'?'profhero':h.av,h.name)}<div class="pbars" aria-hidden="true">${(media350 ? media : [0,1,2,3]).map((_,i)=>`<i class="${i===(media350 ? selected : 0)?'on':''}"></i>`).join('')}</div>
     <div style="position:absolute; inset:0 0 auto 0">${statusBar()}<div style="padding:0 16px"><button class="glassbtn" data-act="back" aria-label="Back">${ic('back')}</button></div></div>
     <div class="pname-hero"><b>${esc(h.name)}</b> ${vbadge()}${h.host?hbadge():''}</div>
-    <div class="pact">${[['chat','Chat','profChat'],['qr','QR','profQr'],['share','Share','share'],[liked?'thumbf':'thumb','Like','profLike']].map(([i,t,a])=>`<button data-act="${a}" data-kind="profile" ${a==='profLike'?`aria-pressed="${!!liked}"`:''}>${ic(i)}${t}</button>`).join('')}</div></div>
+    <div class="pact">${[['chat','Chat','profChat'],['qr','QR','profQr'],['share','Share','share'],[liked?'thumbf':'thumb',follow && liked ? 'Liked' : 'Like',likeAction]].map(([i,t,a])=>`<button data-act="${a}" data-kind="profile" ${a===likeAction?`aria-pressed="${!!liked}"`:''} ${a==='serviceFeedFollow'?`data-k="${esc(id)}" ${follow.pending ? 'disabled aria-busy="true"' : ''}`:''}>${ic(i)}${t}</button>`).join('')}</div></div>
   <div class="seg" role="tablist" style="margin-top:14px">${['profil','feed','media'].map(t=>`<button role="tab" aria-selected="${tab===t}" data-act="profTab" data-t="${t}">${t==='profil'?'Profile':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
   <div class="scroll" style="padding:14px 0 24px">
    ${tab==='profil' ? `<div class="pad16" style="display:grid; gap:12px">
@@ -1030,7 +1044,7 @@ V.profile = () => { const id = S.prof||'elsa'; const h = HOSTS[id] || HOSTS.elsa
       ${guest?'':`<button class="dangerrow" data-act="blockUser" data-h="${id}">${ic('block')}Block this user</button><button class="dangerrow" data-act="report" data-kind="user">${ic('warn')}Report this user</button>`}
     </div>`
    : tab==='feed' ? (theirPosts.length ? theirPosts.map(p=>postHTML(p,'list')).join('') : stateBlock('image','No posts yet', esc(h.name.split(' ')[0])+' hasn’t posted anything yet.'))
-   : `<div class="pad16 galgrid">${['gal1','gal2','gal3','svc2'].map((p,i)=>`<button class="${i===0?'wide':''}" data-act="toast" data-msg="Opens the media viewer.">${img(p,'Media')}</button>`).join('')}</div>`}
+   : `<div class="pad16 galgrid">${media350 ? media.map(({k},i)=>`<button data-act="openOtherMedia" data-i="${i}" aria-label="Open photo ${i+1}">${img(k,'')}</button>`).join('') : ['gal1','gal2','gal3','svc2'].map((p,i)=>`<button class="${i===0?'wide':''}" data-act="toast" data-msg="Opens the media viewer.">${img(p,'Media')}</button>`).join('')}</div>`}
   </div></div>`; };
 
 /* ---------- overlays for phase 2 ---------- */
@@ -1109,7 +1123,8 @@ Object.assign(A, {
   merchantDirections: el => { const m=merById(el.dataset.id); if (m) toast('Directions are not connected in this prototype yet.'); },
   openHost: el => { if (el.dataset.rec) pushRecent(S.sk||'locals', el.dataset.rec); const h = el.dataset.h; const s = SERVICES.find(x=>x.host===h);
     if (s) { S.svc = s.id; go('svc'); } else { const virt = {id:'s-'+h, title:`${HOSTS[h].title} with ${HOSTS[h].name}`, host:h, cat:HOSTS[h].title, price:60, rating:4.8, img:HOSTS[h].av, gal:['svc1','svc2','svc3']}; if (!svcById(virt.id)) SERVICES.push(virt); S.svc = virt.id; go('svc'); } },
-  openProfile: el => { const h = el.dataset.h; if (!h || !HOSTS[h]) return; S.prof = h; S.profTab='profil'; go('profile'); },
+  openProfile: el => { const h = el.dataset.h; if (!h || !HOSTS[h]) return; S.prof = h; S.profTab='profil'; S.otherPhoto=0; go('profile'); },
+  openOtherMedia: el => { S.otherPhoto = +el.dataset.i; go('othermediav'); },
   pickActCountry: () => openSheet('actCountry'),
   setActCountry: el => { S.actCountry = el.dataset.c; S.sheet=null; render(); },
   openSearch: el => { S.sk = el.dataset.k; S.sq=''; S.searchAll=null; S.searching=false; go('search'); setTimeout(()=>{ const i=document.getElementById('sq'); if(i) i.focus(); }, 50); },
@@ -3921,21 +3936,31 @@ V.delotp = () => { const d = S.del; const v = (d.otp||'').padEnd(6,' ').split(''
 /* ---------- You Profile, media viewer, Home City ---------- */
 const fmtDob = d => `${String(d.d).padStart(2,'0')}/${String(d.m+1).padStart(2,'0')}/${d.y}`;
 function stepProfilePhoto(direction) {
-  const {media} = S.pf || C6().prof;
+  const other = S.screen === 'profile' || S.screen === 'othermediav';
+  const media = other ? otherProfileMedia() : (S.pf || C6().prof).media;
   if (media.length < 2) return;
-  const scrollTop = document.querySelector('.pfhero')?.parentElement.scrollTop;
-  S.mvi = ((S.mvi || 0) + direction + media.length) % media.length;
+  const scrollSelector = other ? '.other-profile-350 .scroll' : '.pfhero';
+  const scrollArea = () => other ? document.querySelector(scrollSelector) : document.querySelector(scrollSelector)?.parentElement;
+  const scrollTop = scrollArea()?.scrollTop;
+  const indexKey = other ? 'otherPhoto' : 'mvi';
+  S[indexKey] = ((S[indexKey] || 0) + direction + media.length) % media.length;
   render();
-  if (scrollTop !== undefined) document.querySelector('.pfhero').parentElement.scrollTop = scrollTop;
+  if (scrollTop !== undefined) scrollArea().scrollTop = scrollTop;
 }
 function bindProfileSwipe(stage) {
   let start;
   stage.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest('button, .pfthumbs')) return;
+    if (!e.isPrimary || e.button !== 0 || (!stage.matches('button') && e.target.closest('button, .pfthumbs'))) return;
     start = {x:e.clientX, y:e.clientY};
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointercancel', () => { start = null; });
+  stage.addEventListener('keydown', e => {
+    if (!stage.matches('button') || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    stepProfilePhoto(e.key === 'ArrowLeft' ? -1 : 1);
+    document.querySelector('.other-profile-cover')?.focus();
+  });
   stage.addEventListener('pointerup', e => {
     if (!e.isPrimary || !start) return;
     const dx = e.clientX - start.x;
@@ -3966,12 +3991,13 @@ V.profedit = () => { const p = S.pf; const e = S.pfErr||{}; const active = Math.
       ${fld('langs','Languages',esc(p.langs.join(', ')),'pfLangs')}
       <div class="field ${e.passions?'err':''}" style="margin-top:12px"><span class="t-body flab">Passions <span style="color:var(--a-error)">*</span></span><button class="selrow" data-act="pfPassions"><span style="display:flex; flex-wrap:wrap; gap:6px; flex:1">${p.passions.length?p.passions.map(x=>`<span class="ichip">${esc(x)}</span>`).join(''):'<span class="subtle">Select</span>'}</span>${ic('chev')}</button>${e.passions?`<span class="helper">${ic('alert')}${e.passions}</span>`:''}</div>
     </div></div></div><div class="cta">${btn('Save Changes','pfSave')}</div></div>`; };
-V.mediav = () => { const p = S.pf || C6().prof; const i = Math.min(S.mvi||0, p.media.length-1); const m = p.media[i];
-  return `<div class="screen" style="background:#000">${statusBar()}<div class="topbar" style="color:#fff"><button class="iconbtn" style="color:#fff" data-act="back" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; color:#fff">Media</span><button class="iconbtn" style="color:#fff; margin:0 -8px 0 0" data-act="mvMenu" aria-label="More options">${ic('dots')}</button></div>
+V.mediav = () => { const other = S.screen === 'othermediav'; const p = other ? {media:otherProfileMedia()} : (S.pf || C6().prof); const i = Math.min((other ? S.otherPhoto : S.mvi)||0, p.media.length-1); const m = p.media[i];
+  return `<div class="screen" style="background:#000">${statusBar()}<div class="topbar" style="color:#fff"><button class="iconbtn" style="color:#fff" data-act="back" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; color:#fff">Media</span>${other ? '<span class="iconbtn" aria-hidden="true"></span>' : `<button class="iconbtn" style="color:#fff; margin:0 -8px 0 0" data-act="mvMenu" aria-label="More options">${ic('dots')}</button>`}</div>
     <div class="mvstage" data-profile-swipe>${img(m.k,'Profile photo')}${m.pending?'<span class="mvpend">In review · visible to you only</span>':''}${i===0?'<span class="mvcover">Cover</span>':''}
       ${p.media.length>1?`<button class="glassbtn" style="position:absolute; left:10px; top:50%" data-act="mvStep" data-d="-1" aria-label="Previous">${ic('back')}</button><button class="glassbtn" style="position:absolute; right:10px; top:50%" data-act="mvStep" data-d="1" aria-label="Next">${ic('chev')}</button>`:''}</div>
     <p style="text-align:center; margin:10px 0"><span class="mvidx">${i+1} / ${p.media.length}</span></p>
-    <div class="mvthumbs">${p.media.map((x,j)=>`<button class="${j===i?'on':''}" data-act="mvGo" data-i="${j}">${img(x.k,'')}</button>`).join('')}${p.media.length<9?`<button class="add" data-act="pfAdd" aria-label="Add media">${ic('plus')}</button>`:''}</div></div>`; };
+    <div class="mvthumbs">${p.media.map((x,j)=>`<button class="${j===i?'on':''}" data-act="mvGo" data-i="${j}" aria-label="Photo ${j+1}">${img(x.k,'')}</button>`).join('')}${!other && p.media.length<9?`<button class="add" data-act="pfAdd" aria-label="Add media">${ic('plus')}</button>`:''}</div></div>`; };
+V.othermediav = V.mediav;
 V.hcity = () => { const h = S.hc;
   return `<div class="screen">${statusBar()}<div class="topbar"><button class="iconbtn" data-act="hcBack" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; margin-right:32px">Home City</span></div>
   <div class="scroll pad16"><h1 class="t-headline" style="margin:0 0 4px">Set Your Home City</h1><p class="t-body muted" style="margin:0 0 12px">Choose your country first, then select your home city.</p>
@@ -4297,7 +4323,7 @@ Object.assign(A, {
   pfBack: () => { S.pf=null; back(); },
   openMediaV: el => { S.mvi = +el.dataset.i; go('mediav'); },
   mvStep: el => stepProfilePhoto(+el.dataset.d),
-  mvGo: el => { S.mvi = +el.dataset.i; render(); },
+  mvGo: el => { S[S.screen === 'othermediav' ? 'otherPhoto' : 'mvi'] = +el.dataset.i; render(); },
   mvMenu: () => openSheet('mvMenu'),
   mvCover: () => { const p = S.pf || C6().prof; const m = p.media.splice(S.mvi,1)[0]; p.media.unshift(m); S.mvi = 0; S.sheet=null; render(); toast('Set as cover photo.'); },
   mvDel: () => { const p = S.pf || C6().prof; S.sheet=null; if (p.media.length<=1) { S.dialog='d6lastMedia'; render(); return; } p.media.splice(S.mvi,1); S.mvi = Math.max(0, S.mvi-1); render(); toast('Photo deleted.'); },

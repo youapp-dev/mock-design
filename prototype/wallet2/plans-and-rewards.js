@@ -103,18 +103,26 @@ V.checkout = () => { const c = S.ck; const i = ckInfo(); const sv = c.plan==='sv
   <div class="scroll" style="padding-bottom:16px"><div class="pad16 stack" style="padding-top:4px; gap:16px">
     <div class="stack" style="gap:6px"><h1 class="h-big">Please check your order details below</h1>
       <p class="t-body subtle" style="margin:0">${sv?'You\'re approved to upgrade to SVIP. Complete the payment to activate it.':(c.renew?'You\'re renewing your VIP membership. It runs from the day your current period ends.':'You\'re upgrading to VIP membership.')}</p></div>
+    ${sv ? '' : `<div class="ck-period" role="group" aria-label="VIP period">
+      <button type="button" data-act="ckPeriod" data-period="m" aria-pressed="${c.period === 'm'}">Monthly</button>
+      <button type="button" data-act="ckPeriod" data-period="y" aria-pressed="${c.period === 'y'}">Yearly <small>Get RM20</small></button>
+    </div>`}
     <div class="ordcard ${c.plan}"><span class="pc-crown">${ic('crown')}</span><span><b>${i.title}</b><small>${i.sub}</small></span><b class="amt">RM${i.amt.toLocaleString('en-MY')}</b></div>
-    ${!sv && c.period==='m' ? `<section class="stack" style="gap:8px"><h2 class="sec" style="margin:0">How many months?</h2>
+    ${!sv && c.period==='m' ? `<section class="stack" style="gap:8px"><h2 class="sec" style="margin:0">Months</h2>
       <div class="ck-dur"><span class="ck-dt"><b>${i.n} month${i.n>1?'s':''}</b><small>RM10 a month · paid once now</small></span>
         <span class="ck-step" role="group" aria-label="Number of months"><button data-act="ckN" data-d="-1" aria-label="One month less"${i.n<=1?' aria-disabled="true" disabled':''}>−</button><output aria-live="polite">${i.n}</output><button data-act="ckN" data-d="1" aria-label="One month more"${i.n>=VIP_MAX_M?' aria-disabled="true" disabled':''}>+</button></span></div>
       ${i.n>=10?`<button class="ck-yr" data-act="ckYearly">${ic('gift')}<span><b>Going for 12 months?</b><small>Yearly is RM120 and gives you RM20 back to your wallet.</small></span><em>Switch</em></button>`:`<span class="helper neutral">Up to ${VIP_MAX_M} months. For 12 months, pick Yearly.</span>`}
     </section>` : ''}
-    <section class="stack" style="gap:8px"><h2 class="sec" style="margin:0">Promo Code</h2>
+    <section class="stack ck-promo" style="gap:8px">${sv ? '<h2 class="sec" style="margin:0">Promo Code</h2>' : `<button type="button" class="ck-promo-toggle" data-act="ckPromoToggle" aria-expanded="${Boolean(c.promoOpen)}" aria-controls="ck-promo-fields">Promo Code${ic('chevdown')}</button><div id="ck-promo-fields" class="stack"${c.promoOpen ? '' : ' hidden'}>`}
       <div class="promorow ${s.promoOk===false?'err':''}"><input id="promoIn" data-in="promo" value="${esc(s.promo)}" placeholder="Enter promo code" autocapitalize="characters" aria-label="Promo code" ${pOn?'readonly':''}>${promoBtn}</div>${pOn ? '' : '<template data-demo-input>Promo code: KOL-SCAR</template>'}
       ${pOn?`<span class="helper neutral">Your upgrade is credited to KOL Scarlette. The price stays the same.</span>`:s.promoOk===false?`<span class="helper" style="color:var(--a-error)">This code isn't valid. Check it and try again.</span>`:''}
+      ${sv ? '' : '</div>'}
     </section>
     <section class="stack" style="gap:8px"><h2 class="sec" style="margin:0">Payment Method</h2>
-      <button class="payrow ${low?'bad':''}" data-act="pmOpen"><small>Pay with</small>${pmIcon(p)}<span><b>${p.name}</b><small>${c.method==='wallet'?(low?'Balance '+RM(bal())+' · not enough':'In your wallet · '+RM(bal())):(p.sub||'You\'ll approve it in the app')}</small></span>${ic('chev')}</button>
+      ${!sv && c.method === 'wallet' ? `<div class="ck-wallet-source">
+        <button type="button" data-act="pmOpen" aria-label="Pay from YouApp Wallet. Change payment method"><small>From ${ic('chevdown')}</small><b>${ic('wallet2')}YouApp Wallet</b></button>
+        <div><small>Token</small><b>${pmIcon(p)}<span>MYRT<small>${myrt(bal())}</small></span></b></div>
+      </div>` : `<button class="payrow ${low?'bad':''}" data-act="pmOpen"><small>Pay with</small>${pmIcon(p)}<span><b>${p.name}</b><small>${c.method==='wallet'?(low?'Balance '+RM(bal())+' · not enough':'In your wallet · '+RM(bal())):(p.sub||'You\'ll approve it in the app')}</small></span>${ic('chev')}</button>`}
       ${low?`<div class="hint warn">${ic('wallet2')}<span>Your MYRT balance doesn't cover this plan. <button class="link" data-act="topUpOpen">Top up MYRT</button> to continue.</span></div>`:''}
     </section>
     <div class="kvbox"><div class="kv total" style="border-top:0; margin-top:0; padding-top:10px"><span>Total</span><b>${RM(i.amt)}</b></div></div>

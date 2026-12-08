@@ -4,6 +4,7 @@
   const release = new URLSearchParams(location.search).get('version');
   const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
+  A.wp19Following = () => window.parent.__bridge?.('w2','feedFollowingList',{});
   const templates = new Map();
   const $ = (root, selector) => root.querySelector(selector);
   const $$ = (root, selector) => [...root.querySelectorAll(selector)];
@@ -407,6 +408,12 @@
     const profile = walletProfile();
     renderProfile($(frame, '.prof'), profile);
     click(frame, '.prof a', 'editProfile');
+    if (release === '3.5.0') {
+      let count;
+      try { count = window.parent.document.getElementById('a30')?.contentWindow.__serviceFollowingCount?.(); } catch {}
+      const label = Number.isInteger(count) ? `${count} Following` : 'Following';
+      $(frame, '.prof .pi small').insertAdjacentHTML('afterend',`<button type="button" class="wr-following-entry" data-act="wp19Following">${label}</button>`);
+    }
     if (profile.interests) setHTML(frame, '.pas', profile.interests.map(interest => `<span>${esc(interest)}</span>`).join(''));
     if (!$(frame, '.pas').children.length) $(frame, '.pas').remove();
     return screen(frame, vipNotice());
@@ -508,10 +515,11 @@
     if (fiatWalletEnabled) {
       const fiatActive = fiatWalletActive();
       const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
-      setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
-        ${moneyWallets(true).map(wallet => wallet === fiatWallet
-          ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
-            ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
+      const fiatChip = `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
+        ${walletBadge(fiatWallet)}<span><b>${fiatWallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`;
+      setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>${fiatActive ? fiatChip : ''}
+        ${moneyWallets(!fiatActive).map(wallet => wallet === fiatWallet
+          ? fiatChip
           : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
             ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
     } else {
@@ -2433,14 +2441,14 @@
       }
       if (k === current && current === 'vip') {
         cta.textContent = 'Renew VIP';
-        bind(cta, 'sheet', {s:'walletVipPeriod'});
+        bind(cta, 'walletVipCheckout');
       } else if (PLAN_ORDER.indexOf(k) <= PLAN_ORDER.indexOf(current)) {
         cta.textContent = k === current ? 'Your current plan' : `Included in ${T().name}`;
         cta.classList.add('off');
         cta.setAttribute('aria-disabled', 'true');
       } else if (k === 'vip' || k === 'svip') {
         cta.textContent = k === 'vip' ? 'Get VIP' : `Get SVIP · ${SVIP_RM()}`;
-        bind(cta, k === 'vip' ? 'sheet' : 'svipStart', k === 'vip' ? {s:'walletVipPeriod'} : {});
+        bind(cta, k === 'vip' ? 'walletVipCheckout' : 'svipStart');
       }
     });
     const dots = $(frame, '.dots');
@@ -2454,7 +2462,6 @@
     return screen(frame);
   };
 
-  SHEETS.walletVipPeriod = () => `<div class="grab"></div><h2 class="t-title">${T().key === 'vip' ? 'Renew VIP' : 'Get VIP'}</h2><div class="stack" style="gap:10px;margin-top:12px">${btn('Monthly · RM10', 'walletVipPeriod', {data:'data-period="m"'})}${btn('Yearly · RM120', 'walletVipPeriod', {data:'data-period="y"'})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}</div>`;
   Object.assign(A, {
     walletReferencePlan: el => {
       if (P() < 3) { A.upgrade(); return; }
@@ -2478,8 +2485,8 @@
       retainScroll();
       if (focusGroup) document.querySelector(`${focusGroup} [data-key="${key}"]`)?.focus({preventScroll:true});
     },
-    walletVipPeriod: el => {
-      S.sub.plan = el.dataset.period;
+    walletVipCheckout: () => {
+      S.sub.plan = 'm';
       if (!kycOk()) { S.sheet = null; A.kycStart(); }
       else if (T().key === 'vip') A.renewVip();
       else A.subGo();
