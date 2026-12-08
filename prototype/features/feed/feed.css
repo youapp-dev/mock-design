@@ -11,11 +11,18 @@
 .service-feed-categories button > span { display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; box-sizing:border-box; width:60px; aspect-ratio:1; overflow:hidden; padding:2px; border:2px solid var(--a-line,#e8e5ed); border-radius:50%; }
 .service-feed-categories button[aria-pressed="true"] { color:var(--a-indigo); font-weight:700; }
 .service-feed-categories button[aria-pressed="true"] > span { border-color:var(--a-indigo); }
-.service-feed-categories img, .service-feed-categories i { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.service-feed-categories img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.service-feed-categories [data-k="all"] > span { background:var(--a-indigo-100); }
+.service-feed-categories small { font:inherit; font-size:10px; line-height:13px; white-space:nowrap; }
+.service-feed-all-art { position:relative; display:grid; place-items:center; width:44px; height:38px; }
+.service-feed-all-art::before, .service-feed-all-art::after { content:""; position:absolute; top:8px; width:19px; height:24px; border:1px solid #fff; border-radius:5px; background:var(--a-lav); }
+.service-feed-all-art::before { left:4px; transform:rotate(-18deg); }
+.service-feed-all-art::after { right:4px; transform:rotate(18deg); }
+.service-feed-all-art > span { z-index:1; display:grid; place-items:center; width:23px; height:29px; border:1px solid #fff; border-radius:6px; color:white; background:var(--a-grad); }
+.service-feed-all-art .ico { width:13px; height:13px; }
 .service-feed-categories [data-k="local-flavours"] img { object-position:center 60%; }
 .service-feed-categories [data-k="local-culture"] img { object-position:center 59%; }
 .service-feed-categories [data-k="photography"] img { object-position:center 64%; }
-.service-feed-categories i { display:grid; place-items:center; background:#f5f3f6; color:var(--a-ink,#19151d); font:italic 21px Georgia,serif; }
 .service-feed-intro { padding:16px 15px 9px; }
 .service-feed-following-intro { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .service-feed-following-intro .iconbtn { flex:none; width:44px; height:44px; color:var(--a-indigo); background:transparent; }

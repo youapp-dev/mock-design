@@ -16,6 +16,11 @@
     openHexps:['phase','Manage Experiences'],
     hPlans:['cal','Plans']
   };
+  const twoLineCaptions = {
+    'local-flavours':['The Best In','Local Flavours'],
+    'local-culture':['Local Culture','And History'],
+    photography:['Photography','Experiences']
+  };
   const nearbyRegions = {
     johor:['Johor','Johor Bahru'],
     kedah:['Kedah','Alor Setar'],
@@ -314,10 +319,12 @@
               : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
       const landmark = region && id === 'nearby';
-      const cover = id === 'all' ? '<i>all</i>' : id === 'nearby'
+      const cover = id === 'all' ? `<span class="service-feed-all-art" aria-hidden="true"><span>${ic('star')}</span></span>` : id === 'nearby'
         ? landmark ? `<img src="../features/feed/nearby/${region}.webp?v=landmark" alt="">` : ic('pin')
         : `<img src="../features/feed/categories/${id}.webp" alt="">`;
-      return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}"${landmark ? ` aria-label="Nearby in ${nearbyRegions[region][0]}"` : ''}><span>${cover}</span>${label}</button>`;
+      const lines = twoLineCaptions[id];
+      const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
+      return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
     }).join('')}</div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
