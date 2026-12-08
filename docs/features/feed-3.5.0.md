@@ -15,7 +15,8 @@ Discover opens Feed by default. The header places YouProfile on the left, the Yo
 | --- | --- | --- |
 | 3.5.0 → Features → Feed | Open Feed | Everything is selected. Posts show the host, city, photo, listing title, and price. |
 | Discover → Feed | Tap Pickleball, The Best In Local Flavours, Local Culture And History, Photography Experiences, Other Sports, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows the service, activity, and merchant posts. |
-| Discover | Tap the top-right view icon twice | The first tap opens Locals. The next tap returns to Feed. |
+| Discover → Feed | Tap the top-right three-dot menu | Locals is first, followed by Host Settings, Create Activity, Manage Experiences, and Plans. Apply as host also appears for accounts that are not hosts. |
+| Discover | Select Locals from the Feed three-dot or logo menu, then select Feed from the Locals three-dot menu | Opens Locals and then returns to Feed. Both three-dot menus provide the same host shortcuts. |
 | Discover → Feed | Tap Nearby next to Everything | The tile uses a generated landmark thumbnail for the user's Malaysian Home City region. Kuala Lumpur uses the existing nearby catalog. The other regions show an empty state until listings are available. An unavailable location shows the pin and a way back to Everything. |
 | Feed scenarios → Nearby in Malaysia | Choose any of the 13 states or 3 federal territories | The prototype selects Nearby and shows the matching thumbnail and heading without changing the user's saved Home City. |
 | Bottom navigation | Select Locals | Signed-in users open Chats. Guests see the sign-in sheet. |

@@ -14,7 +14,8 @@
     openHset:['sliders','Host Settings'],
     actCreate:['plus','Create Activity'],
     openHexps:['phase','Manage Experiences'],
-    hPlans:['cal','Plans']
+    hPlans:['cal','Plans'],
+    applyHost:['verify','Apply as host']
   };
   const twoLineCaptions = {
     'local-flavours':['The Best In','Local Flavours'],
@@ -214,7 +215,7 @@
   const view = () => S.discoverView || 'feed';
 
   function hostMenuItems() {
-    return Object.entries(hostShortcuts).map(([action,[icon,label]]) =>
+    return Object.entries(hostShortcuts).filter(([action])=>action !== 'applyHost' || !isHost()).map(([action,[icon,label]]) =>
       `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`).join('');
   }
 
@@ -233,11 +234,18 @@
         </summary>
         <div class="service-feed-audience-options">${active === 'feed' ? [['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
           `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('') +
-          `<button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Bookmarks</span>${current().audience === 'saved' ? ic('check') : ''}</button>` : hostMenuItems()}</div>
+          `<button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Bookmarks</span>${current().audience === 'saved' ? ic('check') : ''}</button>
+            <button type="button" data-act="serviceFeedSwitchView">${viewIcon('locals')}<span>Locals</span></button>` : hostMenuItems()}</div>
       </details>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
-      <button type="button" class="iconbtn service-feed-view-toggle" data-act="serviceFeedSwitchView" aria-label="Switch to ${nextView === 'feed' ? 'Feed' : 'Locals'}">${viewIcon(nextView)}</button>
+      ${active !== 'merchants' ? `<details class="service-feed-audience service-feed-host-actions">
+        <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
+        <div class="service-feed-audience-options">
+          <button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>
+          ${hostMenuItems()}
+        </div>
+      </details>` : `<button type="button" class="iconbtn service-feed-view-toggle" data-act="serviceFeedSwitchView" aria-label="Switch to Feed">${viewIcon(nextView)}</button>`}
     </header>`;
   }
 
