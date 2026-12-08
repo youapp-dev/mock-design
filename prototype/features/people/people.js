@@ -20,9 +20,14 @@
       }};
       ['aisyah', 'lucas', 'maulana', 'maulaura'].forEach(k => { if (D.likes['u-' + k] === undefined) D.likes['u-' + k] = true; });
     } return D.people; };
-  const liked = () => Object.keys(HOSTS).filter(k => D.likes['u-' + k]);
+  const liked = () => prototypeVersion === '3.5.0' && window.__serviceFollowedHosts
+    ? window.__serviceFollowedHosts()
+    : Object.keys(HOSTS).filter(k => D.likes['u-' + k]);
   const peopleScenarios = {pplLiked:'liked', pplMine:'mine', pplScannedMe:'me'};
-  const visiblePeople = (key, list) => scen[key] === 'empty' ? [] : list;
+  const visiblePeople = (key, list) => {
+    if (key === 'pplLiked' && prototypeVersion === '3.5.0') return list;
+    return scen[key] === 'empty' ? [] : list;
+  };
 
   const scanDate = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Kuala_Lumpur'});
   const card = (k, date, direction) => { const h = HOSTS[k]; if (!h) return '';
@@ -92,7 +97,7 @@
       const me = scanList('me');
       body = mine.length || me.length ? scanPreview('mine', mine) + scanPreview('me', me) : scansEmpty();
     }
-    else body = likedHosts.length ? `${search()}${sort()}${results()}` : empty('heart', 'No liked hosts yet', 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
+    else body = likedHosts.length ? `${search()}${sort()}${results()}` : empty('heart', 'No liked hosts yet', prototypeVersion === '3.5.0' ? 'Follow a host in Feed or tap Like on their profile to see them here.' : 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
     return `<div class="screen pp-screen">${statusBar()}${peopleHeader('People')}${tabs}<div class="scroll pad16 pp-body">${body}</div></div>`; };
 
   V.peopleScanned = () => {

@@ -304,7 +304,7 @@
             conversations.unshift(chat);
           }
           chat.at = 'Today';
-          addMsg(chat.msgs,{id:nid(),me:true,t:'text',text:`${st.post.title} ${st.post.url}`,at:nowHM()});
+          addMsg(chat.msgs,{id:nid(),me:true,t:'feed-post',feedPostId:st.post.id,text:st.post.title,at:nowHM()});
         }
       }
       S.sheet = null; render(); toast(st.sel.length > 1 ? `Sent to ${st.sel.length} people.` : `Sent to ${st.sel[0]}.`);

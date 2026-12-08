@@ -20,9 +20,12 @@ Discover opens Feed by default. The header places YouProfile on the left, the Yo
 | Feed scenarios → Nearby in Malaysia | Choose any of the 13 states or 3 federal territories | The prototype selects Nearby and shows the matching thumbnail and heading without changing the user's saved Home City. |
 | Bottom navigation | Select Locals | Signed-in users open Chats. Guests see the sign-in sheet. |
 | Feed → Pickleball Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
+| Feed scenarios → Service with Multiple Photos | Swipe the Pickleball service photo or select a photo dot | The gallery advances to the selected photo and updates its counter and dots. Single-photo services have no gallery controls. |
+| Feed scenarios → Activity Post | Tap Explore with Elsa on the street art walk post | The activity is identified in the post and opens its existing activity detail. The same post appears near the top of Everything. |
 | Feed → Photography | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |
-| Signed-in Feed | Tap Follow, then Following | The control toggles for that host. Switching categories preserves the selection for the current prototype session. |
-| Discover → YouApp logo → Following | Tap the Manage following icon next to the heading | Opens the followed hosts list. Back returns to the Following feed. |
+| Signed-in Feed | Tap Follow, then Following | Following and Liked Hosts use the same list. Unfollowing removes the host from both. |
+| Discover → YouApp logo → Bookmarks | Bookmark an item, open Bookmarks below Following, then remove the bookmark | The item appears in the list. Removing the bookmark removes the item. An empty list explains how to bookmark a service, activity, or place. The prototype stores bookmarks per account in the browser. |
+| Discover → YouApp logo → Following | Tap the arrow next to the heading | Opens People on the Liked Hosts tab. Back returns to the Following feed. |
 | YouPage → Your profile | Tap the Following count below the username | Opens the same list. Returning to YouPage refreshes the count. |
 | Other Profile → Host | Tap Like, then Liked | The profile toggles the same follow state used by Feed and the Following list. Guests are prompted to sign in. |
 | Other Profile → Media | Swipe the header in either direction, then tap the active photo | The header loops through the host’s prototype listing photos. The same photos appear in the Media grid and open in the shared, read-only profile media viewer. |

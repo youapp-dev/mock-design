@@ -64,6 +64,15 @@
 .service-feed-post-directions:focus-visible { outline:2px solid var(--a-indigo); outline-offset:2px; }
 .service-feed-post-directions .service-feed-post-icon { width:13px; height:13px; }
 .service-feed-photo { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#f0eaf9; }
+.service-feed-gallery { position:relative; }
+.service-feed-photo-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; scrollbar-width:none; }
+.service-feed-photo-track::-webkit-scrollbar { display:none; }
+.service-feed-photo-track > .service-feed-photo { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
+.service-feed-photo-count { position:absolute; right:12px; top:12px; z-index:1; padding:4px 8px; border-radius:999px; background:rgba(20,16,28,.74); color:#fff; font-size:12px; pointer-events:none; }
+.service-feed-photo-dots { display:flex; align-items:center; justify-content:center; }
+.service-feed-photo-dots button { display:grid; place-items:center; width:16px; height:24px; border:0; padding:0; background:transparent; }
+.service-feed-photo-dots button::after { content:""; width:6px; height:6px; border-radius:50%; background:var(--a-indigo-200); }
+.service-feed-photo-dots button[aria-pressed=true]::after { background:var(--a-indigo); }
 .service-feed #mainScroll .service-feed-photo { border-radius:0; }
 .service-feed-listing button,.service-feed-message button {
   border:0;
@@ -178,7 +187,7 @@
   border:0;
   border-radius:8px;
   background:transparent;
-  color:var(--a-ink);
+  color:var(--a-error);
 }
 .service-feed-report-action .ico { width:16px; height:16px; }
 .service-feed-report-popover form { padding:6px; }
@@ -194,7 +203,8 @@
   cursor:pointer;
 }
 .service-feed-report-popover input { margin:0; accent-color:var(--a-indigo); }
-.service-feed-report-popover label:hover,.service-feed-report-popover .service-feed-report-action:hover { background:var(--a-indigo-100); }
+.service-feed-report-popover label:hover { background:var(--a-indigo-100); }
+.service-feed-report-popover .service-feed-report-action:hover { background:var(--a-error-surface); }
 .service-feed-report-popover .service-feed-report-send {
   width:100%;
   min-height:32px;
@@ -202,8 +212,8 @@
   padding:0 8px;
   border:0;
   border-radius:8px;
-  background:var(--a-indigo-100);
-  color:var(--a-indigo);
+  background:var(--a-error-surface);
+  color:var(--a-error);
   font-weight:700;
 }
 .service-feed-report-popover .service-feed-report-send:disabled { opacity:.55; cursor:default; }
@@ -225,11 +235,26 @@
 .service-feed-nearby-art::after { bottom:13px; width:65px; height:21px; border:1px solid var(--a-indigo-200); }
 .service-feed-nearby-art > span { z-index:1; width:72px; height:72px; background:var(--a-grad); mask:url("../../../design-system/assets/Icons/location-fill.svg") center/contain no-repeat; }
 .service-feed-nearby-art.is-unavailable > span { background:var(--a-lav); mask-image:url("../../../design-system/assets/Icons/location.svg"); }
-.service-feed-following-art { display:grid; place-items:center; width:116px; height:100px; margin:0 auto 18px; border-radius:50%; background:var(--a-indigo-100); }
-.service-feed-following-art-card { position:relative; display:grid; place-items:center; width:74px; height:56px; border:1px solid var(--a-indigo-200); border-radius:16px; color:var(--a-indigo); background:#fff; box-shadow:0 4px 12px rgb(56 22 142 / 9%); }
-.service-feed-following-art-card > .ico { width:34px; height:34px; }
-.service-feed-following-art-card > span:last-child { position:absolute; right:-6px; bottom:-6px; display:grid; place-items:center; width:26px; height:26px; border:2px solid #fff; border-radius:50%; background:var(--a-indigo); color:#fff; }
-.service-feed-following-art-card > span:last-child .ico { width:14px; height:14px; }
+.service-feed-people-art { position:relative; display:grid; place-items:center; width:120px; margin:0 auto 12px; }
+.service-feed-people-art > span { position:absolute; top:8px; right:4px; display:grid; place-items:center; width:32px; height:32px; border:2px solid #fff; border-radius:50%; color:var(--a-indigo); background:var(--a-indigo-100); }
+.service-feed-people-art > span :is(.ico,.service-feed-post-icon) { width:17px; height:17px; }
+.service-feed-bookmark-art { position:relative; width:120px; height:110px; margin:0 auto 12px; }
+.service-feed-bookmark-art::before { content:""; position:absolute; left:22px; bottom:10px; width:76px; height:10px; border-radius:50%; background:var(--a-indigo-100); }
+.service-feed-bookmark-art::after { content:""; position:absolute; top:22px; left:32px; width:58px; height:64px; border-radius:10px; background:var(--a-indigo-200); transform:rotate(16deg); }
+.service-feed-bookmark-cover { position:absolute; z-index:1; top:20px; left:23px; width:62px; height:69px; border:2px solid #fff; border-radius:10px; background:var(--a-grad); transform:rotate(-9deg); box-shadow:0 4px 10px rgb(56 22 142 / 14%); }
+.service-feed-bookmark-cover::before,.service-feed-bookmark-cover::after { content:""; position:absolute; left:10px; height:3px; border-radius:999px; background:#fff; }
+.service-feed-bookmark-cover::before { bottom:16px; width:35px; }
+.service-feed-bookmark-cover::after { bottom:9px; width:24px; opacity:.72; }
+.service-feed-bookmark-ribbon { position:absolute; z-index:2; top:15px; left:61px; width:16px; height:29px; background:#fff; clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%); transform:rotate(-9deg); }
+.service-feed-audience-options button > .service-feed-post-icon { flex:none; width:17px; height:17px; }
+.feed-chat-bubble.bub { width:min(248px,78%); }
+.feed-chat-card { display:block; overflow:hidden; width:100%; padding:0; border:0; border-radius:10px; background:#fff; color:var(--a-ink); text-align:left; font:inherit; }
+.feed-chat-card > img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+.feed-chat-bubble.bub .feed-chat-card-copy { display:grid; gap:4px; padding:10px 12px; color:var(--a-ink); }
+.feed-chat-card-copy small { color:var(--a-ink-2); }
+.feed-chat-bubble.bub .feed-chat-card-copy > span { display:flex; align-items:center; justify-content:space-between; min-height:32px; color:var(--a-indigo); font-weight:700; }
+.feed-chat-bubble.bub .feed-chat-card-copy .ico { color:inherit; }
+.feed-chat-card-copy .ico { width:16px; height:16px; }
 .service-feed button:focus-visible { outline:2px solid var(--a-indigo); outline-offset:2px; }
 
 .service-feed-profile.avatar { width:44px; height:44px; display:grid; place-items:center; justify-self:start; background:transparent; overflow:visible; }

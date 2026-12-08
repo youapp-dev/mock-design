@@ -53,11 +53,12 @@
     return Object.keys(nearbyRegions).find(key => nearbyRegions[key].includes(city));
   }
   const posts = [
-    {category:'pickleball', service:'s-pb1', location:'Kuala Lumpur', caption:'Get on court with a local coach and learn the basics of pickleball.', note:'Bring court shoes. The session starts with scoring and serving practice.'},
+    {category:'pickleball', service:'s-pb1', photos:['pb2','pb3'], location:'Kuala Lumpur', caption:'Get on court with a local coach and learn the basics of pickleball.', note:'Bring court shoes. The session starts with scoring and serving practice.'},
+    {category:'local-culture', experience:'e-art', location:'Kuala Lumpur', caption:'Explore Kuala Lumpur street art and find new angles with a local photographer.', note:'Wear comfortable shoes and bring a camera or phone for the walk.'},
     {category:'local-flavours', merchant:'px-kopi', location:'Bangsar, Kuala Lumpur', caption:'Take a coffee break just off Jalan Telawi and watch the neighbourhood go by.', note:'Check the merchant page for opening hours before you visit.', related:['px-noodle','px-dimsum','px-bread']},
     {category:'other-sports', service:'s-pt1', location:'Kuala Lumpur', caption:'Work on your fitness goals with a local personal trainer.', note:'Bring water and tell your trainer about any movements you want to adapt.'},
+    {category:'local-culture', experience:'e-batu', location:'Kuala Lumpur', caption:'Walk through Kuala Lumpur’s heritage streets and hear the stories behind the district.', note:'Wear comfortable walking shoes and bring water.'},
     {category:'photography', service:'s-photo', location:'Kuala Lumpur', caption:'Build your photography skills with a local photographer.', note:'A phone camera works too. Bring a few photos you would like to discuss.'},
-    {category:'local-culture', experience:'e-art', location:'Kuala Lumpur', caption:'Explore Kuala Lumpur street art and find new angles with a local photographer.', note:'Wear comfortable shoes and bring a camera or phone for the walk.'},
     {category:'photography', experience:'e-sky', location:'Kuala Lumpur', caption:'Learn how to photograph the Kuala Lumpur skyline after dark.', note:'Bring a camera or phone with a night mode.'},
   ].map(post => ({...post, listing:post.merchant ? MX.feedPlace(post.merchant) : post.service ? svcById(post.service) : expById(post.experience)}));
   const matchesCategory = (post, category) => category === 'all' || category === post.category ||
@@ -77,6 +78,42 @@
     if (!feedPhotoKeys.has(key)) return img(key, '', className);
     return `<img src="../features/feed/photos/${key}.webp" alt="" class="${className}" loading="lazy" decoding="async">`;
   }
+
+  function postPhotos(post) {
+    const {id,img:cover,gal} = post.listing;
+    if (!post.service) return feedPhoto(cover,'service-feed-photo');
+    const photos = [...new Set([cover,...(post.photos || gal || [])].filter(Boolean))];
+    if (photos.length < 2) return feedPhoto(cover,'service-feed-photo');
+    const active = Math.min(postState(id).photo || 0,photos.length-1);
+    if (active) queueMicrotask(() => {
+      const track = document.getElementById(`feed-photos-${id}`);
+      if (track) track.scrollLeft = active * track.clientWidth;
+    });
+    return `<div class="service-feed-gallery" role="group" aria-label="Post photos">
+      <div class="service-feed-photo-count" aria-live="polite">${active+1} / ${photos.length}</div>
+      <div class="service-feed-photo-track" id="feed-photos-${id}" data-post="${id}" tabindex="0" aria-label="Swipe or use arrow keys to browse photos">
+        ${photos.map(key=>feedPhoto(key,'service-feed-photo')).join('')}
+      </div>
+      <div class="service-feed-photo-dots">${photos.map((_,index)=>`<button type="button" data-act="serviceFeedPhoto" data-k="${id}" data-i="${index}" aria-label="Show photo ${index+1}" aria-pressed="${index===active}"></button>`).join('')}</div>
+    </div>`;
+  }
+
+  document.addEventListener('scroll', event => {
+    const track = event.target;
+    if (!track.matches?.('.service-feed-photo-track') || !track.clientWidth) return;
+    const index = Math.min(track.children.length-1,Math.round(track.scrollLeft / track.clientWidth));
+    const state = postState(track.dataset.post);
+    if ((state.photo || 0) === index) return;
+    state.photo = index;
+    const gallery = track.parentElement;
+    gallery.querySelector('.service-feed-photo-count').textContent = `${index+1} / ${track.children.length}`;
+    gallery.querySelectorAll('.service-feed-photo-dots button').forEach((dot,i)=>dot.setAttribute('aria-pressed',i===index));
+  },true);
+
+  A.serviceFeedPhoto = button => {
+    const track = document.getElementById(`feed-photos-${button.dataset.k}`);
+    if (track) track.scrollLeft = Number(button.dataset.i) * track.clientWidth;
+  };
 
   const engagement = {
     's-pb1': {likes:12, comments:[
@@ -139,6 +176,18 @@
     return `<button type="button" class="service-feed-follow" data-act="serviceFeedFollow" data-k="${id}" aria-pressed="${on}" aria-label="${on ? 'Following' : 'Follow'} ${esc(HOSTS[id].name)}" ${pending ? 'disabled aria-busy="true"' : ''}>${pending ? 'Please wait' : on ? 'Following' : 'Follow'}</button>`;
   }
   window.__serviceFollowingCount = () => isGuest() ? 0 : following().ids.size;
+  window.__serviceFollowedHosts = () => isGuest() ? [] : [...following().ids];
+
+  const savedByAccount = new Map();
+  function savedPosts() {
+    const key = 'youapp-saved-posts-3.5.0:' + C6().prof.uname;
+    if (!savedByAccount.has(key)) {
+      let saved = [];
+      try { const data = JSON.parse(localStorage.getItem(key)); if (Array.isArray(data)) saved = data; } catch {}
+      savedByAccount.set(key,new Set(saved));
+    }
+    return {ids:savedByAccount.get(key),key};
+  }
 
   function postState(id) {
     const feed = current();
@@ -183,7 +232,8 @@
           <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">${ic('chevdown')}
         </summary>
         <div class="service-feed-audience-options">${active === 'feed' ? [['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
-          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('') : hostMenuItems()}</div>
+          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('') +
+          `<button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Bookmarks</span>${current().audience === 'saved' ? ic('check') : ''}</button>` : hostMenuItems()}</div>
       </details>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
@@ -225,18 +275,18 @@
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
         <button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>
       </div>
-      ${feedPhoto(listing.img, 'service-feed-photo')}
+      ${postPhotos(post)}
       <div class="service-feed-listing">
         <div class="service-feed-actions" role="group" aria-label="Post actions">
           <button type="button" class="iconbtn" data-act="serviceFeedLike" data-k="${id}" aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${interaction.liked}">${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedComment" data-k="${id}" aria-label="${countLabel('Comment',comments.length,'comment')}">${postIcon('comment')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(comments.length)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedShare" data-k="${id}" aria-label="Share">${postIcon('share')}</button>
-          <button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${Boolean(interaction.saved)}">${postIcon('save')}</button>
+          <button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${!isGuest() && savedPosts().ids.has(id)}">${postIcon('save')}</button>
         </div>
         <div class="service-feed-story">
           <div class="service-feed-story-head">
             <div>${post.merchant ? `<div class="service-feed-merchant-title"><h2>${esc(title)}</h2><span class="service-feed-merchant-label">Merchant</span></div>`
-              : `<p class="service-feed-topic">${categories[post.category]}</p><h2>${esc(title)}</h2>`}
+              : `<p class="service-feed-topic">${post.experience ? 'Activity &middot; ' : ''}${categories[post.category]}</p><h2>${esc(title)}</h2>`}
               ${listing.localTitle ? `<p class="service-feed-local-title" dir="auto">${esc(listing.localTitle)}</p>` : ''}</div>
           </div>
           <p class="service-feed-byline">${esc(host.name)} &middot; ${esc(location)}</p>
@@ -250,7 +300,7 @@
             <p>${esc(note)}</p>
           </details>
           ${commentSection(id, host, comments, interaction, detail)}
-          ${!post.merchant && available ? guideSection(id, host.name, categories[post.category]) : ''}
+          ${!post.merchant && available ? guideSection(id, host.name, categories[post.category], Boolean(post.experience)) : ''}
         </div>
       </div>
       ${!detail && post.related ? relatedSection(post) : ''}
@@ -297,7 +347,7 @@
 
   const merchantHours = place => place.open ? `Open until ${esc(place.close)}` : `Closed &middot; opens ${esc(place.opens || 'later')}`;
 
-  function guideSection(id, hostName, category) {
+  function guideSection(id, hostName, category, isActivity) {
     const cards = (guideRecommendations[id] || []).map(id => {
       const service = svcById(id);
       const listing = service || expById(id);
@@ -307,7 +357,7 @@
       </button>`;
     }).join('');
     return `<section class="service-feed-guide" aria-label="Host guide">
-      <button type="button" class="service-feed-link service-feed-guide-link" data-act="serviceFeedListing" data-k="${id}">Let ${esc(hostName)} guide you ${ic('chev')}</button>
+      <button type="button" class="service-feed-link service-feed-guide-link" data-act="serviceFeedListing" data-k="${id}">${isActivity ? `Explore with ${esc(hostName.split(' ')[0])}` : `Let ${esc(hostName)} guide you`} ${ic('chev')}</button>
       ${cards ? `<h3>If this moves you <span>&middot; more in ${esc(category)}</span></h3><div class="service-feed-card-grid">${cards}</div>` : ''}
     </section>`;
   }
@@ -330,7 +380,7 @@
 
   function aroundSection(visible) {
     const area = MX.feedArea(current().withoutLocation);
-    const earlier = new Set(visible.slice(0,2).flatMap(post=>[post.merchant,...(post.related || [])]));
+    const earlier = new Set(visible.flatMap(post=>[post.merchant,...(post.related || [])]));
     const distinct = area.list.filter(place=>!earlier.has(place.id));
     const fallback = area.list.filter(place=>earlier.has(place.id));
     const places = [...distinct,...fallback].slice(0,3);
@@ -342,8 +392,10 @@
   }
 
   function feedPosts(visible) {
+    const firstMerchant = visible.slice(0,3).findIndex(post=>post.merchant);
+    const sectionIndex = Math.min(firstMerchant === 2 ? 3 : 2,visible.length);
     const cards = visible.map(post=>postCard(post));
-    cards.splice(Math.min(2,cards.length),0,aroundSection(visible));
+    cards.splice(sectionIndex,0,aroundSection(visible.slice(0,sectionIndex)));
     return cards.join('');
   }
 
@@ -376,26 +428,36 @@
   function feedBody() {
     const {category,mode,audience} = current();
     const filtered = audience === 'following';
+    const saved = audience === 'saved';
     const ids = filtered && !isGuest() ? following().ids : new Set();
     const region = nearbyRegion();
     const area = category === 'nearby' && region === 'kuala-lumpur' ? MX.feedArea(false) : null;
     const nearbyMerchants = new Set(area?.nearby ? area.list.map(place=>place.id) : []);
-    const visible = posts.filter(post => (!filtered || ids.has(post.listing.host)) &&
+    const candidates = saved ? isGuest() ? [] : [...savedPosts().ids].reverse().map(findPost).filter(Boolean) : posts;
+    const visible = candidates.filter(post => (!filtered || ids.has(post.listing.host)) &&
       (matchesCategory(post, category) || nearbyMerchants.has(post.merchant)));
-    const title = filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
+    const title = saved ? 'Bookmarks' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
+    const peopleArt = badge => `<div class="service-feed-people-art" aria-hidden="true">${groupEmptyArt()}<span>${badge}</span></div>`;
+    const bookmarkArt = `<div class="service-feed-bookmark-art" aria-hidden="true"><span class="service-feed-bookmark-cover"></span><span class="service-feed-bookmark-ribbon"></span></div>`;
+    const guestEmpty = (title,art) => `${art}<h2>${title}</h2><button data-act="loginGuestSheet">Sign in</button>`;
     const followingEmpty = isGuest()
-      ? '<h2>Sign in to see Following</h2><button data-act="loginGuestSheet">Sign in</button>'
-      : ids.size ? '<h2>No posts here yet</h2><p>Posts from hosts you follow will appear here.</p><button data-act="serviceFeedAudience" data-k="all">See everything</button>'
-      : `<div class="service-feed-following-art" aria-hidden="true"><span class="service-feed-following-art-card">${ic('group')}<span>${ic('plus')}</span></span></div><h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button>`;
+      ? guestEmpty('Sign in to see Following',peopleArt(ic('lock')))
+      : ids.size ? `${peopleArt(ic('heart'))}<h2>No posts here yet</h2><p>Posts from hosts you follow will appear here.</p><button data-act="serviceFeedAudience" data-k="all">See everything</button>`
+      : `${peopleArt(ic('heart'))}<h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button>`;
+    const savedEmpty = isGuest() ? guestEmpty('Sign in to see your bookmarks',bookmarkArt)
+      : savedPosts().ids.size ? `${bookmarkArt}<h2>No bookmarks in this category</h2><button data-act="serviceFeedCategory" data-k="all">See all bookmarks</button>`
+        : `${bookmarkArt}<h2>No bookmarks yet</h2><p>Bookmark a service, activity, or place to find it here later.</p><button data-act="serviceFeedAudience" data-k="all">Explore Feed</button>`;
     const state = mode === 'loading'
       ? feedSkeleton()
       : mode === 'error'
         ? '<div class="service-feed-message" role="status"><h2>Feed couldn’t load</h2><p>Check your connection and try again.</p><button data-act="serviceFeedRetry">Retry</button></div>'
         : mode === 'empty'
           ? '<div class="service-feed-message" role="status"><h2>No posts in this category yet</h2><p>Explore another category to find local services and experiences.</p><button data-act="serviceFeedCategory" data-k="all">See everything</button></div>'
+          : isGuest() && (saved || filtered)
+            ? `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
           : category === 'nearby' && !area?.nearby
             ? nearbyEmpty(region)
-            : filtered ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${followingEmpty}</div>`
+            : filtered || saved ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
               : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
       const landmark = region && id === 'nearby';
@@ -406,7 +468,7 @@
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
     }).join('')}</div>
-    ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
+    ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
 
@@ -522,15 +584,15 @@
   };
   A.serviceFeedAudience = button => {
     const feed = current();
-    feed.audience = button.dataset.k === 'following' ? 'following' : 'all';
+    feed.audience = ['following','saved'].includes(button.dataset.k) ? button.dataset.k : 'all';
+    feed.mode = 'ready';
     feed.category = 'all';
     feed.offset = 0;
     redraw(() => document.querySelector('.service-feed-audience summary'));
   };
   A.serviceFeedManageFollowing = () => {
     keepFeedPosition();
-    S.followingQuery = '';
-    go('feedFollowingList');
+    A.pplOpen();
   };
   A.serviceFeedExploreHosts = () => {
     if (S.screen === 'feedFollowingList' && S.hist.at(-1) === '__back') {
@@ -605,8 +667,14 @@
       const failed = scen.network === 'offline' || current().followFailure;
       current().followFailure = false;
       if (!failed && validHost(id)) {
-        if (ids.has(id)) ids.delete(id);
-        else ids.add(id);
+        D.profileLikedAt ??= {};
+        if (ids.has(id)) {
+          ids.delete(id);
+          delete D.profileLikedAt[id];
+        } else {
+          ids.add(id);
+          D.profileLikedAt[id] = Date.now();
+        }
         try { localStorage.setItem(key,JSON.stringify([...ids])); } catch {}
       }
       if (document.querySelector(`[data-act="serviceFeedFollow"][data-k="${id}"]`)) update();
@@ -627,9 +695,16 @@
   A.serviceFeedSave = button => {
     keepFeedPosition();
     if (isGuest()) return openSheet('loginGuest');
-    const state = postState(button.dataset.k);
-    state.saved = !state.saved;
-    button.setAttribute('aria-pressed',String(state.saved));
+    const id = button.dataset.k;
+    const {ids,key} = savedPosts();
+    if (ids.has(id)) ids.delete(id);
+    else ids.add(id);
+    try { localStorage.setItem(key,JSON.stringify([...ids])); } catch {}
+    if (S.screen === 'discover' && current().audience === 'saved') {
+      const offset = document.querySelector('#mainScroll').scrollTop;
+      render();
+      document.querySelector('#mainScroll').scrollTop = offset;
+    } else button.setAttribute('aria-pressed',String(ids.has(id)));
   };
   V.serviceFeedDetail = () => {
     const post = findPost(S.feedDetailId);
@@ -762,10 +837,37 @@
     const url = new URL('../../3.5.0/',location.href);
     url.search = new URLSearchParams({app:'app30',jump:'discover',post:post.listing.id});
     A.shareFeedPost({
+      id:post.listing.id,
       url:url.href,
       title:post.merchant ? post.listing.name : post.listing.title,
 
     });
+  };
+
+  window.__feedChatCard = message => {
+    let id = message.feedPostId;
+    if (!id && message.t === 'text') {
+      const link = message.text?.trim().split(/\s+/).at(-1);
+      try {
+        const url = new URL(link);
+        if ((url.origin === location.origin || url.hostname === 'youapp-dev.github.io') &&
+            /\/3\.5\.0\/$/.test(url.pathname) && url.searchParams.get('jump') === 'discover') id = url.searchParams.get('post');
+      } catch {}
+    }
+    const post = findPost(id);
+    if (!post) return '';
+    const {listing} = post;
+    const title = post.merchant ? listing.name : listing.title;
+    const kind = post.merchant ? 'Merchant' : post.experience ? 'Activity' : 'Service';
+    return `<button type="button" class="feed-chat-card" data-act="serviceFeedOpenSharedPost" data-k="${esc(id)}">
+      ${feedPhoto(listing.img)}<span class="feed-chat-card-copy"><small>${kind} &middot; YouApp Feed</small><b>${esc(title)}</b>
+      <span>View post ${ic('chev')}</span></span></button>`;
+  };
+  A.serviceFeedOpenSharedPost = button => {
+    const id = button.dataset.k;
+    if (!findPost(id)) return;
+    S.feedDetailId = id;
+    go('serviceFeedDetail');
   };
 
   document.addEventListener('input',event => {
@@ -860,12 +962,13 @@
     const requestedRegion = mode.startsWith('nearby:') ? mode.slice(7) : '';
     feed.previewRegion = Object.hasOwn(nearbyRegions, requestedRegion) ? requestedRegion : null;
     feed.withoutLocation = mode === 'no-location';
-    feed.audience = mode === 'following' ? 'following' : 'all';
+    feed.audience = mode === 'saved-posts' ? 'saved' : mode === 'following' ? 'following' : 'all';
     feed.followFailure = mode === 'follow-error';
-    feed.mode = ['guest','no-location','merchant','local-title','post-detail','following','following-list','follow-error'].includes(mode) ? 'ready' : mode;
-    feed.category = ({category:'pickleball', empty:'other-sports', unavailable:'pickleball'})[mode] || 'all';
+    feed.mode = ['guest','no-location','merchant','local-title','post-detail','following','following-list','saved-posts','follow-error'].includes(mode) ? 'ready' : mode;
+    feed.category = ({category:'pickleball','multi-photo':'pickleball','activity-post':'local-culture',empty:'other-sports',unavailable:'pickleball'})[mode] || 'all';
     if (feed.previewRegion) { feed.category = 'nearby'; feed.mode = 'ready'; }
-    if (['category','service','experience'].includes(mode)) feed.mode = 'ready';
+    if (['category','service','experience','multi-photo','activity-post'].includes(mode)) feed.mode = 'ready';
+    if (mode === 'multi-photo') postState('s-pb1').photo = 0;
     if (mode === 'service') feed.category = 'pickleball';
     if (mode === 'experience') feed.category = 'photography';
     feed.offset = 0;
