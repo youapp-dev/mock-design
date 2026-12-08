@@ -515,10 +515,11 @@
     if (fiatWalletEnabled) {
       const fiatActive = fiatWalletActive();
       const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
-      setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>
-        ${moneyWallets(true).map(wallet => wallet === fiatWallet
-          ? `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
-            ${walletBadge(wallet)}<span><b>${wallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`
+      const fiatChip = `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
+        ${walletBadge(fiatWallet)}<span><b>${fiatWallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`;
+      setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>${fiatActive ? fiatChip : ''}
+        ${moneyWallets(!fiatActive).map(wallet => wallet === fiatWallet
+          ? fiatChip
           : `<button type="button" class="wc" data-act="wOpen" data-id="${esc(wallet.id)}">
             ${walletBadge(wallet)}<span><b>${esc(moneyWalletName(wallet))}</b>${ringgit(wRM(wallet))}</span></button>`).join('')}`);
     } else {
