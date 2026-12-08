@@ -20,6 +20,8 @@ Discover opens Feed by default. The active-view pill expands to switch between F
 | Feed → Pickleball Filter | Scroll to the listing and tap View service | The existing service detail opens. Back restores the Feed category and reading position. The Service Detail shortcut opens the same path. |
 | Feed → Photography | Tap View experience | The existing experience detail opens. Back restores the Feed category and reading position. The Experience Detail shortcut opens the same path. |
 | Signed-in Feed | Tap Follow, then Following | The control toggles for that host. Switching categories preserves the selection for the current prototype session. |
+| Other Profile → Host | Tap Like, then Liked | The profile toggles the same follow state used by Feed and the Following list. Guests are prompted to sign in. |
+| Other Profile → Media | Swipe the header in either direction, then tap the active photo | The header loops through the host’s prototype listing photos. The same photos appear in the Media grid and open in the shared, read-only profile media viewer. |
 | Feed → Guest Browse and Follow | Browse listings and tap Follow | Listings remain readable. The existing sign-in sheet opens. Dismissing it returns to the same Feed position. |
 | Header | Tap YouProfile | The signed-in user opens the existing YouPage, where Your Profile is available. Guests see the existing sign-in sheet. |
 
@@ -96,3 +98,11 @@ Chrome at 320 px verified all four selections, the closed labels, tapping the ac
 Share on a Feed card or Post Detail opens the shared Send to sheet. It includes recipient search, WhatsApp, Telegram, Instagram, X, and Copy Link. Copy Link copies the selected post's deep link. Chat sends update the local prototype session. Expanded search uses the Create Group recipient pattern with username search, checked rows, and removable selected avatars. External app handoffs use the existing simulation.
 
 Chrome at 360 px verified the sheet, recipient search, chat send, Copy Link, and the same entry point on Post Detail. The updated contact picker was verified with username search, multiple selections, and chip removal.
+
+## Follow hosts
+
+Tap the YouApp logo in Feed to choose Everything or Following. Everything is the default. Following includes posts from followed hosts and an empty state when no posts are available. Hosts can be followed from Feed and Host Profile. YouPage has a searchable Following list with host profile and unfollow actions.
+
+Follow state is stored per demo account in the browser. Pending requests temporarily disable the control and a simulated failure keeps the previous state. Guests see the sign-in prompt. The app returns to the source post or profile after successful sign-in. Own, blocked, and unavailable hosts are excluded. Merchant follow and notifications are outside this prototype.
+
+Chrome verified the dropdown, Follow state across Feed and Host Profile, YouPage entry, list search, unfollow, save across reload, simulated failure and retry, and the guest sign-in prompt.

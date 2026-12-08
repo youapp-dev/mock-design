@@ -36,7 +36,31 @@
   const countFormat = new Intl.NumberFormat('en');
   const countLabel = (action,count,noun) => `${action}, ${countFormat.format(count)} ${noun}${count === 1 ? '' : 's'}`;
 
-  const current = () => S.serviceFeed ??= {category:'all', mode:'ready', following:new Set(), posts:new Map(), offset:0};
+  const current = () => S.serviceFeed ??= {category:'all', mode:'ready', audience:'all', posts:new Map(), offset:0};
+  const followingByAccount = new Map();
+  const pendingFollows = new Set();
+  const validHost = id => Boolean(HOSTS[id]?.host && id !== 'elsa' &&
+    !C6().blocked.some(person=>person.name === HOSTS[id].name || person.handle === HOSTS[id].handle) && !D.blocked[id]);
+  function following() {
+    const key = 'youapp-following-3.5.0:' + C6().prof.uname;
+    if (!followingByAccount.has(key)) {
+      let saved = [];
+      try { const data = JSON.parse(localStorage.getItem(key)); if (Array.isArray(data)) saved = data; } catch {}
+      followingByAccount.set(key,new Set(saved));
+    }
+    const ids = followingByAccount.get(key);
+    const size = ids.size;
+    for (const id of ids) if (!validHost(id)) ids.delete(id);
+    if (size !== ids.size) try { localStorage.setItem(key,JSON.stringify([...ids])); } catch {}
+    return {ids,key};
+  }
+  function followButton(id) {
+    if (!validHost(id)) return '';
+    const on = !isGuest() && following().ids.has(id);
+    const pending = pendingFollows.has(id);
+    return `<button type="button" class="service-feed-follow" data-act="serviceFeedFollow" data-k="${id}" aria-pressed="${on}" aria-label="${on ? 'Following' : 'Follow'} ${esc(HOSTS[id].name)}" ${pending ? 'disabled aria-busy="true"' : ''}>${pending ? 'Please wait' : on ? 'Following' : 'Follow'}</button>`;
+  }
+
   function postState(id) {
     const feed = current();
     if (!feed.posts.has(id)) {
@@ -71,9 +95,15 @@
         : `<button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
       </button>`}
-      <button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
+      ${active === 'feed' ? `<details class="service-feed-audience">
+        <summary class="service-feed-home" aria-label="Feed audience, current: ${current().audience === 'following' ? 'Following' : 'Everything'}">
+          <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">${ic('chevdown')}
+        </summary>
+        <div class="service-feed-audience-options">${[['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
+          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('')}</div>
+      </details>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
-      </button>
+      </button>`}
       <details class="service-feed-picker">
         <summary aria-label="Change Discover view, current view: ${sections[active]}">${viewIcon(active)}<span>${sections[active]}</span></summary>
         <div class="service-feed-options" role="group" aria-label="Discover views">${Object.entries(sections).map(([id,label]) =>
@@ -96,7 +126,6 @@
     const host = post.merchant ? {name:listing.name,av:listing.img} : HOSTS[listing.host];
     const title = post.merchant ? listing.name : listing.title;
     const ownActivity = post.experience && listing.host === 'elsa' && !isGuest();
-    const following = !isGuest() && current().following.has(listing.host);
     const available = current().mode !== 'unavailable' || post !== posts[0];
     const id = listing.id;
     const interaction = postState(id);
@@ -105,8 +134,11 @@
     const likes = (sample?.likes || 0) + Number(interaction.liked);
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
-        ${img(host.av, '')}<div><strong>${esc(host.name)}</strong><span>${esc(location)}</span></div>
-        ${post.merchant ? '<span class="service-feed-merchant-label">Merchant</span>' : `<button type="button" class="service-feed-follow" data-act="serviceFeedFollow" data-k="${listing.host}" aria-pressed="${following}" aria-label="Follow ${esc(host.name)}">${following ? 'Following' : 'Follow'}</button>`}
+        ${post.merchant ? `${img(host.av,'')}<div><strong>${esc(host.name)}</strong><span>${esc(location)}</span></div>` :
+          `<button type="button" class="feed-host-link" data-act="serviceFeedHostService" data-k="${id}">
+            ${img(host.av,'')}<span><strong>${esc(host.name)}</strong><small>${esc(location)}</small></span>
+          </button>`}
+        ${post.merchant ? '<span class="service-feed-merchant-label">Merchant</span>' : followButton(listing.host)}
       </div>
       ${img(listing.img, '', 'service-feed-photo')}
       <div class="service-feed-listing">
@@ -198,21 +230,27 @@
   }
 
   function feedBody() {
-    const {category, mode} = current();
-    const visible = posts.filter(post => category === 'all' || category === post.category);
-    const title = category === 'all' ? 'This week in the city' : categories[category];
+    const {category,mode,audience} = current();
+    const filtered = audience === 'following';
+    const ids = filtered && !isGuest() ? following().ids : new Set();
+    const visible = posts.filter(post => (!filtered || ids.has(post.listing.host)) && (category === 'all' || category === post.category));
+    const title = filtered ? 'Following' : category === 'all' ? 'This week in the city' : categories[category];
+    const followingEmpty = isGuest()
+      ? '<h2>Sign in to see Following</h2><button data-act="loginGuestSheet">Sign in</button>'
+      : ids.size ? '<h2>No posts here yet</h2><p>Posts from hosts you follow will appear here.</p><button data-act="serviceFeedAudience" data-k="all">See everything</button>'
+      : '<h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button>';
     const state = mode === 'loading'
       ? feedSkeleton()
       : mode === 'error'
         ? '<div class="service-feed-message" role="status"><h2>Feed couldn’t load</h2><p>Check your connection and try again.</p><button data-act="serviceFeedRetry">Retry</button></div>'
         : mode === 'empty'
           ? '<div class="service-feed-message" role="status"><h2>No posts in this category yet</h2><p>Explore another category to find local services and experiences.</p><button data-act="serviceFeedCategory" data-k="all">See everything</button></div>'
-          : feedPosts(visible);
+          : filtered ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${followingEmpty}</div>` : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
       const cover = posts.find(post => post.category === id);
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}"><span>${cover ? img(cover.listing.img) : '<i>all</i>'}</span>${label}</button>`;
     }).join('')}</div>
-    ${mode === 'loading' ? '' : `<div class="service-feed-intro"><h1>${title}</h1>${category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
+    ${mode === 'loading' ? '' : `<div class="service-feed-intro"><h1>${title}</h1>${!filtered && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
 
@@ -293,7 +331,14 @@
   appEntryRoutes.discover = (open,context) => {
     S.discoverView = 'feed';
     S.discoverFromAroundYou = false;
-    return openDiscover ? openDiscover(open,context) : open('discover',context);
+    const result = openDiscover ? openDiscover(open,context) : open('discover',context);
+    if (context?.welcome && S.followResume && !isGuest()) {
+      const resume = S.followResume;
+      S.followResume = null;
+      if (resume.screen === 'profile') A.serviceFeedHost({dataset:{k:resume.id}});
+      if (resume.screen === 'serviceFeedDetail') A.serviceFeedComment({dataset:{k:resume.post}});
+    }
+    return result;
   };
 
   document.addEventListener('toggle',event => {
@@ -302,7 +347,16 @@
     }
   },true);
   document.addEventListener('keydown',event => {
+    if (event.key === 'Escape') {
+      const audience = document.querySelector('.service-feed-audience[open]');
+      if (audience) { audience.open = false; audience.querySelector('summary').focus(); }
+    }
     if (event.key === 'Escape') closeViewPicker(document.querySelector('.service-feed-picker[open]'));
+  });
+
+  document.addEventListener('pointerdown',event => {
+    const menu = document.querySelector('.service-feed-audience[open]');
+    if (menu && !menu.contains(event.target)) menu.open = false;
   });
 
   A.serviceFeedCategory = button => {
@@ -314,15 +368,93 @@
     feed.offset = 0;
     redraw(() => match('serviceFeedCategory', category));
   };
+  A.serviceFeedAudience = button => {
+    const feed = current();
+    feed.audience = button.dataset.k === 'following' ? 'following' : 'all';
+    feed.category = 'all';
+    feed.offset = 0;
+    redraw(() => document.querySelector('.service-feed-audience summary'));
+  };
+  A.serviceFeedExploreHosts = () => {
+    if (S.screen === 'feedFollowingList' && S.hist.at(-1) === '__back') {
+      S.hist = [];
+    }
+    selectView('locals','.service-feed-picker summary');
+  };
+  A.serviceFeedHostService = button => {
+    const post = findPost(button.dataset.k);
+    if (!post || post.merchant) return;
+    keepFeedPosition();
+    const service = post.service ? post.listing : SERVICES.find(item=>item.host === post.listing.host);
+    if (service) A.openSvc({dataset:{id:service.id}});
+    else A.openExp({dataset:{id:post.experience}});
+  };
+  A.serviceFeedHost = button => {
+    keepFeedPosition();
+    A.openProfile({dataset:{h:button.dataset.k}});
+  };
+
+  const profile = V.profile;
+  V.profile = () => {
+    const id = S.prof;
+    return profile(validHost(id) ? {
+      active: !isGuest() && following().ids.has(id),
+      pending: pendingFollows.has(id)
+    } : null);
+  };
+  V.feedFollowingList = () => {
+    const ids = isGuest() ? [] : [...following().ids];
+    const query = (S.followingQuery || '').toLowerCase().trim();
+    const rows = ids.filter(id=>!query || [HOSTS[id].name,HOSTS[id].handle].some(value=>value?.toLowerCase().includes(query))).map(id=>`<div class="feed-following-row"><button type="button" class="feed-following-host" data-act="serviceFeedHost" data-k="${id}">
+      ${img(HOSTS[id].av,'')}<span><b>${esc(HOSTS[id].name)}</b><small>${esc(HOSTS[id].title)}</small></span>
+    </button>${followButton(id)}</div>`).join('');
+    return `<div class="screen">${statusBar()}${topBar('Following')}
+      <main class="scroll feed-following-list">${ids.length ? `<label class="search">${ic('search')}<input type="search" id="followingQuery" aria-label="Search followed hosts" value="${esc(S.followingQuery || '')}" placeholder="Search hosts"></label>` : ''}
+      ${rows || (ids.length ? '<div class="service-feed-message"><h2>No hosts found</h2></div>' : '<div class="service-feed-message"><h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button></div>')}</main></div>`;
+  };
+  appEntryRoutes.feedFollowingList = (open,context) => {
+    S.followingQuery = '';
+    return open('feedFollowingList',context);
+  };
+  document.addEventListener('input',event => {
+    if (event.target.id !== 'followingQuery') return;
+    S.followingQuery = event.target.value;
+    render();
+    document.getElementById('followingQuery')?.focus();
+  });
+
   A.serviceFeedFollow = button => {
-    const offset = document.querySelector('#mainScroll').scrollTop;
-    current().offset = offset;
-    if (isGuest()) return openSheet('loginGuest');
-    const {following} = current();
-    const host = button.dataset.k;
-    if (following.has(host)) following.delete(host);
-    else following.add(host);
-    redraw(() => match('serviceFeedFollow', host), offset);
+    const id = button.dataset.k;
+    if (!validHost(id) || pendingFollows.has(id)) return;
+    keepFeedPosition();
+    if (isGuest()) {
+      S.followResume = {id,screen:S.screen,post:S.feedDetailId};
+      return openSheet('loginGuest');
+    }
+    const {ids,key} = following();
+    const offset = document.querySelector('.scroll')?.scrollTop || 0;
+    const update = () => {
+      if (S.screen === 'discover') redraw(() => match('serviceFeedFollow',id),offset);
+      else {
+        render();
+        const scroll = document.querySelector('.scroll');
+        if (scroll) scroll.scrollTop = offset;
+      }
+    };
+    pendingFollows.add(id);
+    update();
+    setTimeout(() => {
+      pendingFollows.delete(id);
+      const failed = scen.network === 'offline' || current().followFailure;
+      current().followFailure = false;
+      if (!failed && validHost(id)) {
+        if (ids.has(id)) ids.delete(id);
+        else ids.add(id);
+        try { localStorage.setItem(key,JSON.stringify([...ids])); } catch {}
+      }
+      if (document.querySelector(`[data-act="serviceFeedFollow"][data-k="${id}"]`)) update();
+      if (failed) toast('Could not update Following. Try again.','err');
+    },300);
   };
   A.serviceFeedLike = button => {
     keepFeedPosition();
@@ -441,12 +573,14 @@
 
   const state = window.__state;
   window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:view() === 'feed' &&
-    (['discover','serviceFeedDetail'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1))))});
+    (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1))))});
   window.__serviceFeedPreview = (mode = 'ready') => {
     clearTimeout(loadingTimer);
     const feed = current();
     feed.withoutLocation = mode === 'no-location';
-    feed.mode = ['guest','no-location','merchant','post-detail'].includes(mode) ? 'ready' : mode;
+    feed.audience = mode === 'following' ? 'following' : 'all';
+    feed.followFailure = mode === 'follow-error';
+    feed.mode = ['guest','no-location','merchant','post-detail','following','following-list','follow-error'].includes(mode) ? 'ready' : mode;
     feed.category = ({category:'pickleball', empty:'training', unavailable:'pickleball'})[mode] || 'all';
     if (['category','service','experience'].includes(mode)) feed.mode = 'ready';
     if (mode === 'service') feed.category = 'pickleball';
@@ -459,6 +593,7 @@
     S.htab = 'serviceFeed';
     S.hist = [];
     go('discover', {replace:true});
+    if (mode === 'following-list') { S.followingQuery = ''; go('feedFollowingList'); }
     if (mode === 'merchant') window.__serviceFeedOpenPost('px-kopi');
     if (mode === 'post-detail') A.serviceFeedComment({dataset:{k:'px-kopi'}});
     if (mode === 'service' || mode === 'experience') {

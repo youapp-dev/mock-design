@@ -1666,10 +1666,21 @@ input.cinput{color:var(--a-ink)}
 .gal3 img{width:100%; height:100%; object-fit:cover; display:block}
 .hostedby{display:flex; align-items:center; gap:6px; flex-wrap:wrap; border:0; background:none; padding:0; font-size:14px; text-align:left}
 .vtag{font-size:12px; color:var(--a-info); background:var(--a-indigo-100); padding:2px 8px; border-radius:999px}
+.hostedby.svc-host{display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:8px; margin-bottom:14px}
+.svc-host-copy{display:grid; justify-items:start; gap:2px}
+.svc-host-meta{display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px}
+.svc-host-verified{color:var(--a-ink); font-size:10px; line-height:14px; white-space:nowrap}
 .cred{display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--a-line)}
 .cred > .ico{color:var(--a-indigo)}
 .cred div{display:flex; flex-direction:column; gap:2px; font-size:14px}
 .cred span{color:var(--a-ink-2); font-size:13px}
+.svc-credentials > .cred:has(+ .cred){border-bottom:0}
+.svc-facts .cred{gap:12px; padding:0; border:0}
+.svc-facts .cred > .ico{display:grid; place-items:center; flex:0 0 24px; width:24px; height:24px; border-radius:5px; background:#f2f2f2}
+.svc-facts .cred > .ico svg{width:16px; height:16px}
+.svc-facts .cred div{gap:4px; line-height:20px}
+.svc-facts .cred div > span{color:var(--a-ink); font-size:12px; line-height:16px}
+.svc-facts .cred b{font-weight:600}
 .notice{display:flex; gap:10px; align-items:flex-start; background:var(--a-indigo-100); color:var(--a-indigo); border-radius:12px; padding:12px; font-size:13px; line-height:18px; margin-top:14px; text-align:left}
 .notice .ico{width:18px; height:18px}
 .srow{display:flex; align-items:center; gap:12px; width:100%; border:1px solid var(--a-line); border-radius:16px; padding:10px; background:#fff; text-align:left}
@@ -1677,6 +1688,8 @@ input.cinput{color:var(--a-ink)}
 .srow > img.loc{width:56px; height:56px}
 .srow > span{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:14px}
 .srow > .ico{width:18px; height:18px; color:var(--a-ink-3)}
+.svc-detail-rows .srow{border:0; border-radius:0; padding:8px 0; background:transparent}
+.svc-detail-rows .srow > .ico{flex:0 0 18px; align-items:center; justify-content:center}
 .srow .price{color:var(--a-indigo); font-weight:600}
 .srow .subtle{font-size:12px; line-height:16px}
 .aboutcard{border:1px solid var(--a-line); border-radius:20px; padding:20px 16px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center}
@@ -2982,7 +2995,7 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 <script src="../transaction-scenes.js"></script>
 <script src="redesign-home.js?v=discover-gestures"></script>
 <link rel="stylesheet" href="../transaction-receipt.css">
-<script src="runtime.js?v=discover-locals-pill-350"></script>
+<script src="runtime.js?v=other-profile-media-350"></script>
 <script src="../transaction-receipt.js"></script>
 <script src="../features/group-chat/groups.js?v=3.4.0"></script>
 <script src="../features/red-packet/screens.js?v=merchant-red-packet"></script>
@@ -3007,8 +3020,8 @@ p.kicker3.pad16{margin:18px 0 6px; color:var(--a-ink-3)}
 <link rel="stylesheet" href="../features/merchants/loading.css">
 <script src="../features/merchants/loading.js?v=discover-collapse"></script>
 <script src="../transaction-motion.js"></script>
-<link rel="stylesheet" href="../features/feed/feed.css?v=feed-contact-picker">
-<script src="../features/feed/feed.js?v=feed-contact-picker"></script>
+<link rel="stylesheet" href="../features/feed/feed.css?v=other-profile-media-350">
+<script src="../features/feed/feed.js?v=other-profile-350"></script>
 <link rel="stylesheet" href="../features/create-service/create-service.css?v=category-scroll">
 <script src="../features/create-service/create-service.js?v=field-note-350"></script>
 </body></html>
