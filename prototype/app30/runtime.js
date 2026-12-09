@@ -2034,9 +2034,10 @@ const RATE = {USDT:4.21, USDC:4.21, XSGD:3.29};
 const GAS = 0.25;
 const TIERS = {Basic:{txn:1000, daily:2000, monthly:5000, yearly:60000, wallet:5000}, Premium:{txn:5000, daily:5000, monthly:20000, yearly:100000, wallet:20000}};
 const MY_ADDR = '0x1dd3C1D288b093917f7831B1Fc2155f1d75058F9';
+const showMerchantUsername = ['3.3.0','3.4.0','3.5.0'].includes(prototypeVersion);
 const QRS = {
-  open:{kind:'ok', name:'CafeBeing Juice Dink Arena', branch:'Subang Jaya', sub:'DuitNow merchant · YouApp partner', min:0, fixed:null, cb:0.10},
-  fixed:{kind:'ok', name:'Kopi Hutan', branch:'Petaling Jaya', sub:'DuitNow merchant', min:0, fixed:30, cb:0},
+  open:{kind:'ok', name:'CafeBeing Juice Dink Arena', branch:'Subang Jaya', sub:showMerchantUsername ? '@cafebeingjuicedinkarena' : 'DuitNow merchant · YouApp partner', min:0, fixed:null, cb:0.10},
+  fixed:{kind:'ok', name:'Kopi Hutan', branch:'Petaling Jaya', sub:showMerchantUsername ? '@kopihutan' : 'DuitNow merchant', min:0, fixed:30, cb:0},
   personal:{kind:'err', title:'Merchant QR only', msg:'Scan to Pay supports merchant QR codes only.'},
   expired:{kind:'err', title:'QR code expired', msg:'This QR code has expired. Ask the merchant for a new one.'},
   paid:{kind:'err', title:'Already paid', msg:'This QR code has already been paid.'},

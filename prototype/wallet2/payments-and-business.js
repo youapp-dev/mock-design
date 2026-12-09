@@ -1,5 +1,5 @@
 /* ---------- Scan to Pay (3.0 Figma node 1837:49950 + Wallet 2.0 fee) ---------- */
-const SP_MERCH_SUB = m => m.kind==='personal' ? 'Personal DuitNow QR' : 'DuitNow merchant · YouApp partner';
+const SP_MERCH_SUB = m => m.kind==='personal' ? 'Personal DuitNow QR' : merchantRecipientLabel(m);
 const KPL = {'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS','8':'TUV','9':'WXYZ'};
 const keypad = (act='kp') => `<div class="kpad" aria-label="Keypad">${['1','2','3','4','5','6','7','8','9',act==='xk'?'.':'','0','del'].map(k=>k===''?'<span></span>':`<button data-act="${k==='del'?act+'Del':act}" data-k="${k}" aria-label="${k==='del'?'Delete':k==='.'?'Decimal point':k}">${k==='del'?ic('del'):`<b>${k}</b>${act!=='xk'&&KPL[k]?`<small>${KPL[k]}</small>`:''}`}</button>`).join('')}</div>`;
 const spLogo = `<div class="sp-dn"><em class="pml dn">D</em><small>DuitNow Pay</small></div>`;
@@ -161,11 +161,11 @@ const HS_IMG = {"cof": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCA
 
 /* ---------- Host tab (Figma 3.1 node 76:138022) ---------- */
 const HS_M = [
-  {id:'von', name:'Von Coffee and Space', img:'cof', ini:'VC', reg:'June 2024', left:420, tot:500, rate:5, days:9, promo:'VONCOFFIE26', sales:'RM2,184', sd:'+12%', cb:'RM109.20', cbn:38, cu:128, cud:'+2', ret:68, nw:6, fem:54,
+  {id:'von', name:'Von Coffee and Space', username:'voncoffeeandspace', img:'cof', ini:'VC', reg:'June 2024', left:420, tot:500, rate:5, days:9, promo:'VONCOFFIE26', sales:'RM2,184', sd:'+12%', cb:'RM109.20', cbn:38, cu:128, cud:'+2', ret:68, nw:6, fem:54,
    age:[['18-24',22],['25-34',42],['35-44',10],['45+',13]], ctry:[['Malaysia',22],['Singapore',42],['Indonesia',10],['Other',13]], wal:'0×0023msQld4312JB334'},
-  {id:'lim', name:'Kedai Kopi Lim', ini:'KL', reg:'August 2024', left:80, tot:500, rate:4, days:2, promo:'KOPILIM10', sales:'RM960', sd:'+3%', cb:'RM38.40', cbn:21, cu:64, cud:'+1', ret:71, nw:3, fem:48,
+  {id:'lim', name:'Kedai Kopi Lim', username:'kedaikopilim', ini:'KL', reg:'August 2024', left:80, tot:500, rate:4, days:2, promo:'KOPILIM10', sales:'RM960', sd:'+3%', cb:'RM38.40', cbn:21, cu:64, cud:'+1', ret:71, nw:3, fem:48,
    age:[['18-24',18],['25-34',35],['35-44',27],['45+',20]], ctry:[['Malaysia',81],['Singapore',9],['Indonesia',6],['Other',4]], wal:'0×0019kLmA8810QZ271'},
-  {id:'sri', name:'Sri Murni Bakery', ini:'SM', reg:'March 2025', left:0, tot:300, rate:3, days:0, promo:null, sales:'RM410', sd:'-8%', cb:'RM0.00', cbn:0, cu:22, cud:'0', ret:59, nw:0, fem:61,
+  {id:'sri', name:'Sri Murni Bakery', username:'srimurnibakery', ini:'SM', reg:'March 2025', left:0, tot:300, rate:3, days:0, promo:null, sales:'RM410', sd:'-8%', cb:'RM0.00', cbn:0, cu:22, cud:'0', ret:59, nw:0, fem:61,
    age:[['18-24',12],['25-34',30],['35-44',33],['45+',25]], ctry:[['Malaysia',90],['Singapore',4],['Indonesia',3],['Other',3]], wal:'0×0031srMb2290XP118'},
 ];
 const hsList = () => scen.merch==='none' ? [] : HS_M;
@@ -179,7 +179,7 @@ const mSw = m => `<button class="switch ${mOn(m)?'on':''}" role="switch" aria-ch
 const mEmpty = (cls='') => `<div class="hs-emp ${cls}"><span class="hs-empi">${ic('store')}</span><b>No merchants registered yet</b><small>You haven’t added any partner businesses yet. Start onboarding your first merchant today and grow your network! Tap Add a Merchant and fill in a short form.</small></div>`;
 const hsState = m => !mOn(m) ? ['paused','Paused'] : hsPct(m)<20 ? ['low','Low'] : ['ok','Healthy'];
 const hsThumb = (m, cls='') => m.img ? `<img class="hs-th ${cls}" src="${HS_IMG[m.img]}" alt="">` : `<span class="hs-th ini ${cls}">${m.ini}</span>`;
-const hsMid = m => `<b>${m.name}</b><small>DuitNow merchant · YouApp partner</small><small>Registered in ${m.reg}</small>`;
+const hsMid = m => `<b>${m.name}</b><small>${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small>`;
 const savedHostRows = () => (window.parent.YouAppPrototypeWallet?.hostListings?.() || []).map(item => {
   const status = {live:['Live','ok'],review:['In review','pend'],rejected:['Rejected','ref']}[item.status] || [item.status,''];
   const activity = item.kind === 'activity';
@@ -284,7 +284,7 @@ const earningsHostIntro = progress => {
     else if (role==='elite') { if (shNot()) { body = bzJoin2('elite','Become an Elite','Join and work closely with the YouApp Team.'); foot = `<button class="btn btn-primary bz-cta" data-act="contactAdmin" data-k="Elite">${scen.sh==='pending'?'View my request':'Become Elite'}</button>`; }
       else { S._body = 1; body = V.superhost(); S._body = 0; cls = 'sp'; } }
     else { if (!isMerch()) { body = bzJoin2('merchant','Become Merchant',scen.mreq==='pending'?'Your merchant request is in review. We’ll reply within 48 hours.':'To register as a Merchant, please contact our admin. They’ll guide you through the requirements and next steps.'); foot = `<button class="btn ${scen.mreq==='pending'?'btn-secondary':'btn-primary'} bz-cta" data-act="mcApplyOpen" data-mode="self">${scen.mreq==='pending'?'View my request':'Create Merchant'}</button>`; }
-      else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small>DuitNow merchant · YouApp partner</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
+      else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small>${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
     return `<div class="screen bz hs ${cls}">${statusBar()}${hsTabs()}${seg}<div class="scroll" style="padding-bottom:${foot?110:28}px">${body}</div>${foot?`<div class="w2foot">${foot}</div>`:''}</div>`; };
 }
 A.bizRole = el => { S.bizRole = el.dataset.k; render(); document.querySelector('#phone .scroll')?.scrollTo(0,0); };
@@ -463,7 +463,7 @@ const myFloat = m => { const [k, lbl] = hsState(m); const pct = hsPct(m); const 
 V.myMerch = () => { const m = myM(); const paused = m.left<=0; const active = BZV.filter(v=>v.st==='on').length;
   return `<div class="screen bz hs">${statusBar()}${topBar('Merchant')}
   <div class="scroll" style="padding-bottom:28px">
-    <div class="pad16 bz-id" style="margin-top:4px">${m.img?`<img class="bm-th" src="${HS_IMG[m.img]}" alt="">`:bzAv(m.ini)}<span><b>${m.name}</b><small>${ic('verify')}DuitNow merchant · YouApp partner</small></span></div>
+    <div class="pad16 bz-id" style="margin-top:4px">${m.img?`<img class="bm-th" src="${HS_IMG[m.img]}" alt="">`:bzAv(m.ini)}<span><b>${m.name}</b><small>${ic('verify')}${merchantRecipientLabel(m)}</small></span></div>
     ${paused?`<div class="pad16"><div class="bz-alert err">${ic('alert')}<span><b>Cashback paused</b>Your float ran out. Top up to turn cashback back on.</span></div></div>`:''}
     <div class="pad16">${myFloat(m)}</div>
     <div class="pad16 bz-qa">
@@ -541,7 +541,7 @@ V.merchDetail = () => { const m = S._m || hsM(); const [k, lbl] = hsState(m); co
     return b; }
   return `<div class="screen bz hs md">${statusBar()}${topBar('Merchant Detail')}
   <div class="scroll" style="padding-bottom:32px"><div class="hs-pad md-col">
-    <div class="md-head">${m.img?`<img class="md-th" src="${HS_IMG[m.img]}" alt="">`:`<span class="md-th ini">${m.ini}</span>`}<span><b>${m.name}</b><small>DuitNow merchant · YouApp partner</small><small>Registered in ${m.reg}</small></span></div>
+    <div class="md-head">${m.img?`<img class="md-th" src="${HS_IMG[m.img]}" alt="">`:`<span class="md-th ini">${m.ini}</span>`}<span><b>${m.name}</b><small>${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>
     <section class="hs-fl ${k}"><i class="hs-orb"></i>
       <div class="hs-flh"><span class="hs-fli">${ic('card')}</span><span>Cashback float</span><span class="hs-pill ${k}"><i></i>${lbl}</span></div>
       <b style="margin-bottom:10px">${RM(m.left)}</b>
@@ -583,7 +583,7 @@ V.merchInsight = () => { const m = hsM();
 
 Object.assign(META, {
   business:{name:'Host tab', ph:4, fb:['F5'], rules:['Matches Figma 3.1 node 76:138022. You | Host tabs; the gear opens Host Settings.','Host earnings card with hide/show. Quick actions: Create Activity, Plans, Availability (unchanged).','Rewards row opens Rewards (referral rewards only, rule 13).','Registered Merchant shows only for an active superhost: merchants they registered, scrolling sideways, See All opens the full list.','Upcoming, My Listing and Recent Review are unchanged host content.'], open:['Earnings value: Figma shows RM 0.00 next to 12 sessions; the prototype uses a sample value.','Wallet address on the QR (see Merchant Detail).']},
-  regMerchants:{name:'Registered Merchant', ph:4, fb:['F5'], rules:['All merchants this superhost registered.','Each card: name, DuitNow merchant · YouApp partner, registration month, float left of total topped up and % left.','% turns amber below 20% (Low) and red at 0% (Paused).','Tap a card to open Merchant Detail.'], open:['Sort order (newest first assumed).']},
+  regMerchants:{name:'Registered Merchant', ph:4, fb:['F5'], rules:['All merchants this superhost registered.','Each card: name, recipient label, registration month, float left of total topped up and % left.','% turns amber below 20% (Low) and red at 0% (Paused).','Tap a card to open Merchant Detail.'], open:['Sort order (newest first assumed).']},
   merchDetail:{name:'Merchant Detail', ph:4, fb:['F5'], rules:['Elite view of one merchant. Read-only: no Top Up or voucher editing.','Float card: Healthy / Low (<20%) / Paused (RM0), left of total topped up, cashback rate, how long it lasts.','Promo code (tap to copy).','Insights on the same page (Figma update): Sales info, Customer info, Gender, Age, Where they’re from. Groups only.'], open:['The QR shows the merchant’s raw YouWallet address. Confirm this is safe to share; a DuitNow QR may be preferred.','Whether a superhost can change the cashback rate.']},
   merchInsight:{name:'Merchant Insight', ph:4, fb:['F5'], rules:['Sales and cashback paid, customers, returning %, new customers.','Gender, age and country as groups only. No customer list.'], open:['Period for the numbers (Figma has no period switch; assumed last 30 days).']},
 });
