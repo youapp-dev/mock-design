@@ -228,15 +228,14 @@
         : `<button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
       </button>`}
-      ${active !== 'merchants' ? `<details class="service-feed-audience">
-        <summary class="service-feed-home" aria-label="${active === 'feed' ? 'Feed options' : 'Host options'}">
+      ${active === 'feed' ? `<details class="service-feed-audience">
+        <summary class="service-feed-home" aria-label="Feed options">
           <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">${ic('chevdown')}
         </summary>
-        <div class="service-feed-audience-options">${active === 'feed' ? [['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
-          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('') +
-          `<button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Bookmarks</span>${current().audience === 'saved' ? ic('check') : ''}</button>
-            <button type="button" data-act="serviceFeedSwitchView">${viewIcon('locals')}<span>Locals</span></button>` : hostMenuItems()}</div>
-      </details>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
+        <div class="service-feed-audience-options">${[['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
+          `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('')}
+          <button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Bookmarks</span>${current().audience === 'saved' ? ic('check') : ''}</button></div>
+      </details>` : active === 'locals' ? `<div class="service-feed-home"><img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></div>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
       ${active !== 'merchants' ? `<details class="service-feed-audience service-feed-host-actions">

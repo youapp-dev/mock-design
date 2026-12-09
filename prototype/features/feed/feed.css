@@ -247,14 +247,17 @@
 .service-feed-bookmark-cover::after { bottom:9px; width:24px; opacity:.72; }
 .service-feed-bookmark-ribbon { position:absolute; z-index:2; top:15px; left:61px; width:16px; height:29px; background:#fff; clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%); transform:rotate(-9deg); }
 .service-feed-audience-options button > .service-feed-post-icon { flex:none; width:17px; height:17px; }
-.feed-chat-bubble.bub { width:min(248px,78%); }
-.feed-chat-card { display:block; overflow:hidden; width:100%; padding:0; border:0; border-radius:10px; background:#fff; color:var(--a-ink); text-align:left; font:inherit; }
+#phone .bub.feed-chat-bubble { width:min(248px,78%); padding:0; overflow:hidden; border:1px solid var(--a-line); border-radius:14px; background:#fff; color:var(--a-ink); }
+#phone .bub.feed-chat-bubble.me { border-color:var(--a-indigo-200); border-end-end-radius:5px; background:var(--a-indigo-100); }
+.feed-chat-card { display:block; width:100%; padding:0; border:0; background:transparent; color:var(--a-ink); text-align:left; font:inherit; }
+.feed-chat-card:focus-visible { outline:2px solid var(--a-indigo); outline-offset:-2px; }
 .feed-chat-card > img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
-.feed-chat-bubble.bub .feed-chat-card-copy { display:grid; gap:4px; padding:10px 12px; color:var(--a-ink); }
-.feed-chat-card-copy small { color:var(--a-ink-2); }
-.feed-chat-bubble.bub .feed-chat-card-copy > span { display:flex; align-items:center; justify-content:space-between; min-height:32px; color:var(--a-indigo); font-weight:700; }
-.feed-chat-bubble.bub .feed-chat-card-copy .ico { color:inherit; }
-.feed-chat-card-copy .ico { width:16px; height:16px; }
+.feed-chat-bubble.bub .feed-chat-card-copy { display:grid; gap:4px; margin:0; padding:10px 12px 0; text-align:left; color:var(--a-ink); }
+.feed-chat-card-copy small { color:var(--a-ink-2); font-size:11px; line-height:14px; }
+.feed-chat-card-copy b { font-size:14px; line-height:18px; overflow-wrap:anywhere; }
+.feed-chat-bubble.bub .feed-chat-card-copy > span { display:flex; align-items:center; justify-content:space-between; min-height:24px; margin:0; color:var(--a-indigo); font-size:12px; font-weight:700; }
+.feed-chat-bubble.bub .feed-chat-card-copy .ico { width:16px; height:16px; margin:0; color:inherit; }
+#phone .bub.feed-chat-bubble > .bmeta { margin:0; padding:1px 12px 7px; color:var(--a-ink-2); }
 .service-feed button:focus-visible { outline:2px solid var(--a-indigo); outline-offset:2px; }
 
 .service-feed-profile.avatar { width:44px; height:44px; display:grid; place-items:center; justify-self:start; background:transparent; overflow:visible; }
