@@ -1,0 +1,13 @@
+name: Refresh Dwi preview
+
+on:
+  push:
+    branches: [dev-claude]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'The Pages workflow on main publishes the latest dev-claude snapshot.'

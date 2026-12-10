@@ -1,0 +1,51 @@
+name: Publish Mock Design
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Refresh Dwi preview]
+    branches: [dev-claude]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mock-design-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: dev-claude
+          path: preview
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Assemble production and Dwi preview
+        run: bash production/tools/build-pages.sh production preview "$RUNNER_TEMP/mock-design-pages"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/mock-design-pages
+      - uses: actions/deploy-pages@v4
+        id: deployment
