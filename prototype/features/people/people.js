@@ -1,9 +1,12 @@
-/* ===== Locals › People (heart in the Locals header): Scan QR, Scanned, Liked Hosts (27 Nov) =====
+/* ===== Locals › People (heart in the Locals header): Scan QR, Scanned, Following (27 Nov) =====
    Scan QR: scan someone's YouApp profile QR (tap to simulate) or upload a photo of it; My QR shows your own.
-   Scanned: Who I scanned / Who scanned you. Liked Hosts: hosts you liked on their profile.
+   Scanned: Who I scanned / Who scanned you. Following: hosts followed by the signed-in user.
    Each person is a card that opens their profile, with a Chat button that opens the chat. */
 (() => {
   const ME_QR = 'youapp-profile-elsa';
+  const demoFollowing = ['nugi', 'aisyah', 'ismail', 'lucas', 'maulana', 'maulida', 'ismaul'];
+  const demoFollowers = ['emma', 'maulguy', 'maulida', 'ismaul', 'nugi', 'lucas', 'maulana'];
+  const seedDates = (ids, days) => Object.fromEntries(ids.map((id, index) => [id, Date.UTC(2026, 10, days[index])]));
   /* decorative profile QR (same pattern as the group invite QR), purple gradient */
   const profileQr = tok => { let h = 0; const N = 25, cells = []; for (let i = 0; i < tok.length; i++) h = (h * 31 + tok.charCodeAt(i)) >>> 0;
     const fp = (x, y) => (x < 7 && y < 7) || (x >= N - 7 && y < 7) || (x < 7 && y >= N - 7);
@@ -13,16 +16,36 @@
   const store = () => { if (!D.people) {
       const iScanned = ['nugi', 'ismail', 'aisyah', 'lucas', 'emma', 'maulana', 'maulida'];
       const scannedMe = ['elsa', 'maulguy', 'maulida', 'lucas', 'emma', 'nugi', 'ismail', 'maulia', 'ismaul'];
-      const seedDates = (ids, days) => Object.fromEntries(ids.map((id, index) => [id, Date.UTC(2026, 10, days[index])]));
       D.people = {iScanned, scannedMe, dates:{
         mine:seedDates(iScanned, [31, 30, 28, 25, 19, 12, 3]),
         me:seedDates(scannedMe, [31, 30, 29, 28, 24, 22, 18, 12, 5]),
-      }};
+        followed:seedDates(demoFollowers, [31, 30, 29, 28, 24, 22, 18]),
+      }, followed:demoFollowers};
       ['aisyah', 'lucas', 'maulana', 'maulaura'].forEach(k => { if (D.likes['u-' + k] === undefined) D.likes['u-' + k] = true; });
-    } return D.people; };
+    }
+    D.people.followed ??= demoFollowers;
+    D.people.dates ??= {};
+    D.people.dates.followed ??= seedDates(demoFollowers, [31, 30, 29, 28, 24, 22, 18]);
+    return D.people;
+  };
   const liked = () => prototypeVersion === '3.5.0' && window.__serviceFollowedHosts
     ? window.__serviceFollowedHosts()
     : Object.keys(HOSTS).filter(k => D.likes['u-' + k]);
+  const isHostUser = () => scen.host === 'yes';
+  const followingHosts = () => {
+    if (prototypeVersion !== '3.5.0') return liked();
+    if (S.pplFollowingScenario === 'empty') return [];
+    if (S.pplFollowingScenario === 'five') return demoFollowing.slice(0, 5);
+    if (S.pplFollowingScenario === 'has') return [...demoFollowing];
+    return liked();
+  };
+  const followedUsers = () => {
+    if (!isHostUser() || S.pplFollowedScenario === 'empty') return [];
+    if (S.pplFollowedScenario === 'five') return store().followed.slice(0, 5);
+    return [...store().followed];
+  };
+  const followList = direction => direction === 'followed' ? followedUsers() : followingHosts();
+  const followSortOptions = {date:'Date followed · Newest first', name:'Name A–Z'};
   const peopleScenarios = {pplLiked:'liked', pplMine:'mine', pplScannedMe:'me'};
   const visiblePeople = (key, list) => {
     if (key === 'pplLiked' && prototypeVersion === '3.5.0') return list;
@@ -40,17 +63,24 @@
   const scanList = direction => direction === 'me' ? visiblePeople('pplScannedMe', store().scannedMe) : visiblePeople('pplMine', store().iScanned);
   const scanLabels = {mine:'I scanned', me:'Scanned me'};
   const scanSortOptions = {newest:'Date: newest', oldest:'Date: oldest', name:'Name: A–Z', reverse:'Name: Z–A'};
-  const likedSortOptions = {date:'Date liked · Newest first', name:'Name A–Z'};
+  const likedSortOptions = prototypeVersion === '3.5.0'
+    ? {date:'Date followed · Newest first', name:'Name A–Z'}
+    : {date:'Date liked · Newest first', name:'Name A–Z'};
   const scanOrder = () => S.pplScanSort?.[S.pplSub] || 'newest';
+  const followOrder = () => S.pplFollowSort?.[S.pplFollowDirection] || 'date';
   const ppResults = () => {
     const query = (S.pplQuery || '').trim().toLowerCase();
-    const direction = S.screen === 'peopleScanned' ? S.pplSub : null;
-    const dates = direction ? store().dates?.[direction] : D.profileLikedAt;
-    const matches = (direction ? scanList(direction) : visiblePeople('pplLiked', liked())).filter(k => {
+    const scanDirection = S.screen === 'peopleScanned' ? S.pplSub : null;
+    const followDirection = S.screen === 'peopleFollowList' ? S.pplFollowDirection : null;
+    const dates = scanDirection ? store().dates?.[scanDirection]
+      : followDirection === 'followed' ? store().dates?.followed : D.profileLikedAt;
+    const source = scanDirection ? scanList(scanDirection)
+      : followDirection ? followList(followDirection) : visiblePeople('pplLiked', liked());
+    const matches = source.filter(k => {
       const person = HOSTS[k];
       return person && `${person.name} ${person.title || ''}`.toLowerCase().includes(query);
     });
-    const order = direction ? scanOrder() : S.pplLikedSort || 'date';
+    const order = scanDirection ? scanOrder() : followDirection ? followOrder() : S.pplLikedSort || 'date';
     if (order === 'name' || order === 'reverse') {
       matches.sort((a,b) => (order === 'reverse' ? -1 : 1) * HOSTS[a].name.localeCompare(HOSTS[b].name, 'en'));
     } else {
@@ -60,15 +90,34 @@
         return (order === 'oldest' ? 1 : -1) * (dates[a] - dates[b]);
       });
     }
-    return matches.length ? grid(matches, direction ? dates : null, direction) : empty('search', 'No results', 'Try another name or service.');
+    if (matches.length) return grid(matches, scanDirection ? dates : null, scanDirection);
+    if (followDirection && !query && !source.length) {
+      return followDirection === 'followed'
+        ? empty('group', 'No followers yet', 'When someone follows this host, they will appear here.')
+        : empty('heart', 'You aren’t following any hosts yet', 'Follow hosts to find their services and activities here.', 'pplFind', 'Find hosts');
+    }
+    return empty('search', 'No results', 'Try another name or service.');
   };
   const search = () => `<div class="pp-search">${ic('search')}<input type="search" class="pp-query" aria-label="Search people" placeholder="Search" value="${esc(S.pplQuery || '')}"><button data-act="pplClear" class="pp-clear" aria-label="Clear search"${S.pplQuery ? '' : ' hidden'}>${ic('close')}</button></div>`;
   const sort = () => {
-    const order = S.pplLikedSort || 'date';
-    const current = likedSortOptions[order];
-    return `<button type="button" class="pp-liked-sort" data-act="pplSortOpen" aria-haspopup="dialog" aria-label="Sort people, current order: ${current}"><span>Sorted by <b>${order === 'date' ? 'Date liked' : current}</b></span>${ic('sliders')}</button>`;
+    const options = S.screen === 'peopleFollowList' ? followSortOptions : likedSortOptions;
+    const order = S.screen === 'peopleFollowList' ? followOrder() : S.pplLikedSort || 'date';
+    const current = options[order];
+    return `<button type="button" class="pp-liked-sort" data-act="pplSortOpen" aria-haspopup="dialog" aria-label="Sort people, current order: ${current}"><span>Sorted by <b>${current}</b></span>${ic('sliders')}</button>`;
   };
   const results = () => `<div class="pp-results" aria-live="polite">${ppResults()}</div>`;
+  const followPreview = direction => {
+    const list = followList(direction);
+    const title = direction === 'followed' ? 'Followers' : 'Following';
+    const seeAll = list.length > 5
+      ? `<button type="button" class="pp-see-all" data-act="pplSeeFollows" data-k="${direction}" aria-label="See all ${list.length} ${title}">See all (${list.length})</button>`
+      : '';
+    const emptyState = direction === 'following'
+      ? `<div class="pp-scan-empty"><p>You aren’t following any hosts yet.</p><button type="button" class="pp-empty-link" data-act="pplFind">Find hosts${ic('chev')}</button></div>`
+      : `<div class="pp-scan-empty"><p>No followers yet.</p></div>`;
+    return `<section class="pp-scan-section pp-follow-section" data-follow-section="${direction}"><h2>${title} <span>${list.length}</span></h2>
+      ${list.length ? grid(list.slice(0, 5)) + seeAll : emptyState}</section>`;
+  };
   const scanEmpty = direction => {
     const mine = direction === 'mine';
     return `<p>${mine ? 'You haven’t scanned anyone yet.' : 'No one has scanned your QR yet.'}</p>
@@ -86,8 +135,9 @@
   const peopleHeader = (title, action = 'back') => `<div class="topbar pp-head"><button class="iconbtn" data-act="${action}" aria-label="Back">${ic('back')}</button><h1 class="t-headline">${title}</h1></div>`;
 
   V.people = () => { store(); const tab = S.pplTab || 'liked';
-    const likedHosts = visiblePeople('pplLiked', liked());
-    const tabs = `<div class="pp-tabs" role="tablist" aria-label="People">${[['scan', 'Scan QR'], ['scanned', 'Scanned'], ['liked', `${likedHosts.length} Liked Hosts`]].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-act="pplTab" data-k="${k}">${t}</button>`).join('')}</div>`;
+    const likedHosts = prototypeVersion === '3.5.0' ? followingHosts() : visiblePeople('pplLiked', liked());
+    const followTab = prototypeVersion === '3.5.0' ? `${likedHosts.length} Follows` : `${likedHosts.length} Liked Hosts`;
+    const tabs = `<div class="pp-tabs" role="tablist" aria-label="People">${[['scan', 'Scan QR'], ['scanned', 'Scanned'], ['liked', followTab]].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-act="pplTab" data-k="${k}">${t}</button>`).join('')}</div>`;
     let body;
     if (tab === 'scan') body = `<div class="pp-scan"><button class="pp-vf" data-act="pplScan" aria-label="Scan a profile QR (tap to simulate)"><span class="pp-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pp-vft">${S.pplReading ? '<span class="spin" aria-hidden="true"></span>Reading QR…' : 'Point at a YouApp profile QR'}</span></button>
         <div class="scanbar"><span class="roundbtn pp-ghost" aria-hidden="true"></span>${btn(`${ic('qr')}My QR`, 'pplMyQr')}<button class="roundbtn" data-act="pplUpload" aria-label="Upload a photo of a QR">${ic('image')}</button></div>
@@ -97,7 +147,8 @@
       const me = scanList('me');
       body = mine.length || me.length ? scanPreview('mine', mine) + scanPreview('me', me) : scansEmpty();
     }
-    else body = likedHosts.length ? `${search()}${sort()}${results()}` : empty('heart', 'No liked hosts yet', prototypeVersion === '3.5.0' ? 'Follow a host in Feed or tap Like on their profile to see them here.' : 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
+    else if (prototypeVersion === '3.5.0') body = `${isHostUser() ? followPreview('followed') : ''}${followPreview('following')}`;
+    else body = likedHosts.length ? `${search()}${sort()}${results()}` : empty('heart', 'No liked hosts yet', 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
     return `<div class="screen pp-screen">${statusBar()}${peopleHeader('People')}${tabs}<div class="scroll pad16 pp-body">${body}</div></div>`; };
 
   V.peopleScanned = () => {
@@ -106,6 +157,19 @@
     return `<div class="screen pp-screen">${statusBar()}${peopleHeader(scanLabels[direction], 'pplScansBack')}<div class="scroll pad16 pp-body">
       ${search()}<details class="pp-detail-sort"><summary class="pp-liked-sort"><span>Sorted by <b>${scanSortOptions[order]}</b></span>${ic('sliders')}</summary>
       <div class="pp-direction-options" role="group" aria-label="Scan order">${Object.entries(scanSortOptions).map(([key,label]) => `<button type="button" data-act="pplScanSort" data-k="${key}" aria-pressed="${key === order}">${label}${key === order ? ic('check') : ''}</button>`).join('')}</div></details>${results()}</div></div>`;
+  };
+  V.peopleFollowList = () => {
+    const direction = S.pplFollowDirection === 'followed' && isHostUser() ? 'followed' : 'following';
+    S.pplFollowDirection = direction;
+    const title = direction === 'followed' ? 'Followers' : 'Following';
+    const list = followList(direction);
+    return `<div class="screen pp-screen">${statusBar()}${peopleHeader(title)}<div class="scroll pad16 pp-body">
+      ${list.length ? `${search()}${sort()}` : ''}${results()}</div></div>`;
+  };
+  appEntryRoutes.people = (open, context) => {
+    S.pplTab = 'liked';
+    S.pplQuery = '';
+    return open('people', context);
   };
 
   function updateSearch(input) {
@@ -142,6 +206,20 @@
 
   const setScenario = window.__set;
   window.__set = (key, value) => {
+    if (prototypeVersion === '3.5.0' && ['pplLiked', 'pplFollowed'].includes(key)) {
+      if (key === 'pplLiked') S.pplFollowingScenario = value;
+      else S.pplFollowedScenario = value;
+      S.pplTab = 'liked';
+      S.pplSub = 'mine';
+      S.pplQuery = '';
+      S.session = 'user';
+      S.sheet = null;
+      S.dialog = null;
+      if (S.screen === 'people') render();
+      else if (S.screen === 'peopleScanned' || S.screen === 'peopleFollowList') back();
+      else { S.hist = ['chats']; go('people', {replace:true}); }
+      return;
+    }
     if (!Object.hasOwn(peopleScenarios, key)) return setScenario(key, value);
     scen[key] = value;
     saveScen();
@@ -162,6 +240,8 @@
   window.__state = () => ({
     ...getState(),
     ...Object.fromEntries(Object.keys(peopleScenarios).map(key => [key, scen[key] === 'empty' ? 'empty' : 'has'])),
+    pplLiked: S.pplFollowingScenario || 'live',
+    pplFollowed: S.pplFollowedScenario || 'has',
   });
 
   const next = () => { const s = store(); return Object.keys(HOSTS).find(k => !s.iScanned.includes(k) && k !== 'elsa'); };
@@ -181,6 +261,11 @@
       S.pplSub = el.dataset.k;
       S.pplQuery = '';
       go('peopleScanned');
+    },
+    pplSeeFollows: el => {
+      S.pplFollowDirection = el.dataset.k === 'followed' && isHostUser() ? 'followed' : 'following';
+      S.pplQuery = '';
+      go('peopleFollowList');
     },
     pplScansBack: () => {
       back();
@@ -202,7 +287,13 @@
       document.querySelector('.ya-sort-options [aria-pressed="true"]')?.focus({preventScroll:true});
     },
     pplSortClose: closeSort,
-    pplSortPick: el => { S.pplLikedSort = el.dataset.v; closeSort(); },
+    pplSortPick: el => {
+      if (S.screen === 'peopleFollowList') {
+        S.pplFollowSort ??= {};
+        S.pplFollowSort[S.pplFollowDirection] = el.dataset.v;
+      } else S.pplLikedSort = el.dataset.v;
+      closeSort();
+    },
     pplToScan: () => { S.pplTab = 'scan'; render(); },
     pplFind: () => { S.hist = ['discover']; go('discover', {replace:true}); },
     pplChat: el => { const h = HOSTS[el.dataset.h]; if (h) openConvFor(h.name, h.av); },
@@ -294,11 +385,12 @@
   const _ov = overlayHTML;
   overlayHTML = () => {
     if (S.sheet === 'pplSort') {
-      const current = S.pplLikedSort || 'date';
+      const options = S.screen === 'peopleFollowList' ? followSortOptions : likedSortOptions;
+      const current = S.screen === 'peopleFollowList' ? followOrder() : S.pplLikedSort || 'date';
       const anim = S.sheetAnim ? 'anim' : '';
       return `<div class="scrim ${anim}" data-act="pplSortClose"></div><div class="sheet ya-sort-sheet ${anim}" role="dialog" aria-modal="true" aria-labelledby="pp-sort-title">
         <div class="grab" aria-hidden="true"></div><header><h2 id="pp-sort-title">Sort People</h2><button class="iconbtn" data-act="pplSortClose" aria-label="Close sort options">${ic('close')}</button></header>
-        <div class="ya-sort-options" role="group" aria-label="People order">${Object.entries(likedSortOptions).map(([key, label]) => `<button type="button" data-act="pplSortPick" data-v="${key}" aria-pressed="${key === current}">${label}${key === current ? ic('check') : ''}</button>`).join('')}</div>
+        <div class="ya-sort-options" role="group" aria-label="People order">${Object.entries(options).map(([key, label]) => `<button type="button" data-act="pplSortPick" data-v="${key}" aria-pressed="${key === current}">${label}${key === current ? ic('check') : ''}</button>`).join('')}</div>
       </div>`;
     }
     if (S.sheet !== 'pplQr') return _ov();
@@ -308,7 +400,10 @@
       <div class="pp-qr">${profileQr(ME_QR)}<span class="pp-qrme">${img('avatar', '', 'av32')}<span><b>${esc(me.name)}</b><small>${esc(me.handle)}</small></span></span></div>
       <div style="margin-top:14px">${btn(`${ic('share')}Share my profile`, 'pplQrShare')}</div></div>`; };
 
-  META.people = {name:'People (Scan QR, Scanned, Liked Hosts)', group:'Chat', figma:'Live app › Scan QR / Scanned / Liked Hosts (27 Nov, restyled)',
-    rules:['Opens from the heart in the Locals header, on Liked Hosts.', 'Scan QR: tap the camera or upload a photo; the person is added to Who I scanned and their profile opens. My QR shows your profile QR.',
-      'Scanned: Who I scanned and Who scanned you. Liked Hosts: hosts you liked on their profile; unliking removes them.', 'Card opens the profile; Chat opens the chat with that person (no identity check).', 'Each list has its own empty state with a next step.']};
+  const followLabel = prototypeVersion === '3.5.0' ? 'Follows' : 'Liked Hosts';
+  META.people = {name:`People (Scan QR, Scanned, ${followLabel})`, group:'Chat', figma:`Live app › Scan QR / Scanned / ${followLabel} (27 Nov, restyled)`,
+    rules:[`Opens from the heart in the Locals header, on ${followLabel}.`, 'Scan QR: tap the camera or upload a photo; the person is added to Who I scanned and their profile opens. My QR shows your profile QR.',
+      'Scanned: Who I scanned and Who scanned you. Following: hosts followed by the signed-in user; host accounts also see their followers under Followers.',
+      'Following and Followers show up to five profiles with See all for longer lists. See all opens a searchable, sortable list; Followers is available to hosts only.',
+      'Card opens the profile; Chat opens the chat with that person (no identity check).', 'Each list has its own empty state with a next step. Followed profiles are simulated prototype data.']};
 })();

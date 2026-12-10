@@ -84,7 +84,7 @@
   document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
-    if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
+    if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplFollowed', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='kyc' || k==='wallet' || k==='host') {
       win('a30').__set(k, v);
       const a = ctxOf('a30');
@@ -133,16 +133,27 @@
   }
   const openServiceFeed = document.getElementById('openServiceFeed');
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
+  const feedLocalsMenuButtons = [...(serviceFeedScenarios?.querySelectorAll('[data-feed-locals-menu]') || [])];
+  let feedLocalsMenuVisible = true;
   function previewServiceFeed(mode) {
     if (!ready('a30') || !win('a30').__serviceFeedPreview) return;
     show('a30');
     win('a30').__serviceFeedPreview(mode);
+    win('a30').__serviceFeedSetLocalsMenu?.(feedLocalsMenuVisible);
     status();
     closeFeatureDrawer();
   }
   openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
   serviceFeedScenarios?.querySelectorAll('[data-feed-preview]').forEach(button => {
     button.addEventListener('click', () => previewServiceFeed(button.dataset.feedPreview));
+  });
+  feedLocalsMenuButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      feedLocalsMenuVisible = button.dataset.feedLocalsMenu === 'true';
+      feedLocalsMenuButtons.forEach(option => option.setAttribute('aria-pressed',
+        String((option.dataset.feedLocalsMenu === 'true') === feedLocalsMenuVisible)));
+      if (ready('a30')) win('a30').__serviceFeedSetLocalsMenu?.(feedLocalsMenuVisible);
+    });
   });
   openMoonReferral?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
@@ -233,6 +244,12 @@
   function status(){
     checkReceive?.();
     updateDemoInputs();
+    const showFeedLocals = ready('a30') ? win('a30').__serviceFeedShowLocalsMenu?.() : null;
+    if (typeof showFeedLocals === 'boolean') {
+      feedLocalsMenuVisible = showFeedLocals;
+      feedLocalsMenuButtons.forEach(button => button.setAttribute('aria-pressed',
+        String((button.dataset.feedLocalsMenu === 'true') === feedLocalsMenuVisible)));
+    }
     const st = ctxOf(active);
     if (serviceFeedScenarios) {
       document.getElementById('fab').hidden = active === 'a30' && Boolean(st.feedShareOpen);
@@ -271,7 +288,9 @@
     document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
     const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
-    for (const key of ['pplLiked', 'pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
+    cur.pplLiked = a.pplLiked || 'live';
+    cur.pplFollowed = a.pplFollowed || 'has';
+    for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
   const hookFrame = installPrototypeForms({win, activeRenderer: () => active, status});

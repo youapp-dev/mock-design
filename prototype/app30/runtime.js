@@ -1043,6 +1043,9 @@ function otherProfileMedia() {
 V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] || HOSTS.elsa; const tab = S.profTab||'profil'; const guest = isGuest(); const liked = follow?.active ?? D.likes['u-'+id];
   const likeAction = follow ? 'serviceFeedFollow' : 'profLike';
   const media350 = prototypeVersion === '3.5.0';
+  const followLabels = media350 && follow;
+  const followIcon = followLabels ? 'person' : liked ? 'thumbf' : 'thumb';
+  const followText = followLabels ? (liked ? 'Following' : 'Follow') : follow && liked ? 'Liked' : 'Like';
   const media = media350 ? otherProfileMedia() : [];
   const selected = S.otherPhoto || 0;
   const theirPosts = D.posts.filter(p=>p.by===id);
@@ -1050,7 +1053,7 @@ V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] 
   <div class="phero">${media350 ? `<button class="other-profile-cover" data-profile-swipe data-act="openOtherMedia" data-i="${selected}" aria-label="Open photo ${selected+1} of ${media.length}">${img(media[selected].k,'')}</button>` : img(id==='elsa'?'profhero':h.av,h.name)}<div class="pbars" aria-hidden="true">${(media350 ? media : [0,1,2,3]).map((_,i)=>`<i class="${i===(media350 ? selected : 0)?'on':''}"></i>`).join('')}</div>
     <div style="position:absolute; inset:0 0 auto 0">${statusBar()}<div style="padding:0 16px"><button class="glassbtn" data-act="back" aria-label="Back">${ic('back')}</button></div></div>
     <div class="pname-hero"><b>${esc(h.name)}</b> ${vbadge()}${h.host?hbadge():''}</div>
-    <div class="pact">${[['chat','Chat','profChat'],['qr','QR','profQr'],['share','Share','share'],[liked?'thumbf':'thumb',follow && liked ? 'Liked' : 'Like',likeAction]].map(([i,t,a])=>`<button data-act="${a}" data-kind="profile" ${a===likeAction?`aria-pressed="${!!liked}"`:''} ${a==='serviceFeedFollow'?`data-k="${esc(id)}" ${follow.pending ? 'disabled aria-busy="true"' : ''}`:''}>${ic(i)}${t}</button>`).join('')}</div></div>
+    <div class="pact">${[['chat','Chat','profChat'],['qr','QR','profQr'],['share','Share','share'],[followIcon,followText,likeAction]].map(([i,t,a])=>`<button data-act="${a}" data-kind="profile" ${a===likeAction?`aria-pressed="${!!liked}"`:''} ${a==='serviceFeedFollow'?`data-k="${esc(id)}" ${follow.pending ? 'disabled aria-busy="true"' : ''}`:''}>${ic(i)}${t}</button>`).join('')}</div></div>
   <div class="seg" role="tablist" style="margin-top:14px">${['profil','feed','media'].map(t=>`<button role="tab" aria-selected="${tab===t}" data-act="profTab" data-t="${t}">${t==='profil'?'Profile':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
   <div class="scroll" style="padding:14px 0 24px">
    ${tab==='profil' ? `<div class="pad16" style="display:grid; gap:12px">

@@ -12,9 +12,8 @@
   };
   const hostShortcuts = {
     openHset:['sliders','Host Settings'],
-    actCreate:['plus','Create Activity'],
-    openHexps:['phase','Manage Experiences'],
-    hPlans:['cal','Plans'],
+    newSvc:['briefcase','Create Service'],
+    actManage:['plus','Create Activity'],
     applyHost:['verify','Apply as host']
   };
   const twoLineCaptions = {
@@ -152,7 +151,8 @@
     return `<time datetime="${date.toISOString()}" title="${esc(commentDateFormat.format(date))}">${label}</time>`;
   }
 
-  const current = () => S.serviceFeed ??= {category:'all', mode:'ready', audience:'all', posts:new Map(), offset:0};
+  const current = () => S.serviceFeed ??= {category:'all', mode:'ready', audience:'all', posts:new Map(), offset:0, localsMenuItemEnabled:true};
+  const showLocalsMenuItem = () => current().localsMenuItemEnabled !== false;
   const followingByAccount = new Map();
   const pendingFollows = new Set();
   const validHost = id => Boolean(HOSTS[id]?.host && id !== 'elsa' &&
@@ -215,14 +215,15 @@
   const view = () => S.discoverView || 'feed';
 
   function hostMenuItems() {
-    return Object.entries(hostShortcuts).filter(([action])=>action !== 'applyHost' || !isHost()).map(([action,[icon,label]]) =>
+    return Object.entries(hostShortcuts).filter(([action])=>
+      (action !== 'applyHost' || !isHost()) && (action !== 'newSvc' || isHost())).map(([action,[icon,label]]) =>
       `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`).join('');
   }
 
   function header() {
     const active = view();
     const nextView = active === 'feed' ? 'locals' : 'feed';
-    const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>`;
+    const viewSwitch = active === 'feed' && !showLocalsMenuItem() ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>`;
     return `<header class="appbar service-feed-header">
       ${active === 'merchants' && S.discoverFromAroundYou
         ? `<button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>`
@@ -235,7 +236,7 @@
         </summary>
         <div class="service-feed-audience-options">${[['all','Everything','compass'],['following','Following','group']].map(([key,label,icon])=>
           `<button type="button" data-act="serviceFeedAudience" data-k="${key}" aria-pressed="${current().audience === key}">${ic(icon)}<span>${label}</span>${current().audience === key ? ic('check') : ''}</button>`).join('')}
-          <button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Bookmarks</span>${current().audience === 'saved' ? ic('check') : ''}</button></div>
+          <button type="button" data-act="serviceFeedAudience" data-k="saved" aria-pressed="${current().audience === 'saved'}">${postIcon('save')}<span>Saved</span>${current().audience === 'saved' ? ic('check') : ''}</button></div>
       </details>` : active === 'locals' ? `<div class="service-feed-home"><img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></div>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
@@ -444,7 +445,7 @@
     const candidates = saved ? isGuest() ? [] : [...savedPosts().ids].reverse().map(findPost).filter(Boolean) : posts;
     const visible = candidates.filter(post => (!filtered || ids.has(post.listing.host)) &&
       (matchesCategory(post, category) || nearbyMerchants.has(post.merchant)));
-    const title = saved ? 'Bookmarks' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
+    const title = saved ? 'Saved' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
     const peopleArt = badge => `<div class="service-feed-people-art" aria-hidden="true">${groupEmptyArt()}<span>${badge}</span></div>`;
     const bookmarkArt = `<div class="service-feed-bookmark-art" aria-hidden="true"><span class="service-feed-bookmark-cover"></span><span class="service-feed-bookmark-ribbon"></span></div>`;
     const guestEmpty = (title,art) => `${art}<h2>${title}</h2><button data-act="loginGuestSheet">Sign in</button>`;
@@ -452,9 +453,9 @@
       ? guestEmpty('Sign in to see Following',peopleArt(ic('lock')))
       : ids.size ? `${peopleArt(ic('heart'))}<h2>No posts here yet</h2><p>Posts from hosts you follow will appear here.</p><button data-act="serviceFeedAudience" data-k="all">See everything</button>`
       : `${peopleArt(ic('heart'))}<h2>You aren&#39;t following any hosts yet</h2><button data-act="serviceFeedExploreHosts">Explore hosts</button>`;
-    const savedEmpty = isGuest() ? guestEmpty('Sign in to see your bookmarks',bookmarkArt)
-      : savedPosts().ids.size ? `${bookmarkArt}<h2>No bookmarks in this category</h2><button data-act="serviceFeedCategory" data-k="all">See all bookmarks</button>`
-        : `${bookmarkArt}<h2>No bookmarks yet</h2><p>Bookmark a service, activity, or place to find it here later.</p><button data-act="serviceFeedAudience" data-k="all">Explore Feed</button>`;
+    const savedEmpty = isGuest() ? guestEmpty('Sign in to see your saved items',bookmarkArt)
+      : savedPosts().ids.size ? `${bookmarkArt}<h2>No saved items in this category</h2><button data-act="serviceFeedCategory" data-k="all">See all saved items</button>`
+        : `${bookmarkArt}<h2>No saved items yet</h2><p>Save a service, activity, or place to find it here later.</p><button data-act="serviceFeedAudience" data-k="all">Explore Feed</button>`;
     const state = mode === 'loading'
       ? feedSkeleton()
       : mode === 'error'
@@ -767,7 +768,7 @@
     popover.setAttribute('popover','auto');
     popover.setAttribute('role','dialog');
     popover.setAttribute('aria-label',kind === 'comment' ? 'Comment options' : 'Post options');
-    popover.innerHTML = `<button type="button" class="service-feed-report-action">${ic('flag')}${commentId ? 'Report comment' : 'Report'}</button>`;
+    popover.innerHTML = `<button type="button" class="service-feed-report-action">${ic('flag')}Report</button>`;
     const scroll = button.closest('#mainScroll');
     scroll.append(popover);
 
@@ -964,6 +965,11 @@
   const state = window.__state;
   window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:view() === 'feed' &&
     (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1))))});
+  window.__serviceFeedShowLocalsMenu = () => showLocalsMenuItem();
+  window.__serviceFeedSetLocalsMenu = enabled => {
+    current().localsMenuItemEnabled = Boolean(enabled);
+    if (S.screen === 'discover' && view() === 'feed') render();
+  };
   window.__serviceFeedPreview = (mode = 'ready') => {
     clearTimeout(loadingTimer);
     const feed = current();
