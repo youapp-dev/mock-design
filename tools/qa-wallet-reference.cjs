@@ -221,28 +221,12 @@ let ws;
       assert.deepEqual(await menuLabels(), expected, `${role} host, Extended Feed menu ${extended}`);
       await click('details.service-feed-host-actions summary', 'app');
     };
-    await assertMenu('yes', 'false', ['Host Settings', 'Create Service', 'Create Activity']);
-    await assertMenu('yes', 'true', ['Locals', 'Host Settings', 'Create Service', 'Create Activity', 'Manage Activities']);
-    await assertMenu('no', 'false', ['Apply as Host', 'Host Settings', 'Create Service', 'Create Activity']);
-    await assertMenu('no', 'true', ['Locals', 'Apply as Host', 'Host Settings', 'Create Service', 'Create Activity', 'Manage Activities']);
-
-    await app(`window.__set('host','no')`);
-    await setFeedMenu('false');
-    await click('details.service-feed-host-actions summary', 'app');
-    await appAct('serviceFeedHostShortcut', '[data-k="newSvc"]');
-    await state('business');
-    assert.equal(await app(`Boolean(document.querySelector('.cs-category-sheet'))`), false);
-
-    await app(`window.__set('host','yes')`);
-    await evaluate(`document.getElementById('openServiceFeed').click()`);
-    await until(() => evaluate(`document.getElementById('a30').classList.contains('on') &&
-      document.getElementById('a30').contentWindow.__state?.().serviceFeedContext`), 'Host Feed feature entry');
-    await setFeedMenu('false');
-    await click('details.service-feed-host-actions summary', 'app');
-    await appAct('serviceFeedHostShortcut', '[data-k="newSvc"]');
-    await until(() => app(`Boolean(document.querySelector('.cs-category-sheet'))`), 'Host service category picker');
+    await assertMenu('yes', 'false', ['Host Settings', 'Create Activity']);
+    await assertMenu('yes', 'true', ['Locals', 'Host Settings', 'Create Activity', 'Manage Activities']);
+    await assertMenu('no', 'false', ['Apply as Host', 'Host Settings', 'Create Activity']);
+    await assertMenu('no', 'true', ['Locals', 'Apply as Host', 'Host Settings', 'Create Activity', 'Manage Activities']);
     assert.deepEqual(errors, []);
-    console.log('PASS 3.5.0 Feed menu across Host/Non-Host × True/False; Plans absent, non-Host Create Service routes to Host, Host Create Service opens category picker.', temp);
+    console.log('PASS 3.5.0 Feed menu across Host/Non-Host × True/False; Plans and Create Service absent in all combinations.', temp);
     return;
   }
   if (process.argv.includes('--recipient-labels')) {

@@ -12,7 +12,6 @@
   };
   const hostShortcuts = {
     openHset:['sliders','Host Settings'],
-    newSvc:['briefcase','Create Service'],
     applyHost:['userShield','Apply as Host'],
     actManage:['activityPlus','Create Activity'],
     menuManageExp:['partyPopper','Manage Activities']
@@ -217,8 +216,8 @@
 
   function hostMenuItems() {
     const actions = isHost()
-      ? ['openHset','newSvc','actManage']
-      : ['applyHost','openHset','newSvc','actManage'];
+      ? ['openHset','actManage']
+      : ['applyHost','openHset','actManage'];
     if (showLocalsMenuItem()) actions.push('menuManageExp');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
@@ -580,7 +579,6 @@
     button.closest('details').open = false;
     keepFeedPosition();
     if (isGuest()) return openSheet('loginGuest');
-    if (action === 'newSvc' && !isHost()) return A.applyHost();
     A[action]();
   };
 
