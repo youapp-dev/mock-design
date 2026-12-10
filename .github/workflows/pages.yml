@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: [Refresh Dwi preview]
-    branches: [dev-claude]
+    workflows: [Refresh Dwi preview, Update Tech Timeline]
+    branches: [dev-claude, main]
     types: [completed]
   workflow_dispatch:
 
@@ -21,6 +21,8 @@ jobs:
       (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
+       ((github.event.workflow_run.name == 'Refresh Dwi preview' && github.event.workflow_run.head_branch == 'dev-claude') ||
+        (github.event.workflow_run.name == 'Update Tech Timeline' && github.event.workflow_run.head_branch == 'main')) &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
@@ -43,7 +45,9 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Assemble production and Dwi preview
-        run: bash production/tools/build-pages.sh production preview "$RUNNER_TEMP/mock-design-pages"
+        run: |
+          bash production/tools/build-pages.sh production preview "$RUNNER_TEMP/mock-design-pages"
+          node -e "const fs = require('node:fs'); const base = process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY; fs.writeFileSync(process.argv[1], JSON.stringify({ actionsUrl: base + '/actions/workflows/timeline.yml' }));" "$RUNNER_TEMP/mock-design-pages/timeline/hosting.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/mock-design-pages

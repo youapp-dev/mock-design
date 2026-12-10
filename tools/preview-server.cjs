@@ -1,6 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { timelinePlane } = require('./timeline-plane.cjs');
 
 const root = path.resolve(__dirname, '..');
 const host = '127.0.0.1';
@@ -31,6 +32,10 @@ const server = http.createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://${host}:${port}`);
     const pathname = decodeURIComponent(url.pathname);
+    if (request.method === 'GET' && pathname === '/timeline/api/plane') {
+      await timelinePlane(response);
+      return;
+    }
     const segments = pathname.split('/').filter(Boolean);
     if (segments.some(segment => segment.startsWith('.') || /[\\:\x00]/.test(segment))) {
       response.writeHead(404).end();

@@ -1,0 +1,100 @@
+name: Update Tech Timeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Action
+        type: choice
+        options:
+          - Add Version
+          - Add Feature
+          - Add User Story
+          - Add Work Item
+          - Edit Row
+          - Remove Row
+          - Follow Plane
+          - Sync Plane
+        required: true
+      target:
+        description: Row ID for edits or removals, parent ID for new scope, blank for a new version or sync
+        type: string
+      title:
+        description: Title or version number
+        type: string
+      progress:
+        description: Version phase or work item status
+        type: choice
+        options:
+          - Keep current
+          - Planned
+          - In Development
+          - QA & Bugfix
+          - Tech Ready
+          - To Do
+          - In Progress
+          - In Review
+          - Blocked
+          - Done
+          - Cancelled
+      active:
+        description: Version activity
+        type: choice
+        options: [Keep current, Active, Inactive]
+      deploy_store:
+        description: Deploy Store date (YYYY-MM-DD)
+        type: string
+      tech_complete:
+        description: Tech Complete date (YYYY-MM-DD)
+        type: string
+      fields:
+        description: 'Additional fields as JSON, e.g. {"owner":"Mobile","qaEnd":"2026-12-22"}. For Follow Plane, use a JSON array of field names.'
+        type: string
+      reason:
+        description: Reason for changing an existing schedule date
+        type: string
+
+permissions: {}
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply and commit board update
+        env:
+          TIMELINE_OPERATION: ${{ inputs.operation }}
+          TIMELINE_TARGET: ${{ inputs.target }}
+          TIMELINE_TITLE: ${{ inputs.title }}
+          TIMELINE_PROGRESS: ${{ inputs.progress }}
+          TIMELINE_ACTIVE: ${{ inputs.active }}
+          TIMELINE_DEPLOY_STORE: ${{ inputs.deploy_store }}
+          TIMELINE_TECH_COMPLETE: ${{ inputs.tech_complete }}
+          TIMELINE_FIELDS: ${{ inputs.fields }}
+          TIMELINE_REASON: ${{ inputs.reason }}
+          TIMELINE_ACTOR: ${{ github.actor }}
+          TIMELINE_ALLOW_PLANE_PUBLISH: ${{ vars.TIMELINE_ALLOW_PLANE_PUBLISH }}
+          PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
+          PLANE_BASE_URL: https://plane.workingants.dev
+          PLANE_WORKSPACE: youapp
+          PLANE_PROJECT_ID: 36340b99-b0ca-4686-bd86-36dc84284b80
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            git checkout --detach FETCH_HEAD
+            node tools/update-timeline.cjs
+            git add timeline/published.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Update Tech Timeline"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Timeline · YouApp</title>
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="./timeline.css">
+<script src="./data.js" defer></script>
+<script src="./timeline.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></a><span class="divider"></span><nav class="header-nav" aria-label="Engineering"><a id="board-link" href="#board">Board</a><a id="calendar-link" href="#calendar">Calendar</a></nav><label class="role" id="preview-role">Preview as <select id="role"><option>Tech Lead</option><option>Viewer</option></select></label></div></header>
+<main class="wrap">
+  <div id="board-view">
+  <div class="intro"><div><h1>Tech Timeline</h1><p>Track Deploy Store dates, QA windows, and release readiness.</p></div><div class="actions" id="top-actions"></div></div>
+  <div class="sync" id="sync" role="status"></div>
+  <section aria-labelledby="releases-title"><div class="section-head"><h2 id="releases-title">Versions</h2><div id="versions-actions"></div></div><div id="versions"></div></section>
+  <section id="detail" aria-label="Selected version"></section>
+  <aside id="scenarios" aria-label="Prototype scenarios"></aside>
+  </div>
+  <section id="calendar-view" aria-labelledby="calendar-title" hidden></section>
+</main>
+<dialog id="editor" aria-labelledby="dialog-title"><form id="form"><div id="fields"></div><p id="error" role="alert"></p><div class="form-actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save Changes</button></div></form></dialog>
+<dialog id="blockers" aria-labelledby="blockers-title">
+  <h2 id="blockers-title">Blockers</h2>
+  <ul id="blocker-list"></ul>
+  <form method="dialog" class="form-actions"><button autofocus>Close</button></form>
+</dialog>
+</body>
+</html>
