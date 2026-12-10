@@ -129,10 +129,4262 @@
         "done": 18,
         "total": 18
       }
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:3.0.1"
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:3.0.1:plane-items"
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:04142510f67194d0e4d7",
+      "kind": "task",
+      "title": "Implement Search Merchant",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:b6c2b817a34a4fc7469e",
+      "kind": "task",
+      "title": "Implement Merchant Detail on Tap",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:2a689ee34471fc3d72e7",
+      "kind": "task",
+      "title": "Implement Search Activities",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:2d088c636a60d8baf2b6",
+      "kind": "task",
+      "title": "Implement Search Locals",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:552119a86d73684b7407",
+      "kind": "task",
+      "title": "Implement Animated Tab Ads Page Indicator",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:6721c16795867488bfb6",
+      "kind": "task",
+      "title": "Implement Apply as Host Flow",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:4d1e49fde7dbcbb7fb9a",
+      "kind": "task",
+      "title": "Implement Create Activity Flow",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:1ce4440d3379870ac425",
+      "kind": "task",
+      "title": "Implement Manage Activity Flow",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:26a4fced9e1ffd0b5b19",
+      "kind": "task",
+      "title": "Implement Plans Page",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:9f48ba7682570280b07f",
+      "kind": "task",
+      "title": "Implement YouCoupon Page",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:4bdafb219b14d5a5e9c5",
+      "kind": "task",
+      "title": "Implement New Settings Page",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:addf16c1abd9c65a961c",
+      "kind": "task",
+      "title": "Move Delete Account to Report a Problem",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:68f3d0726b799c13f1c8",
+      "kind": "task",
+      "title": "Implement Connected Accounts",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:187da8d436540280d566",
+      "kind": "task",
+      "title": "Implement Personal Details Page from Settings",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:f72ad71301bc31f3264c",
+      "kind": "task",
+      "title": "Implement New KYC Page",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:76792e1bb1ffc0d37d42",
+      "kind": "task",
+      "title": "Implement Scan Tab",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:d56a657472bf3f9fc3bb",
+      "kind": "task",
+      "title": "Implement Prevent Chat",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:55f57dc6f4b8990bf86a",
+      "kind": "task",
+      "title": "Implement Wave Chat Asset",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:026269a8630c0d977c15",
+      "kind": "task",
+      "title": "Implement Chat Timestamp",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:3.0.1:plane-items:stories:3b880e6c4586c63e7c71",
+      "kind": "task",
+      "title": "Implement Activate Page",
+      "parent": "plane:module-summary:3.0.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.8"
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.8:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:12478f3e131b1f05e84f",
+      "kind": "task",
+      "title": "Translation Wording Adjustment ? Search Host (Chinese Simplified & Traditional)",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:cb61ad9e33a23c72b761",
+      "kind": "task",
+      "title": "Redesign UI Login Page",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:5a1bc2f40a5be99d415b",
+      "kind": "task",
+      "title": "Revamp UI Onboarding Page",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:3c551c0c1bcd000558d5",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-SYS ? System and Foundation",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:d5ca3828a4c7704ae4b8",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-AUTH ? Authentication",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:85563396206d6fa87425",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-ONB ? New-user Onboarding",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:fe57729ed4f4b1b672b0",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-HOME ? Home Shell",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:2b0fbea3fffd4731c281",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-FEED ? Feed",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:9231ec0e81d5a5a413f4",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-PROF ? Profile",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:502c176951748b025487",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-ANN ? Announcements",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:aee3a283a82a06773161",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-SUP ? Support and Legal",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:8afa6665a6848073d87d",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-REV ? Reviews",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:e527b96fa417085bcb20",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-KYC ? Verification",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:1f422fead091cb96ebde",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-REF ? Referral and Matching",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:3814fb89ce62c93bd9bb",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-LOC ? Location",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:ccf8c1dda808ed7da985",
+      "kind": "task",
+      "title": "ANDROID-NATIVE-DEV ? Developer and Test Surfaces",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:f6d67669797ef6f87acb",
+      "kind": "task",
+      "title": "IOS-NATIVE-SYS ? System and Foundation",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:eed810036425886954b8",
+      "kind": "task",
+      "title": "IOS-NATIVE-AUTH ? Authentication",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:ec49990ab8a0a81d5669",
+      "kind": "task",
+      "title": "IOS-NATIVE-ONB ? New-user Onboarding",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:210d2d82c99d370334b3",
+      "kind": "task",
+      "title": "IOS-NATIVE-HOME ? Home Shell",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:cff65f805534629d1899",
+      "kind": "task",
+      "title": "IOS-NATIVE-FEED ? Feed",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:d2555559b769491ea099",
+      "kind": "task",
+      "title": "IOS-NATIVE-PROF ? Profile",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:d5c46422d596f30aaf9b",
+      "kind": "task",
+      "title": "IOS-NATIVE-ANN ? Announcements",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:fddc230394879cab884a",
+      "kind": "task",
+      "title": "IOS-NATIVE-SUP ? Support and Legal",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:bb81b8c40b4a20a73bd6",
+      "kind": "task",
+      "title": "IOS-NATIVE-SET ? Settings and Account",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:f6281fddb233fa8a71b4",
+      "kind": "task",
+      "title": "IOS-NATIVE-NOT ? Notifications",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:98881ece26531913c4b1",
+      "kind": "task",
+      "title": "IOS-NATIVE-SVC ? Services",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:5c35d85dd2ed16513bfc",
+      "kind": "task",
+      "title": "IOS-NATIVE-EXP ? Experiences",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:f07fb1319232821b0abf",
+      "kind": "task",
+      "title": "IOS-NATIVE-PLAN ? Plans and Booking Detail",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:4e68f439abaf769b97eb",
+      "kind": "task",
+      "title": "IOS-NATIVE-REV ? Reviews",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:da7c259b55fe182e150c",
+      "kind": "task",
+      "title": "IOS-NATIVE-WAL ? Wallet",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:aa0292015483964f74e3",
+      "kind": "task",
+      "title": "IOS-NATIVE-TOP ? Top Up",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:099887cb10fa9503dc53",
+      "kind": "task",
+      "title": "IOS-NATIVE-PAY ? Payment PIN and YouPay",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:668d14ee2fcb35700096",
+      "kind": "task",
+      "title": "IOS-NATIVE-WDR ? Withdrawal",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:438b2508c3f4415e5622",
+      "kind": "task",
+      "title": "IOS-NATIVE-KYC ? Verification",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:57574864b3c5ed9919fb",
+      "kind": "task",
+      "title": "IOS-NATIVE-REF ? Referral and Matching",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:35f1ee443c6444207e07",
+      "kind": "task",
+      "title": "IOS-NATIVE-LOC ? Location",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:f725187370e184614808",
+      "kind": "task",
+      "title": "IOS-NATIVE-MED ? Shared Media",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:cb6b40f89f72115c7ea2",
+      "kind": "task",
+      "title": "IOS-NATIVE-CHAT ? Chat",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:47560aa021ecc8cf2c25",
+      "kind": "task",
+      "title": "IOS-NATIVE-DEV ? Developer and Test Surfaces",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:a3fd6c5fdc4b5a41b7f9",
+      "kind": "task",
+      "title": "IOS-NATIVE-REL ? Release and Parity",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:fc21a8302a47c4acb52b",
+      "kind": "task",
+      "title": "[Email] Payment Successful - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:66adc8db37e646e57443",
+      "kind": "task",
+      "title": "[Email] New Order Received - Host/Merchant",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:8108483227aee5be4e64",
+      "kind": "task",
+      "title": "[Email] Booking/Order Accepted - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:c2a016ed8a398e124f11",
+      "kind": "task",
+      "title": "[Email] Booking/Order Rejected - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:79cd117047239fd62f0c",
+      "kind": "task",
+      "title": "[Email] Booking/Order Completed - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:ab1c97d106a16f0fbc53",
+      "kind": "task",
+      "title": "[Email] Booking/Order Completed - Host/Merchant",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:f8e3b5f736df8c604b68",
+      "kind": "task",
+      "title": "[Email] Refund Processed - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:9d4198e1cd9b1e13f17c",
+      "kind": "task",
+      "title": "[Email] H-3 Reminder - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:7f3112817c1f79ca946c",
+      "kind": "task",
+      "title": "[Email] H-3 Reminder - Host/Merchant",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:2d5d36c211113cd72553",
+      "kind": "task",
+      "title": "[Email] H-1 Reminder - Buyer",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:ea1284bac56902fb89d1",
+      "kind": "task",
+      "title": "[Email] H-1 Reminder - Host/Merchant",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.8:plane-items:stories:e8ec2c1be6b0299c510d",
+      "kind": "task",
+      "title": "Make new template email for Transaction Email Notification",
+      "parent": "plane:module-summary:2.7.8:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.7"
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.7:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:05b27dbde02618a27e7b",
+      "kind": "task",
+      "title": "Redesign UI Permission Pages on Location Permission",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:fba4cc7b464ce05fc7fd",
+      "kind": "task",
+      "title": "Redesign UI Permission Pages on Location and Currency",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:cbcb45c65da73a7f99bd",
+      "kind": "task",
+      "title": "Redesign UI Permission Pages on Give Photo and Video Access",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:4b9a5c5b1df8b929aebf",
+      "kind": "task",
+      "title": "Redesign UI Permission Pages on Give Camera Access",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:8daffd1a707e1b610bf7",
+      "kind": "task",
+      "title": "Redesign UI Permission Pages on Microphone Access",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:c3024f2261245ca04f3f",
+      "kind": "task",
+      "title": "Translation Wording Adjustment on Host Setting and Search Experience",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:9578d5a64699d0180d31",
+      "kind": "task",
+      "title": "Implement Voice Note in Chat",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:7dc48617ac41f1fcd0b3",
+      "kind": "task",
+      "title": "Adjust API for Voice Note in Chat",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:c1685d9844de5175c79d",
+      "kind": "task",
+      "title": "Adjust New Splash Screen Animation",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:0f2805ee168f0cbd9d80",
+      "kind": "task",
+      "title": "Adjust Comment API for Admin Panel",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:2875df726fabd0251cff",
+      "kind": "task",
+      "title": "Show & Delete Comments on Post Detail",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:915daeea364c16e74bea",
+      "kind": "task",
+      "title": "Success Payment Page on Experience and Meet Booking",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:d9ea923605df01d1d8e9",
+      "kind": "task",
+      "title": "Block Comment Input for Unverified Users",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:bed21394b44fc5dff01a",
+      "kind": "task",
+      "title": "Filter Comments to Verified Users Only",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:d32e111ae1fb221216da",
+      "kind": "task",
+      "title": "Implement Owner Comment Deletion Feed Post",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:4f7855889b056522e704",
+      "kind": "task",
+      "title": "Implement Api Deletion Feed Post by Owner",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:81d7aad1b09c1777df1b",
+      "kind": "task",
+      "title": "Wallet Setting PIN Management Menu for Create PIN",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:d539f834a803f4565a51",
+      "kind": "task",
+      "title": "Wallet Setting PIN Management Menu for Change PIN",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:0dfe71ba3cb8dd4f6135",
+      "kind": "task",
+      "title": "API Wallet Setting for Create PIN",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:6fd24516d6524a6062b1",
+      "kind": "task",
+      "title": "API Wallet Setting for Change PIN",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:bd958170e62e81d27209",
+      "kind": "task",
+      "title": "API Wallet Setting for Forgot PIN",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:6bab3a87de7638741e0e",
+      "kind": "task",
+      "title": "Wallet Setting PIN Management Menu for Forgot Pin",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:04f45e7e04d5da9aeb33",
+      "kind": "task",
+      "title": "Remove Mandatory Validation for URL Action and Popup Content",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:19ca66c2d5b37b2b6a4a",
+      "kind": "task",
+      "title": "Redesign UI Toast",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:0a4984ac96972a86e8b3",
+      "kind": "task",
+      "title": "Refactor Transaction Module to Clean Architecture",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:8a72aef8fdeb12a913e1",
+      "kind": "task",
+      "title": "Add Badge and Host Listing Status to Comment Profile Response",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:7f33669219b359bbd018",
+      "kind": "task",
+      "title": "Remove Unused Didit Refresh Endpoint That Bypasses Admin Verification",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.7:plane-items:stories:e2133dfc74937bc6dca8",
+      "kind": "task",
+      "title": "Profile.isMeetHost Not Updated When MeetHost Becomes Inactive After Unverify",
+      "parent": "plane:module-summary:2.7.7:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.6"
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.6:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:46b860514aea9ae6e9d5",
+      "kind": "task",
+      "title": "Media Editor Feed",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:01082caecec776b9e3d0",
+      "kind": "task",
+      "title": "Media Editor on Service",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:0efaf93c12153b9fb891",
+      "kind": "task",
+      "title": "Media Editor on Experience",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:69d2e33d87d467250af7",
+      "kind": "task",
+      "title": "Media Editor on Profile Media",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:996c8e153a8ff8b7db8d",
+      "kind": "task",
+      "title": "[Badge Verification] Button replace di liveness verification tidak works",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:27d594a50b2dfd2655a6",
+      "kind": "task",
+      "title": "[Badge Verification] Klik detail di breadcrumb menjadi 404",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:95977d8b39bf2ff9c0ca",
+      "kind": "task",
+      "title": "[Badge Verification] Upload liveness verification dari admin panel mendapat 404",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:2a51e8afd4a40a863ef2",
+      "kind": "task",
+      "title": "[Broadcast Notification] Wording masih menggunakan bahasa Indonesia",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:1499a77c622e7f2bbac6",
+      "kind": "task",
+      "title": "[Broadcast Message] Network muncul 404",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:9bedae570170f3540842",
+      "kind": "task",
+      "title": "[Broadcast Message] Message body dibuat ellipsis maksimal 3 line",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:abc53267a006db7a81e7",
+      "kind": "task",
+      "title": "[Announcement Push] Nama image tidak perlu ditampilkan di error message",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:793011068462c371589c",
+      "kind": "task",
+      "title": "[Announcement Push] Input announcement description harus berhenti saat max karakter",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:f71fe3c5eed73b2af73a",
+      "kind": "task",
+      "title": "[Announcement Push] Button delete cover image tidak berfungsi",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:b3fd86c5c133145dc0d4",
+      "kind": "task",
+      "title": "[Announcement Push] Tambahkan loading state saat media upload",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:0a6628210aa120a8152c",
+      "kind": "task",
+      "title": "[Announcement Push] Wording status jangan kapital dan gunakan Inactive",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:421c1c14537d44159da5",
+      "kind": "task",
+      "title": "Refer a Friend ? Menu Adjustment and Bug Fix",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:fe12c0995a1a7653d35a",
+      "kind": "task",
+      "title": "Admin Panel User List Table Column Adjustment",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:9cfd42ab0f7708cae3fb",
+      "kind": "task",
+      "title": "Admin Panel Host Management Table Column Adjustment",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:66be456e0b940288b990",
+      "kind": "task",
+      "title": "API Admin Panel Host Management Adjustment",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:132c80c6c12d0205a8a8",
+      "kind": "task",
+      "title": "Add icon Host on Profile Page",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:0ec4fbb5fafd873d9c04",
+      "kind": "task",
+      "title": "Adjust API Refer a Friend  Menu Adjustment and Bug Fix",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:374bf4a1739a3f3f65ce",
+      "kind": "task",
+      "title": "Optimize Flutter App Startup Performance",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:d5231c7b81ae0e324e96",
+      "kind": "task",
+      "title": "Hide the Withdrawal Detail section for existing (legacy) withdrawal records.",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:e9149b4cc9c289d6756f",
+      "kind": "task",
+      "title": "Update the chat permission logic when both users have been rejected as hosts",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:48a4e4708a3076634b0e",
+      "kind": "task",
+      "title": "Fix design Prevent Chat Between Users",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:0b2ff655fe9012f17290",
+      "kind": "task",
+      "title": "Fix Translation Issues in service",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:61e681bf96b69b215d78",
+      "kind": "task",
+      "title": "Fix Stretched Images in Feed",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:4368f204556c9c9c590e",
+      "kind": "task",
+      "title": "fix : Ask Verify Banner Is Duplicated for Multiple Bookings",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:42e4b29dafe47e4e8387",
+      "kind": "task",
+      "title": "Fix Announcement Alignment Not Centered",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:a929e9c02c398a5d2e67",
+      "kind": "task",
+      "title": "Grouping permission like Sidebar Menu",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:ecc13848306b963d2ed6",
+      "kind": "task",
+      "title": "fix  Reply Chat Icon Design and Size",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:71b342178c32b757a112",
+      "kind": "task",
+      "title": "[User list] - Fix Excel Export Full Name",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:392ad8a7491e5cc27c12",
+      "kind": "task",
+      "title": "[User list] - Remove Gender Anomalies",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:48228fd84f539a464240",
+      "kind": "task",
+      "title": "[User list] - Sync Race Dropdown with Mobile",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:54ed1b5a85e442fc7db6",
+      "kind": "task",
+      "title": "[User list] - Sync Languages Dropdown with Mobile",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:31f0698a1e575f602f04",
+      "kind": "task",
+      "title": "[User list] - Fix Gender Update Sync",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:2f8247d8e570273cbd1e",
+      "kind": "task",
+      "title": "[User list] - Add Missing User Profile Fields",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:10f4ccd8a4401dd61c96",
+      "kind": "task",
+      "title": "[User list] - Improve Bio Layout",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:99bc38bfbf95fdc0c0a3",
+      "kind": "task",
+      "title": "[User list] - Fix Verification Arrow Direction",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:77cd8a0ed983c2a6c3ac",
+      "kind": "task",
+      "title": "Fix Image Preview Behavior When Replying via Swipe",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:c55812e5832ebf8867d9",
+      "kind": "task",
+      "title": "Fix Camera Stuck on \"Prepare Camera\" After Camera Permission Is Denied",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:2b32198560a7e79f928b",
+      "kind": "task",
+      "title": "API Grouping permission like Sidebar Menu",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:e1e6332ca5196bdca71a",
+      "kind": "task",
+      "title": "Adjust System Message and Push Notification Update",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:e1cd6d4deb3749d3ecc0",
+      "kind": "task",
+      "title": "Adjust System Message and Push Notification Update",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:d0da576ae3bc480ced8b",
+      "kind": "task",
+      "title": "Adjust KYC Verification Gate for Profile Thumbnail Upload and Deletion",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:815ef3176c25ee5d1553",
+      "kind": "task",
+      "title": "Adjust KYC Verification Gate for Profile Thumbnail Upload and Deletion",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:9683f581c002119ba8f3",
+      "kind": "task",
+      "title": "Adjust Badge Verification and Host Status Consistency Enforcement",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:9e14e701ea479ffba4e7",
+      "kind": "task",
+      "title": "Adjust Modal Admin Panel for Badge Verification and Host Status Consistency Enforcement",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:9eb32659b59fda8d71ea",
+      "kind": "task",
+      "title": "Topup Flow for YouWallet Balance",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:c7d2b18c1b46a7eda2c1",
+      "kind": "task",
+      "title": "Integrate PRIVY on YouWallet",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:398ab86839585029f06e",
+      "kind": "task",
+      "title": "API Topup Flow for YouWallet Balance",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:bb0557586c115dfb49aa",
+      "kind": "task",
+      "title": "Integrate YouPay Service API for Scan QR Pay",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:bf68c1b2808466b88970",
+      "kind": "task",
+      "title": "Optimize API for Startup Performance",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:dfb7aac6439587ab4029",
+      "kind": "task",
+      "title": "Service Certificate Field Wording Update by Category",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:497a89e7d05d93598885",
+      "kind": "task",
+      "title": "Legacy Transaction Data Migration to Purchase List",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:ae355e66fc142ed5b198",
+      "kind": "task",
+      "title": "Add Last Chat timestamp field & sort support to Host Management API",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:fd438fe5f825afce1aa9",
+      "kind": "task",
+      "title": "Add \"Last Chat\" column with sorting to Host Management table",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:231712da886a58a86df1",
+      "kind": "task",
+      "title": "Cross-Country Booking Restriction ? Error Statement and Switch Country Button Update",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:b68cab5d6ea11aa0090f",
+      "kind": "task",
+      "title": "Country and City Data Localization with Reduced Country Scope",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:3c0f37aeb95d75c95613",
+      "kind": "task",
+      "title": "Adjust UI Input for other country in Selector Dropdown",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:0c40bcc291c7f6c7b379",
+      "kind": "task",
+      "title": "Daily Report Telegram Bot for data Experience, User and Booking",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:02293ed54a3a427d460d",
+      "kind": "task",
+      "title": "Cleaning Up Auth Modules on Backend",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:888b59c447ef816aaa19",
+      "kind": "task",
+      "title": "Adjust Service Certificate and Award API for Create Update SubCategory",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:ec22360baa872254ddd3",
+      "kind": "task",
+      "title": "Adjust Admin Panel Service Certificate and Award for Create Update SubCategory",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:9a7cd6b557106609cdbb",
+      "kind": "task",
+      "title": "Adjust Platform Payment Method Management Fee",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:6330326ddec9ff358c69",
+      "kind": "task",
+      "title": "Platform Payment Method Management Fee",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:df64d7d7e68907576656",
+      "kind": "task",
+      "title": "Ensure Platform Payment Method Management Fee Is Applied",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:46ea553f6c937c1e4efd",
+      "kind": "task",
+      "title": "Merge Unknown-Country Users into Singapore in Telegram Reports",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:7df86867a3e450d0efda",
+      "kind": "task",
+      "title": "Adding new Ready to Review tab on Badge Verification",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:622580de53249b01d668",
+      "kind": "task",
+      "title": "Implement API For filter Ready to Review tab on Badge Verification",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:76bf67349cf9f961fccf",
+      "kind": "task",
+      "title": "API Cancel Topup Flow for YouWallet Balance",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.6:plane-items:stories:7cfcb5128dc2743dd767",
+      "kind": "task",
+      "title": "Add 5-Tap Gesture for Developer Mode in Settings and Sidebar",
+      "parent": "plane:module-summary:2.7.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.5"
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.5:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:8121ae11b799c97391c1",
+      "kind": "task",
+      "title": "Adjust API on List and Detail Withdrawal on Admin Panel for Username",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:a778b1710fe6d6c3fdd9",
+      "kind": "task",
+      "title": "Adjust list on Admin Panel for Username",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:a0aef30af826434bb949",
+      "kind": "task",
+      "title": "Adjust Detail Withdrawal on Admin Panel",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:ba3d66bb02bb37e01087",
+      "kind": "task",
+      "title": "Adjust new Withdrawal Flow on Mobile",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:02156d886c485648fd7c",
+      "kind": "task",
+      "title": "Handle Sync Data Booking for Host Acceptance Rate Reward System",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:532bc5c7b3f3d70265a4",
+      "kind": "task",
+      "title": "Handle Notification Host Reward in App",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:f933bd1ed373f63c9408",
+      "kind": "task",
+      "title": "Adjust New UI on Service Page",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:b3950743c002e9c2fe53",
+      "kind": "task",
+      "title": "Adjust new UI on Experience Page",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:6472845ac6f8ca280953",
+      "kind": "task",
+      "title": "Update Wording at Badge Verification Flow",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:9aa0e52b51cf5e4cd974",
+      "kind": "task",
+      "title": "Update wording at service and experience flow",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:9bc76cc455c0d8806cb8",
+      "kind": "task",
+      "title": "Implement API  Interest Selection Language on Admin Panel",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:832cc4fdcac29b88a117",
+      "kind": "task",
+      "title": "Implement Admin Panel  Interest Selection Language on Admin Panel",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:b5fb548a94006d9c5fab",
+      "kind": "task",
+      "title": "Implement API Interest on Mobile for Get and Update Profile Interest",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:0e005431f5484b3606c4",
+      "kind": "task",
+      "title": "Implement Interest by Client Language for Get and Update Profile Interest",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:9bd661974c6d1c72af1a",
+      "kind": "task",
+      "title": "Media Editor on Profile Onboard",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:125f1f427b014be91f2d",
+      "kind": "task",
+      "title": "System Message and Review Button for Completed Service and Experience Booking",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:e01bcb28012415f798d2",
+      "kind": "task",
+      "title": "Adjust Profile Language Selection Enhancement Translate",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:e7acf9d1ca96d4c31256",
+      "kind": "task",
+      "title": "Adjust API Data Profile Language Selection Enhancement Translate",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:7b4c88c9b9fb284af8a1",
+      "kind": "task",
+      "title": "Adjust Args Message for Completed Experience Booking",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:0185b19417d4c9f48b7a",
+      "kind": "task",
+      "title": "Adjust Chat Banner Visibility for Hosts and Regular Users",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:70b71b805594428a22f0",
+      "kind": "task",
+      "title": "Implement Admin Panel Interest Selection for Bulk Excel",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:3ea7e79c9290ac97ce37",
+      "kind": "task",
+      "title": "Implement API on Admin Panel Interest Selection for Bulk Excel",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:e6aaca8666773f2a9a28",
+      "kind": "task",
+      "title": "Adjust New UI Force Update",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:acc6cfac8d5452e3930f",
+      "kind": "task",
+      "title": "Hide button refund on Purchase List",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:8fb4f8ae2df79decee32",
+      "kind": "task",
+      "title": "Implement Reward Issuance Host and Move Menu Sidebar",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:359a54ee1d466824cc08",
+      "kind": "task",
+      "title": "Implement API Reward Issuance Host",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:ace974eab461c580df84",
+      "kind": "task",
+      "title": "Adjust Detail Issuance Reward on Admin Panel",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:dcf2d84587f032910877",
+      "kind": "task",
+      "title": "Add filter by host on Service Management",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:1fcfa55f55ae2a232e7c",
+      "kind": "task",
+      "title": "Adjust API Service Management by adding filter by host",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:a2762474856b8878e026",
+      "kind": "task",
+      "title": "Delete Service Services on Backend",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:bef4a5c477ead1ae89cc",
+      "kind": "task",
+      "title": "[Badge Verification] Kolom verified by masih kosong",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:ea22f22a150dd9c00af2",
+      "kind": "task",
+      "title": "[Badge Verification] Button hapus liveness verification tidak works",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.5:plane-items:stories:76468109461950e485c5",
+      "kind": "task",
+      "title": "[Badge Verification] Filter status pending belum sesuai",
+      "parent": "plane:module-summary:2.7.5:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.4"
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.4:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:55e581d6c0672e2c7afb",
+      "kind": "task",
+      "title": "Adjust API for User Profile Media Rearrange",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:d74a064e20c2b4dd04d8",
+      "kind": "task",
+      "title": "Adjust API for Host Service Media Rearrange",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:3de702f931b33b1b576f",
+      "kind": "task",
+      "title": "Adjust API for Experience Gallery Media Rearrange",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:979e94e1e5f9e31b09ff",
+      "kind": "task",
+      "title": "Adjust Admin Panel for User Profile Media Rearrange",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:c6fd7aae11db212fc81c",
+      "kind": "task",
+      "title": "Adjust Admin Panel for Service Media Rearrange",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:f0e302c6fa2dc1a9407c",
+      "kind": "task",
+      "title": "Adjust Admin Panel for Experience Gallery Media Rearrange",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:d013b343efa149a9ed3b",
+      "kind": "task",
+      "title": "Setup New Module Clean Architecture + Revamp Feed List",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:d4bd24ecafdae96ff8bd",
+      "kind": "task",
+      "title": "Revamp Feed Detail",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:d7ab88f1863e4c11751b",
+      "kind": "task",
+      "title": "Revamp Feed Comments",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:2d0399b1afaf8b2c7e5d",
+      "kind": "task",
+      "title": "Revamp Feed Upload Flow",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:a68e5d7f84bfb86b7988",
+      "kind": "task",
+      "title": "Adjust List Enum for Suggested Language Options",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:4f2ae7737693e0e4d9ad",
+      "kind": "task",
+      "title": "Adjust List Enum for Suggested Country Options",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:9acafb6e92829249ab65",
+      "kind": "task",
+      "title": "Adjust List Enum for Suggested Race Options",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:79457321e5f56c77dc68",
+      "kind": "task",
+      "title": "Adjust Behaviour for User Block on Chat",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:bdb9d87229e852ea4c8d",
+      "kind": "task",
+      "title": "Adjust API Behaviour for User Block on Chat",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:b45b1029e443ae661d55",
+      "kind": "task",
+      "title": "Adjust Display Name and Searching on API Admin Panel Part 1",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:056f9014e8e2f7505ff3",
+      "kind": "task",
+      "title": "Adjust Display Name and Searching  on API Admin Panel Part 2",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:92bb3ac5fbccb1b7ac33",
+      "kind": "task",
+      "title": "Adjust Display Name and Searching on Admin Panel Part 1",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:2e2ec1cdfc16a18e9f5d",
+      "kind": "task",
+      "title": "Adjust Display Name and Searching on Admin Panel Part 2",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:1ce30fdae2dd96c36458",
+      "kind": "task",
+      "title": "API For Transaction Withdrawal List Selection",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:c66f5d14ce21e8531c8e",
+      "kind": "task",
+      "title": "API For Create Withdrawal Request",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:16eff19ad9cced3e498a",
+      "kind": "task",
+      "title": "API Withdrawal Detail on Mobile",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:6c0e2bb797ab77299fc1",
+      "kind": "task",
+      "title": "Adjust API for Date selection on Admin Review",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:b9bf60a8f7fb43b008ef",
+      "kind": "task",
+      "title": "Adjust new Admin Review Date Selection",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:a3aaf34ac72e5b158335",
+      "kind": "task",
+      "title": "Adjust Behaviour Analytic API for New Page Enum",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:5577b22895cf58544a29",
+      "kind": "task",
+      "title": "Api List and Create Admin Panel Host Acceptance Reward System",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:a552f9a47266b11ec94c",
+      "kind": "task",
+      "title": "Host Acceptance Rate Reward System Admin Panel",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:de4b74c11312e22dd980",
+      "kind": "task",
+      "title": "Add Verification Data on User Detail",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:aaa60f170be5d63fc49c",
+      "kind": "task",
+      "title": "Adjust API on User Detail by Adding Verification Data",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:fa2fb0d87f0512b12d9d",
+      "kind": "task",
+      "title": "Adjust API for User List by Adding Verification Status",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:6a33f8e1ea96992b963c",
+      "kind": "task",
+      "title": "Show Verification Badge on User List",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:a6ee6b2c85c0c68e6484",
+      "kind": "task",
+      "title": "Fix : Translation in Create Experience Page Remains in English After Switching Language to Chinese",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:aaed488e7abd57dccf88",
+      "kind": "task",
+      "title": "Handle Preview Video and Image on Feed",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:886512b751238e3e45ca",
+      "kind": "task",
+      "title": "Fix : Promo Code Creation Failed Due to Invalid Date Validation and Non-User-Friendly Error Message",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:345e211a7dfb8ae18939",
+      "kind": "task",
+      "title": "Fix : Navigation Menu Flickers When Clicking the Current Menu on a Different Page",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:ea51bc333a75e086b06a",
+      "kind": "task",
+      "title": "Enhance GET /v3/meet/host/check With Host Service and Experience Summary",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:7367fa01d4f7e1759974",
+      "kind": "task",
+      "title": "Adjust API Behaviour for User Block on Other Profile",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:adcd651fa6fe6ea0cee8",
+      "kind": "task",
+      "title": "Adjust Behaviour for User Block on Other Profile",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:7bad706d20b94c8fb512",
+      "kind": "task",
+      "title": "Adjust Review Page UI on Mobile",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:f445a110573bb52583da",
+      "kind": "task",
+      "title": "Update User Terms & Conditions Content",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:623fabffb353e838a0b8",
+      "kind": "task",
+      "title": "Update Host Terms & Conditions Content",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:b54fa40bacd3fab48328",
+      "kind": "task",
+      "title": "Replace All ?YouApp Sdn Bhd? Text with ?YouApp Malaysia Sdn Bhd? in Web App",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:678666c438bad9fe3f2d",
+      "kind": "task",
+      "title": "Adding response like count on get comment",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:223060bfd61f02352347",
+      "kind": "task",
+      "title": "Fix Incorrect Chinese Translation for \"Race\"",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:b3c0496b7389e0bb41cf",
+      "kind": "task",
+      "title": "Adjust UI for Badge Verification on Admin Panel",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:2ffe02998c29bb852c06",
+      "kind": "task",
+      "title": "Service/Experience Thumbnail Does Not Update After Reordering",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.4:plane-items:stories:49478bf89fc6b9c3fc1b",
+      "kind": "task",
+      "title": "Adjust Comment Navigation Behavior for Blocked Users",
+      "parent": "plane:module-summary:2.7.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.3"
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.3:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:bc64299dd3309610a483",
+      "kind": "task",
+      "title": "Make socket event for Real-Time Floating Plan Button Update on Activities Page",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:4f7a516d0b7073545f9a",
+      "kind": "task",
+      "title": "Listen socket event for Real-Time Floating Plan Button Update on Activities Page",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:ce05ccebd0376dd42afa",
+      "kind": "task",
+      "title": "Translation Fix: \"Experience\" Term (Chinese Simplified & Traditional)",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:4ca4a56f1fb94d1b83f8",
+      "kind": "task",
+      "title": "[PARENT] Activity Search Country-Based Prioritization and Cross-Country Booking Restriction",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:b822391c0ae90478be06",
+      "kind": "task",
+      "title": "[PARENT] KYC and Host Requirement Info for Experience Creation on My Event Tab",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:6031e0bf1aa0f7b9f8bb",
+      "kind": "task",
+      "title": "[PARENT] Update System Message Wording and Chat Color Differentiation",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:02fdfa641d3826125b5c",
+      "kind": "task",
+      "title": "[PARENT] Profile Media Pending and Rejected State Enhancement",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:a84fd62485f174bf718d",
+      "kind": "task",
+      "title": "[PARENT] Broadcast Message Search Update: Username and Display Name",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:f4f6b5a8d6dfcb7022ec",
+      "kind": "task",
+      "title": "[PARENT] Unverified User Disclaimer and Verification Reminder Implementation (App)",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:45f89988d4e48e18178b",
+      "kind": "task",
+      "title": "[PARENT] Parallel Host Application with Pending Badge Verification",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:b286bc206e314f139e83",
+      "kind": "task",
+      "title": "[PARENT] User List Chat Column and Number of Chat Enhancement",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:0492cc82b647a885ddce",
+      "kind": "task",
+      "title": "[PARENT] Host Setting Page ? Error State Enhancement",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:3d3afa8c59ed322552eb",
+      "kind": "task",
+      "title": "Change \"Full Name\" to \"Display Name\"",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:a56a0d307bdab52e8d5f",
+      "kind": "task",
+      "title": "Implement Profile Media Pending and Rejected State Enhancement on Mobile",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:591dde450382f1b628ea",
+      "kind": "task",
+      "title": "Implement Unverified User Disclaimer on Mobile",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:453399532d809f158ba2",
+      "kind": "task",
+      "title": "Adjust API Send Message Chat for Unverified User",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:b8e2cfa9e134b0c03ac4",
+      "kind": "task",
+      "title": "Adjust flow for Parallel Host Application and Badge Verification",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:18b22f77fe8ca56cda8c",
+      "kind": "task",
+      "title": "Implement User List Chat on Admin Panel",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:eb02120706e4b040dbaf",
+      "kind": "task",
+      "title": "Admin Panel API to Retrieve User Chat List",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:1588d00469ee92610f12",
+      "kind": "task",
+      "title": "Implement Host Setting Error State on Mobile",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:d0a52f5e40089733d7af",
+      "kind": "task",
+      "title": "Implement KYC and Host Requirement Info for Experience Creation on My Event Tab",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:63989a7eff3b5fb663fb",
+      "kind": "task",
+      "title": "Implement Update System Message Meet on Mobile",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:c99942ac41611a7503fe",
+      "kind": "task",
+      "title": "Adjust Parameter for Chat Review on Args Message",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:2a87d64c495784372e35",
+      "kind": "task",
+      "title": "Implement Search Username and Display Name on Broadcast Message",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:ff2820c07efef39ce033",
+      "kind": "task",
+      "title": "Adjust API Profile Search for Username and DisplayName",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:13e0c7280f137e252dfa",
+      "kind": "task",
+      "title": "Implement Activity Host Search On Service",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:4079f95319abe6dec684",
+      "kind": "task",
+      "title": "Implement Api Host Search Service",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:3e19f8cad311df85830c",
+      "kind": "task",
+      "title": "Force Update: Broadcast Notification, Auto Logout, and Version Error Toast",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:f54aa1325854e829d9f2",
+      "kind": "task",
+      "title": "Adjust Admin Panel for Trigger automatic data fetching on Local Operator change",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:e8f5521a64a88ebc0dc2",
+      "kind": "task",
+      "title": "Adjust API Parameter for Local Operator",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:c1007f6fc3b0a3e07eb4",
+      "kind": "task",
+      "title": "Adjust Admin Panel for Trigger automatic data fetching on Local Operator change",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:55df881dc1176c8d54f2",
+      "kind": "task",
+      "title": "Implement Activity Host Search On Experience",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:5c9fa1321de0b78a94cd",
+      "kind": "task",
+      "title": "Force Update: Broadcast Notification, Auto Logout, and Version Error Toast",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:73fe905f364eff767983",
+      "kind": "task",
+      "title": "Fix API rejected reason badget not showing on endpoint host check",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:387fde1fe092d64a655c",
+      "kind": "task",
+      "title": "Remove Unused v2/meet/plans API Call on Mobile",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:ea408b49e3c4dd424ce9",
+      "kind": "task",
+      "title": "Disable Chat Between Non-Host Users",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:913c8090c3dd42d95e7d",
+      "kind": "task",
+      "title": "Implement Api Host Search Experience",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:80b97776ca74b5f1cbe6",
+      "kind": "task",
+      "title": "Adjust Admin Panel Modal to Prevent Host Approval if Verification Badge Is Not Approved",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:042a84540531d8df8584",
+      "kind": "task",
+      "title": "Adjust API Admin Panel Modal to Prevent Host Approval if Verification Badge Is Not Approved",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:8b8e0646d214212a2769",
+      "kind": "task",
+      "title": "Add \"Chat\" and \"Number of Chat\" Columns to User List with Permission Control",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:01bc9a57858bfa07731b",
+      "kind": "task",
+      "title": "Align Admin Panel Chat Behavior with Mobile (Exclude Prevent Chat)",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:013c6f123680316d2e91",
+      "kind": "task",
+      "title": "Remove Services Groups and Communities on Backend",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:d1c89a6efb7853e2a399",
+      "kind": "task",
+      "title": "Fix Connected Account Displays Incorrect Email Masking",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:113932c997c0833a52f4",
+      "kind": "task",
+      "title": "Deduplicate Currency Refresh During Boot",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:77f665aeffefc9f4f9b9",
+      "kind": "task",
+      "title": "[Parent] Profile Cover and Thumbnail Logic Enhancement for Video Media",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:54a1575fe11db7b8e961",
+      "kind": "task",
+      "title": "[Parent] Didit AI Remark Integration on Badge Verification Admin Panel",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:e01c9963aba7e814c61b",
+      "kind": "task",
+      "title": "Clear All Existing Announcement Data",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:3d094feeb87b20a0fc5d",
+      "kind": "task",
+      "title": "Optimize Feed Comment UX on Mobile",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:2b8388dd6d7c18e49669",
+      "kind": "task",
+      "title": "Adjust Image on Reschedule Meeting, from host.thumbnail -> service.media[0]",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:1eadd720207c8bd240af",
+      "kind": "task",
+      "title": "Add 3-Second Delay Before Redirecting to Verification Review After Successful KYC Submission",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:3b0a56f324e0cd8d87f3",
+      "kind": "task",
+      "title": "Mobile - Support Huawei AppGallery Build Detection for Force Update",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:13735925bdadc2cdcf8b",
+      "kind": "task",
+      "title": "Backend - Support Huawei AppGallery Version and Force Update in App Config",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:35a9a4d3d477342a37a2",
+      "kind": "task",
+      "title": "Move Verify Icon to Be Positioned Immediately After display name",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.3:plane-items:stories:664c83d33cfcfe4327f3",
+      "kind": "task",
+      "title": "Adjust New Service Location Screen UI",
+      "parent": "plane:module-summary:2.7.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.2"
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.2:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:f8cce12c926a198a6c7b",
+      "kind": "task",
+      "title": "Fix : Language Inconsistency: Status Page Shows Indonesian While App Uses English",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:42060c0260716e377333",
+      "kind": "task",
+      "title": "Clickable Link Detection in Chat with Offensive Word Filter",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:75405ee12c8df746a144",
+      "kind": "task",
+      "title": "Real-Time Floating Plan Button Update on Activities Page",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:fb88572327543314754b",
+      "kind": "task",
+      "title": "Experience Creation Flow Enhancement: Approval System, Activity Image, and Empty State",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:4adc7ab2351efd206750",
+      "kind": "task",
+      "title": "Anonymous Review Toggle for Completed Booking",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:ef4fb703ee31ecf1b355",
+      "kind": "task",
+      "title": "Service Booking Re-schedule Feature",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:f7880da695e08fc726e1",
+      "kind": "task",
+      "title": "Implementasi Onesignal Target Ios, Android (Include Huawei)",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:efbb5056c021b4f61678",
+      "kind": "task",
+      "title": "Web Share Service Page",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:56a080ab1de5e4c14420",
+      "kind": "task",
+      "title": "Duplicate Email Prevention on Deleted Account Reactivation",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:f60704ad55bc152aeaf1",
+      "kind": "task",
+      "title": "Activity Log Wording Enhancement: User and Admin Label Differentiation",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:4239edb6bda7edf97ba3",
+      "kind": "task",
+      "title": "IP Based Account Ban Enforcement",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d80472b5df790749f374",
+      "kind": "task",
+      "title": "Meet-Up Disclaimer and Dispute Reporting Policy Implementation",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:86a0d1c1f978dfe5131e",
+      "kind": "task",
+      "title": "KYC Verification Gate for High-Spending User Booking",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:b207e7016c1efa0cc11a",
+      "kind": "task",
+      "title": "Add Anonymous Toggle and Adjust Payload for Submission API",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:8c8bcf791cdce42e6e59",
+      "kind": "task",
+      "title": "Adjust API Submit Review for Anonymous",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6421a60abf2ce688ec08",
+      "kind": "task",
+      "title": "Makesure List Review API Anonymous same like Fake Account Behaviour",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:4ab1442afd325b0299cb",
+      "kind": "task",
+      "title": "Integrate OneSignal SDK for iOS, Android, and Huawei devices",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:a1f686228333a7a24569",
+      "kind": "task",
+      "title": "Migrate existing push notification flow to OneSignal delivery",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6d350d32576f5751d8e5",
+      "kind": "task",
+      "title": "Implement admin approval workflow for newly created experiences",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:dbc432eebafc9d8be618",
+      "kind": "task",
+      "title": "Adjust API For Get List Experience with Status and Update Listing and Status",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:34ebef207351399a8b97",
+      "kind": "task",
+      "title": "Adjust API Get Experience Detail include Status",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:4089cb2097db1d7dd6f2",
+      "kind": "task",
+      "title": "Adjust Detail Experience by Showing Status Approval",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:85cb0d9e055233d92bea",
+      "kind": "task",
+      "title": "Adjust Create / Edit Experience for Image Activity become optional",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:7896de7e1ba1f1ccd611",
+      "kind": "task",
+      "title": "Adjust API Update / Create Experience activity image become optional",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:9211451bb5dd3a820ca6",
+      "kind": "task",
+      "title": "Implement public web share service page UI and API",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d028e8dc37d9ed8d7cda",
+      "kind": "task",
+      "title": "Add API for share service data",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:97d6e5bcbde747b158e4",
+      "kind": "task",
+      "title": "Adjust API for Update (Delete and Undelete) User",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:bfee48f907aee85d0ddc",
+      "kind": "task",
+      "title": "Show Popup Modal when Email Duplicate already active",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:5215e43bcf2e4f0270de",
+      "kind": "task",
+      "title": "Update Profile Revamp (Client Request)",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:f9ed9ceacbddc784525c",
+      "kind": "task",
+      "title": "Adjust Update Profile (Fullname -> DisplayName)",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:ad99d66f280b5ff6205e",
+      "kind": "task",
+      "title": "Profile Media Upload Disclaimer",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d0df0032b411e3c7889b",
+      "kind": "task",
+      "title": "Deleted Account State",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d06a037f34e42c612277",
+      "kind": "task",
+      "title": "Banned Account State (UI Update)",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:18f6f4cd07926199968c",
+      "kind": "task",
+      "title": "Adjust API for Get and Update Profile (Fullname -> DisplayName)",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:7e033f7fa469c52e9613",
+      "kind": "task",
+      "title": "Company Suffix Conversion Guide",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6515caa553a7ebe3c153",
+      "kind": "task",
+      "title": "Adjust admin panel for displayName",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6e1bbf3f200909c046ee",
+      "kind": "task",
+      "title": "Adjust API Banned Account",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d33c7b96fb71a9c55490",
+      "kind": "task",
+      "title": "Adjust hi chat when keyboard active",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:7bc9bf7ad7f0f8a11b50",
+      "kind": "task",
+      "title": "Handle Mobile Service Booking Reschedule",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:56c40f930d8a79c71968",
+      "kind": "task",
+      "title": "Handle Api Service Booking Re Schedule",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:30e0e527f2b081cf6d65",
+      "kind": "task",
+      "title": "Adjust UI for Review Bottomsheet",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:47e79a78f88fcedda2b3",
+      "kind": "task",
+      "title": "Add Badge Verification Button on Profile Page while Pending",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:ae0d1f08dd244cb4371b",
+      "kind": "task",
+      "title": "Adjust API for register using displayname instead of fullname",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:fc8627e12d5eab50b49d",
+      "kind": "task",
+      "title": "Adjust payload when register usign displayName istead of fullName and delete Account name on Account Setting",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:de774f27ab1863671632",
+      "kind": "task",
+      "title": "API for gate verification checker Spend MYR",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:665c0386a5249acc3872",
+      "kind": "task",
+      "title": "Implement gate veirfication checker on reserve confirmation page",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:a259a8624b1972c72aca",
+      "kind": "task",
+      "title": "Revamp Badge Verification",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:8c49223ff37fcbf8f32d",
+      "kind": "task",
+      "title": "Revamp Badge Verification Mobile",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:3df540f547c947acd316",
+      "kind": "task",
+      "title": "Revamp Badge Verification ApI",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d59535d8747a1583c201",
+      "kind": "task",
+      "title": "Handle 403 Forbidden response from banned IP (show blocked screen / retry) Modal",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:da910a95ca5d25a1776e",
+      "kind": "task",
+      "title": "Profile ban modal: add \"Ban IP\" & \"Ban all users on this IP\" checkboxes",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:5a6a73e965cb3ecb7274",
+      "kind": "task",
+      "title": "IP Blacklist page: table list with pagination, search, status filter",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:fde9f486946aae5b424e",
+      "kind": "task",
+      "title": "IP Blacklist: schema, CRUD module, ban-user IP logic, Redis sync",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:242ceed12277ddd28044",
+      "kind": "task",
+      "title": "API: IpBlacklistGuard ? Redis-first IP block with MongoDB fallback",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:9eee021b86e2e4e06d8a",
+      "kind": "task",
+      "title": "fix Fail to update prood of Payment error 500",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:1cd2986ce6a0b12db22c",
+      "kind": "task",
+      "title": "Optimize Feed Page on Mobile",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:5859a83e205ac664aa6d",
+      "kind": "task",
+      "title": "Adjust All API using Display Name intead off Fullname",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:3ca7ae4c3462a7e9cb40",
+      "kind": "task",
+      "title": "Change all Fullname to DisplayName on Apps",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:377ba9f09237f35cf52a",
+      "kind": "task",
+      "title": "Move \"Location of Birth\" Selection from Bottom Sheet to Dedicated Page",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:5a6c924b8e16b516cde6",
+      "kind": "task",
+      "title": "Add \"Residing City\" Field to Profile",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:5025b04d54b77c9384d8",
+      "kind": "task",
+      "title": "Fix Deleting One Uploaded Media Removes All Media from Upload Badge",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6353f7b7f754881731bf",
+      "kind": "task",
+      "title": "Fix Infinite Loading on Payment Banner When Paying with Balance Due to Race Condition",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:b717be5a094fb69720e7",
+      "kind": "task",
+      "title": "Adjust Rejection Banner Message Layout",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6232648be06dea1ac1b9",
+      "kind": "task",
+      "title": "Settings Page Revamp",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:6e9e21994a96dbe12689",
+      "kind": "task",
+      "title": "Fix Old Production Account - Edit Profile Displays Empty Fields",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:cc7e59ff40dd9ae79119",
+      "kind": "task",
+      "title": "Revamp Badge Admin Panel",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:8c8f976b894dadb251bf",
+      "kind": "task",
+      "title": "Fix Unable to Select Time Slot for Newly Added Service During Booking",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:23523f299f90f0a88ee4",
+      "kind": "task",
+      "title": "Fix Admin Panel - All Photos Are Marked as Deleted in Update Request History After Deleting Only One Photo",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:88478547c26e934741ef",
+      "kind": "task",
+      "title": "Adjust Transaction History API",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:7b8c1a1caa6dbb84da7a",
+      "kind": "task",
+      "title": "fix Create Experience Category redirects to Service Category list after successful save",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:e35fadaacb93921e2009",
+      "kind": "task",
+      "title": "Fix Deleted chat still appears in chat list",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:0693768dc55e1d74bcb9",
+      "kind": "task",
+      "title": "Fix Experience actions have incorrect behavior and inconsistent UI",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:11b1271d72583444618b",
+      "kind": "task",
+      "title": "Fix : Media picker displays oldest media first instead of the most recent",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:7309e622ba22d82c770e",
+      "kind": "task",
+      "title": "Fix Update Request History is missing on User Detail page",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:269a49a8d7c93c51c49f",
+      "kind": "task",
+      "title": "Fix Shared Service web page UI does not match the approved design",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:496686858efb646b2de1",
+      "kind": "task",
+      "title": "Fix App gets stuck after reopening when logged in with a banned account",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:2c178d60781ecab2c1a3",
+      "kind": "task",
+      "title": "Fix IP banned popup is intermittently not displayed",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:f78cba0f215ee6cce366",
+      "kind": "task",
+      "title": "Separate Proof of Payment and Proof of Bank Account into different columns in the Withdrawal List.",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:a4f25009d025e34d7394",
+      "kind": "task",
+      "title": "Fix Rejected Image Is Automatically Approved as Cover Photo",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:5b73f74e0ef3fee13901",
+      "kind": "task",
+      "title": "Fix Phone Number Field Displays \"null\" Next to Country Code",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:cde247aa851bb7df3ffc",
+      "kind": "task",
+      "title": "Improve the Edit Email and Phone Number Flow",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:2b7c0e2a929a28c46c81",
+      "kind": "task",
+      "title": "Fix Unlist Service Button Does Not Display Error Message When There Are Ongoing Transactions",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:d9ba6a0fc5e0881b1557",
+      "kind": "task",
+      "title": "Adjust API for check email exist",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:46fcadce86a995209978",
+      "kind": "task",
+      "title": "Fix Chat List Occasionally Displays User ID Instead of Display Name",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:83f1e414660c55cda84b",
+      "kind": "task",
+      "title": "Fix Reject Confirmation Popup Is Not Displayed and Status Banner Is Not Updated After Rejecting Service Booking schedule",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.2:plane-items:stories:c45dca011b871c9fe4de",
+      "kind": "task",
+      "title": "Data Fix: Reject Withdrawal Request and Remove the Amount from Host Earnings",
+      "parent": "plane:module-summary:2.7.2:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.1:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.1"
+    },
+    {
+      "id": "plane:module-summary:2.7.1:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.1:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.1:plane-items:stories:a3edea6cef942e8601fc",
+      "kind": "task",
+      "title": "Reject confirmation popup does not appear in Plans page",
+      "parent": "plane:module-summary:2.7.1:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.7.0:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.7.0"
+    },
+    {
+      "id": "plane:module-summary:2.7.0:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.7.0:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.7.0:plane-items:stories:796153fe808eb06144a6",
+      "kind": "task",
+      "title": "Fix : Push Notifications Not Received on iOS Devices",
+      "parent": "plane:module-summary:2.7.0:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.6.6"
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.6.6:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:ba0cd6298934c2ec30a6",
+      "kind": "task",
+      "title": "Review and Rating After Completed Meet",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:ef15fa9882f4f898d508",
+      "kind": "task",
+      "title": "Top 4 Host per Sub Category",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:dd9ffadbb5311781c266",
+      "kind": "task",
+      "title": "Paid Gather Feature",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:e101d3f4d3d8b3e155b1",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Create Gatherings for Host",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:8d84f7f882820928801b",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Edit Gatherings",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:860426ee1ae01abb9608",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Delete Gatherings",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:010faa71cc2b0c776945",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow List & Unlist Gatherings",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:41971f866205617d3b92",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Manage Gatherings - POV Creator & Joined",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:1cd8cf83b4bd920bb6f1",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Request to Join",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:08438b2b267ea05746ea",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Share Gather",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:fe45cff48b8eb9195c15",
+      "kind": "task",
+      "title": "Paid Gather Feature - Mobile App - Flow Accept or Reject request by host",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:0393257da07abb8ecd86",
+      "kind": "task",
+      "title": "Mobile - 2.6.0 - Completion Rate - Rating & Review - Host Profile/Meet Profile",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:0ef6981f15102bb8e4aa",
+      "kind": "task",
+      "title": "Admin Panel - Create Review - Host Management",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:d1a7c5fa1e396ae99f69",
+      "kind": "task",
+      "title": "Paid Gather Feature - Admin Panel - Gather List",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:6318ed4dfe79881e9e18",
+      "kind": "task",
+      "title": "Meet Extension",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:d736eaf9232ef4c91015",
+      "kind": "task",
+      "title": "Gather/Experience shortcut inside Meet Profile - Mobile App - Meet Profile",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:abc65ddb026520aa9f0e",
+      "kind": "task",
+      "title": "Revision - Gather/Expereience Detail (Airbnb Reference) - Experience",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:5e2c2106def287108f23",
+      "kind": "task",
+      "title": "Add Action Button inside milestone - Milestone - Plans - Service",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:0f75ca48044c5cc29e27",
+      "kind": "task",
+      "title": "Test",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:ac22f7c3f8d35339fb5e",
+      "kind": "task",
+      "title": "Search for Host",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:1a379a2080d8e3cccfd3",
+      "kind": "task",
+      "title": "Service - Search host inside service page",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:7971f19ff0846bf759fa",
+      "kind": "task",
+      "title": "Expereience - Search for host/user that created experience inside experience homepage",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:cd5f9e82837443b93cc4",
+      "kind": "task",
+      "title": "Search for Host - Service/Expereience -Mobile",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:30844b7247da5c8c27c0",
+      "kind": "task",
+      "title": "App screenshot 2.6.0",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:a92ce7aa7214aef9d911",
+      "kind": "task",
+      "title": "Mobile - Profile completion required (Age and Gendr) before reserve a service",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:2ff8eb46cfacafcba4fe",
+      "kind": "task",
+      "title": "Mobile - Push notification for experience flow - Experience",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:529f9d2171386fca3205",
+      "kind": "task",
+      "title": "Admin Panel - Add minimum time duration setting - Service Management",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:33da951d0e328b41ca1a",
+      "kind": "task",
+      "title": "Booking Duration under 2 hours for services flow - Reservation - Service",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:be0ab29bcd04c470f38e",
+      "kind": "task",
+      "title": "Filter dashboard metrics using custom date ranges",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:942e9780a842e5d96b37",
+      "kind": "task",
+      "title": "Display numerical alert badges for all pending tasks in the sidebar",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:bcd92104e04665ceb4cb",
+      "kind": "task",
+      "title": "Implement multi-stage approval for profile updates",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:b2956c2224dd7fa9c1c5",
+      "kind": "task",
+      "title": "Record rejection remarks and track verification history",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:9c893e1db134d53130fe",
+      "kind": "task",
+      "title": "Resolve host media errors and enable primary photo pinning",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:9380c00635352042b9b2",
+      "kind": "task",
+      "title": "Manage host-specific settings and fee percentages",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:a622ff7605208c8f35d0",
+      "kind": "task",
+      "title": "Audit booking transactions by status and promo usage",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:0c877b8007527a3c02bf",
+      "kind": "task",
+      "title": "Access participant lists and chat counts for user profiles",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:f58044a260e631833bad",
+      "kind": "task",
+      "title": "Edit user bios and delete feed posts directly from the list",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:fedbb15017c12fa6d114",
+      "kind": "task",
+      "title": "Change Payment Method",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:08913671b01b3bbdcf04",
+      "kind": "task",
+      "title": "Duplicate Image in service and experience activity",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:2e4ac3ec5ade840f1f08",
+      "kind": "task",
+      "title": "Prevent Chat before transaction",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:764b251fcb163fde3b52",
+      "kind": "task",
+      "title": "Promo code for new user",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:b460019100f814dce7cf",
+      "kind": "task",
+      "title": "Promo code setup inside admin panel",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:30052e41e3524d227314",
+      "kind": "task",
+      "title": "Promo page on mobile app",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:2164fa38ef6db7d85ff1",
+      "kind": "task",
+      "title": "Push notification while user still have pending payment",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:521588e04cec255f5396",
+      "kind": "task",
+      "title": "Flexible minimum book duration [Adsjutment]",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:9ddfe2c66be072aaf4b8",
+      "kind": "task",
+      "title": "Identify user interest for apply as host",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:dbbb464971d9d54879b9",
+      "kind": "task",
+      "title": "Add \"Apply as host \" button to Mobile App",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:6c3d9ae99a5f5316d2e5",
+      "kind": "task",
+      "title": "Admin Panel - Apply Host insterest data",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:00f59fa2c7ccd8826b71",
+      "kind": "task",
+      "title": "Mobile App - Collect Phone number when user want to reserve a service",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:9f01474813e081ae5d9e",
+      "kind": "task",
+      "title": "Admin Panel - Check User chat list for selected admin role",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:a9b2e4a4585deecd2292",
+      "kind": "task",
+      "title": "Admin Panel - Experience approval",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:d0170c94780fb1731f18",
+      "kind": "task",
+      "title": "Admin Panel -Behavior Analytic page to track user behavior",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:2dcfd80abf852de99501",
+      "kind": "task",
+      "title": "Behavior Analytic Page",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:2ddca2d24023c6fd0ff2",
+      "kind": "task",
+      "title": "Detailed event categories behavior page",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:76b6d4c4ec045d4973a1",
+      "kind": "task",
+      "title": "Mobile - Inform user that verified user have higher change to be accepted wheen book a host",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:44ba890a9c3d88e8fc16",
+      "kind": "task",
+      "title": "Promo code extra rules",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:726cd2f0ee8981dd0564",
+      "kind": "task",
+      "title": "Modifiy Service Schedule after payment",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:aa9b4b588ff7e12b8833",
+      "kind": "task",
+      "title": "Mobile Chat Revamp",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:4e90cf09ad7d9296711c",
+      "kind": "task",
+      "title": "Revamp the UI to more engaging",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:7d1ab978d0dfe104aae8",
+      "kind": "task",
+      "title": "Revamp UX for multiple service/experience.",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:d409642aa10cc1ff371f",
+      "kind": "task",
+      "title": "Rich Media Push Notifications Admin Panel - (Emoji, Bold, Tags, Images)",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:fc141108a1ea48fb3297",
+      "kind": "task",
+      "title": "Alert for Pending Approval",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:8534b276a2658ab542e3",
+      "kind": "task",
+      "title": "Sera - recreate website content",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:bacfdd3543d4ae15e20f",
+      "kind": "task",
+      "title": "Admin Panel -Finance Analytic Dashboard",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:f2d21ea7f3c3356e3b9a",
+      "kind": "task",
+      "title": "Remove Verification Warning modal when Apply as Host",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:9ff501e7d49ea4ca86b5",
+      "kind": "task",
+      "title": "Admin Panel - Announcement option for promo code",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:03bd63d065d00376c8ad",
+      "kind": "task",
+      "title": "Floating ads di mobile app",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:366b0cb824f1fe80717c",
+      "kind": "task",
+      "title": "Admin Panel - Behavior Analytic -Service Interest Analytic",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:c91522d554bf2342da66",
+      "kind": "task",
+      "title": "Country selector Revamp",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:3a4c1dc11b72de6706bf",
+      "kind": "task",
+      "title": "Sera Brand Adjsutment request",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:afb4dc57e38c2070f35f",
+      "kind": "task",
+      "title": "Admin panel - Date range Filter Adjustment",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:2d40e597b473b7a64058",
+      "kind": "task",
+      "title": "Chat - Badge verification info and disclaimer",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:e413977675ae16073564",
+      "kind": "task",
+      "title": "Host setting disable service activation condition",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:b38aa58e17071f1e854d",
+      "kind": "task",
+      "title": "ReClub Re create",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:4c48e08a2230e35d6878",
+      "kind": "task",
+      "title": "Timeslot selection UI changes",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:a0106d95b2c2ed3b1a1c",
+      "kind": "task",
+      "title": "Glassmorp Chat",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.6.6:plane-items:stories:e11772e5dd14c389cf28",
+      "kind": "task",
+      "title": "Deeplink Shared Profile Redesign",
+      "parent": "plane:module-summary:2.6.6:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.5.4"
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.5.4:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:ffdac462b240f98e7648",
+      "kind": "task",
+      "title": "Improve UX Badge Verification detail Page",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:70c2cdc962011a1f4e35",
+      "kind": "task",
+      "title": "Take Out Asset Holdings From Admin Panel Menu",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:8689a3a174ebd8276504",
+      "kind": "task",
+      "title": "add transaction history on customer detail",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:b3a744bd4325f932d98a",
+      "kind": "task",
+      "title": "redirect avatar to customer detail page",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:ea6cfcc6e4616c08747b",
+      "kind": "task",
+      "title": "Experience List Layout",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:a79182f7ec01714b062f",
+      "kind": "task",
+      "title": "Experience Category List Layout",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:2f1177ec62ffb49628ef",
+      "kind": "task",
+      "title": "Experience Detail Layout",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:3e2766834e66bcdb472a",
+      "kind": "task",
+      "title": "Get Experience List",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:e746bb61308d79358240",
+      "kind": "task",
+      "title": "Get Experience List by SubCategory",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:6f7f488ce1c56038cef2",
+      "kind": "task",
+      "title": "Get Experience Detail",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:d27df0bc754b690ffb96",
+      "kind": "task",
+      "title": "Experience Creation",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:8fd6aa8151ddb7f05098",
+      "kind": "task",
+      "title": "Get Experience Categories",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:e5196f61833e65d25bba",
+      "kind": "task",
+      "title": "Create API Mockup for Experience Detail",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:078000f1f5338f5ef0e6",
+      "kind": "task",
+      "title": "Create API Mockup for Experience List",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:930bfaef4baaeba939d8",
+      "kind": "task",
+      "title": "Create API Mockup for Experience by SubCategory",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:9fa3d2543a981911bd1a",
+      "kind": "task",
+      "title": "Implement API Mockup for Experience Detail",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:e4228a969fcdf7a9b060",
+      "kind": "task",
+      "title": "Implement API Mockup for Experience List",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:a46af2558a1b55883794",
+      "kind": "task",
+      "title": "Implement API Mockup for Experience by SubCategory",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:6ec658dc001143c43223",
+      "kind": "task",
+      "title": "adjust onboarding steps",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:db2395e6e03de76e82ea",
+      "kind": "task",
+      "title": "adjust username autofill on onboarding",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:7fc9381930947518aaf0",
+      "kind": "task",
+      "title": "adjust onboarding steps for iOS",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.4:plane-items:stories:3dd95c4a37582299e464",
+      "kind": "task",
+      "title": "Mendelep dan ga bisa di scrol",
+      "parent": "plane:module-summary:2.5.4:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items",
+      "kind": "feature",
+      "title": "Plane Work Items",
+      "parent": "plane:module-summary:2.5.3"
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories",
+      "kind": "story",
+      "title": "Module Scope",
+      "parent": "plane:module-summary:2.5.3:plane-items"
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:66a78ad8961ff185f687",
+      "kind": "task",
+      "title": "Improve Meet Booking History",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:00e73f3a4bf6d5c7411d",
+      "kind": "task",
+      "title": "Implement phone number input during account creation (first joiner)",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:e5476fc98e949c392849",
+      "kind": "task",
+      "title": "Admin Panel UI for Creating Reviews",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:51349b7649c3f1429220",
+      "kind": "task",
+      "title": "Integrate Review Creation Flow in Admin Panel",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:3e485b78a8c9e245ca4c",
+      "kind": "task",
+      "title": "Display Admin-Created Reviews in App Host Profile",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:21125c55bb78b6bd196e",
+      "kind": "task",
+      "title": "Show Admin Reviews in Sub-Category Review Section",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:9937f9e44f8e0331a447",
+      "kind": "task",
+      "title": "Remove OTP Verification add Phone Number",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:13e770be9ccef3c6c52d",
+      "kind": "task",
+      "title": "Adjust seeder permission",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:4377f7729dc40ab7a488",
+      "kind": "task",
+      "title": "Add Shortcut to Update Phone Number on Admin Panel",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:b6b3ed29229d593ba90e",
+      "kind": "task",
+      "title": "Add the limit to 100% on host fee",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:e3410df8f8f8de884e51",
+      "kind": "task",
+      "title": "Adjust UI for Improve Meet Booking History",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:682d50791a4f72d95eb7",
+      "kind": "task",
+      "title": "Adjust UI Detail Badge Verification Page",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:f92aa1bd6ccace72ef61",
+      "kind": "task",
+      "title": "Add Popup to Approve Services when Approve Host Appliance",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:798f1d28f83c73ddf60b",
+      "kind": "task",
+      "title": "Improve logic for getting host fee if its 0/null from service get the fee from global setting",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:82b18f55a6e01599959f",
+      "kind": "task",
+      "title": "Add withdrawal Settings to set Withdrawal limiter on Admin panel Revamp",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:be7286f8076857c1facc",
+      "kind": "task",
+      "title": "Fix overflow text on admin panel",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:00539bee7ac96464a929",
+      "kind": "task",
+      "title": "BE: Replace Field Email & Phone number to Country & Currency",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
+    },
+    {
+      "id": "plane:module-summary:2.5.3:plane-items:stories:e4061b9787291bec7794",
+      "kind": "task",
+      "title": "AP: Replace Field Email & Phone number to Country & Currency",
+      "parent": "plane:module-summary:2.5.3:plane-items:stories",
+      "status": "Done",
+      "missingFromPlane": false
     }
   ],
   "overrides": {},
   "hidden": [],
   "history": [],
-  "synced": "2026-12-10T14:56:35.058Z"
+  "synced": "2026-12-10T15:01:38.590Z"
 }
