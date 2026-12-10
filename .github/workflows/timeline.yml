@@ -1,6 +1,9 @@
 name: Update Tech Timeline
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/timeline.yml]
   workflow_dispatch:
     inputs:
       operation:
@@ -15,6 +18,7 @@ on:
           - Remove Row
           - Follow Plane
           - Sync Plane
+          - Verify Setup
         required: true
       target:
         description: Row ID for edits or removals, parent ID for new scope, blank for a new version or sync
@@ -57,7 +61,7 @@ on:
 permissions: {}
 jobs:
   update:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

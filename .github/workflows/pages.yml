@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     if: >-
       (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_run' &&
@@ -27,11 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +45,19 @@ jobs:
           node -e "const fs = require('node:fs'); const base = process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY; fs.writeFileSync(process.argv[1], JSON.stringify({ actionsUrl: base + '/actions/workflows/timeline.yml' }));" "$RUNNER_TEMP/mock-design-pages/timeline/hosting.json"
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mock-design-pages
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

@@ -74,7 +74,7 @@ async function update() {
     state.rows = [...incoming, ...state.rows.filter(row => !ids.has(row.id))
       .map(row => row.local ? row : { ...row, missingFromPlane: true })];
     state.synced = new Date().toISOString();
-  } else {
+  } else if (operation !== 'Verify Setup') {
     const target = targetInput?.trim();
     const reason = reasonInput?.trim() || '';
     const rows = new Map(state.rows.map(row => [row.id, { ...row, ...state.overrides[row.id] }]));
