@@ -1,6 +1,452 @@
 {
   "rows": [
     {
+      "id": "local:release-3.4.0",
+      "kind": "version",
+      "local": true,
+      "title": "3.4.0",
+      "phase": "Planned",
+      "deadline": "",
+      "eta": "",
+      "qaStart": "",
+      "qaEnd": ""
+    },
+    {
+      "id": "local:release-3.4.0:feature-1",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Trips, Leaderboard & Inbox"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1",
+      "title": "Browse and manage trips"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1:story-1",
+      "title": "Open Trips from bottom navigation and support trip creation, editing, and detail views",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1:story-1",
+      "title": "Verify trip records, visibility, and invitations are consistent across members",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1",
+      "title": "Open Plans and Leaderboard"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1:story-2",
+      "title": "Support plan discovery, details, join, plan chat, and starting a plan",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1:story-2",
+      "title": "Show leaderboard, rankings, and share card",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-2:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1:story-2",
+      "title": "Verify plan membership and leaderboard data",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-3",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1",
+      "title": "Reach Inbox from Discover or Trips"
+    },
+    {
+      "id": "local:release-3.4.0:feature-1:story-3:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-1:story-3",
+      "title": "Show unread count and return to the originating tab after opening Inbox",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Crypto Receive Notice"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2",
+      "title": "See an incoming transfer"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2:story-1",
+      "title": "Show receive notice in foreground, after resume, and after reopening; link to the matching transaction",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2:story-1",
+      "title": "Support YouApp Wallet, MetaMask, and OKX receiving scenarios",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-1:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2:story-1",
+      "title": "Verify confirmed transfers credit once and pending or failed transfers do not credit funds",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2",
+      "title": "Recover from offline and transaction errors"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2:story-2",
+      "title": "Restore notices after reconnect and offer retry when transaction details fail",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-2:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-2:story-2",
+      "title": "Verify batching and duplicate event handling",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Moon Referral & Welcome Red Packet"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3",
+      "title": "Register with a Moon referral"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3:story-1",
+      "title": "Accept MOON and MOONEXE manually or through a signup link and show invalid-link recovery",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3:story-1",
+      "title": "Show the signup-only rule and linked campaign in Settings",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-1:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3:story-1",
+      "title": "Preserve first valid attribution across conflicting links, repeat visits, installation, and existing accounts",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3",
+      "title": "Receive and open the welcome packet"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3:story-2",
+      "title": "Show wallet activation, reconnect, delivered packet, and empty pool states on YouPage",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3:story-2",
+      "title": "Open the welcome packet and show 8.88 MYRT in Received and wallet history",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-3:story-2:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-3:story-2",
+      "title": "Verify single reward eligibility, funding availability, and exactly-once settlement",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Merchant Referral Admin"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-4",
+      "title": "Provision and fund a merchant campaign"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-4:story-1",
+      "title": "Expose demo merchant provisioning, manual KYB confirmation, and funding controls",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-4:story-1",
+      "title": "Validate provisioning and isolate deposits by merchant pool",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-4",
+      "title": "Review distributions and referral group changes"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-4:story-2",
+      "title": "Show funding, reservations, distributions, balances, and group history",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-4:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-4:story-2",
+      "title": "Preserve reward identity after reassignment and keep an auditable ledger",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "SWAP"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5",
+      "title": "Review a quote and swap tokens"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5:story-1",
+      "title": "Verify pair selection, reversed pair, limits, quote expiry, and retry",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5:story-1",
+      "title": "Verify processing, success, failure, and receipt with transaction hash",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-1:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5:story-1",
+      "title": "Verify quote and settlement state transitions on the target build",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5",
+      "title": "Cover a Scan to Pay shortfall"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5:story-2",
+      "title": "Offer Swap & Pay or top-up and recover from an expired QR",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-5:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-5:story-2",
+      "title": "Verify funding and payment settlement across retries",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Fiat Wallet & Transaction History"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-6",
+      "title": "Activate and use Fiat Wallet"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-6:story-1",
+      "title": "Reach Fiat Wallet from My money and support activation, OTP, and insufficient balance recovery",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-6:story-1",
+      "title": "Verify wallet opening retry and one activation fee debit",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-6",
+      "title": "Browse wallet activity and top up"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-6:story-2",
+      "title": "Verify transaction search, month selector, filters, and returning from a receipt",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-6:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-6:story-2",
+      "title": "Verify Fiat Wallet and stablecoin top-up choices and wallet deposit QR flows",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-7",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Red Packet Lucky Draw"
+    },
+    {
+      "id": "local:release-3.4.0:feature-7:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-7",
+      "title": "Create and claim a Lucky Draw packet"
+    },
+    {
+      "id": "local:release-3.4.0:feature-7:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-7:story-1",
+      "title": "Verify claim-limit toggle, amount preview, claim, fully claimed, and history states",
+      "track": "FE",
+      "status": "To Do"
+    },
+    {
+      "id": "local:release-3.4.0:feature-7:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.4.0:feature-7:story-1",
+      "title": "Verify claim limits and settlement are enforced across repeat claims",
+      "track": "BE",
+      "status": "To Do"
+    },
+    {
       "id": "local:release-3.3.0",
       "kind": "version",
       "local": true,
@@ -5029,6 +5475,16 @@
   "overrides": {},
   "hidden": [],
   "history": [
+    {
+      "title": "Added 3.4.0 release scope",
+      "detail": "Drafted the scope from the 3.4.0 artifact and feature decisions. Schedule is TBD.",
+      "versions": [
+        "local:release-3.4.0"
+      ],
+      "reason": "Engineering scope and milestones are awaiting confirmation.",
+      "actor": "Tech Timeline",
+      "at": "2026-12-10T15:29:45.956Z"
+    },
     {
       "title": "Added 3.3.0 release scope",
       "detail": "Entered the developer release checklist and QA dates manually.",

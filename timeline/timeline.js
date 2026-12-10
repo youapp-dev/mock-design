@@ -53,6 +53,7 @@
   const isBlocker = row => !['Done', 'Cancelled'].includes(row.status) && (row.status === 'Blocked' || Boolean(row.blocker));
   const name = row => row.kind === 'version' ? row.title : kinds[row.kind];
   const day = value => value ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z')) : '—';
+  const milestoneDay = value => value ? day(value) : 'TBD';
   const deltaDays = (a, b) => a && b ? Math.round((Date.parse(a) - Date.parse(b)) / 86400000) : 0;
   const stamp = value => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(value)) + ' WIB';
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -121,8 +122,8 @@
           '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" ' + (current ? 'aria-current="true"' : '') + '><strong>' + escape(row.title) + '</strong>' +
           (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') + '</button>' +
           '<div data-label="Health">' + (data.health === 'Blocked' ? blockerButton(row.id, row.title, data.blocked) : pill(data.health)) + '</div><div data-label="Progress">' + progress(data) +
-          '</div><div data-label="' + schedules.deadline + '">' + day(row.deadline) + '</div><div data-label="Tech Complete">' + day(row.eta) +
-          '</div><div data-label="QA &amp; Bugfix">' + (row.qaStart || row.qaEnd ? day(row.qaStart) + ' – ' + day(row.qaEnd) : '—') + '</div></div>';
+          '</div><div data-label="' + schedules.deadline + '">' + milestoneDay(row.deadline) + '</div><div data-label="Tech Complete">' + milestoneDay(row.eta) +
+          '</div><div data-label="QA &amp; Bugfix">' + (row.qaStart || row.qaEnd ? milestoneDay(row.qaStart) + ' – ' + milestoneDay(row.qaEnd) : 'TBD') + '</div></div>';
       }).join('') + '</div>' : '<p class="empty">' + (versionFilter === 'active' ? 'No active versions. Switch to All Versions to see the full list.' :
         hosting ? 'No versions published yet.' : 'No versions yet. Add a version or sync from Plane.') + '</p>';
     $('detail').innerHTML = version ? detail(version) : '';
@@ -233,7 +234,7 @@
   function timeline(version) {
     const events = Object.entries(schedules).map(([key, label]) => ({ label, date: version[key] }));
     events.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
-    return '<ol class="milestones">' + events.map(event => '<li><div><strong>' + event.label + '</strong><span>' + day(event.date) + '</span></div></li>').join('') + '</ol>' +
+    return '<ol class="milestones">' + events.map(event => '<li><div><strong>' + event.label + '</strong><span>' + milestoneDay(event.date) + '</span></div></li>').join('') + '</ol>' +
       (!hosting ? '<p class="empty">' + escape(source(version)) + '</p>' : '');
   }
   function history(version) {
