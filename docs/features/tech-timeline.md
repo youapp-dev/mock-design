@@ -22,7 +22,7 @@ The local prototype's Tech Lead and Viewer switch demonstrates access difference
 
 ## Update the shared board on GitHub
 
-On the published board, select **Update on GitHub**, then **Run workflow** on the default branch. In **Action**, choose Add Version, Edit Row, or a scope action. **Title**, **Version phase or work item status**, **Version activity**, **Deploy Store date**, and **Tech Complete date** are direct form inputs. Use the **Row ID** shown in the board for edits, or the parent's Row ID when adding scope.
+Open the [Update Tech Timeline workflow](https://github.com/youapp-dev/mock-design/actions/workflows/timeline.yml) and select **Run workflow** on the default branch. In **Action**, choose Add Version, Edit Row, or a scope action. **Title**, **Version phase or work item status**, **Version activity**, **Deploy Store date**, and **Tech Complete date** are direct form inputs. For edits, find the row's `id` in [published.json](../../timeline/published.json). When adding scope, use the parent's `id`. The public board hides operational metadata.
 
 Additional fields are optional JSON. Use `{"qaStart":"2026-12-21","qaEnd":"2026-12-22"}` for a QA window or `{"owner":"Mobile","blocker":"Waiting on API"}` for a work item. To move a row, set `parent` to the destination row ID. For Follow Plane, pass the field names as an array, for example `["status"]`. Changing a saved schedule date requires a reason. Clearing one requires an explicit empty string in Additional fields.
 

@@ -87,7 +87,7 @@
   }
   function progress(data) {
     return data.active ? '<div class="progress"><progress value="' + data.done + '" max="' + data.active + '" aria-label="Work items complete"></progress><span>' + data.done + '/' + data.active + '</span></div>' +
-      (data.imported ? '<small>Plane module</small>' : '') : '<span class="muted">No Scope</span>';
+      (data.imported && !hosting ? '<small>Plane module</small>' : '') : '<span class="muted">No Scope</span>';
   }
   function render() {
     const isCalendar = location.hash === '#calendar';
@@ -103,11 +103,12 @@
     if (!versions.some(row => row.id === selected)) selected = versions[0]?.id || '';
     const version = by(selected);
     const pending = syncing ? '<button class="primary" disabled>Syncing…</button>' : button('Sync Plane', 'sync', '', 'primary');
-    $('top-actions').innerHTML = hosting ? '<a class="workflow-link" href="' + escape(hosting.actionsUrl) + '">Update on GitHub ↗</a>' :
-      canEdit() ? button('Sync Settings', 'settings') + pending : '';
-    $('sync').innerHTML = '<span class="sync-dot ' + (sourceError ? 'failed' : '') + '"></span><strong>' +
-      (hosting ? 'Published on GitHub' : state.mode === 'live' ? 'Plane connection' : 'Sample workspace') + '</strong><span>' +
-      escape(sourceError || message || (state.synced ? 'Last synced ' + stamp(state.synced) : hosting ? 'Updates appear after deployment' : 'Ready to sync')) + '</span>';
+    $('top-actions').innerHTML = canEdit() ? button('Sync Settings', 'settings') + pending : '';
+    $('sync').hidden = Boolean(hosting && !sourceError);
+    $('sync').innerHTML = hosting ? escape(sourceError) :
+      '<span class="sync-dot ' + (sourceError ? 'failed' : '') + '"></span><strong>' +
+      (state.mode === 'live' ? 'Plane connection' : 'Sample workspace') + '</strong><span>' +
+      escape(sourceError || message || (state.synced ? 'Last synced ' + stamp(state.synced) : 'Ready to sync')) + '</span>';
     $('versions-actions').innerHTML = '<div class="actions"><label class="filter">Show <select id="version-filter">' +
       '<option value="all"' + (versionFilter === 'all' ? ' selected' : '') + '>All Versions</option>' +
       '<option value="active"' + (versionFilter === 'active' ? ' selected' : '') + '>Active Only</option></select></label>' +
@@ -117,7 +118,8 @@
         const data = summary(row);
         const current = row.id === selected;
         return '<div class="version-row ' + (current ? 'selected' : '') + '">' +
-          '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" ' + (current ? 'aria-current="true"' : '') + '><strong>' + escape(row.title) + '</strong><small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small></button>' +
+          '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" ' + (current ? 'aria-current="true"' : '') + '><strong>' + escape(row.title) + '</strong>' +
+          (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') + '</button>' +
           '<div data-label="Health">' + (data.health === 'Blocked' ? blockerButton(row.id, row.title, data.blocked) : pill(data.health)) + '</div><div data-label="Progress">' + progress(data) +
           '</div><div data-label="' + schedules.deadline + '">' + day(row.deadline) + '</div><div data-label="Tech Complete">' + day(row.eta) +
           '</div><div data-label="QA &amp; Bugfix">' + (row.qaStart || row.qaEnd ? day(row.qaStart) + ' – ' + day(row.qaEnd) : '—') + '</div></div>';
@@ -178,20 +180,16 @@
   function detail(version) {
     const data = summary(version);
     const phase = version.phase === 'Tech Ready' && data.health !== 'Tech Ready' ? 'Readiness needs review' :
-      version.phase || (data.imported ? 'Plane module summary' : 'Phase unconfirmed');
+      version.phase || (data.imported && !hosting ? 'Plane module summary' : 'Phase unconfirmed');
     const tabs = ['Scope', 'Timeline', 'Kanban', 'History'].map(label =>
       '<button type="button" data-action="view" data-id="' + label + '" aria-pressed="' + (view === label) + '">' + label + '</button>').join('');
     const content = { Scope: scope, Timeline: timeline, Kanban: kanban, History: history }[view](version);
     return '<div class="section-head detail-head"><div><h2>' + escape(version.title) + '</h2><p>' + escape(phase) + (data.slip > 0 ? ' · Forecast ends ' + data.slip + (data.slip === 1 ? ' day' : ' days') + ' after Deploy Store' : '') +
-      '</p></div>' + (canEdit() ? button('Edit Version', 'edit', version.id) : rowId(version)) + '</div>' +
+      '</p></div>' + (canEdit() ? button('Edit Version', 'edit', version.id) : '') + '</div>' +
       '<nav class="tabs" aria-label="Version views">' + tabs + '</nav>' + content;
   }
   function editRow(row) {
-    return canEdit() ? button('Edit', 'edit', row.id, 'quiet') : rowId(row);
-  }
-  function rowId(row) {
-    return hosting ? '<label class="row-id">Row ID <input readonly value="' + escape(row.id) +
-      '" aria-label="Row ID for ' + escape(row.title) + '"></label>' : '';
+    return canEdit() ? button('Edit', 'edit', row.id, 'quiet') : '';
   }
   function source(row) {
     if (row.local) return 'Manual';
@@ -206,8 +204,8 @@
   function taskRow(row) {
     const link = /^https?:\/\//i.test(row.url || '') ? ' <a href="' + escape(row.url) + '" target="_blank" rel="noopener noreferrer">Open in Plane ↗</a>' : '';
     return '<article class="task-row"><div><small>' + escape([row.key, row.track, row.platform].filter(Boolean).join(' · ')) + '</small><strong>' + escape(row.title) + '</strong>' +
-      '<small>' + escape(source(row)) + link + '</small>' + (row.blocker ? '<small class="blocker">' + escape(row.blocker) + '</small>' : '') +
-      '</div><span>' + escape(row.owner || 'Unassigned') + '</span>' +
+      (!hosting ? '<small>' + escape(source(row)) + link + '</small>' : '') + (row.blocker ? '<small class="blocker">' + escape(row.blocker) + '</small>' : '') +
+      '</div>' + (!hosting ? '<span>' + escape(row.owner || 'Unassigned') + '</span>' : '') +
       (row.status === 'Blocked' ? blockerButton(row.id, row.title) : pill(row.status)) + editRow(row) + '</article>';
   }
   function filters() {
@@ -219,11 +217,11 @@
     const features = under('feature', version.id);
     return '<div class="view-actions">' + filters() + addChild(version) + '</div>' +
       (features.length ? features.map(feature => '<details class="feature" data-group="' + escape(feature.id) + '"' + (expanded.has(feature.id) ? ' open' : '') +
-        '><summary><strong>' + escape(feature.title) + '</strong><span>' + under('story', feature.id).length + ' stories</span></summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
+        '><summary><strong>' + escape(hosting && feature.title === 'Plane Work Items' && feature.id.endsWith(':plane-items') ? 'Work Items' : feature.title) + '</strong><span>' + under('story', feature.id).length + ' stories</span></summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
         (under('story', feature.id).map(story => '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' + editRow(story) + addChild(story) +
           '</div></div>' + (under('task', story.id).filter(matches).map(taskRow).join('') || '<p class="empty">No matching work items.</p>') + '</div>').join('') ||
           '<p class="empty">No stories yet.</p>') + '</details>').join('') : '<p class="empty">' +
-          (version.planeProgress ? 'Plane supplied module totals. Work item details are available in Plane.' : 'No features yet.') + '</p>');
+          (version.planeProgress ? 'No work item details yet.' : 'No features yet.') + '</p>');
   }
   function kanban(version) {
     const tasks = items(version.id).filter(matches);
@@ -235,7 +233,8 @@
   function timeline(version) {
     const events = Object.entries(schedules).map(([key, label]) => ({ label, date: version[key] }));
     events.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
-    return '<ol class="milestones">' + events.map(event => '<li><div><strong>' + event.label + '</strong><span>' + day(event.date) + '</span></div></li>').join('') + '</ol><p class="empty">' + escape(source(version)) + '</p>';
+    return '<ol class="milestones">' + events.map(event => '<li><div><strong>' + event.label + '</strong><span>' + day(event.date) + '</span></div></li>').join('') + '</ol>' +
+      (!hosting ? '<p class="empty">' + escape(source(version)) + '</p>' : '');
   }
   function history(version) {
     const entries = state.history.filter(entry => entry.versions.includes(version.id));
@@ -477,8 +476,8 @@
         const feature = by(story?.parent);
         return '<li><strong>' + escape(item.title) + '</strong><small>' +
           escape([item.key, item.track, feature?.title, story?.title].filter(Boolean).join(' · ')) +
-          '</small><p>' + escape(item.blocker || 'No blocker reason recorded.') + '</p><small>Assignee: ' +
-          escape(item.owner || 'Unassigned') + '</small></li>';
+          '</small><p>' + escape(item.blocker || 'No blocker reason recorded.') + '</p>' +
+          (!hosting ? '<small>Assignee: ' + escape(item.owner || 'Unassigned') + '</small>' : '') + '</li>';
       }).join('');
       $('blockers').showModal();
       return;
@@ -534,6 +533,7 @@
         const settings = await config.json();
         if (!/^https:\/\//i.test(settings.actionsUrl)) throw Error('Invalid GitHub workflow URL.');
         hosting = settings;
+        document.body.classList.add('published');
         $('preview-role').hidden = true;
         state = { ...initial(), rows: [], mode: 'published' };
         const data = await fetch('./published.json', { cache: 'no-cache' });
