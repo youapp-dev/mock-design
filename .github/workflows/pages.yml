@@ -42,7 +42,7 @@ jobs:
       - name: Assemble production and Dwi preview
         run: |
           bash production/tools/build-pages.sh production preview "$RUNNER_TEMP/mock-design-pages"
-          node -e "const fs = require('node:fs'); const base = process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY; fs.writeFileSync(process.argv[1], JSON.stringify({ actionsUrl: base + '/actions/workflows/timeline.yml' }));" "$RUNNER_TEMP/mock-design-pages/timeline/hosting.json"
+          node production/tools/embed-timeline.cjs "$RUNNER_TEMP/mock-design-pages/timeline"
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}

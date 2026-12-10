@@ -2,9 +2,13 @@
   const $ = id => document.getElementById(id);
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
   const storageKey = 'youapp-tech-timeline-v1';
+  const publishedData = $('published-data');
+  const hosting = Boolean(publishedData);
   const initial = () => ({ rows: timelineSamples, overrides: {}, hidden: [], history: [], mode: 'demo', synced: '', actor: 'Tech Lead' });
   let state = initial();
-  try { state = JSON.parse(localStorage.getItem(storageKey)) || state; } catch {}
+  if (!hosting) {
+    try { state = JSON.parse(localStorage.getItem(storageKey)) || state; } catch {}
+  }
   const sampleActivity = new Map(timelineSamples.filter(row => row.kind === 'version').map(row => [row.id, row.active]));
   const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Cancelled'];
   const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Cancelled'];
@@ -24,7 +28,6 @@
   let failSample = false;
   let sourceError = '';
   let message = '';
-  let hosting = null;
   const canEdit = () => !hosting && $('role').value === 'Tech Lead';
   let indexedState;
   let visibleRows;
@@ -527,29 +530,20 @@
   });
   expanded.add('demo:feed');
   expanded.add('demo:swap');
-  async function start() {
+  if (hosting) {
+    document.body.classList.add('published');
+    $('preview-role').hidden = true;
+    state = { ...initial(), rows: [], mode: 'published' };
     try {
-      const config = await fetch('./hosting.json', { cache: 'no-cache' });
-      if (config.ok) {
-        const settings = await config.json();
-        if (!/^https:\/\//i.test(settings.actionsUrl)) throw Error('Invalid GitHub workflow URL.');
-        hosting = settings;
-        document.body.classList.add('published');
-        $('preview-role').hidden = true;
-        state = { ...initial(), rows: [], mode: 'published' };
-        const data = await fetch('./published.json', { cache: 'no-cache' });
-        if (data.ok) {
-          state = { ...state, ...await data.json(), mode: 'published' };
-          for (const row of state.rows) {
-            if (row.kind === 'feature' && row.id.endsWith(':plane-items')) expanded.add(row.id);
-          }
-        }
-        else if (data.status !== 404) throw Error('Could not load the published board.');
+      state = { ...state, ...JSON.parse(publishedData.textContent), mode: 'published' };
+      for (const row of state.rows) {
+        if (row.kind === 'feature' && row.id.endsWith(':plane-items')) expanded.add(row.id);
       }
-    } catch (error) { if (hosting) sourceError = error.message; }
-    render();
+    } catch {
+      sourceError = 'Could not load the published board.';
+    }
   }
-  start();
+  render();
   setInterval(() => {
     if (state.mode === 'live' && !document.hidden && !$('editor').open && !$('blockers').open) sync();
   }, 300000);
