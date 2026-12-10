@@ -1,7 +1,138 @@
 {
-  "rows": [],
+  "rows": [
+    {
+      "id": "plane:module-summary:3.0.1",
+      "kind": "version",
+      "title": "3.0.1",
+      "local": true,
+      "planeProgress": {
+        "done": 20,
+        "total": 20
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.8",
+      "kind": "version",
+      "title": "2.7.8",
+      "local": true,
+      "planeProgress": {
+        "done": 53,
+        "total": 53
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.7",
+      "kind": "version",
+      "title": "2.7.7",
+      "local": true,
+      "planeProgress": {
+        "done": 28,
+        "total": 28
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.6",
+      "kind": "version",
+      "title": "2.7.6",
+      "local": true,
+      "planeProgress": {
+        "done": 72,
+        "total": 72
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.5",
+      "kind": "version",
+      "title": "2.7.5",
+      "local": true,
+      "planeProgress": {
+        "done": 33,
+        "total": 33
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.4",
+      "kind": "version",
+      "title": "2.7.4",
+      "local": true,
+      "planeProgress": {
+        "done": 47,
+        "total": 47
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.3",
+      "kind": "version",
+      "title": "2.7.3",
+      "local": true,
+      "planeProgress": {
+        "done": 54,
+        "total": 54
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.2",
+      "kind": "version",
+      "title": "2.7.2",
+      "local": true,
+      "planeProgress": {
+        "done": 86,
+        "total": 86
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.1",
+      "kind": "version",
+      "title": "2.7.1",
+      "local": true,
+      "planeProgress": {
+        "done": 1,
+        "total": 1
+      }
+    },
+    {
+      "id": "plane:module-summary:2.7.0",
+      "kind": "version",
+      "title": "2.7.0",
+      "local": true,
+      "planeProgress": {
+        "done": 1,
+        "total": 1
+      }
+    },
+    {
+      "id": "plane:module-summary:2.6.6",
+      "kind": "version",
+      "title": "2.6.6",
+      "local": true,
+      "planeProgress": {
+        "done": 77,
+        "total": 77
+      }
+    },
+    {
+      "id": "plane:module-summary:2.5.4",
+      "kind": "version",
+      "title": "2.5.4",
+      "local": true,
+      "planeProgress": {
+        "done": 22,
+        "total": 22
+      }
+    },
+    {
+      "id": "plane:module-summary:2.5.3",
+      "kind": "version",
+      "title": "2.5.3",
+      "local": true,
+      "planeProgress": {
+        "done": 18,
+        "total": 18
+      }
+    }
+  ],
   "overrides": {},
   "hidden": [],
   "history": [],
-  "synced": ""
+  "synced": "2026-12-10T14:56:35.058Z"
 }
