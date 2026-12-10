@@ -18,6 +18,7 @@ on:
           - Remove Row
           - Follow Plane
           - Sync Plane
+          - Import Plane Summary
           - Verify Setup
         required: true
       target:
@@ -52,7 +53,7 @@ on:
         description: Tech Complete date (YYYY-MM-DD)
         type: string
       fields:
-        description: 'Additional fields as JSON, e.g. {"owner":"Mobile","qaEnd":"2026-12-22"}. For Follow Plane, use a JSON array of field names.'
+        description: 'Additional fields as JSON. Use an array for Follow Plane or Import Plane Summary.'
         type: string
       reason:
         description: Reason for changing an existing schedule date

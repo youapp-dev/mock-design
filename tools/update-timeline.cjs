@@ -74,6 +74,25 @@ async function update() {
     state.rows = [...incoming, ...state.rows.filter(row => !ids.has(row.id))
       .map(row => row.local ? row : { ...row, missingFromPlane: true })];
     state.synced = new Date().toISOString();
+  } else if (operation === 'Import Plane Summary') {
+    const entries = JSON.parse(input || '[]');
+    if (!Array.isArray(entries) || !entries.length || entries.some(entry =>
+      !entry || !/^\d+\.\d+\.\d+$/.test(entry.version) || !Number.isSafeInteger(entry.done) ||
+      !Number.isSafeInteger(entry.total) || entry.done < 0 || entry.done > entry.total)) {
+      throw Error('Use an array of version, done, and total values.');
+    }
+    if (new Set(entries.map(entry => entry.version)).size !== entries.length) throw Error('Version numbers must be unique.');
+    entries.sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }));
+    for (const entry of entries) {
+      const existing = state.rows.find(row => row.kind === 'version' && !state.hidden.includes(row.id) &&
+        (state.overrides[row.id]?.title || row.title) === entry.version);
+      const id = 'plane:module-summary:' + entry.version;
+      if (!existing && state.rows.some(row => row.id === id)) continue;
+      const row = existing || { id, kind: 'version', title: entry.version, local: true };
+      row.planeProgress = { done: entry.done, total: entry.total };
+      if (!existing) state.rows.push(row);
+    }
+    state.synced = new Date().toISOString();
   } else if (operation !== 'Verify Setup') {
     const target = targetInput?.trim();
     const reason = reasonInput?.trim() || '';

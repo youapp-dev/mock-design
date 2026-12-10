@@ -30,6 +30,8 @@ Submitting the form starts the workflow. It validates and writes `timeline/publi
 
 For GitHub-hosted Plane sync, add `PLANE_API_KEY` as an Actions secret and set the repository variable `TIMELINE_ALLOW_PLANE_PUBLISH` to `true` once the import data is approved for the site's audience. Select **Sync Plane** in the same workflow form. GitHub Actions must be able to reach Plane. Both the published page and its data file follow the site's visibility. Repository files also follow repository visibility.
 
+When Releases is unavailable, **Import Plane Summary** accepts an array of version numbers with completed and total work item counts, for example `[{"version":"3.0.1","done":20,"total":20}]`. Counts are derived from the work items in version-named Plane modules, omitting cancelled items. This publishes neither individual work items nor inferred dates, and preserves existing version fields. Actual board scope takes precedence when work items are added to the version.
+
 ## Plane feed
 
 Start the repository preview server with Node and open `http://127.0.0.1:8080/timeline`. The static build opens in Sample Workspace mode. For the live connector, set `PLANE_API_KEY` and `PLANE_WORKSPACE` on the preview server process before starting it. Set `PLANE_PROJECT_ID` when using project releases, or omit it for workspace releases. The key requires read access to the selected releases. In Sync Settings, choose Live Plane Feed and keep the default same-origin `./api/plane` URL. Select Sync Plane to import. The board also refreshes every five minutes while visible in Tech Lead mode with the editor closed.

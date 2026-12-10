@@ -61,7 +61,8 @@
     const ready = version.phase === 'Tech Ready' && active.length > 0 && done === active.length;
     const health = version.phase === 'Cancelled' ? 'Cancelled' : blocked ? 'Blocked' : ready ? 'Tech Ready' :
       slip > 0 ? 'At Risk' : !active.length || !version.deadline || !version.eta || !version.qaEnd ? 'Unconfirmed' : 'On Track';
-    return { done, blocked, active: active.length, slip, health };
+    const imported = !active.length && version.planeProgress;
+    return { done: imported ? imported.done : done, blocked, active: imported ? imported.total : active.length, slip, health, imported };
   }
   function pill(label) {
     const tone = ['Blocked', 'At Risk'].includes(label) ? 'risk' : ['Tech Ready', 'Done', 'On Track'].includes(label) ? 'good' : 'neutral';
@@ -75,7 +76,8 @@
       pill('Blocked') + (count ? '<small>' + count + ' ' + noun + '</small>' : '') + '</button>';
   }
   function progress(data) {
-    return data.active ? '<div class="progress"><progress value="' + data.done + '" max="' + data.active + '" aria-label="Work items complete"></progress><span>' + data.done + '/' + data.active + '</span></div>' : '<span class="muted">No Scope</span>';
+    return data.active ? '<div class="progress"><progress value="' + data.done + '" max="' + data.active + '" aria-label="Work items complete"></progress><span>' + data.done + '/' + data.active + '</span></div>' +
+      (data.imported ? '<small>Plane module</small>' : '') : '<span class="muted">No Scope</span>';
   }
   function render() {
     const isCalendar = location.hash === '#calendar';
@@ -165,7 +167,8 @@
   }
   function detail(version) {
     const data = summary(version);
-    const phase = version.phase === 'Tech Ready' && data.health !== 'Tech Ready' ? 'Readiness needs review' : version.phase;
+    const phase = version.phase === 'Tech Ready' && data.health !== 'Tech Ready' ? 'Readiness needs review' :
+      version.phase || (data.imported ? 'Plane module summary' : 'Phase unconfirmed');
     const tabs = ['Scope', 'Timeline', 'Kanban', 'History'].map(label =>
       '<button type="button" data-action="view" data-id="' + label + '" aria-pressed="' + (view === label) + '">' + label + '</button>').join('');
     const content = { Scope: scope, Timeline: timeline, Kanban: kanban, History: history }[view](version);
@@ -209,7 +212,8 @@
         '><summary><strong>' + escape(feature.title) + '</strong><span>' + under('story', feature.id).length + ' stories</span></summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
         (under('story', feature.id).map(story => '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' + editRow(story) + addChild(story) +
           '</div></div>' + (under('task', story.id).filter(matches).map(taskRow).join('') || '<p class="empty">No matching work items.</p>') + '</div>').join('') ||
-          '<p class="empty">No stories yet.</p>') + '</details>').join('') : '<p class="empty">No features yet.</p>');
+          '<p class="empty">No stories yet.</p>') + '</details>').join('') : '<p class="empty">' +
+          (version.planeProgress ? 'Plane supplied module totals. Work item details are available in Plane.' : 'No features yet.') + '</p>');
   }
   function kanban(version) {
     const tasks = items(version.id).filter(matches);
@@ -300,7 +304,9 @@
       const changes = dateChanges(values);
       if (changes.length && !reason) throw Error('Enter a reason for changing the schedule.');
       if (fields.qaStart && fields.qaEnd && fields.qaStart > fields.qaEnd) throw Error('QA end must be on or after QA start.');
-      if (fields.phase === 'Tech Ready' && row?.phase !== 'Tech Ready' && (!row || summary(row).active === 0 || summary(row).done !== summary(row).active)) {
+      const progress = row && summary(row);
+      if (fields.phase === 'Tech Ready' && row?.phase !== 'Tech Ready' &&
+          (!progress || progress.imported || progress.active === 0 || progress.done !== progress.active)) {
         throw Error('Complete all active work items before marking Tech Ready.');
       }
     }
