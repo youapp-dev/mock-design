@@ -136,7 +136,7 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
     if (S.screen === 'wproc' && !S.proc?.anim) return flow('purchase', S.proc?.title || 'Processing your payment', {
       step:Math.min(S.proc?.step || 0, 3), useOriginalActions:true,
     });
-    if (S.screen === 'paid') return result('purchase', 'Payment successful!', {useOriginalActions:true, details:true});
+    if (S.screen === 'paid') return result('purchase', 'Payment successful!', {useOriginalActions:true});
     if (['wdone', 'bdone7'].includes(S.screen)) return result('purchase', 'Transaction complete!', {useOriginalActions:true, details:true});
   }
 

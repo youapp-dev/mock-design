@@ -59,6 +59,33 @@ The prototype uses the layout, illustrations, colors, logos, and icons from `Des
 | 4 | Rewards and Invite friends | View empty and populated states, filter referrals and cashback, check which friends have yet to verify, open the QR code, and share the link. |
 | 5 | Settings | Open Transactions, Connected wallets, PIN, Limits, referrals, and Coupons. Preferences and the waitlist work within the demo session. |
 
+### Upcoming bookings on YouPage
+
+In 3.5.0, place an **Upcoming** preview directly below **Last payment** on YouPage. Read the signed-in user's active service and activity bookings, show up to three cards, and omit the section when there are no pending or accepted bookings. Completed and canceled bookings are not upcoming. Each card identifies its type, date and start time, place, price, and current booking state; activity cards also show the guest count. Respect Hide Balance for displayed prices.
+
+**See All** opens the shared **Plans** screen on Pending and includes both service and activity bookings, with a type label on each plan. This keeps mixed bookings visible together instead of filtering the destination to the first card's type.
+
+### Upcoming booking scenarios
+
+Open **Features → Upcoming** to enter the normal YouPage screen with a mixed service-and-activity sample. The **Upcoming booking scenarios** controls appear only while YouPage is active. Each preset replaces the simulated booking list; **No bookings** restores the empty state, and **Restart** clears all demo bookings.
+
+| Preset | Setup and expected behavior | Recovery or next action |
+| --- | --- | --- |
+| No bookings | Clears the booking list; Upcoming is hidden. | Select any booking preset. |
+| Service | Adds one pending service booking; one Service card appears. | Select another preset or open the card through Plans. |
+| Activity | Adds one accepted activity booking; the card includes its guest count. | Select another preset or open the card through Plans. |
+| Mixed bookings | Adds one service and one activity plus a second service; Upcoming shows three cards and See All opens their combined Plans list. | Select another preset or Restart. |
+| Completed only | Adds a completed booking; Upcoming remains hidden. | Select another preset. |
+
+| Acceptance check | Expected result |
+| --- | --- |
+| Open YouPage with no bookings, then with only completed or canceled bookings | The Upcoming section is absent. |
+| Add one or more active bookings | Upcoming appears below Last payment and shows up to three previews. |
+| Add mixed service and activity bookings, then select See All | Plans opens on Pending and shows the active bookings from both types. |
+| Hide balances while an upcoming booking is present | The booking remains visible and its price is masked. |
+
+**Prototype QA.** Passed `node tools/qa-wallet-reference.cjs --upcoming-bookings` in local headless Windows Edge. Exercised the Features entry and all five presets, empty and completed-only visibility, mixed service/activity previews, the three-card limit, Hide Balance, and See All to the combined Plans screen at 320 px and 403 px. Also checked the populated layout in the integrated 403 × 882 browser prototype. Native iOS and Android behavior remains untested.
+
 The profile name, transactions, currencies, balances, and referral statistics reflect the prototype account and scenario. Annual VIP stays at RM120 to match the existing checkout. Ringgit payments from YouApp Wallet use the existing PIN rules. Booking Balance has its own card and is excluded from My money.
 
 **Your profile** follows the order and spacing of the reference HTML. The name, username, and interests reflect Edit Profile. **My Activities** is under **Discover → Activities → Manage Activity**.

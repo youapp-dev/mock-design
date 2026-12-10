@@ -250,6 +250,89 @@ let ws;
     console.log('PASS 3.5.0 recipient labels and #6B6785 color; 3.4.0 labels remain unchanged.', temp);
     return;
   }
+  if (process.argv.includes('--booking-paid-actions')) {
+    await cdp('Page.navigate', {url:address + '3.5.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') &&
+      !!document.getElementById('a30')?.contentWindow.__open`), '3.5.0 App 3.0');
+    await app('seedBooking()');
+    await app(`S.txn='b-seed'; S.screen='paid'; render()`);
+    await until(() => app(`document.querySelector('#phone > .transaction-screen')?.dataset.transactionStatus === 'success'`), 'booking payment success');
+    assert.deepEqual(await app(`Array.from(document.querySelectorAll('#phone > .transaction-screen .tx-actions button'), button => [button.textContent.trim(), button.dataset.act])`),
+      [['Chat with Host', 'openBkChat'], ['View Transaction', 'openTxn']]);
+    assert.ok(await app(`!document.querySelector('#phone > .transaction-screen [data-act="txShowDetails"]')`));
+    assert.deepEqual(errors, []);
+    console.log('PASS 3.5.0 booking payment success retains Chat with Host and View Transaction without a separate View details action.', temp);
+    return;
+  }
+  if (process.argv.includes('--upcoming-bookings')) {
+    await cdp('Page.navigate', {url:address + '3.5.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') &&
+      !!document.getElementById('a30')?.contentWindow.__open && !!document.getElementById('w2')?.contentWindow.__open`), '3.5.0 prototype');
+    await evaluate(`(() => {
+      document.querySelector('[data-s="kyc"][data-v="approved"]').click();
+      document.querySelector('[data-s="wallet"][data-v="active"]').click();
+      document.getElementById('openUpcomingBookings').click();
+    })()`);
+    await until(() => evaluate(`document.getElementById('w2').classList.contains('on') &&
+      document.getElementById('w2').contentWindow.__state?.().screen === 'home' &&
+      document.getElementById('w2').contentDocument.querySelectorAll('.wr-upcoming-card').length === 3`), 'Upcoming booking feature entry');
+    await frame('youlong');
+    assert.ok(await evaluate(`!document.getElementById('upcomingBookingScenarios').hidden`));
+    assert.equal(await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="mixed"]').getAttribute('aria-pressed')`), 'true');
+    assert.deepEqual(await wallet(`Array.from(document.querySelectorAll('.wr-upcoming-kind'), kind => kind.textContent.trim())`), ['Service', 'Activity', 'Service']);
+
+    await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="empty"]').click()`);
+    assert.equal(await wallet('!!document.querySelector(".wr-upcoming-bookings")'), false);
+    await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="service"]').click()`);
+    assert.deepEqual(await wallet(`Array.from(document.querySelectorAll('.wr-upcoming-kind'), kind => kind.textContent.trim())`), ['Service']);
+    await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="activity"]').click()`);
+    assert.deepEqual(await wallet(`Array.from(document.querySelectorAll('.wr-upcoming-kind'), kind => kind.textContent.trim())`), ['Activity']);
+    await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="completed"]').click()`);
+    assert.equal(await wallet('!!document.querySelector(".wr-upcoming-bookings")'), false);
+    await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="mixed"]').click()`);
+    assert.equal(await wallet('document.querySelectorAll(".wr-upcoming-card").length'), 3);
+    await evaluate(`document.querySelector('button[data-s="upcomingBookings"][data-v="empty"]').click()`);
+
+    await app('seedBooking()');
+    await app(`D.bookings.unshift({id:'qa-activity', kind:'experience', title:'Being Juice Dink Arena', img:'svct1',
+      host:'elsa', place:'Subang Jaya', when:'Tue 8 Sep 2026', time:'7:00 PM', unit:'RM45/pax',
+      guests:14, total:45, status:'accepted', method:'stripe', methodLabel:'Stripe', txn:'#Y900001', paidAt:'8 Sep 2026'})`);
+    await app(`D.bookings.unshift({id:'qa-service-2', kind:'service', title:'Pickleball with Kwan Yang', img:'svct1',
+      host:'elsa', place:'Subang Jaya', when:'Tue 8 Sep 2026', time:'11:00 AM', unit:'RM45/hour',
+      guests:1, total:45, status:'accepted', method:'stripe', methodLabel:'Stripe', txn:'#Y900002', paidAt:'8 Sep 2026'})`);
+    await app(`D.bookings.unshift({id:'qa-activity-2', kind:'experience', title:'Another activity', img:'svct1',
+      host:'elsa', place:'Subang Jaya', when:'Tue 8 Sep 2026', time:'1:00 PM', unit:'RM45/pax',
+      guests:2, total:45, status:'pending', method:'stripe', methodLabel:'Stripe', txn:'#Y900003', paidAt:'8 Sep 2026'})`);
+    await wallet('render()');
+    assert.equal(await wallet('document.querySelectorAll(".wr-upcoming-card").length'), 3);
+    await wallet('S.balHide=true; render()');
+    assert.ok(await wallet(`Array.from(document.querySelectorAll('.wr-upcoming-price'), price => price.textContent.trim()).every(price => price === '••••')`));
+    await wallet('S.balHide=false; render()');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:320, height:760, deviceScaleFactor:1, mobile:true});
+    await until(() => wallet('innerWidth === 320'), '320px YouPage');
+    assert.ok(await wallet(`(() => {
+      const section = document.querySelector('.wr-upcoming-bookings');
+      const button = section.querySelector('.wr-upcoming-see-all');
+      return section.scrollWidth === section.clientWidth && button.offsetWidth >= 44 && button.offsetHeight >= 44;
+    })()`), 'Upcoming section fits at 320px with a 44px See All target');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:403, height:882, deviceScaleFactor:1, mobile:true});
+    await until(() => wallet('innerWidth === 403'), '403px YouPage');
+    await act('walletUpcomingPlans');
+    await appState('plans');
+    assert.equal(await app('S.plansKind'), 'all');
+    assert.equal(await app('document.querySelectorAll(".plancard").length'), 4);
+    assert.deepEqual((await app(`Array.from(document.querySelectorAll('.plancard .pb > .stchip'), chip => chip.textContent.trim())`)).sort(), ['Activity', 'Activity', 'Service', 'Service']);
+
+    await app(`D.bookings.forEach(booking => { booking.status = 'completed'; })`);
+    await evaluate(`document.querySelector('button[data-j="home"]').click()`);
+    await until(() => evaluate(`document.getElementById('w2').classList.contains('on') &&
+      document.getElementById('w2').contentWindow.__state?.().screen === 'home' &&
+      !document.getElementById('w2').contentDocument.querySelector('.wr-upcoming-bookings')`), 'YouPage without active bookings');
+    assert.equal(await wallet('!!document.querySelector(".wr-upcoming-bookings")'), false);
+    assert.deepEqual(errors, []);
+    console.log('PASS 3.5.0 Upcoming Feature entry and five presets, booking visibility, three-card preview, and mixed Plans destination.', temp);
+    return;
+  }
   if (process.argv.includes('--scan-pay-actions')) {
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');

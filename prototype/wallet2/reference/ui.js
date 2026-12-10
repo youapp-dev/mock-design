@@ -205,6 +205,44 @@
     return row;
   }
 
+  function upcomingBookingSection(bookings) {
+    const cards = bookings.slice(0, 3).map(booking => {
+      const kind = booking.kind === 'service' ? 'Service' : 'Activity';
+      const date = new Date(booking.when);
+      const dateLabel = Number.isNaN(date.valueOf())
+        ? booking.when
+        : date.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
+      const timeLabel = booking.time?.match(/(?:^|·\s*)(\d{1,2}(?::\d{2})?\s*[AP]M)/i)?.[1];
+      const schedule = [dateLabel, timeLabel].filter(Boolean).join(' · ');
+      const amountLabel = S.balHide ? '••••' : booking.unit || ringgit(booking.total);
+      const guests = booking.kind === 'experience' && booking.guests
+        ? `<span class="wr-upcoming-guests">${esc(booking.guests)} ${booking.guests === 1 ? 'guest' : 'guests'}</span>`
+        : '';
+      const status = booking.status === 'accepted'
+        ? `<span class="wr-upcoming-status wr-upcoming-confirmed">Confirmed</span>`
+        : `<span class="wr-upcoming-status wr-upcoming-pending">Awaiting host</span>`;
+      return `<article class="wr-upcoming-card">
+        <img src="${esc(booking.image)}" alt="">
+        <div class="wr-upcoming-details">
+          <div class="wr-upcoming-meta">
+            <span class="wr-upcoming-kind">${kind}</span>
+            <span class="wr-upcoming-schedule">${esc(schedule)}</span>
+          </div>
+          <b class="wr-upcoming-title">${esc(booking.title)}</b>
+          <span class="wr-upcoming-place">${esc(booking.place)}</span>
+          <div class="wr-upcoming-footer"><b class="wr-upcoming-price">${esc(amountLabel)}</b>${guests || status}</div>
+        </div>
+      </article>`;
+    }).join('');
+    return `<section class="wr-upcoming-bookings" aria-labelledby="wr-upcoming-title">
+      <div class="wr-upcoming-heading">
+        <h2 id="wr-upcoming-title">Upcoming</h2>
+        <button type="button" class="wr-upcoming-see-all" data-act="walletUpcomingPlans" data-k="all" aria-label="See all upcoming plans">See All</button>
+      </div>
+      <div class="wr-upcoming-list">${cards}</div>
+    </section>`;
+  }
+
   function receiveScreen(title, content) {
     const frame = reference('connect');
     const bar = $(frame, '.top');
@@ -405,6 +443,12 @@
     click(frame, '.sec a', 'walletScanHistory');
     const tx = transactions().find(row => row.kind === 'pay');
     $(frame, '.tx').replaceWith(transactionRow($(frame, '.tx'), tx, true));
+    const upcomingBookings = release === '3.5.0'
+      ? window.parent.YouAppPrototypeWallet?.upcomingBookings?.() || []
+      : [];
+    if (upcomingBookings.length) {
+      $(frame, '.tx').insertAdjacentHTML('afterend', upcomingBookingSection(upcomingBookings));
+    }
     const profile = walletProfile();
     renderProfile($(frame, '.prof'), profile);
     click(frame, '.prof a', 'editProfile');
@@ -2664,6 +2708,14 @@
     walletRewardFilter: el => { S.walletRewardFilter = el.dataset.key; retainScroll(); },
     walletReferralFilter: el => { S.walletReferralFilter = el.dataset.key; retainScroll('.fch'); },
     walletReferenceShare: el => share(el.dataset.value, el.dataset.title),
+    walletUpcomingPlans: el => {
+      const kind = el.dataset.k;
+      if (kind !== 'all' || window.parent === window || !window.parent.__bridge) {
+        toast('Plans are unavailable. Please try again.', 'err');
+        return;
+      }
+      window.parent.__bridge('w2', 'plans', {kind});
+    },
     walletReferenceReferralQr: () => {
       if (S.screen !== 'invite') go('invite');
       requestAnimationFrame(() => document.querySelector('.wallet-reference .rfq2, .rf-qr')?.scrollIntoView({block:'center'}));

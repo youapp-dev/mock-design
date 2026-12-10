@@ -1666,16 +1666,16 @@ V.txn = () => {
 
 /* ---------- Service / Experience Plans ---------- */
 V.plans = () => { const kind = S.plansKind||'service'; const tab = S.plansTab||'pending';
-  const all = D.bookings.filter(b=>b.kind===kind);
+  const all = kind === 'all' ? D.bookings : D.bookings.filter(b=>b.kind===kind);
   const groups = {pending:all.filter(b=>b.status==='pending'||b.status==='accepted'), completed:all.filter(b=>b.status==='completed'), canceled:all.filter(b=>b.status==='refunded')};
   const head = {pending:['Waiting for Host Confirmation','Your payment is held until the host responds.'], accepted:['Booking Accepted','See you there! Chat with your host for details.'], completed:['Completed','Tell the host how it went.'], refunded:['Declined · Refunded','The full amount went back to your Booking Balance.']};
-  return `<div class="screen">${statusBar()}${topBar(kind==='service'?'Service Plans':'Experience Plans')}
+  return `<div class="screen">${statusBar()}${topBar(kind==='all'?'Plans':kind==='service'?'Service Plans':'Experience Plans')}
   <div class="pad16" style="display:flex; gap:8px; padding-bottom:12px">${['pending','completed','canceled'].map(t=>`<button class="ptab ${tab===t?'on':''}" data-act="plansTab" data-t="${t}" aria-pressed="${tab===t}">${t[0].toUpperCase()+t.slice(1)}<i>${groups[t].length}</i></button>`).join('')}</div>
   <div class="scroll pad16" style="display:grid; gap:14px; align-content:start; padding-bottom:20px">
     ${groups[tab].length ? groups[tab].map(b=>`<div class="plancard"><div class="ph">${img(HOSTS[b.host].av,'','av36r')}<div><b>${head[b.status][0]}</b><span>${head[b.status][1]}</span></div></div>
-      <div class="pb"><b>${esc(b.title)}</b><span>${b.when} · ${b.time}</span><b class="pr">${rm(b.total)}</b>
+      <div class="pb">${kind==='all'?`<span class="stchip">${b.kind==='service'?'Service':'Activity'}</span>`:''}<b>${esc(b.title)}</b><span>${b.when} · ${b.time}</span><b class="pr">${rm(b.total)}</b>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px"><button class="btn btn-secondary btn-sm" data-act="openBkChat" data-id="${b.id}">Chat</button><button class="btn btn-primary btn-sm" data-act="openTxn" data-id="${b.id}">View Detail</button></div></div></div>`).join('')
-      : stateBlock('emptycal', {pending:'No upcoming plans', completed:'No completed plans yet', canceled:'Nothing canceled'}[tab], tab==='pending'?`Book ${kind==='service'?'a local':'an experience'} and it will show up here.`:'Your bookings will show up here.')}
+      : stateBlock('emptycal', {pending:'No upcoming plans', completed:'No completed plans yet', canceled:'Nothing canceled'}[tab], tab==='pending'?kind==='all'?'Book a service or activity and it will show up here.':`Book ${kind==='service'?'a local':'an experience'} and it will show up here.`:'Your bookings will show up here.')}
   </div></div>`; };
 
 /* floating Plans / Experiences pill on Discover */
@@ -1982,6 +1982,46 @@ P.jump = el => { const to = el.dataset.to; const P3 = ['phone','kycPhotos','didi
   if (['bchat','txn','plans'].includes(to)) { if (!D.bookings.length) seedBooking(); S.txn = D.bookings[0].id; S.plansKind = D.bookings[0].kind; S.plansTab='pending'; }
   render(); };
 function seedBooking(){ D.txnSeq += 1; D.bookings.unshift({id:'b-seed', kind:'service', svcId:'s-photo', title:'Photography Course', img:'svct1', host:'elsa', place:'Barka Studio', when:fmtLong(addDays(2)), time:'2 hours · 11:00 AM - 01:00 PM', unit:'RM100/hour', guests:1, sub:200, promo:50, total:150, method:'stripe', methodLabel:'Stripe', txn:'#Y'+D.txnSeq, paidAt:'15 Oct 2026, 02:41 PM', status:'pending', review:null, msgs:[{me:false, text:'Hi, thank you for requesting this service. Please wait while I review your booking.', at:'14:41'}]}); }
+function upcomingBookingScenario(){
+  const active = activeBk();
+  if (!D.bookings.length) return 'empty';
+  if (!active.length) return 'completed';
+  const hasService = active.some(booking => booking.kind === 'service');
+  const hasActivity = active.some(booking => booking.kind === 'experience');
+  if (hasService && hasActivity) return 'mixed';
+  return hasActivity ? 'activity' : 'service';
+}
+function setUpcomingBookingScenario(scenario){
+  if (!['empty','service','activity','mixed','completed'].includes(scenario)) {
+    throw new Error(`Unknown upcoming booking scenario: ${scenario}`);
+  }
+  D.bookings.splice(0, D.bookings.length);
+  if (scenario === 'empty') return;
+  seedBooking();
+  const service = D.bookings[0];
+  service.id = 'b-upcoming-service';
+  if (scenario === 'completed') { service.status = 'completed'; return; }
+  if (scenario === 'service') return;
+
+  const experience = expById(scenario === 'activity' ? 'e-batu' : 'e-art');
+  const activity = Object.assign({}, service, {
+    id:'b-upcoming-activity', kind:'experience', expId:experience.id, title:experience.title,
+    img:experience.img, host:experience.host, place:'Kuala Lumpur', when:fmtLong(addDays(2)),
+    time:'7:00 PM', unit:`RM${experience.price}/pax`, guests:2, sub:experience.price*2,
+    promo:0, total:experience.price*2, status:'accepted', txn:'#Y'+(++D.txnSeq),
+  });
+  delete activity.svcId;
+  if (scenario === 'activity') { D.bookings.splice(0, 1, activity); return; }
+
+  const secondService = svcById('s-pb1');
+  D.bookings.push(activity, Object.assign({}, service, {
+    id:'b-upcoming-service-2', svcId:secondService.id, title:secondService.title, img:secondService.img,
+    host:secondService.host, place:'Kuala Lumpur', when:fmtLong(addDays(3)),
+    time:'1 hour · 11:00 AM - 12:00 PM', unit:`RM${secondService.price}/hour`,
+    guests:1, sub:secondService.price, promo:0, total:secondService.price,
+    status:'accepted', txn:'#Y'+(++D.txnSeq), msgs:[],
+  }));
+}
 
 Object.assign(META, {
   gate:{name:'Badge Verification gate', group:'Verification', figma:'Flow KYC n Wallet activation › KYC required page list', rules:['5 wordings by entry: Reserve, Locals, Scan Pay, Wallet Activation, Post Feed','Maybe later only on Reserve (continues to Confirm and pay) and Chat','Rejected: short reminder with Re-Submit (detailed reasons only right after an attempt)']},
@@ -1995,7 +2035,7 @@ Object.assign(META, {
   schedule:{name:'Schedule (service)', group:'Booking', figma:'Flow Discover - Locals › Booking Service flow › Schedule', rules:['Guests, date strip (Select More Dates for several), one service + time','Grey times are taken; changing date clears a time that is no longer free','Total = price/hour × hours × dates']},
   expres:{name:'Reserve date and time (experience)', group:'Booking', figma:'Flow Discover - Activities › Booking Experience flow', rules:['Slots: Available, N pax left, Fully booked, Passed','Guests capped by the pax left on the chosen slot','Total = price/pax × guests']},
   pay:{name:'Confirm and pay', group:'Booking', figma:'Booking flow › Confirm and pay', rules:['Balance needs an active wallet and enough Booking Balance (MYR)','Promo YOUAPP50 = RM50 off; invalid codes show an error','Balance asks for the PIN (demo 123456); other methods hand off to the gateway']},
-  paid:{name:'Payment Successful', group:'Booking', figma:'Transaction Detail › Payment Success', rules:['Booking is now pending host acceptance']},
+  paid:{name:'Payment Successful', group:'Booking', figma:'Transaction Detail › Payment Success', rules:['Booking is now pending host acceptance','Actions: Chat with Host and View Transaction; no separate View details action']},
   bchat:{name:'Booking chat (slice)', group:'Booking', figma:'Booking flow › Chatroom', rules:['Booking card with status; tap for transaction detail','No identity check: anyone can chat with the host','Full chat arrives in Phase 6']},
   txn:{name:'Transaction detail', group:'Booking', figma:'Flow Discover - Locals › Transaction Details - Buyer', rules:['Status: Waiting for Host, Accepted, Completed, Refunded','My Review only after Completed; 5 levels with labels, anonymous option']},
   plans:{name:'Service / Experience Plans', group:'Booking', figma:'Upcoming Service Plans › Plans', rules:['Opened from the floating Plans (Locals) or Experiences (Activities) pill','Pending, Completed, Canceled tabs with counts']},
@@ -5501,6 +5541,13 @@ const _procLeaveTA = A.procLeave; A.procLeave = () => { if (S.proc && S.proc.ani
 restart();
 
 const appEntryRoutes = Object.create(null);
+appEntryRoutes.plans = (open, context) => {
+  if (context?.kind === 'all' || context?.kind === 'service' || context?.kind === 'experience') {
+    S.plansKind = context.kind;
+    S.plansTab = 'pending';
+  }
+  return open('plans', context);
+};
 if (!tripsEnabled) {
   appEntryRoutes.inbox = (open, context) => open('locals', context);
   appEntryRoutes.localsGroup = (open, context) => {
@@ -5602,11 +5649,26 @@ if (!tripsEnabled) {
     const enter = appEntryRoutes[route];
     return enter ? enter(openScreen, context, variant) : openScreen(screen, context);
   };
+  window.__youPageUpcomingBookings = () => activeBk().map(b => {
+    const source = IMG[b.img] || IMG.avatar;
+    return {
+      kind:b.kind,
+      title:b.title,
+      image:new URL(source, location.href).href,
+      when:b.when,
+      time:b.time,
+      place:b.place,
+      unit:b.unit,
+      total:b.total,
+      guests:b.guests,
+      status:b.status,
+    };
+  });
   window.__hostProgress = () => {
     const labels = {done:'Done', review:'Pending', pending:'Pending', draft:'Draft', rejected:'Rejected'};
     return {host:isHost(), identity:kyc()==='approved', service:labels[D.h?.svc], verification:labels[D.h?.vh]};
   };
-  window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no'});
+  window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no', upcomingBookings:upcomingBookingScenario()});
   window.__walletProfile = () => {
     const {name, uname, passions} = C6().prof;
     return {name, handle:`@${uname}`, interests:[...(passions || [])]};
@@ -5619,6 +5681,7 @@ if (!tripsEnabled) {
   window.__set = (k, v) => {
     if (k === 'kyc') { scen.kyc = v; if (v !== 'approved') scen.wallet = 'off'; saveScen(); render(); return; }
     if (k === 'wallet') { if (v === 'active' || v === 'reconnect') scen.kyc = 'approved'; scen.wallet = v; saveScen(); render(); return; }
+    if (k === 'upcomingBookings') { setUpcomingBookingScenario(v); return; }
     if (k === 'host') { P.scen({dataset:{k:'host', v}}); return; }
     if (k === 'gList') { if (v==='owner'||v==='admin'||v==='member') { scen.gRole = v; v = 'has'; } scen.gList = v; saveScen(); S.session = 'user'; S.ctab = 'group'; S.cq = ''; S.sheet = null; S.dialog = null; S.hist = tripsEnabled ? ['discover', 'trips'] : ['discover']; S.screen = 'chats'; render(); return; }
   };

@@ -176,7 +176,17 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Feed</button><button type="button" data-j="people">People</button></div>
+      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Feed</button><button type="button" data-j="people">People</button></div>
+    </section>
+    <section class="grp feature-controls" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
+      <h2 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h2>
+      <fieldset><legend>Bookings on YouPage</legend><div class="jumps">
+        <button type="button" data-s="upcomingBookings" data-v="empty">No bookings</button>
+        <button type="button" data-s="upcomingBookings" data-v="service">Service</button>
+        <button type="button" data-s="upcomingBookings" data-v="activity">Activity</button>
+        <button type="button" data-s="upcomingBookings" data-v="mixed">Mixed bookings</button>
+        <button type="button" data-s="upcomingBookings" data-v="completed">Completed only</button>
+      </div></fieldset>
     </section>
     <section class="grp feature-controls" id="serviceFeedScenarios" aria-labelledby="serviceFeedTitle" hidden>
       <h2 id="serviceFeedTitle">Feed scenarios</h2>

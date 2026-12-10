@@ -28,6 +28,7 @@
   window.YouAppPrototypeWallet = {
     hostProgress: () => win('a30').__hostProgress?.(),
     hostListings: () => win('a30').__createServiceListings?.() ?? [],
+    upcomingBookings: () => win('a30').__youPageUpcomingBookings?.() ?? [],
     baseCents: () => win('w2').__apBal?.(),
     connectedNames: () => win('w2').__apConnectedNames?.() ?? [],
     redPacketDelta: () => win('a30').__apWalletDelta?.() ?? 0,
@@ -83,6 +84,7 @@
   document.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { if (ready('a30') && ready('w2')) { jump(b.dataset.j); closeP(); } }));
   document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
+    if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
     if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplFollowed', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='kyc' || k==='wallet' || k==='host') {
@@ -134,7 +136,15 @@
   const openServiceFeed = document.getElementById('openServiceFeed');
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
   const feedLocalsMenuButtons = [...(serviceFeedScenarios?.querySelectorAll('[data-feed-locals-menu]') || [])];
+  const openUpcomingBookings = document.getElementById('openUpcomingBookings');
+  const upcomingBookingScenarios = document.getElementById('upcomingBookingScenarios');
   let feedLocalsMenuVisible = true;
+  openUpcomingBookings?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    win('a30').__set('upcomingBookings', 'mixed');
+    jump('home');
+    closeFeatureDrawer();
+  });
   function previewServiceFeed(mode) {
     if (!ready('a30') || !win('a30').__serviceFeedPreview) return;
     show('a30');
@@ -257,6 +267,11 @@
       if (!visible && serviceFeedScenarios.contains(document.activeElement)) openServiceFeed.focus();
       serviceFeedScenarios.hidden = !visible;
     }
+    if (upcomingBookingScenarios) {
+      const visible = active === 'w2' && st.screen === 'home';
+      if (!visible && upcomingBookingScenarios.contains(document.activeElement)) openUpcomingBookings.focus();
+      upcomingBookingScenarios.hidden = !visible;
+    }
     if (myMoneyScenarios) {
       const visible = active === 'w2' && st.screen === 'wallets';
       if (!visible && myMoneyScenarios.contains(document.activeElement)) openMyMoney.focus();
@@ -290,6 +305,7 @@
     const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     cur.pplLiked = a.pplLiked || 'live';
     cur.pplFollowed = a.pplFollowed || 'has';
+    cur.upcomingBookings = a.upcomingBookings || 'empty';
     for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
@@ -300,7 +316,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios) status();
+      if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios || upcomingBookingScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);
