@@ -15,7 +15,16 @@
   <div id="board-view">
   <div class="intro"><div><h1>Tech Timeline</h1><p>Track Deploy Store dates, QA windows, and release readiness.</p></div><div class="actions" id="top-actions"></div></div>
   <div class="sync" id="sync" role="status"></div>
-  <section aria-labelledby="releases-title"><div class="section-head"><h2 id="releases-title">Versions</h2><div id="versions-actions"></div></div><div id="versions"></div></section>
+  <section aria-labelledby="releases-title"><div class="section-head"><h2 id="releases-title">Versions</h2><div id="versions-actions"></div></div>
+    <div id="versions" aria-busy="true">
+      <div class="version-skeleton" aria-hidden="true">
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <span class="visually-hidden" role="status">Loading versions</span>
+    </div>
+  </section>
   <aside id="scenarios" aria-label="Prototype scenarios"></aside>
   </div>
   <section id="calendar-view" aria-labelledby="calendar-title" hidden></section>

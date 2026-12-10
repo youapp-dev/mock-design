@@ -110,6 +110,7 @@
       renderCalendar();
       return;
     }
+    $('versions').setAttribute('aria-busy', 'false');
     const versions = under('version', undefined).filter(row => versionFilter === 'all' || row.active === 'active');
     if (!versions.some(row => row.id === selected)) selected = versions[0]?.id || '';
     const version = by(selected);
@@ -554,17 +555,21 @@
   });
   expanded.add('demo:feed');
   expanded.add('demo:swap');
-  if (hosting) {
-    document.body.classList.add('published');
-    $('preview-role').hidden = true;
-    state = { ...initial(), rows: [], mode: 'published' };
-    try {
-      state = { ...state, ...JSON.parse(publishedData.textContent), mode: 'published' };
-    } catch {
-      sourceError = 'Could not load the published board.';
+  function start() {
+    if (hosting) {
+      document.body.classList.add('published');
+      $('preview-role').hidden = true;
+      state = { ...initial(), rows: [], mode: 'published' };
+      try {
+        state = { ...state, ...JSON.parse(publishedData.textContent), mode: 'published' };
+      } catch {
+        sourceError = 'Could not load the published board.';
+      }
     }
+    render();
   }
-  render();
+  if (document.hidden) start();
+  else requestAnimationFrame(() => requestAnimationFrame(start));
   setInterval(() => {
     if (state.mode === 'live' && !document.hidden && !$('editor').open && !$('blockers').open) sync();
   }, 300000);
