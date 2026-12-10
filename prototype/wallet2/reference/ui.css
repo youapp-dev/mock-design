@@ -7,6 +7,9 @@
 }
 
 .wallet-reference > .scroll { padding: 0; overscroll-behavior: contain; }
+:root { --w2-recipient-type-label-color: #6B6785; }
+.screen .recipient-type-label,
+.wallet-reference .recipient-type-label { color: var(--w2-recipient-type-label-color); }
 .wallet-reference [data-reference] {
   width: 100%;
   min-height: 100%;

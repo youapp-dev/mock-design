@@ -40,14 +40,24 @@ const NEXT = {free:'vip', vip:'svip', svip:null};
 const SVIP_P = () => scen.svipP==='late' ? 8888 : 1888;
 const SVIP_RM = () => 'RM'+SVIP_P().toLocaleString('en-MY');
 const REFS = [{n:'Ali Rahman', v:true, spent:2100, av:'avLucas'}, {n:'Mei Lin', v:true, spent:800, av:'avEmma'}, {n:'Jun Hao', v:false, spent:0, av:'fh2'}];
-const merchantUsernamesEnabled = ['3.3.0','3.4.0','3.5.0'].includes(new URLSearchParams(location.search).get('version'));
-const merchantRecipientLabel = merchant => merchantUsernamesEnabled && merchant.username
-  ? '@' + merchant.username
-  : 'DuitNow merchant · YouApp partner';
+const prototypeVersion = new URLSearchParams(location.search).get('version');
+const merchantUsernamesEnabled = ['3.3.0','3.4.0','3.5.0'].includes(prototypeVersion);
+const recipientTypeLabelsEnabled = prototypeVersion === '3.5.0';
+const merchantRecipientLabel = merchant => {
+  if (recipientTypeLabelsEnabled) {
+    return merchant.kind === 'personal' || merchant.kind === 'local'
+      ? 'Local payment'
+      : 'Business account';
+  }
+  return merchantUsernamesEnabled && merchant.username
+    ? '@' + merchant.username
+    : 'DuitNow merchant · YouApp partner';
+};
 const MERCH = {
   kopi:{id:'kopi', name:'Kopitiam Lee', username:'kopitiamlee', sub:'Merchant DuitNow QR · Petaling Jaya', kind:'merchant', cbRate:5, img:'mer1'},
   mydin:{id:'mydin', name:'Mydin Mart', username:'mydinmart', sub:'Merchant DuitNow QR · fixed amount', kind:'merchant', fixed:45.90, img:'mer2'},
   ali:{id:'ali', name:'Ali Rahman', sub:'Personal DuitNow QR', kind:'personal', img:'avLucas'},
+  tng:{id:'tng', name:"Touch 'n Go", sub:'Local payment QR', kind:'local'},
 };
 
 /* ---------- scenario + state ---------- */

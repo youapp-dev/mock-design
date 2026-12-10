@@ -200,6 +200,56 @@ let ws;
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Browser.grantPermissions', {origin:new URL(address).origin, permissions:['clipboardReadWrite', 'clipboardSanitizedWrite']});
+  if (process.argv.includes('--recipient-labels')) {
+    await cdp('Page.navigate', {url:address + '3.5.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), '3.5.0 prototype');
+    await jump('home');
+    await act('nav', '[data-to="scan"]');
+    await frame('scan');
+    assert.equal(await wallet(`document.querySelector('.scap b').textContent`), 'Scan a payment QR');
+
+    await click('.sbtm .sb2');
+    await wallet(`Promise.allSettled(document.querySelector('[data-act="scanAs"]').closest('.sheet')?.getAnimations().map(animation => animation.finished) || [])`);
+    await act('scanAs', '[data-k="duit"]');
+    await state('confirm');
+    assert.equal(await wallet(`document.querySelector('.mer2 small').textContent`), 'Business account');
+    assert.equal(await wallet(`getComputedStyle(document.querySelector('.mer2 .recipient-type-label')).color`), 'rgb(107, 103, 133)');
+
+    await act('back');
+    await frame('scan');
+    await click('.sbtm .sb2');
+    await act('scanAs', '[data-k="local"]');
+    await state('confirm');
+    assert.equal(await wallet(`document.querySelector('.mer2 small').textContent`), 'Local payment');
+    assert.equal(await wallet(`getComputedStyle(document.querySelector('.mer2 .recipient-type-label')).color`), 'rgb(107, 103, 133)');
+    assert.ok(await wallet(`document.querySelector('.mer2 .ico svg')`));
+    assert.equal(await wallet('S.pay.id'), 'tng');
+
+    await act('back');
+    await frame('scan');
+    await click('.sbtm .sb2');
+    await act('scanAs', '[data-k="ya"]');
+    await state('xsAmt');
+    assert.ok((await wallet(`document.querySelector('.xs-transfer-recipient small').textContent`)).includes('@cathl33'));
+    assert.equal(await wallet(`getComputedStyle(document.querySelector('.xs-transfer-recipient .recipient-type-label')).color`), 'rgb(107, 103, 133)');
+
+    assert.equal(await wallet(`merchantRecipientLabel(HS_M.find(m => m.id === 'von'))`), 'Business account');
+    assert.ok(await wallet(`hsMid(HS_M.find(m => m.id === 'von')).includes('<small class="recipient-type-label">Business account</small>')`));
+    await wallet(`S.mId='von'; go('merchDetail')`);
+    await state('merchDetail');
+    assert.equal(await wallet(`getComputedStyle(document.querySelector('.md-head .recipient-type-label')).color`), 'rgb(107, 103, 133)');
+    await wallet(`go('merchInsight')`);
+    await state('merchInsight');
+    assert.equal(await wallet(`getComputedStyle(document.querySelector('.hs-mid .recipient-type-label')).color`), 'rgb(107, 103, 133)');
+    assert.deepEqual(errors, []);
+
+    await cdp('Page.navigate', {url:address + '3.4.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), '3.4.0 prototype');
+    assert.equal(await wallet(`merchantRecipientLabel(MERCH.kopi)`), '@kopitiamlee');
+    assert.equal(await wallet(`hsMid(HS_M.find(m => m.id === 'von')).includes('recipient-type-label')`), false);
+    console.log('PASS 3.5.0 recipient labels and #6B6785 color; 3.4.0 labels remain unchanged.', temp);
+    return;
+  }
   if (process.argv.includes('--scan-pay-actions')) {
     await cdp('Page.navigate', {url:address + '3.4.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), 'prototype');

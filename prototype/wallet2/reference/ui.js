@@ -1194,6 +1194,10 @@
     const frame = reference('scan');
     frame.classList.toggle('wr-flash', Boolean(S.scanFlash));
     backButton(frame);
+    if (recipientTypeLabelsEnabled) {
+      set(frame, '.scap b', 'Scan a payment QR');
+      set(frame, '.scap span', 'YouApp, local payment, and merchant QR codes.');
+    }
     click(frame, '.top .r', 'scanFlash', {}, 'Toggle flash');
     $(frame, '.top .r').setAttribute('aria-pressed', Boolean(S.scanFlash));
     /* Top up from the camera (option 4, Figma 3.1 uix:wallet-topup, white like the flash), for when the balance is too low to pay */
@@ -1209,7 +1213,7 @@
     stage.className = 'wr-scan-stage';
     finder.before(stage);
     stage.append(finder, $(frame, '.scap'));
-    click(frame, '.frame', 'sheet', {s:'scanSim'}, 'Scan a sample DuitNow QR');
+    click(frame, '.frame', 'sheet', {s:'scanSim'}, 'Scan a sample QR code');
     const flags = currencies(wList()).slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join('');
     setHTML(frame, '.sbtm', `
       <button class="sb1" type="button" data-act="sheet" data-s="gallery" aria-label="Upload from photos">${ic('upload')}</button>
@@ -1250,7 +1254,15 @@
     const frame = reference(converted ? 'payu' : 'pay');
     backButton(frame);
     set(frame, '.mer2 b', merchant.name);
-    set(frame, '.mer2 small', SP_MERCH_SUB(merchant));
+    const recipientLabel = $(frame, '.mer2 small');
+    if (recipientLabel) {
+      recipientLabel.textContent = SP_MERCH_SUB(merchant);
+      if (recipientTypeLabelsEnabled) recipientLabel.classList.add('recipient-type-label');
+    }
+    if (merchant.kind === 'local') {
+      const icon = $(frame, '.mer2 > svg');
+      if (icon) icon.outerHTML = ic('qr');
+    }
     const value = Number(S.pay.amt) || 0;
     const {fee, reb, total} = spFees(value);
     const funding = convertEnabled && value ? A.walletPaymentFunding({wallet:source.wallet.id, key:source.key}, total) : null;

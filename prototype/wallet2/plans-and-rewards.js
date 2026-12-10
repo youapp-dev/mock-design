@@ -348,7 +348,7 @@ V.business = () => { const merch = scen.biz==='merchant' || scen.biz==='both'; c
   const active = BZV.filter(v=>v.st==='on').length;
   const merchant = merch ? `
     <div class="pad16 bz-sec"><h2 class="bz-h">Merchant</h2></div>
-    <div class="pad16 bz-id">${bzAv(BZM.ini)}<span><b>${BZM.name}</b><small>${ic('verify')}${merchantRecipientLabel(BZM)}</small></span></div>
+    <div class="pad16 bz-id">${bzAv(BZM.ini)}<span><b>${BZM.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${ic('verify')}${merchantRecipientLabel(BZM)}</small></span></div>
     ${paused?`<div class="pad16"><div class="bz-alert err">${ic('alert')}<span><b>Cashback paused</b>Your float ran out on 23 Oct, 14:02. Top up to turn cashback back on.</span></div></div>`:''}
     <div class="pad16">${bzFloat()}</div>
     <div class="pad16 bz-qa">

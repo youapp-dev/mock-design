@@ -157,7 +157,23 @@ The prototype uses fixture addresses. The QR encodes demo text with the selected
 
 ### Scan to Pay camera controls
 
-The scanner shows the DuitNow and PayNow logos side by side below the title. The bottom row has icon buttons for **Upload from photos** and **Show QR**, with a **Pay** button and wallet balance between them. Upload opens the existing sample photo picker, Pay opens the sample QR chooser, and Show QR opens **My QR**. PayNow artwork appears in the scanner. The prototype payment scenarios use the existing DuitNow samples.
+The scanner shows the DuitNow and PayNow logos side by side below the title. The bottom row has icon buttons for **Upload from photos** and **Show QR**, with a **Pay** button and wallet balance between them. Upload opens the existing sample photo picker, Pay opens the sample QR chooser, and Show QR opens **My QR**. PayNow artwork appears in the scanner. In 3.5.0, the camera prompt covers YouApp, local-payment, and merchant QR types. The sample chooser covers merchant and personal DuitNow QR codes, a local-payment QR, and a YouApp wallet QR for Send.
+
+### Recipient labels by QR type in 3.5.0
+
+Recipient identity follows the scanned QR type across Scan and Pay, merchant details, and merchant insight:
+
+| QR type | Recipient label |
+| --- | --- |
+| YouApp wallet QR | The recipient's `@username` |
+| Non-YouApp local payment QR, including the Touch 'n Go demo sample | **Local payment** |
+| Merchant QR or business account | **Business account** |
+
+In 3.5.0, these recipient labels use text color `#6B6785`.
+
+The Touch 'n Go row is a prototype fixture for checking the local-payment label and uses the existing simulated Pay flow. It does not represent live Touch 'n Go QR scanning or settlement. Website links and other unsupported QR data remain errors. This wording change is scoped to 3.5.0; earlier releases keep their existing labels.
+
+**Prototype QA passed.** Local headless Windows Chrome at 1440 × 1024 checked the `#6B6785` recipient label color on merchant Pay, local-payment Pay, YouApp Send, Merchant Detail, and Merchant Insight. It also checked the merchant and local QR text, the QR icon, and the YouApp handle. A 3.4.0 check confirmed its existing merchant username label remains unchanged. The Scan to Pay regression passed at 390, 375, and 320 px for its logos, footer actions, sample-photo recovery, Show QR, and Pay entry. Native iOS and Android behavior and live local-payment provider integration remain untested.
 
 ## Decisions for the next batch
 

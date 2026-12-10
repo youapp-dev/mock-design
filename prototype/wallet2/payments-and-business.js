@@ -1,11 +1,16 @@
 /* ---------- Scan to Pay (3.0 Figma node 1837:49950 + Wallet 2.0 fee) ---------- */
-const SP_MERCH_SUB = m => m.kind==='personal' ? 'Personal DuitNow QR' : merchantRecipientLabel(m);
+const SP_MERCH_SUB = m => m.kind==='personal' && !recipientTypeLabelsEnabled
+  ? 'Personal DuitNow QR'
+  : merchantRecipientLabel(m);
+const spPayeeImage = m => m.kind==='local'
+  ? `<span class="sp-payee-qr">${ic('qr')}</span>`
+  : img(m.img,m.name);
 const KPL = {'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS','8':'TUV','9':'WXYZ'};
 const keypad = (act='kp') => `<div class="kpad" aria-label="Keypad">${['1','2','3','4','5','6','7','8','9',act==='xk'?'.':'','0','del'].map(k=>k===''?'<span></span>':`<button data-act="${k==='del'?act+'Del':act}" data-k="${k}" aria-label="${k==='del'?'Delete':k==='.'?'Decimal point':k}">${k==='del'?ic('del'):`<b>${k}</b>${act!=='xk'&&KPL[k]?`<small>${KPL[k]}</small>`:''}`}</button>`).join('')}</div>`;
 const spLogo = `<div class="sp-dn"><em class="pml dn">D</em><small>DuitNow Pay</small></div>`;
 
 V.scan = () => { const k = scen.kyc;
-  const shop = `<div class="sp-illo">${ic('shop7')}</div><p class="sp-note">Scan any DuitNow QR code across Malaysia${P()>=4?' and get cashback at participating merchants':''}.</p>`;
+  const shop = `<div class="sp-illo">${ic('shop7')}</div><p class="sp-note">${recipientTypeLabelsEnabled?'Scan a YouApp, local payment, or merchant QR code.':`Scan any DuitNow QR code across Malaysia${P()>=4?' and get cashback at participating merchants':''}.`}</p>`;
   const head = `${statusBar()}<div class="topbar"><span class="sp-me">${img('avEmma','Elsa')}</span><span class="t-headline" style="flex:1; text-align:center">Pay Like a Local</span><button class="iconbtn" data-act="txHist" aria-label="History">${ic('receipt')}</button></div>`;
   if (k!=='passed') { const st = k==='rejected' ? ['xcircle','Verification rejected','Your ID photo was blurry. Please take it again in good light.','Re-submit','kycStart','err']
       : k==='review' ? ['hourglass','Verification in review','We\'ll notify you once you\'re verified. It usually takes a few minutes.','','','warn']
@@ -14,8 +19,8 @@ V.scan = () => { const k = scen.kyc;
       <span class="sp-kyc ${st[5]}">${ic(st[0])}</span><b class="t-headline">${st[1]}</b><p class="t-body muted" style="margin:0">${st[2]}</p>${st[3]?btn(st[3],st[4]):''}${shop}</div></div></div>`; }
   return `<div class="screen">${head}
   <div class="scroll" style="padding-bottom:16px"><div class="pad16 stack" style="gap:14px; align-items:center">${spLogo}
-    <div class="sp-cam"><div class="vf"><i></i><i></i><i></i><i></i><span class="line"></span></div><small>Point at any DuitNow QR</small>
-      <div class="sp-demo">${Object.values(MERCH).map(m=>`<button data-act="scanQr" data-id="${m.id}">${ic(m.kind==='personal'?'person':'qr')}${m.name}${m.fixed?' · fixed':''}</button>`).join('')}</div></div>
+    <div class="sp-cam"><div class="vf"><i></i><i></i><i></i><i></i><span class="line"></span></div><small>${recipientTypeLabelsEnabled?'Point at a payment QR':'Point at any DuitNow QR'}</small>
+      <div class="sp-demo">${Object.values(MERCH).filter(m=>m.kind!=='local'||recipientTypeLabelsEnabled).map(m=>`<button data-act="scanQr" data-id="${m.id}">${ic(m.kind==='personal'?'person':'qr')}${m.name}${m.fixed?' · fixed':''}</button>`).join('')}</div></div>
     <div class="sp-acts"><button class="sp-round" data-act="toast" data-msg="Flash on." aria-label="Flash">${ic('flash')}</button><button class="sp-myqr" data-act="myQr">My QR</button><button class="sp-round" data-act="sheet" data-s="gallery" aria-label="Pick from gallery">${ic('image')}</button></div>
     ${shop}</div></div></div>`; };
 
@@ -25,7 +30,7 @@ V.confirm = () => { const p = S.pay; const m = MERCH[p.id]; const t = T(); const
   const btnTxt = low ? 'Top Up &amp; Pay '+RM(total) : 'Pay '+RM(total);
   return `<div class="screen">${statusBar()}${topBar('Scan and Pay')}
   <div class="scroll" style="padding-bottom:12px"><div class="pad16 stack" style="gap:12px; padding-top:4px">
-    <div class="sp-payee">${img(m.img,m.name)}<span class="rf-col"><b>${m.name}</b><small>${SP_MERCH_SUB(m)}</small></span></div>
+    <div class="sp-payee">${spPayeeImage(m)}<span class="rf-col"><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${SP_MERCH_SUB(m)}</small></span></div>
     <div class="sp-amt"><small>You Pay</small><div class="${overLim?'err':''}"><span>RM</span><b>${esc(p.amt||'0')}</b></div>
       ${m.fixed?'<small class="sp-fixed">Fixed amount set by the merchant</small>':''}
       ${overLim?`<small class="sp-err">Above your ${RMs(t.per)} per-payment limit on ${t.name}. ${NEXT[t.key]?'<button class="link" data-act="upgrade">Upgrade</button>':''}</small>`:''}</div>
@@ -109,7 +114,7 @@ V.confirm = () => { const p = S.pay; const m = MERCH[p.id]; const t = T(); const
   const label = low ? 'Top Up &amp; Pay RM'+tu : 'Pay Now';
   return `<div class="screen">${statusBar()}${topBar('Scan and Pay')}
   <div class="scroll" style="padding-bottom:12px"><div class="pad16 stack" style="gap:12px; padding-top:4px">
-    <div class="sp-payee">${img(m.img,m.name)}<span class="rf-col"><b>${m.name}</b><small>${SP_MERCH_SUB(m)}</small></span></div>
+    <div class="sp-payee">${spPayeeImage(m)}<span class="rf-col"><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${SP_MERCH_SUB(m)}</small></span></div>
     <div class="sp-amt"><small>You Pay</small><div><span>RM</span><b>${esc(p.amt||'0')}</b></div>
       ${overLim?`<small class="sp-err">This is above your ${RM(t.per,0)} per-payment limit on ${t.name}.</small>`:under?`<small class="sp-err">minimum payment is RM ${MIN_PAY}</small>`:''}
       ${m.fixed?'':`<div class="sp-chips c">${[50,100,120,240].map(v=>`<button class="${+p.amt===v?'on':''}" data-act="amtChip" data-v="${v}">${v}</button>`).join('')}</div>`}</div>
@@ -179,7 +184,7 @@ const mSw = m => `<button class="switch ${mOn(m)?'on':''}" role="switch" aria-ch
 const mEmpty = (cls='') => `<div class="hs-emp ${cls}"><span class="hs-empi">${ic('store')}</span><b>No merchants registered yet</b><small>You haven’t added any partner businesses yet. Start onboarding your first merchant today and grow your network! Tap Add a Merchant and fill in a short form.</small></div>`;
 const hsState = m => !mOn(m) ? ['paused','Paused'] : hsPct(m)<20 ? ['low','Low'] : ['ok','Healthy'];
 const hsThumb = (m, cls='') => m.img ? `<img class="hs-th ${cls}" src="${HS_IMG[m.img]}" alt="">` : `<span class="hs-th ini ${cls}">${m.ini}</span>`;
-const hsMid = m => `<b>${m.name}</b><small>${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small>`;
+const hsMid = m => `<b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small>`;
 const savedHostRows = () => (window.parent.YouAppPrototypeWallet?.hostListings?.() || []).map(item => {
   const status = {live:['Live','ok'],review:['In review','pend'],rejected:['Rejected','ref']}[item.status] || [item.status,''];
   const activity = item.kind === 'activity';
@@ -284,7 +289,7 @@ const earningsHostIntro = progress => {
     else if (role==='elite') { if (shNot()) { body = bzJoin2('elite','Become an Elite','Join and work closely with the YouApp Team.'); foot = `<button class="btn btn-primary bz-cta" data-act="contactAdmin" data-k="Elite">${scen.sh==='pending'?'View my request':'Become Elite'}</button>`; }
       else { S._body = 1; body = V.superhost(); S._body = 0; cls = 'sp'; } }
     else { if (!isMerch()) { body = bzJoin2('merchant','Become Merchant',scen.mreq==='pending'?'Your merchant request is in review. We’ll reply within 48 hours.':'To register as a Merchant, please contact our admin. They’ll guide you through the requirements and next steps.'); foot = `<button class="btn ${scen.mreq==='pending'?'btn-secondary':'btn-primary'} bz-cta" data-act="mcApplyOpen" data-mode="self">${scen.mreq==='pending'?'View my request':'Create Merchant'}</button>`; }
-      else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small>${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
+      else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
     return `<div class="screen bz hs ${cls}">${statusBar()}${hsTabs()}${seg}<div class="scroll" style="padding-bottom:${foot?110:28}px">${body}</div>${foot?`<div class="w2foot">${foot}</div>`:''}</div>`; };
 }
 A.bizRole = el => { S.bizRole = el.dataset.k; render(); document.querySelector('#phone .scroll')?.scrollTo(0,0); };
@@ -463,7 +468,7 @@ const myFloat = m => { const [k, lbl] = hsState(m); const pct = hsPct(m); const 
 V.myMerch = () => { const m = myM(); const paused = m.left<=0; const active = BZV.filter(v=>v.st==='on').length;
   return `<div class="screen bz hs">${statusBar()}${topBar('Merchant')}
   <div class="scroll" style="padding-bottom:28px">
-    <div class="pad16 bz-id" style="margin-top:4px">${m.img?`<img class="bm-th" src="${HS_IMG[m.img]}" alt="">`:bzAv(m.ini)}<span><b>${m.name}</b><small>${ic('verify')}${merchantRecipientLabel(m)}</small></span></div>
+    <div class="pad16 bz-id" style="margin-top:4px">${m.img?`<img class="bm-th" src="${HS_IMG[m.img]}" alt="">`:bzAv(m.ini)}<span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${ic('verify')}${merchantRecipientLabel(m)}</small></span></div>
     ${paused?`<div class="pad16"><div class="bz-alert err">${ic('alert')}<span><b>Cashback paused</b>Your float ran out. Top up to turn cashback back on.</span></div></div>`:''}
     <div class="pad16">${myFloat(m)}</div>
     <div class="pad16 bz-qa">
@@ -541,7 +546,7 @@ V.merchDetail = () => { const m = S._m || hsM(); const [k, lbl] = hsState(m); co
     return b; }
   return `<div class="screen bz hs md">${statusBar()}${topBar('Merchant Detail')}
   <div class="scroll" style="padding-bottom:32px"><div class="hs-pad md-col">
-    <div class="md-head">${m.img?`<img class="md-th" src="${HS_IMG[m.img]}" alt="">`:`<span class="md-th ini">${m.ini}</span>`}<span><b>${m.name}</b><small>${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>
+    <div class="md-head">${m.img?`<img class="md-th" src="${HS_IMG[m.img]}" alt="">`:`<span class="md-th ini">${m.ini}</span>`}<span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>
     <section class="hs-fl ${k}"><i class="hs-orb"></i>
       <div class="hs-flh"><span class="hs-fli">${ic('card')}</span><span>Cashback float</span><span class="hs-pill ${k}"><i></i>${lbl}</span></div>
       <b style="margin-bottom:10px">${RM(m.left)}</b>
