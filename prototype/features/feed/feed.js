@@ -15,7 +15,7 @@
     newSvc:['briefcase','Create Service'],
     applyHost:['userShield','Apply as Host'],
     actManage:['activityPlus','Create Activity'],
-    menuManageExp:['grid','Manage Activities'],
+    menuManageExp:['partyPopper','Manage Activities'],
     menuPlans:['cal','Plans']
   };
   const twoLineCaptions = {
