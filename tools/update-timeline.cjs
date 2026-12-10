@@ -62,6 +62,25 @@ function validate(kind, fields) {
   return normalized;
 }
 
+function addModuleItems(state, version, items) {
+  const feature = version.id + ':plane-items';
+  const story = feature + ':stories';
+  const rows = new Map(state.rows.map(row => [row.id, row]));
+  const upsert = row => {
+    const existing = rows.get(row.id);
+    if (existing) {
+      Object.assign(existing, row);
+    } else {
+      state.rows.push(row);
+    }
+  };
+  if (!rows.has(feature)) upsert({ id: feature, kind: 'feature', title: 'Plane Work Items', parent: version.id });
+  if (!rows.has(story)) upsert({ id: story, kind: 'story', title: 'Module Scope', parent: feature });
+  for (const [key, title, status] of items) {
+    upsert({ id: story + ':' + key, kind: 'task', title: title.trim(), parent: story, status, missingFromPlane: false });
+  }
+}
+
 async function update() {
   const {
     TIMELINE_OPERATION: operation, TIMELINE_TARGET: targetInput, TIMELINE_FIELDS: input,
@@ -82,6 +101,18 @@ async function update() {
       throw Error('Use an array of version, done, and total values.');
     }
     if (new Set(entries.map(entry => entry.version)).size !== entries.length) throw Error('Version numbers must be unique.');
+    for (const entry of entries) {
+      if (entry.items === undefined) continue;
+      if (!Array.isArray(entry.items) || entry.items.some(item => !Array.isArray(item) || item.length !== 3 ||
+          !/^[a-f0-9]{20}$/.test(item[0]) || typeof item[1] !== 'string' || !item[1].trim() || !statuses.includes(item[2]))) {
+        throw Error('Work items must contain a stable ID, title, and valid status.');
+      }
+      if (new Set(entry.items.map(item => item[0])).size !== entry.items.length ||
+          entry.items.filter(item => item[2] === 'Done').length !== entry.done ||
+          entry.items.filter(item => item[2] !== 'Cancelled').length !== entry.total) {
+        throw Error('Work item counts must match the version summary.');
+      }
+    }
     entries.sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }));
     for (const entry of entries) {
       const existing = state.rows.find(row => row.kind === 'version' && !state.hidden.includes(row.id) &&
@@ -91,6 +122,7 @@ async function update() {
       const row = existing || { id, kind: 'version', title: entry.version, local: true };
       row.planeProgress = { done: entry.done, total: entry.total };
       if (!existing) state.rows.push(row);
+      if (entry.items) addModuleItems(state, row, entry.items);
     }
     state.synced = new Date().toISOString();
   } else if (operation !== 'Verify Setup') {

@@ -30,7 +30,7 @@ Submitting the form starts the workflow. It validates and writes `timeline/publi
 
 For GitHub-hosted Plane sync, add `PLANE_API_KEY` as an Actions secret and set the repository variable `TIMELINE_ALLOW_PLANE_PUBLISH` to `true` once the import data is approved for the site's audience. Select **Sync Plane** in the same workflow form. GitHub Actions must be able to reach Plane. Both the published page and its data file follow the site's visibility. Repository files also follow repository visibility.
 
-When Releases is unavailable, **Import Plane Summary** accepts an array of version numbers with completed and total work item counts, for example `[{"version":"3.0.1","done":20,"total":20}]`. Counts are derived from the work items in version-named Plane modules, omitting cancelled items. This publishes neither individual work items nor inferred dates, and preserves existing version fields. Actual board scope takes precedence when work items are added to the version.
+When Releases is unavailable, **Import Plane Summary** accepts an array of version numbers with completed and total work item counts, for example `[{"version":"3.0.1","done":20,"total":20}]`. Counts come from version-named Plane modules, excluding cancelled items. An approved import can also include an `items` array with a stable key, title, and status for each work item. The titles appear under Scope and Kanban. The import preserves existing version fields and leaves deployment dates, assignees, descriptions, and comments in their original systems.
 
 ## Plane feed
 

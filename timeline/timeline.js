@@ -26,14 +26,24 @@
   let message = '';
   let hosting = null;
   const canEdit = () => !hosting && $('role').value === 'Tech Lead';
+  let indexedState;
+  let visibleRows;
+  let visibleIndex;
   function all() {
+    if (indexedState === state) return visibleRows;
     const hidden = new Set(state.hidden);
     const rows = state.rows.map(row => ({ active: sampleActivity.get(row.id) || '', ...row, ...state.overrides[row.id] }));
     const index = new Map(rows.map(row => [row.id, row]));
     const visible = row => !hidden.has(row.id) && (!row.parent || (index.has(row.parent) && visible(index.get(row.parent))));
-    return rows.filter(visible);
+    visibleRows = rows.filter(visible);
+    visibleIndex = new Map(visibleRows.map(row => [row.id, row]));
+    indexedState = state;
+    return visibleRows;
   }
-  const by = id => all().find(row => row.id === id);
+  function by(id) {
+    all();
+    return visibleIndex.get(id);
+  }
   const under = (kind, parent) => all().filter(row => row.kind === kind && row.parent === parent);
   const versionOf = row => {
     while (row?.parent) row = by(row.parent);
@@ -527,7 +537,12 @@
         $('preview-role').hidden = true;
         state = { ...initial(), rows: [], mode: 'published' };
         const data = await fetch('./published.json', { cache: 'no-cache' });
-        if (data.ok) state = { ...state, ...await data.json(), mode: 'published' };
+        if (data.ok) {
+          state = { ...state, ...await data.json(), mode: 'published' };
+          for (const row of state.rows) {
+            if (row.kind === 'feature' && row.id.endsWith(':plane-items')) expanded.add(row.id);
+          }
+        }
         else if (data.status !== 404) throw Error('Could not load the published board.');
       }
     } catch (error) { if (hosting) sourceError = error.message; }
