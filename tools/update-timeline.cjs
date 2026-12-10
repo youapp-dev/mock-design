@@ -7,7 +7,7 @@ const file = path.join(__dirname, '../timeline/published.json');
 const parentKind = { feature: 'version', story: 'feature', task: 'story' };
 const fieldsByKind = {
   version: ['title', 'owner', 'phase', 'active', 'deadline', 'eta', 'qaStart', 'qaEnd'],
-  feature: ['title', 'parent'],
+  feature: ['title', 'parent', 'deadline', 'eta', 'qaStart', 'qaEnd'],
   story: ['title', 'parent'],
   task: ['title', 'parent', 'track', 'platform', 'owner', 'status', 'blocker'],
 };

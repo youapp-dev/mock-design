@@ -13,10 +13,11 @@
   const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Cancelled'];
   const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Cancelled'];
   const kinds = { version: 'Version', feature: 'Feature', story: 'User Story', task: 'Work Item' };
-  const schedules = { deadline: 'Deploy Store', eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End' };
+  const schedules = { eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End', deadline: 'Deploy Store' };
   const children = { version: 'feature', feature: 'story', story: 'task' };
   const expanded = new Set();
   let selected = '';
+  let versionOpen = false;
   let view = 'Scope';
   let track = '';
   let versionFilter = 'all';
@@ -57,6 +58,12 @@
   const name = row => row.kind === 'version' ? row.title : kinds[row.kind];
   const day = value => value ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z')) : '—';
   const milestoneDay = value => value ? day(value) : 'TBD';
+  const qaWindow = row => row.qaStart || row.qaEnd ? milestoneDay(row.qaStart) + ' – ' + milestoneDay(row.qaEnd) : 'TBD';
+  const scheduleColumns = row => [
+    ['Tech Complete', milestoneDay(row.eta), ''],
+    ['QA & Bugfix', qaWindow(row), ''],
+    ['Deploy Store', milestoneDay(row.deadline), 'deploy-date'],
+  ];
   const deltaDays = (a, b) => a && b ? Math.round((Date.parse(a) - Date.parse(b)) / 86400000) : 0;
   const stamp = value => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(value)) + ' WIB';
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -117,20 +124,21 @@
       '<option value="all"' + (versionFilter === 'all' ? ' selected' : '') + '>All Versions</option>' +
       '<option value="active"' + (versionFilter === 'active' ? ' selected' : '') + '>Active Only</option></select></label>' +
       (canEdit() ? button('+ Add Version', 'new', 'version') : '') + '</div>';
-    $('versions').innerHTML = versions.length ? '<div class="table"><div class="version-row headings"><span>Version</span><span>Health</span><span>Progress</span><span>' + schedules.deadline + '</span><span>Tech Complete</span><span>QA &amp; Bugfix</span></div>' +
+    $('versions').innerHTML = versions.length ? '<div class="table"><div class="version-row headings"><span>Version</span><span>Health</span><span>Progress</span><span>Tech Complete</span><span>QA &amp; Bugfix</span><span class="deploy-date">Deploy Store</span></div>' +
       versions.map(row => {
         const data = summary(row);
-        const current = row.id === selected;
+        const current = versionOpen && row.id === selected;
         return '<div class="version-row ' + (current ? 'selected' : '') + '">' +
-          '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" ' + (current ? 'aria-current="true"' : '') + '><strong>' + escape(row.title) + '</strong>' +
+          '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" aria-expanded="' + current + '"' +
+          (current ? ' aria-controls="detail"' : '') + '><strong><span aria-hidden="true" class="version-chevron"></span>' + escape(row.title) + '</strong>' +
           (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') + '</button>' +
           '<div data-label="Health">' + (data.health === 'Blocked' ? blockerButton(row.id, row.title, data.blocked) : pill(data.health)) + '</div><div data-label="Progress">' + progress(data) +
-          '</div><div data-label="' + schedules.deadline + '">' + milestoneDay(row.deadline) + '</div><div data-label="Tech Complete">' + milestoneDay(row.eta) +
-          '</div><div data-label="QA &amp; Bugfix">' + (row.qaStart || row.qaEnd ? milestoneDay(row.qaStart) + ' – ' + milestoneDay(row.qaEnd) : 'TBD') + '</div></div>';
+          '</div>' + scheduleColumns(row).map(([label, date, style]) => '<div class="' + style + '" data-label="' + escape(label) + '">' +
+            escape(date) + '</div>').join('') + '</div>' +
+          (current ? '<section id="detail" aria-label="' + escape(row.title) + ' scope and schedule">' + detail(row) + '</section>' : '');
       }).join('') + '</div>' : '<p class="empty">' + (versionFilter === 'active' ? 'No active versions. Switch to All Versions to see the full list.' :
         hosting ? 'No versions published yet.' : 'No versions yet. Add a version or sync from Plane.') + '</p>';
-    $('detail').innerHTML = version ? detail(version) : '';
-    $('scenarios').innerHTML = state.mode === 'demo' && version && canEdit() ? '<details><summary>Prototype Scenarios</summary><div class="actions">' +
+    $('scenarios').innerHTML = state.mode === 'demo' && version && versionOpen && canEdit() ? '<details><summary>Prototype Scenarios</summary><div class="actions">' +
       button('Simulate Plane Update', 'simulate') + button('Fail Next Sync', 'fail') + button('Reset Sample Board', 'reset') + '</div></details>' : '';
   }
   function renderCalendar() {
@@ -163,6 +171,7 @@
         '"><span class="calendar-day-label"' + (date === now ? ' aria-current="date"' : '') + '><span class="day-number">' + number +
         '</span><span class="day-full">' + escape(weekdays[index % 7]) + ', ' + day(date) + '</span></span>' +
         events.map(({ row, label, isRange }) => '<button type="button" class="calendar-event color-' + palette.get(row.id) +
+          (label === schedules.deadline ? ' calendar-deploy' : '') +
           (isRange ? ' range' : '') + '" data-action="calendar-event" data-id="' + escape(row.id) + '"><strong>' +
           escape(row.title) + '</strong><span>' + escape(label) + '</span></button>').join('') + '</section>';
     }).join('');
@@ -221,7 +230,10 @@
     const features = under('feature', version.id);
     return '<div class="view-actions">' + filters() + addChild(version) + '</div>' +
       (features.length ? features.map(feature => '<details class="feature" data-group="' + escape(feature.id) + '"' + (expanded.has(feature.id) ? ' open' : '') +
-        '><summary><strong>' + escape(hosting && feature.title === 'Plane Work Items' && feature.id.endsWith(':plane-items') ? 'Work Items' : feature.title) + '</strong><span>' + under('story', feature.id).length + ' stories</span></summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
+        '><summary><span class="feature-name"><strong>' + escape(hosting && feature.title === 'Plane Work Items' && feature.id.endsWith(':plane-items') ? 'Work Items' : feature.title) +
+        '</strong><small>' + under('story', feature.id).length + (under('story', feature.id).length === 1 ? ' story' : ' stories') + '</small></span>' +
+        scheduleColumns(feature).map(([label, date, style]) => '<span class="feature-date ' + style + '"><small>' + escape(label) + '</small><span>' + escape(date) + '</span></span>').join('') +
+        '</summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
         (under('story', feature.id).map(story => '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' + editRow(story) + addChild(story) +
           '</div></div>' + (under('task', story.id).filter(matches).map(taskRow).join('') || '<p class="empty">No matching work items.</p>') + '</div>').join('') ||
           '<p class="empty">No stories yet.</p>') + '</details>').join('') : '<p class="empty">' +
@@ -235,9 +247,8 @@
     }).join('') + '</div>';
   }
   function timeline(version) {
-    const events = Object.entries(schedules).map(([key, label]) => ({ label, date: version[key] }));
-    events.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
-    return '<ol class="milestones">' + events.map(event => '<li><div><strong>' + event.label + '</strong><span>' + milestoneDay(event.date) + '</span></div></li>').join('') + '</ol>' +
+    return '<ol class="milestones">' + scheduleColumns(version).map(([label, date, style]) =>
+      '<li class="' + style + '"><div><strong>' + escape(label) + '</strong><span>' + escape(date) + '</span></div></li>').join('') + '</ol>' +
       (!hosting ? '<p class="empty">' + escape(source(version)) + '</p>' : '');
   }
   function history(version) {
@@ -264,8 +275,10 @@
     }
     if (kind === 'version') {
       fields += textField('owner', 'Release Owner', value.owner) + choice('phase', 'Phase', value.phase, phases) +
-        '<label class="check"><input type="checkbox" name="active" value="active"' + (value.active === 'active' ? ' checked' : '') + '> Active Version</label>' +
-        '<div class="date-grid">' + Object.entries(schedules).map(([key, label]) => textField(key, label, value[key], 'date')).join('') + '</div>' +
+        '<label class="check"><input type="checkbox" name="active" value="active"' + (value.active === 'active' ? ' checked' : '') + '> Active Version</label>';
+    }
+    if (kind === 'version' || kind === 'feature') {
+      fields += '<div class="date-grid">' + Object.entries(schedules).map(([key, label]) => textField(key, label, value[key], 'date')).join('') + '</div>' +
         '<div id="date-changes" hidden><p id="date-preview"></p><label>Reason for Schedule Change<textarea name="reason" rows="2"></textarea></label></div>';
     }
     if (kind === 'task') {
@@ -285,7 +298,7 @@
     $('editor').showModal();
   }
   function dateChanges(values) {
-    if (edit?.kind !== 'version' || !edit.row) return [];
+    if (!edit?.row || !['version', 'feature'].includes(edit.kind)) return [];
     return Object.keys(schedules).filter(key => (edit.row[key] || '') !== (values[key] || ''));
   }
   function readForm() {
@@ -313,10 +326,12 @@
     const { kind, row } = edit;
     const { reason, ...fields } = values;
     if (!fields.title) throw Error('Enter a title.');
-    if (kind === 'version') {
+    if (kind === 'version' || kind === 'feature') {
       const changes = dateChanges(values);
       if (changes.length && !reason) throw Error('Enter a reason for changing the schedule.');
       if (fields.qaStart && fields.qaEnd && fields.qaStart > fields.qaEnd) throw Error('QA end must be on or after QA start.');
+    }
+    if (kind === 'version') {
       const progress = row && summary(row);
       if (fields.phase === 'Tech Ready' && row?.phase !== 'Tech Ready' &&
           (!progress || progress.imported || progress.active === 0 || progress.done !== progress.active)) {
@@ -347,6 +362,7 @@
       row ? diff.join(' · ') : fields.title, [versionOf(row), nextVersion], reason);
     save(next);
     selected = nextVersion || selected;
+    versionOpen = Boolean(selected);
     if (kind === 'version' && fields.active !== 'active') versionFilter = 'all';
     if (kind === 'story') expanded.add(fields.parent);
     if (kind === 'task') expanded.add(by(fields.parent)?.parent);
@@ -374,7 +390,7 @@
   $('role').addEventListener('change', render);
   window.addEventListener('hashchange', () => {
     render();
-    if (focusTimeline) $('detail').querySelector('[data-id="Timeline"]')?.focus();
+    if (focusTimeline) $('detail')?.querySelector('[data-id="Timeline"]')?.focus();
     focusTimeline = false;
   });
   document.addEventListener('toggle', event => {
@@ -453,10 +469,14 @@
   }
   document.addEventListener('click', event => {
     const target = event.target.closest('[data-action]');
-    if (!target) return;
+    if (!target) {
+      event.target.closest('.version-row')?.querySelector('.version-link')?.click();
+      return;
+    }
     const { action, id } = target.dataset;
     if (action === 'calendar-event') {
       selected = id;
+      versionOpen = true;
       versionFilter = 'all';
       view = 'Timeline';
       focusTimeline = true;
@@ -487,8 +507,11 @@
       return;
     }
     if (action === 'select' || action === 'view') {
-      if (action === 'select') selected = id;
-      else view = id;
+      if (action === 'select') {
+        versionOpen = selected !== id || !versionOpen;
+        selected = id;
+        view = 'Scope';
+      } else view = id;
       render();
       Array.from(document.querySelectorAll('[data-action="' + action + '"]')).find(node => node.dataset.id === id)?.focus();
       return;
@@ -509,6 +532,7 @@
     if (action === 'reset' && confirm('Reset the sample board and discard its local changes?')) {
       save(initial());
       selected = '';
+      versionOpen = false;
       message = '';
       sourceError = '';
       expanded.clear();
@@ -536,9 +560,6 @@
     state = { ...initial(), rows: [], mode: 'published' };
     try {
       state = { ...state, ...JSON.parse(publishedData.textContent), mode: 'published' };
-      for (const row of state.rows) {
-        if (row.kind === 'feature' && row.id.endsWith(':plane-items')) expanded.add(row.id);
-      }
     } catch {
       sourceError = 'Could not load the published board.';
     }
