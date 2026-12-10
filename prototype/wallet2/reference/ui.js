@@ -4,7 +4,6 @@
   const release = new URLSearchParams(location.search).get('version');
   const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
-  A.wp19Following = () => window.parent.__bridge?.('w2','feedFollowingList',{});
   const templates = new Map();
   const $ = (root, selector) => root.querySelector(selector);
   const $$ = (root, selector) => [...root.querySelectorAll(selector)];
@@ -409,12 +408,6 @@
     const profile = walletProfile();
     renderProfile($(frame, '.prof'), profile);
     click(frame, '.prof a', 'editProfile');
-    if (release === '3.5.0') {
-      let count;
-      try { count = window.parent.document.getElementById('a30')?.contentWindow.__serviceFollowingCount?.(); } catch {}
-      const label = Number.isInteger(count) ? `${count} Following` : 'Following';
-      $(frame, '.prof .pi small').insertAdjacentHTML('afterend',`<button type="button" class="wr-following-entry" data-act="wp19Following">${label}</button>`);
-    }
     if (profile.interests) setHTML(frame, '.pas', profile.interests.map(interest => `<span>${esc(interest)}</span>`).join(''));
     if (!$(frame, '.pas').children.length) $(frame, '.pas').remove();
     return screen(frame, vipNotice());

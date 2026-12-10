@@ -127,6 +127,11 @@
     ${groupEmptyArt()}<b>No scans yet</b><p>Scan someone’s profile QR or share yours so they can find you.</p>
     <div class="pp-empty-actions">${btn('Scan QR', 'pplToScan', {cls:'btn-sm'})}<button type="button" class="pp-empty-link" data-act="pplMyQr">Show my QR</button></div>
   </div>`;
+  const followsEmpty = () => `<div class="pp-empty pp-scans-empty">
+    ${groupEmptyArt('<circle cx="60" cy="82" r="10" fill="#ece6f7"/><path d="M60 87s-5-3.4-5-6.7a3 3 0 0 1 5-2.2 3 3 0 0 1 5 2.2c0 3.3-5 6.7-5 6.7z" fill="#38168e"/>')}
+    <b>No follows yet</b><p>Follow hosts to discover their services and activities. Share your profile so others can follow you.</p>
+    <div class="pp-empty-actions">${btn('Find hosts', 'pplFind', {cls:'btn-sm'})}<button type="button" class="pp-empty-link" data-act="pplMyQr">Share your profile</button></div>
+  </div>`;
   const scanPreview = (direction, list) => {
     const seeAll = list.length > 5 ? `<button type="button" class="pp-see-all" data-act="pplSeeScans" data-k="${direction}" aria-label="See all ${list.length}, ${scanLabels[direction]}">See all (${list.length})</button>` : '';
     return `<section class="pp-scan-section" data-scan-section="${direction}"><h2>${scanLabels[direction]} <span>${list.length}</span></h2>
@@ -147,7 +152,13 @@
       const me = scanList('me');
       body = mine.length || me.length ? scanPreview('mine', mine) + scanPreview('me', me) : scansEmpty();
     }
-    else if (prototypeVersion === '3.5.0') body = `${isHostUser() ? followPreview('followed') : ''}${followPreview('following')}`;
+    else if (prototypeVersion === '3.5.0') {
+      const noFollowers = !followList('followed').length;
+      const noFollowing = !followList('following').length;
+      body = isHostUser() && noFollowers && noFollowing
+        ? followsEmpty()
+        : `${isHostUser() ? followPreview('followed') : ''}${followPreview('following')}`;
+    }
     else body = likedHosts.length ? `${search()}${sort()}${results()}` : empty('heart', 'No liked hosts yet', 'Tap Like on a host’s profile and they show up here.', 'pplFind', 'Find hosts');
     return `<div class="screen pp-screen">${statusBar()}${peopleHeader('People')}${tabs}<div class="scroll pad16 pp-body">${body}</div></div>`; };
 

@@ -13,8 +13,10 @@
   const hostShortcuts = {
     openHset:['sliders','Host Settings'],
     newSvc:['briefcase','Create Service'],
-    actManage:['plus','Create Activity'],
-    applyHost:['verify','Apply as host']
+    applyHost:['userShield','Apply as Host'],
+    actManage:['activityPlus','Create Activity'],
+    menuManageExp:['grid','Manage Activities'],
+    menuPlans:['cal','Plans']
   };
   const twoLineCaptions = {
     'local-flavours':['The Best In','Local Flavours'],
@@ -215,9 +217,14 @@
   const view = () => S.discoverView || 'feed';
 
   function hostMenuItems() {
-    return Object.entries(hostShortcuts).filter(([action])=>
-      (action !== 'applyHost' || !isHost()) && (action !== 'newSvc' || isHost())).map(([action,[icon,label]]) =>
-      `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`).join('');
+    const actions = isHost()
+      ? ['openHset','newSvc','actManage']
+      : ['applyHost','openHset','actManage'];
+    if (showLocalsMenuItem()) actions.push('menuManageExp','menuPlans');
+    return actions.map(action => {
+      const [icon,label] = hostShortcuts[action];
+      return `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`;
+    }).join('');
   }
 
   function header() {
