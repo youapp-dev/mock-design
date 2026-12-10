@@ -15,8 +15,7 @@
     newSvc:['briefcase','Create Service'],
     applyHost:['userShield','Apply as Host'],
     actManage:['activityPlus','Create Activity'],
-    menuManageExp:['partyPopper','Manage Activities'],
-    menuPlans:['cal','Plans']
+    menuManageExp:['partyPopper','Manage Activities']
   };
   const twoLineCaptions = {
     'local-flavours':['The Best In','Local Flavours'],
@@ -219,8 +218,8 @@
   function hostMenuItems() {
     const actions = isHost()
       ? ['openHset','newSvc','actManage']
-      : ['applyHost','openHset','actManage'];
-    if (showLocalsMenuItem()) actions.push('menuManageExp','menuPlans');
+      : ['applyHost','openHset','newSvc','actManage'];
+    if (showLocalsMenuItem()) actions.push('menuManageExp');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
       return `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`;
@@ -581,6 +580,7 @@
     button.closest('details').open = false;
     keepFeedPosition();
     if (isGuest()) return openSheet('loginGuest');
+    if (action === 'newSvc' && !isHost()) return A.applyHost();
     A[action]();
   };
 
