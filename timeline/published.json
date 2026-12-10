@@ -16,7 +16,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "Trips, Leaderboard & Inbox"
+      "title": "Trips, Leaderboard & Inbox",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "trips",
+          "label": "Trips Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-1:story-1",
@@ -98,7 +105,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "Crypto Receive Notice"
+      "title": "Crypto Receive Notice",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "receive",
+          "label": "Receive Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-2:story-1",
@@ -164,7 +178,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "Moon Referral & Welcome Red Packet"
+      "title": "Moon Referral & Welcome Red Packet",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "moon-referral",
+          "label": "Moon Referral Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-3:story-1",
@@ -239,7 +260,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "Merchant Referral Admin"
+      "title": "Merchant Referral Admin",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "referral-admin",
+          "label": "Referral Admin Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-4:story-1",
@@ -296,7 +324,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "SWAP"
+      "title": "SWAP",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "swap",
+          "label": "Swap Quote Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-5:story-1",
@@ -362,7 +397,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "Fiat Wallet & Transaction History"
+      "title": "Fiat Wallet & Transaction History",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "fiat-wallet",
+          "label": "Fiat Wallet Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-6:story-1",
@@ -419,7 +461,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "Red Packet Lucky Draw"
+      "title": "Red Packet Lucky Draw",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "red-packet",
+          "label": "Lucky Draw Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.4.0:feature-7:story-1",
@@ -463,7 +512,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Discover & City Feed"
+      "title": "Discover & City Feed",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "discover",
+          "label": "Discover Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-1:story-1",
@@ -606,7 +662,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Scan & Pay"
+      "title": "Scan & Pay",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "scan-pay",
+          "label": "Scan & Pay Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-2:story-1",
@@ -679,7 +742,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Wallet & My QR"
+      "title": "Wallet & My QR",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "my-qr",
+          "label": "My QR Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-3:story-1",
@@ -761,7 +831,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Security"
+      "title": "Security",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "payment-pin",
+          "label": "Payment PIN Reset Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-4:story-1",
@@ -793,7 +870,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "VIP Membership"
+      "title": "VIP Membership",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "vip-expired",
+          "label": "Expired VIP Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-5:story-1",
@@ -834,7 +918,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Chat"
+      "title": "Chat",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "group-chat",
+          "label": "Group Chat Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-6:story-1",
@@ -891,7 +982,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Notifications"
+      "title": "Notifications",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "permissions",
+          "label": "Permissions Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-7:story-1",
@@ -948,7 +1046,19 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Red Packet & Rewards"
+      "title": "Red Packet & Rewards",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "red-packet",
+          "label": "Red Packet Preview"
+        },
+        {
+          "version": "3.3.0",
+          "demo": "rewards",
+          "label": "Rewards Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-8:story-1",
@@ -1005,7 +1115,14 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Language & Polish"
+      "title": "Language & Polish",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "language",
+          "label": "Language Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-9:story-1",
@@ -1037,7 +1154,19 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.3.0",
-      "title": "Web3 Send & Receive"
+      "title": "Web3 Send & Receive",
+      "previews": [
+        {
+          "version": "3.3.0",
+          "demo": "web3-send",
+          "label": "Send Preview"
+        },
+        {
+          "version": "3.3.0",
+          "demo": "receive",
+          "label": "Receive Preview"
+        }
+      ]
     },
     {
       "id": "local:release-3.3.0:feature-10:story-1",

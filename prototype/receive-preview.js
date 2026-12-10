@@ -1,5 +1,5 @@
 /* Incoming transfers are simulated by the release scenario panel. */
-function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
+function installReceivePreview({wallet, current, openWallet, closeDrawer, showExisting = true}) {
   const entry = document.getElementById('openReceive');
   if (!entry) return () => {};
   const section = document.getElementById('receiveScenarios');
@@ -55,6 +55,7 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
   });
 
   function refresh() {
+    if (!showExisting) return;
     const {screen, phone} = current();
     const blocked = /pin|confirm|checkout|otp|signup|welcome|guestlock|splash|processing|^gate$|^activate$|^walletApprove$/i.test(screen || '') ||
       phone?.querySelector('.sheet, [aria-modal="true"]') || document.querySelector('#wvOv.on, #panel.open');
@@ -115,6 +116,7 @@ function installReceivePreview({wallet, current, openWallet, closeDrawer}) {
   dialog.addEventListener('cancel', event => { event.preventDefault(); finish(false); });
   entry.addEventListener('click', () => {
     if (!api()) return;
+    showExisting = true;
     openWallet(true);
     section.hidden = false;
     closeDrawer();

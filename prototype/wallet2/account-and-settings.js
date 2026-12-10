@@ -995,6 +995,7 @@ Object.assign(A, {
     subscribe: () => A.upgrade(),
     bills: () => A.bills(),
     mreload: () => A.mreload(),
+    pinOtp: () => A.pinForgot(),
     signup: () => { S.su = Object.assign(fresh().su, {code:'', from:''}); S.ob = null; S.otp = ''; S.otpErr = false; go('signup'); },
   };
   window.__open = function(screen, c){

@@ -234,11 +234,18 @@
         '><summary><span class="feature-name"><strong>' + escape(hosting && feature.title === 'Plane Work Items' && feature.id.endsWith(':plane-items') ? 'Work Items' : feature.title) +
         '</strong><small>' + under('story', feature.id).length + (under('story', feature.id).length === 1 ? ' story' : ' stories') + '</small></span>' +
         scheduleColumns(feature).map(([label, date, style]) => '<span class="feature-date ' + style + '"><small>' + escape(label) + '</small><span>' + escape(date) + '</span></span>').join('') +
-        '</summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
+        previewLinks(feature) + '</summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
         (under('story', feature.id).map(story => '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' + editRow(story) + addChild(story) +
           '</div></div>' + (under('task', story.id).filter(matches).map(taskRow).join('') || '<p class="empty">No matching work items.</p>') + '</div>').join('') ||
           '<p class="empty">No stories yet.</p>') + '</details>').join('') : '<p class="empty">' +
           (version.planeProgress ? 'No work item details yet.' : 'No features yet.') + '</p>');
+  }
+  function previewLinks(feature) {
+    const links = (feature.previews || []).filter(item =>
+      ['3.3.0', '3.4.0'].includes(item.version) && /^[a-z0-9-]+$/.test(item.demo));
+    return links.length ? '<span class="feature-previews">' + links.map(({ version, demo, label }) =>
+      '<a href="../' + version + '/?demo=' + demo + '" target="_blank" rel="noopener">' +
+      escape(label) + ' <span aria-hidden="true">↗</span></a>').join('') + '</span>' : '';
   }
   function kanban(version) {
     const tasks = items(version.id).filter(matches);

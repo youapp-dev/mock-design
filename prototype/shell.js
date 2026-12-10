@@ -5,6 +5,7 @@
     new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version') === '3.2.0';
   const launchApp30 = redesignHome || params.get('app') === 'app30';
   const launchJump = launchApp30 ? (params.get('jump') || (redesignHome ? 'discover' : null)) : null;
+  const releaseVersion = new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version');
 
   if (redesignHome) {
     const links = document.querySelector('.version-links');
@@ -192,6 +193,7 @@
       return fromApp;
     },
     closeDrawer: closeFeatureDrawer,
+    showExisting: !params.has('demo') || params.get('demo') === 'receive',
   });
   openSwap?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
@@ -236,6 +238,81 @@
     status();
     closeFeatureDrawer();
   }));
+  function launchReleaseDemo(name) {
+    const tapWallet = selector => F.w2.contentDocument.querySelector('#phone ' + selector)?.click();
+    function activeWallet(entry, action) {
+      win('a30').__set('kyc', 'approved');
+      win('a30').__set('wallet', 'active');
+      jump(entry);
+      action();
+    }
+    function receiveDemo() {
+      closeP();
+      document.getElementById('openReceive').click();
+      document.querySelector('[data-receive="foreground"]').click();
+    }
+    const shared = {
+      receive: receiveDemo,
+      'red-packet': () => jump('apRecv:lucky'),
+    };
+    const demos = {
+      '3.3.0': {
+        discover: () => jump('discover'),
+        'scan-pay': () => activeWallet('scan', () => {
+          tapWallet('[data-s="scanSim"]');
+          tapWallet('[data-act="scanAs"][data-k="duit"]');
+        }),
+        'my-qr': () => activeWallet('scan', () => tapWallet('[data-act="xsRecv"]')),
+        'payment-pin': () => activeWallet('settings', () => win('w2').__open('pinOtp')),
+        'vip-expired': () => activeWallet('home', () => {
+          win('w2').__set('tier', 'free');
+          win('w2').__set('vipEnd', 'expired');
+        }),
+        'group-chat': () => jump('products'),
+        permissions: () => {
+          jump('settings');
+          tapWallet('[data-act="walletSettingInfo"][data-key="permissions"]');
+        },
+        rewards: () => activeWallet('home', () => win('w2').__open('rewards')),
+        language: () => jump('slang'),
+        'web3-send': () => activeWallet('scan', () => {
+          tapWallet('[data-s="scanSim"]');
+          tapWallet('[data-act="scanAs"][data-k="ya"]');
+        }),
+      },
+      '3.4.0': {
+        trips: () => jump('trips'),
+        'moon-referral': () => {
+          openMoonReferral.click();
+          win('w2').__moonReferral.scenario('moon');
+        },
+        'referral-admin': () => {
+          jump('discover');
+          const admin = document.getElementById('merchantReferralAdmin');
+          admin.open = true;
+          panel.classList.add('open');
+          scrim.classList.add('open');
+          admin.querySelector('summary').focus();
+          admin.scrollIntoView({ block: 'nearest' });
+        },
+        swap: () => activeWallet('home', () => {
+          openSwap.click();
+          win('w2').__swapPreview.select('ready');
+        }),
+        'fiat-wallet': () => activeWallet('fiatWallet', () => {
+          win('w2').__set('ew', 'off');
+          win('w2').__set('ewMyrtActivity', 'none');
+          tapWallet('[data-act="ewGate"]');
+        }),
+      },
+    };
+    if (!Object.hasOwn(demos, releaseVersion)) return false;
+    const actions = { ...shared, ...demos[releaseVersion] };
+    if (!Object.hasOwn(actions, name)) return false;
+    actions[name]();
+    status();
+    return true;
+  }
   document.getElementById('fab').addEventListener('click', () => { panel.classList.add('open'); scrim.classList.add('open'); });
   scrim.addEventListener('click', closeP);
 
@@ -329,7 +406,7 @@
       jump('signup');
       win('w2').__moonReferral?.captureInvite(params.get('ref'));
       status();
-    } else if (launchJump) {
+    } else if (!(params.has('demo') && launchReleaseDemo(params.get('demo'))) && launchJump) {
       jump(launchJump);
       if (launchJump === 'discover' && serviceFeedScenarios && params.has('post')) {
         win('a30').__serviceFeedOpenPost?.(params.get('post'));
