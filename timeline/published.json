@@ -1,6 +1,649 @@
 {
   "rows": [
     {
+      "id": "local:release-3.3.0",
+      "kind": "version",
+      "local": true,
+      "title": "3.3.0",
+      "phase": "QA & Bugfix",
+      "active": "active",
+      "deadline": "2026-12-14",
+      "eta": "2026-12-12",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Discover & City Feed"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1",
+      "title": "Browse City Feed and compare listings"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-1",
+      "title": "Open Discover on City Feed, browse categories, and maintain smooth scrolling",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-1",
+      "title": "Show ratings, distance, opening hours, and host details on merchant and service cards",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1",
+      "title": "Switch feed views and browse nearby"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-2",
+      "title": "Switch between Following, Nearby, and Bookmarks in one menu; show saved posts under Bookmarks",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-2",
+      "title": "Preserve feed position when Nearby location updates",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-2:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-2",
+      "title": "Verify location-based Nearby results and ordering",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-3",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1",
+      "title": "Recover and engage with posts"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-3:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-3",
+      "title": "Show loading states and a retriable error",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-3:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-3",
+      "title": "Verify responsive like, save, follow, comment, share, and report actions",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-3:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-3",
+      "title": "Show threaded replies and the post-owner crown",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-3:item-4",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-3",
+      "title": "Verify persisted engagement state, reply threading, and owner attribution",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-4",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1",
+      "title": "Find host tools and add listing context"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-4:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-4",
+      "title": "Switch between Feed and Locals and reach Create Activity, Create Experience, and Manage Experiences",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-4:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-4",
+      "title": "Support optional Local Language title and Field Note in service and experience forms",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:story-4:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:story-4",
+      "title": "Verify optional listing fields persist and can be cleared",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Scan & Pay"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2",
+      "title": "Identify the payment rail and confirm payment"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:story-1",
+      "title": "Show the actual payment method and currency, including DuitNow and NETS · SGD",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:story-1",
+      "title": "Verify provider and currency metadata on supported rails",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2",
+      "title": "See the full payment and scan visuals"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:story-2",
+      "title": "Fit payment artwork across supported screens and let animations finish after fast settlement",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:story-2",
+      "title": "Show XSGD, AXCNH, and EURC coin artwork and center Enable Camera within the scan frame",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-3",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2",
+      "title": "Complete payment reliably"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:story-3:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:story-3",
+      "title": "Verify payment settlement, retry, and duplicate-payment protection",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Wallet & My QR"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3",
+      "title": "Activate a wallet"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3:story-1",
+      "title": "Show full-screen activation OTP and processing states",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3:story-1",
+      "title": "Verify the transition from OTP verification to wallet activation",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3",
+      "title": "Send with a connected wallet"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3:story-2",
+      "title": "Support amount entry and MAX for WalletConnect wallets such as Rabby",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3:story-2",
+      "title": "Copy pairing links and confirm success",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-2:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3:story-2",
+      "title": "Verify WalletConnect balance and transfer inputs for MAX",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-3",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3",
+      "title": "Copy the right wallet address"
+    },
+    {
+      "id": "local:release-3.3.0:feature-3:story-3:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-3:story-3",
+      "title": "Refresh My QR and show the active network when the address is copied",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-4",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Security"
+    },
+    {
+      "id": "local:release-3.3.0:feature-4:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-4",
+      "title": "Reset the Payment PIN"
+    },
+    {
+      "id": "local:release-3.3.0:feature-4:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-4:story-1",
+      "title": "Support the new OTP input and show a clear send-failure message",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-4:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-4:story-1",
+      "title": "Verify OTP delivery and error responses for Payment PIN reset",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-5",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "VIP Membership"
+    },
+    {
+      "id": "local:release-3.3.0:feature-5:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-5",
+      "title": "Resubscribe after VIP expires"
+    },
+    {
+      "id": "local:release-3.3.0:feature-5:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-5:story-1",
+      "title": "Show the expired VIP banner on You and open plan selection from it",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-5:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-5:story-1",
+      "title": "Dismiss the banner until the next day",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-5:story-1:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-5:story-1",
+      "title": "Verify expired membership and current plan availability",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Chat"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-6",
+      "title": "Read long conversations"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-6:story-1",
+      "title": "Collapse long messages with Read More and Show Less; restore scroll-to-bottom",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-6",
+      "title": "Identify group message senders"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-6:story-2",
+      "title": "Show sender names in group previews and after date separators; align timestamps",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-6:story-2",
+      "title": "Show Deleted member for accounts that were deleted",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-6:story-2:item-3",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-6:story-2",
+      "title": "Verify deleted sender attribution and group preview sender data",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Notifications"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-7",
+      "title": "Manage group chat notifications"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-7:story-1",
+      "title": "Restore Notification Settings under Settings > Preferences and expose group controls",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-7:story-1",
+      "title": "Verify group chat notification preferences persist",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-7",
+      "title": "Open a booking from its reminder"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-7:story-2",
+      "title": "Route booking reminders to the specific booking screen",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-7:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-7:story-2",
+      "title": "Verify reminder payloads include the correct booking identifier",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Red Packet & Rewards"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8",
+      "title": "Track Red Packet claim settlement"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8:story-1",
+      "title": "Show Finalizing until a claim settles",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8:story-1",
+      "title": "Verify claim status transitions during settlement",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8",
+      "title": "Find Cashback rewards history"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8:story-2",
+      "title": "Add the Cashback filter and refresh filter labels",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8:story-2",
+      "title": "Verify Cashback history classification and filtering",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-9",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Language & Polish"
+    },
+    {
+      "id": "local:release-3.3.0:feature-9:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-9",
+      "title": "Use the app in any supported language"
+    },
+    {
+      "id": "local:release-3.3.0:feature-9:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-9:story-1",
+      "title": "Verify updated copy across all 10 supported languages",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-9:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-9:story-1",
+      "title": "Verify revised DuitNow merchant partner wording",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Web3 Send & Receive"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-10",
+      "title": "Send Web3 tokens with Sera"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10:story-1:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-10:story-1",
+      "title": "Send a token from the wallet and surface pending, success, and failure",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10:story-1:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-10:story-1",
+      "title": "Verify Sera transfer submission and status mapping",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10:story-2",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-10",
+      "title": "Receive Web3 tokens with Sera"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10:story-2:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-10:story-2",
+      "title": "Show the receiving wallet address and transfer status",
+      "track": "FE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-10:story-2:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-10:story-2",
+      "title": "Verify Sera inbound transfer detection and wallet credit",
+      "track": "BE",
+      "status": "In Review"
+    },
+    {
       "id": "plane:module-summary:3.0.1",
       "kind": "version",
       "title": "3.0.1",
@@ -4385,6 +5028,17 @@
   ],
   "overrides": {},
   "hidden": [],
-  "history": [],
+  "history": [
+    {
+      "title": "Added 3.3.0 release scope",
+      "detail": "Entered the developer release checklist and QA dates manually.",
+      "versions": [
+        "local:release-3.3.0"
+      ],
+      "reason": "Developer reported the listed changes ready for review. Release verification is pending.",
+      "actor": "Tech Timeline",
+      "at": "2026-12-10T15:17:52.894Z"
+    }
+  ],
   "synced": "2026-12-10T15:01:38.590Z"
 }
