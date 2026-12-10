@@ -222,6 +222,7 @@
   function header() {
     const active = view();
     const nextView = active === 'feed' ? 'locals' : 'feed';
+    const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>`;
     return `<header class="appbar service-feed-header">
       ${active === 'merchants' && S.discoverFromAroundYou
         ? `<button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>`
@@ -241,7 +242,7 @@
       ${active !== 'merchants' ? `<details class="service-feed-audience service-feed-host-actions">
         <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
         <div class="service-feed-audience-options">
-          <button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>
+          ${viewSwitch}
           ${hostMenuItems()}
         </div>
       </details>` : `<button type="button" class="iconbtn service-feed-view-toggle" data-act="serviceFeedSwitchView" aria-label="Switch to Feed">${viewIcon(nextView)}</button>`}

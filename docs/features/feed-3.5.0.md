@@ -15,8 +15,8 @@ Discover opens Feed by default. The header places YouProfile on the left, the Yo
 | --- | --- | --- |
 | 3.5.0 → Features → Feed | Open Feed | Everything is selected. Posts show the host, city, photo, listing title, and price. |
 | Discover → Feed | Tap Pickleball, The Best In Local Flavours, Local Culture And History, Photography Experiences, Other Sports, or Everything | The chosen category is highlighted and displays its matching posts. Everything shows the service, activity, and merchant posts. |
-| Discover → Feed | Tap the top-right three-dot menu | Locals is first, followed by Host Settings, Create Activity, Manage Experiences, and Plans. Apply as host also appears for accounts that are not hosts. |
-| Discover | Select Locals from the Feed three-dot menu, then select Feed from the Locals three-dot menu | Opens Locals and then returns to Feed. Both three-dot menus provide the same host shortcuts. |
+| Discover → Feed | Tap the top-right three-dot menu | The menu omits the Locals switch while Feed is open. Host shortcuts remain available; Apply as Host appears for accounts that are not hosts. |
+| Discover → Locals | Open the top-right three-dot menu and select Feed | Opens Feed. Host shortcuts remain available in the menu. |
 | Discover → Feed | Tap Nearby next to Everything | The tile uses a generated landmark thumbnail for the user's Malaysian Home City region. Kuala Lumpur uses the existing nearby catalog. The other regions show an empty state until listings are available. An unavailable location shows the pin and a way back to Everything. |
 | Feed scenarios → Nearby in Malaysia | Choose any of the 13 states or 3 federal territories | The prototype selects Nearby and shows the matching thumbnail and heading without changing the user's saved Home City. |
 | Bottom navigation | Select Locals | Signed-in users open Chats. Guests see the sign-in sheet. |
@@ -56,11 +56,14 @@ Tap the YouApp logo from Discover or Feed to return to the top of Discover → H
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 2026-12-10 | Remove the Locals switch from the Feed overflow menu in 3.5.0. | Keep the bottom navigation unchanged while removing the Locals action from the Feed menu. |
 | 2026-12-07 | Move Feed to 3.5.0 and place Hosts, Activities, Merchants, and Feed in one navigation row. | Users can open any Discover view in one tap. The 3.4.0 release keeps its original Discover layout and Moon Referral scenarios. |
 
 ### Bottom navigation QA
 
-Headless Chrome on Windows verified the five menu labels and active states, Feed category retention after switching to Discover, the existing Trips and wallet scanner routes, own account identity and the Edit profile return path, the guest sign-in sheet, and version isolation in 3.4.0.
+Earlier Headless Chrome QA verified the five menu labels and active states, Feed category retention after switching to Discover, the existing Trips and wallet scanner routes, own account identity and the Edit profile return path, the guest sign-in sheet, and version isolation in 3.4.0.
+
+The workspace's integrated browser on the local 3.5.0 preview opened Discover → Feed and the top-right menu. Locals was absent; Host Settings, Create Activity, Manage Experiences, and Plans remained available.
 
 Chrome QA verified the default Feed, all four picker choices, Locals chat, YouProfile, Scan, guest sign-in, the Trips scenario shortcut, and the previous navbar in 3.4.0.
 
