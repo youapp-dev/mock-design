@@ -167,7 +167,7 @@ const xsTo = () => { const x = xsInit(); return x.to ? xsP(x.to) : x.ext ? {n:'E
 const xsRecipientHandle = p => recipientTypeLabelsEnabled
   ? `<span class="recipient-type-label">${esc(p.h)}</span>`
   : esc(p.h);
-const xsFirst = () => { const x = xsInit(); return x.ext ? true : !XS_RECENT.includes(x.to); };
+const xsFirst = () => { const x = xsInit(); return Boolean(x.ext || x.emptyRecipients || !XS_RECENT.includes(x.to)); };
 const xsFees = a => { const r = (typeof RATE!=='undefined' && RATE[xsTokSym()]) || 1; const fee = a>0 ? Math.round(feeFor(a*r)/r*100)/100 : 0; const gas = a>0 && !xsFromExt() ? Math.round(GAS/r*100)/100 : 0; return {fee, gas, total: Math.round((a+fee+gas)*100)/100}; }; // on-chain transfer: tier payment fee + network gas (V2 keeps gas here, Scan and Pay has none)
 const xsAvail = () => {
   let low = 0;
@@ -218,10 +218,11 @@ function xsRecipientRow(person, recent = false) {
 
 function xsRecipientResults(draft) {
   const query = draft.q.trim().toLowerCase();
+  const state = (icon, title, detail, error = false) => ({status:`${title}. ${detail}`, html:`<div class="xs-recipient-state${error ? ' is-error' : ''}">${ic(icon)}<h2>${title}</h2><p>${detail}</p></div>`});
   if (draft.searching) return {status:'Searching for recipients', html:`<h2>Search results</h2><div class="xs-recipient-skeleton" aria-hidden="true">${'<div><i></i><span><i></i><i></i></span></div>'.repeat(3)}</div>`};
+  if (!query && draft.emptyRecipients) return state('person', 'No recipients yet', 'Enter a wallet address or scan a QR code to send.');
   if (!query) return {status:'', html:`<section><h2>Recent recipients</h2><div class="xs-recipient-recent">${XS_RECENT.map(id => xsRecipientRow(xsP(id), true)).join('')}</div></section>
     <section><h2>YouApp friends</h2><div class="xs-recipient-list">${XS_PEOPLE.map(person => xsRecipientRow(person)).join('')}</div></section>`};
-  const state = (icon, title, detail, error = false) => ({status:`${title}. ${detail}`, html:`<div class="xs-recipient-state${error ? ' is-error' : ''}">${ic(icon)}<h2>${title}</h2><p>${detail}</p></div>`});
   if (query.startsWith('0x')) {
     if (!xsIsAddr(query)) return state('alert', 'Incomplete Ethereum address', 'Enter 0x followed by 40 hexadecimal characters.', true);
     if (query === xsFromW().addr.toLowerCase()) return state('alert', 'This is your wallet address', 'Enter the recipient’s Ethereum address.', true);
@@ -276,6 +277,12 @@ V.xsTo = () => {
       <div id="xsRecipientStatus" class="xs-recipient-status" role="status">${status}</div>
       <div id="xsRecipientResults" class="xs-recipient-results" aria-busy="${Boolean(draft.searching)}">${html}</div>
     </div></div></div>`;
+};
+
+walletEntryRoutes.sendEmpty = () => {
+  S.xs = null;
+  xsInit().emptyRecipients = true;
+  return 'xsTo';
 };
 
 /* 2 · Amount */
