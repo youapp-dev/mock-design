@@ -139,12 +139,31 @@
   };
   const peopleHeader = (title, action = 'back') => `<div class="topbar pp-head"><button class="iconbtn" data-act="${action}" aria-label="Back">${ic('back')}</button><h1 class="t-headline">${title}</h1></div>`;
 
+  function profileScanner() {
+    const soft = S.pplScanLayout === 'c';
+    const instruction = 'Point at a YouApp profile QR';
+    const description = 'Scan a YouApp profile QR to see the person and start a chat.';
+    const flash = `<button type="button" data-act="pplFlash" aria-label="Flash" aria-pressed="${Boolean(S.pplFlash)}">${ic('flash')}${soft ? '<span>Flash</span>' : ''}</button>`;
+    const myQr = `<button type="button" class="pp-camera-myqr" data-act="pplMyQr">${ic('qr')}<span>My QR</span></button>`;
+    const gallery = `<button type="button" data-act="pplUpload" aria-label="Gallery">${ic('image')}${soft ? '<span>Gallery</span>' : ''}</button>`;
+    const controls = `<div class="pp-camera-actions">${soft ? flash + myQr + gallery : gallery + myQr + flash}</div>`;
+    return `<div class="pp-profile-scanner ${soft ? 'pp-scan-soft' : 'pp-scan-integrated'}">
+      ${soft ? `<div class="pp-camera-intro"><h2>${instruction}</h2><p>${description}</p></div>` : ''}
+      <div class="pp-camera-panel"><button type="button" class="pp-vf" data-act="pplScan" aria-label="Scan a profile QR (tap to simulate)">
+        <span class="pp-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        ${S.pplReading ? '<span class="pp-vft" role="status"><span class="spin" aria-hidden="true"></span>Reading QR…</span>' : soft ? '' : `<span class="pp-vft">${instruction}</span>`}
+      </button>${soft ? '' : controls}</div>
+      ${soft ? controls : `<p class="pp-camera-note">${description}</p>`}
+    </div>`;
+  }
+
   V.people = () => { store(); const tab = S.pplTab || 'liked';
     const likedHosts = prototypeVersion === '3.5.0' ? followingHosts() : visiblePeople('pplLiked', liked());
     const followTab = prototypeVersion === '3.5.0' ? `${likedHosts.length} Follows` : `${likedHosts.length} Liked Hosts`;
     const tabs = `<div class="pp-tabs" role="tablist" aria-label="People">${[['scan', 'Scan QR'], ['scanned', 'Scanned'], ['liked', followTab]].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-act="pplTab" data-k="${k}">${t}</button>`).join('')}</div>`;
     let body;
-    if (tab === 'scan') body = `<div class="pp-scan"><button class="pp-vf" data-act="pplScan" aria-label="Scan a profile QR (tap to simulate)"><span class="pp-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pp-vft">${S.pplReading ? '<span class="spin" aria-hidden="true"></span>Reading QR…' : 'Point at a YouApp profile QR'}</span></button>
+    if (tab === 'scan' && prototypeVersion === '3.5.0') body = profileScanner();
+    else if (tab === 'scan') body = `<div class="pp-scan"><button class="pp-vf" data-act="pplScan" aria-label="Scan a profile QR (tap to simulate)"><span class="pp-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pp-vft">${S.pplReading ? '<span class="spin" aria-hidden="true"></span>Reading QR…' : 'Point at a YouApp profile QR'}</span></button>
         <div class="scanbar"><span class="roundbtn pp-ghost" aria-hidden="true"></span>${btn(`${ic('qr')}My QR`, 'pplMyQr')}<button class="roundbtn" data-act="pplUpload" aria-label="Upload a photo of a QR">${ic('image')}</button></div>
         <p class="t-caption subtle pp-note">Scan a YouApp profile QR to see the person and start a chat. Tap the camera to simulate a scan.</p></div>`;
     else if (tab === 'scanned') {
@@ -217,6 +236,16 @@
 
   const setScenario = window.__set;
   window.__set = (key, value) => {
+    if (key === 'pplScanLayout' && prototypeVersion === '3.5.0') {
+      S.pplScanLayout = value === 'c' ? 'c' : 'b';
+      S.pplTab = 'scan';
+      S.session = 'user';
+      S.sheet = null;
+      S.dialog = null;
+      if (S.screen === 'people') render();
+      else { S.hist = ['chats']; go('people', {replace:true}); }
+      return;
+    }
     if (prototypeVersion === '3.5.0' && ['pplLiked', 'pplFollowed'].includes(key)) {
       if (key === 'pplLiked') S.pplFollowingScenario = value;
       else S.pplFollowedScenario = value;
@@ -250,6 +279,7 @@
   const getState = window.__state;
   window.__state = () => ({
     ...getState(),
+    pplScanLayout:S.pplScanLayout || 'b',
     ...Object.fromEntries(Object.keys(peopleScenarios).map(key => [key, scen[key] === 'empty' ? 'empty' : 'has'])),
     pplLiked: S.pplFollowingScenario || 'live',
     pplFollowed: S.pplFollowedScenario || 'has',
@@ -312,6 +342,10 @@
       S.pplReading = true; render(); setTimeout(() => { S.pplReading = false; if (S.screen === 'people') scanned(k); }, 900); },
     pplUpload: () => { const k = next(); if (!k) { toast('Everyone in this demo is already scanned.'); return; } scanned(k); },
     pplMyQr: () => { S.sheet = 'pplQr'; S.sheetAnim = true; render(); },
+    pplFlash: () => {
+      S.pplFlash = !S.pplFlash;
+      document.querySelector('[data-act="pplFlash"]')?.setAttribute('aria-pressed', String(S.pplFlash));
+    },
     pplQrShare: () => { S.sheet = null; render(); toast('Opens the share sheet with your profile link.'); },
   });
 
@@ -332,6 +366,28 @@
   #phone .pp-vft{position:absolute; left:0; right:0; bottom:14px; display:flex; align-items:center; justify-content:center; gap:8px; color:rgba(255,255,255,.85); font:500 13px/18px Inter, sans-serif}
   #phone .pp-vft .spin{width:14px; height:14px}
   #phone .pp-body{padding-top:12px; padding-bottom:24px}
+  #phone .pp-body:has(.pp-profile-scanner){display:flex}
+  #phone .pp-body:has(.pp-scan-soft){background:var(--a-indigo-100)}
+  #phone .pp-profile-scanner{display:flex; flex:1; min-width:0; flex-direction:column; gap:16px}
+  #phone .pp-camera-panel{position:relative; display:flex; flex:1; min-height:250px; border-radius:26px; overflow:hidden; background:radial-gradient(120% 90% at 50% 40%, #2b2244, #0f0b1c)}
+  #phone .pp-profile-scanner .pp-vf{flex:1; max-height:none; aspect-ratio:auto; border-radius:0; background:none; padding:0}
+  #phone .pp-scan-integrated .pp-vf{padding-bottom:112px}
+  #phone .pp-scan-integrated .pp-vft{bottom:84px}
+  #phone .pp-camera-actions{display:grid; grid-template-columns:1fr minmax(0,2fr) 1fr; justify-items:center; align-items:center; gap:8px}
+  #phone .pp-scan-integrated .pp-camera-actions{position:absolute; inset:auto 12px 12px}
+  #phone .pp-scan-integrated .pp-camera-myqr{width:100%}
+  #phone .pp-camera-actions button{display:flex; justify-content:center; align-items:center; gap:7px; width:46px; min-height:46px; border:0; border-radius:999px; color:#fff; background:rgba(255,255,255,.14); font:inherit}
+  #phone .pp-camera-actions button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #b48fe0}
+  #phone .pp-camera-actions .pp-camera-myqr{min-height:52px; background:linear-gradient(115deg,#9a6bbf,#38168e); color:#fff; font-weight:700}
+  #phone .pp-camera-note,#phone .pp-camera-intro p{margin:0; color:var(--a-ink-2); font-size:13px; line-height:1.45; text-align:center}
+  #phone .pp-camera-intro h2{margin:6px 0; text-align:center; font:700 16px/1.3 Inter,sans-serif}
+  #phone .pp-scan-soft .pp-frame i{border-color:#b48fe0}
+  #phone .pp-scan-soft .pp-camera-actions{grid-template-columns:repeat(3,1fr)}
+  #phone .pp-scan-soft .pp-camera-actions button{flex-direction:column; width:100%; min-height:70px; background:none; color:var(--a-indigo); font-size:12px}
+  #phone .pp-scan-soft .pp-camera-actions button>.ico{display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:#fff}
+  #phone .pp-scan-soft .pp-camera-actions button[aria-pressed="true"]{box-shadow:none}
+  #phone .pp-scan-soft .pp-camera-actions button[aria-pressed="true"]>.ico{box-shadow:inset 0 0 0 2px #b48fe0}
+  #phone .pp-scan-soft .pp-camera-actions .pp-camera-myqr>.ico{width:54px;height:54px;background:linear-gradient(115deg,#9a6bbf,#38168e);color:#fff}
   #phone .pp-scan-section h2{margin:8px 0 12px; color:var(--a-ink); font:700 16px/1.25 Inter,sans-serif}
   #phone .pp-scan-section h2 span{margin-left:4px; color:var(--a-ink-2); font-weight:600}
   #phone .pp-scan-section + .pp-scan-section{margin:16px -16px 0; padding:12px 16px 0; border-top:8px solid var(--a-indigo-100)}

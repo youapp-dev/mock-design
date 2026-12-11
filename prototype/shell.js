@@ -87,6 +87,7 @@
     if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='localsEmpty') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
+    if (k==='pplScanLayout') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
     if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplFollowed', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='kyc' || k==='wallet' || k==='host') {
       win('a30').__set(k, v);
@@ -305,6 +306,7 @@
     const a = ctxOf('a30'), w = ctxOf('w2');
     const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     cur.pplLiked = a.pplLiked || 'live';
+    cur.pplScanLayout = a.pplScanLayout || 'b';
     cur.pplFollowed = a.pplFollowed || 'has';
     cur.upcomingBookings = a.upcomingBookings || 'empty';
     cur.localsEmpty = a.localsEmpty || 'normal';
