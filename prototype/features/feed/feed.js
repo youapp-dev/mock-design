@@ -245,13 +245,13 @@
       </details>` : active === 'locals' ? `<div class="service-feed-home"><img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></div>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
-      ${active !== 'merchants' ? `<details class="service-feed-audience service-feed-host-actions">
+      <details class="service-feed-audience service-feed-host-actions">
         <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
         <div class="service-feed-audience-options">
           ${viewSwitch}
           ${hostMenuItems()}
         </div>
-      </details>` : `<button type="button" class="iconbtn service-feed-view-toggle" data-act="serviceFeedSwitchView" aria-label="Switch to Feed">${viewIcon(nextView)}</button>`}
+      </details>
     </header>`;
   }
 
@@ -520,7 +520,7 @@
   }
 
   A.serviceFeedSwitchView = () => {
-    selectView(view() === 'feed' ? 'locals' : 'feed','.service-feed-view-toggle');
+    selectView(view() === 'feed' ? 'locals' : 'feed','.service-feed-host-actions summary');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelector('#mainScroll')?.animate([
         {opacity:0,transform:'translateY(14px)'},
@@ -612,7 +612,7 @@
     if (S.screen === 'feedFollowingList' && S.hist.at(-1) === '__back') {
       S.hist = [];
     }
-    selectView('locals','.service-feed-view-toggle');
+    selectView('locals','.service-feed-host-actions summary');
   };
   A.serviceFeedHostService = button => {
     const post = findPost(button.dataset.k);

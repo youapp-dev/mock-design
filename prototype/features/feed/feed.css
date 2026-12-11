@@ -265,11 +265,9 @@
 .service-feed-profile.avatar img { object-fit:cover; }
 .service-feed-profile.avatar > .ico { padding:6px; color:var(--a-indigo); background:#f0eaf9; }
 .service-feed-profile.avatar:focus-visible { outline:2px solid var(--a-indigo); outline-offset:1px; }
-.service-feed-header .service-feed-view-toggle { justify-self:end; width:44px; height:44px; color:var(--a-indigo); }
 .service-feed-header .service-feed-host-actions { justify-self:end; }
 .service-feed-header .service-feed-host-actions summary { justify-content:center; width:44px; height:44px; color:var(--a-indigo); }
 .service-feed-host-actions .service-feed-audience-options { left:auto; right:12px; transform:none; }
-.service-feed-view-toggle .ico { width:20px; height:20px; }
 .service-feed-merchant-title { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
 .service-feed-story .service-feed-merchant-title h2 { margin:0; }
 .service-feed-merchant-label { flex:none; border-radius:999px; background:#f6f2fa; color:var(--a-indigo); padding:3px 7px; font-size:11px; line-height:13px; font-weight:600; }
