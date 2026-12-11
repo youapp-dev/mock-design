@@ -200,6 +200,35 @@ let ws;
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Browser.grantPermissions', {origin:new URL(address).origin, permissions:['clipboardReadWrite', 'clipboardSanitizedWrite']});
+  if (process.argv.includes('--feed-menu-actions')) {
+    await cdp('Page.navigate', {url:address + '3.5.0/'});
+    await until(() => evaluate(`!document.getElementById('loading') &&
+      !!document.getElementById('a30')?.contentWindow.__open &&
+      !!document.getElementById('w2')?.contentWindow.__state`), '3.5.0 prototype');
+    await evaluate(`document.getElementById('openServiceFeed').click()`);
+    await until(() => evaluate(`document.getElementById('a30').classList.contains('on') &&
+      document.getElementById('a30').contentWindow.__state?.().serviceFeedContext`), 'Feed feature entry');
+    await app(`window.__set('kyc','approved')`);
+    const setFeedMenu = value => evaluate(`document.querySelector(
+      '#serviceFeedScenarios [data-feed-locals-menu="${value}"]').click()`);
+    const menuLabels = () => app(`Array.from(document.querySelectorAll(
+      '.service-feed-host-actions .service-feed-audience-options > button'),
+      button => button.textContent.trim())`);
+    const assertMenu = async (role, extended, expected) => {
+      await app(`window.__set('host',${JSON.stringify(role)})`);
+      await setFeedMenu(extended);
+      await click('details.service-feed-host-actions summary', 'app');
+      assert.deepEqual(await menuLabels(), expected, `${role} host, Extended Feed menu ${extended}`);
+      await click('details.service-feed-host-actions summary', 'app');
+    };
+    await assertMenu('yes', 'false', ['Host Settings', 'Create Activity']);
+    await assertMenu('yes', 'true', ['Locals', 'Host Settings', 'Create Activity', 'Manage Activities']);
+    await assertMenu('no', 'false', ['Apply as Host', 'Host Settings', 'Create Activity']);
+    await assertMenu('no', 'true', ['Locals', 'Apply as Host', 'Host Settings', 'Create Activity', 'Manage Activities']);
+    assert.deepEqual(errors, []);
+    console.log('PASS 3.5.0 Feed menu across Host/Non-Host × True/False; Plans and Create Service absent in all combinations.', temp);
+    return;
+  }
   if (process.argv.includes('--recipient-labels')) {
     await cdp('Page.navigate', {url:address + '3.5.0/'});
     await until(() => evaluate(`!document.getElementById('loading') && !!document.getElementById('w2')?.contentWindow.__state`), '3.5.0 prototype');

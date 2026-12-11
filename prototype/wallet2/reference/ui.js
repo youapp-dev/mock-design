@@ -2765,6 +2765,7 @@
     bind(ask, 'walletSettingInfo', {key:'pin'});
     set(limits, 'small', `${RM(T().per)} a payment · ${RM(T().mon)} a month`);
     bind(limits, 'nav', {to:'limits'});
+    set(auth, 'b', 'Connected account');
     bind(auth, 'walletSettingInfo', {key:'auth'});
     bind(backup, 'walletSettingInfo', {key:'backup'});
     const [invite, referrer, coupons] = group(2);
@@ -2789,7 +2790,7 @@
     withdraw:['Withdraw to bank', 'Bank withdrawals require an eligible destination and a confirmed quote. This prototype shows the entry point.'],
     travel:['Travel card', 'Join the waitlist for the YouApp travel card.'],
     pin:['Ask for PIN', 'YouApp Wallet payments of RM100 or more ask for your 6-digit PIN.'],
-    auth:['Sign-in', 'This demo account is signed in with Google.'],
+    auth:['Connected account', 'This demo account is signed in with Google.'],
     backup:['Back up wallet', 'The live wallet asks for your PIN before showing a private key. The prototype uses a demo wallet.'],
     permissions:['Permissions', 'Manage camera, notifications, photos and microphone permissions in your device settings.'],
     help:['Help centre', 'Need help with a payment? Include the reference from Transactions.'],

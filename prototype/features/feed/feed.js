@@ -12,11 +12,9 @@
   };
   const hostShortcuts = {
     openHset:['sliders','Host Settings'],
-    newSvc:['briefcase','Create Service'],
     applyHost:['userShield','Apply as Host'],
     actManage:['activityPlus','Create Activity'],
-    menuManageExp:['partyPopper','Manage Activities'],
-    menuPlans:['cal','Plans']
+    menuManageExp:['partyPopper','Manage Activities']
   };
   const twoLineCaptions = {
     'local-flavours':['The Best In','Local Flavours'],
@@ -218,9 +216,9 @@
 
   function hostMenuItems() {
     const actions = isHost()
-      ? ['openHset','newSvc','actManage']
+      ? ['openHset','actManage']
       : ['applyHost','openHset','actManage'];
-    if (showLocalsMenuItem()) actions.push('menuManageExp','menuPlans');
+    if (showLocalsMenuItem()) actions.push('menuManageExp');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
       return `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`;
@@ -229,14 +227,16 @@
 
   function header() {
     const active = view();
+    if (active === 'merchants' && S.discoverFromAroundYou) return `<header class="appbar service-feed-header service-feed-around-header">
+      <button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>
+      <h1>Around you</h1>
+    </header>`;
     const nextView = active === 'feed' ? 'locals' : 'feed';
     const viewSwitch = active === 'feed' && !showLocalsMenuItem() ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>`;
     return `<header class="appbar service-feed-header">
-      ${active === 'merchants' && S.discoverFromAroundYou
-        ? `<button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>`
-        : `<button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
+      <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
-      </button>`}
+      </button>
       ${active === 'feed' ? `<details class="service-feed-audience">
         <summary class="service-feed-home" aria-label="Feed options">
           <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">${ic('chevdown')}
@@ -247,13 +247,13 @@
       </details>` : active === 'locals' ? `<div class="service-feed-home"><img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></div>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
-      ${active !== 'merchants' ? `<details class="service-feed-audience service-feed-host-actions">
+      <details class="service-feed-audience service-feed-host-actions">
         <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
         <div class="service-feed-audience-options">
           ${viewSwitch}
           ${hostMenuItems()}
         </div>
-      </details>` : `<button type="button" class="iconbtn service-feed-view-toggle" data-act="serviceFeedSwitchView" aria-label="Switch to Feed">${viewIcon(nextView)}</button>`}
+      </details>
     </header>`;
   }
 
@@ -522,7 +522,7 @@
   }
 
   A.serviceFeedSwitchView = () => {
-    selectView(view() === 'feed' ? 'locals' : 'feed','.service-feed-view-toggle');
+    selectView(view() === 'feed' ? 'locals' : 'feed','.service-feed-host-actions summary');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelector('#mainScroll')?.animate([
         {opacity:0,transform:'translateY(14px)'},
@@ -614,7 +614,7 @@
     if (S.screen === 'feedFollowingList' && S.hist.at(-1) === '__back') {
       S.hist = [];
     }
-    selectView('locals','.service-feed-view-toggle');
+    selectView('locals','.service-feed-host-actions summary');
   };
   A.serviceFeedHostService = button => {
     const post = findPost(button.dataset.k);
@@ -930,15 +930,23 @@
     A.mxOpen({dataset:{id:button.dataset.k}});
   };
   A.serviceFeedDirections = () => A.mxDir();
-  A.serviceFeedSeeAll = () => {
+  function openAroundYou(recentPreview = null, query = '') {
+    MX.aroundQuery = query;
+    MX.aroundWider = false;
+    MX.aroundRecentPreview = recentPreview;
+    MX.aroundSearching = recentPreview !== null || Boolean(query);
     const area = MX.feedArea(current().withoutLocation);
     MX.area = area.area;
     MX.flt = 'all';
     MX.sort = 'near';
     selectView('merchants','.service-feed-back',true);
-  };
+  }
+  A.serviceFeedSeeAll = () => openAroundYou();
 
-  A.serviceFeedBackToAroundYou = () => selectView('feed','[data-act="serviceFeedSeeAll"]');
+  A.serviceFeedBackToAroundYou = () => {
+    if (MX.aroundSearching) return A.mxAroundCancel();
+    selectView('feed','[data-act="serviceFeedSeeAll"]');
+  };
 
   A.serviceFeedListing = button => {
     const post = findPost(button.dataset.k);
@@ -970,8 +978,9 @@
   };
 
   const state = window.__state;
-  window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:view() === 'feed' &&
-    (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1))))});
+  window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:
+    (view() === 'merchants' && S.discoverFromAroundYou && S.screen === 'discover') || (view() === 'feed' &&
+    (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1)))))});
   window.__serviceFeedShowLocalsMenu = () => showLocalsMenuItem();
   window.__serviceFeedSetLocalsMenu = enabled => {
     current().localsMenuItemEnabled = Boolean(enabled);
@@ -1000,6 +1009,14 @@
     S.htab = 'serviceFeed';
     S.hist = [];
     go('discover', {replace:true});
+    if (mode === 'around-recent-empty' || mode === 'around-recent-has') {
+      openAroundYou(mode === 'around-recent-has' ? ['Kedai Kopi Lima','Dim Sum'] : []);
+    }
+    if (mode === 'around-outside-name' || mode === 'around-wider-search') {
+      MX.area = 'near';
+      MX.km = 1;
+      openAroundYou([], mode === 'around-outside-name' ? 'Lane Studio Salon' : 'salon');
+    }
     if (mode === 'following-list') { S.followingQuery = ''; go('feedFollowingList'); }
     if (mode === 'merchant') window.__serviceFeedOpenPost('px-kopi');
     if (mode === 'local-title') window.__serviceFeedOpenPost('e-art');

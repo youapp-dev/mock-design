@@ -54,7 +54,7 @@ const merchantRecipientLabel = merchant => {
     : 'DuitNow merchant · YouApp partner';
 };
 const MERCH = {
-  kopi:{id:'kopi', name:'Kopitiam Lee', username:'kopitiamlee', sub:'Merchant DuitNow QR · Petaling Jaya', kind:'merchant', cbRate:5, img:'mer1'},
+  kopi:{id:'kopi', name:'Kopitiam Lee', username:'kopitiamlee', sub:'Merchant DuitNow QR · Petaling Jaya', kind:'merchant', youAppPartner:true, cbRate:5, img:'mer1'},
   mydin:{id:'mydin', name:'Mydin Mart', username:'mydinmart', sub:'Merchant DuitNow QR · fixed amount', kind:'merchant', fixed:45.90, img:'mer2'},
   ali:{id:'ali', name:'Ali Rahman', sub:'Personal DuitNow QR', kind:'personal', img:'avLucas'},
   tng:{id:'tng', name:"Touch 'n Go", sub:'Local payment QR', kind:'local'},
