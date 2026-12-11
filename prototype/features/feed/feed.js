@@ -21,6 +21,11 @@
     'local-culture':['Local Culture','And History'],
     photography:['Photography','Experiences']
   };
+  const generalNearbyPhotos = {
+    'nearby-general':'general-intersection.jpg',
+    'nearby-general-2':'general-park.jpg',
+    'nearby-general-3':'general-shopfronts.jpg'
+  };
   const nearbyRegions = {
     johor:['Johor','Johor Bahru'],
     kedah:['Kedah','Alor Setar'],
@@ -502,10 +507,11 @@
     </div>`;
   }
 
-  function nearbyEmpty(region) {
+  function nearbyEmpty(region, general) {
     const title = region ? 'No posts nearby yet' : 'Nearby needs a location';
     const description = region
-      ? `Explore posts from other areas while we wait for new ones in ${nearbyRegions[region][0]}.`
+      ? general ? 'Explore posts from other areas while we wait for new ones nearby.'
+        : `Explore posts from other areas while we wait for new ones in ${nearbyRegions[region][0]}.`
       : 'We couldn’t determine your area. You can still browse posts from all locations.';
     return `<div class="service-feed-message service-feed-nearby-empty" role="status">
       <div class="service-feed-nearby-art${region ? '' : ' is-unavailable'}" aria-hidden="true"><span></span></div>
@@ -515,7 +521,7 @@
   }
 
   function feedBody() {
-    const {category,mode,audience} = current();
+    const {category,mode,audience,generalNearby} = current();
     const filtered = audience === 'following';
     const saved = audience === 'saved';
     const ids = filtered && !isGuest() ? following().ids : new Set();
@@ -525,7 +531,7 @@
     const candidates = saved ? isGuest() ? [] : [...savedPosts().ids].reverse().map(findPost).filter(Boolean) : posts;
     const visible = candidates.filter(post => (!filtered || ids.has(post.listing.host)) &&
       (matchesCategory(post, category) || nearbyMerchants.has(post.merchant)));
-    const title = saved ? 'Saved' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
+    const title = saved ? 'Saved' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region && !generalNearby ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
     const peopleArt = badge => `<div class="service-feed-people-art" aria-hidden="true">${groupEmptyArt()}<span>${badge}</span></div>`;
     const bookmarkArt = `<div class="service-feed-bookmark-art" aria-hidden="true"><span class="service-feed-bookmark-cover"></span><span class="service-feed-bookmark-ribbon"></span></div>`;
     const guestEmpty = (title,art) => `${art}<h2>${title}</h2><button data-act="loginGuestSheet">Sign in</button>`;
@@ -545,13 +551,14 @@
           : isGuest() && (saved || filtered)
             ? `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
           : category === 'nearby' && !area?.nearby
-            ? nearbyEmpty(region)
+            ? nearbyEmpty(region, generalNearby)
             : filtered || saved ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
               : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
-      const landmark = region && id === 'nearby';
+      const landmark = region && !generalNearby && id === 'nearby';
       const cover = id === 'all' ? `<span class="service-feed-all-art" aria-hidden="true"><span>${ic('star')}</span></span>` : id === 'nearby'
-        ? landmark ? `<img src="../features/feed/nearby/${region}.webp?v=landmark" alt="">` : ic('pin')
+        ? generalNearby ? `<img src="../features/feed/nearby/${generalNearby}" alt="">`
+          : landmark ? `<img src="../features/feed/nearby/${region}.webp?v=landmark" alt="">` : ic('pin')
         : `<img src="../features/feed/categories/${id}.webp" alt="">`;
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
@@ -1088,12 +1095,13 @@
     const feed = current();
     const requestedRegion = mode.startsWith('nearby:') ? mode.slice(7) : '';
     feed.previewRegion = Object.hasOwn(nearbyRegions, requestedRegion) ? requestedRegion : null;
+    feed.generalNearby = Object.hasOwn(generalNearbyPhotos, mode) ? generalNearbyPhotos[mode] : null;
     feed.withoutLocation = mode === 'no-location';
     feed.audience = mode === 'saved-posts' ? 'saved' : mode === 'following' ? 'following' : 'all';
     feed.followFailure = mode === 'follow-error';
     feed.mode = ['guest','no-location','merchant','local-title','post-detail','following','following-list','saved-posts','follow-error'].includes(mode) ? 'ready' : mode;
     feed.category = ({category:'pickleball','multi-photo':'pickleball','activity-post':'local-culture',empty:'other-sports',unavailable:'pickleball'})[mode] || 'all';
-    if (feed.previewRegion) { feed.category = 'nearby'; feed.mode = 'ready'; }
+    if (feed.previewRegion || feed.generalNearby) { feed.category = 'nearby'; feed.mode = 'ready'; }
     if (['category','service','experience','multi-photo','activity-post'].includes(mode)) feed.mode = 'ready';
     if (mode === 'multi-photo') postState('s-pb1').photo = 0;
     if (mode === 'service') feed.category = 'pickleball';
