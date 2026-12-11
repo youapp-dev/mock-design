@@ -253,7 +253,7 @@ function aroundQueryResults(query) {
     return [place.name,place.type,place.cat,place.full || place.addr].some(value => normalize(value).includes(search));
   });
   const nearbyIds = new Set(placesInArea(area,MX.km).map(place=>place.id));
-  const scoped = matches.map(place=>({...place,m:area.out ? null : place.m+area.off}));
+  const scoped = matches.map(place=>({...place,m:area.out || area.country ? null : place.m+area.off}));
   const nearby = scoped.filter(place=>nearbyIds.has(place.id))
     .sort((a,b)=>MX.flt === 'hot' ? b.today-a.today : MX.sort === 'top' ? b.rating-a.rating : a.m-b.m);
   const outside = scoped.filter(place=>!nearbyIds.has(place.id));
@@ -360,8 +360,10 @@ const AREAS = [
   {id:'cyber', name:'Cyberjaya', short:'Cyberjaya', addr:'Persiaran Multimedia, 63000 Cyberjaya, Selangor', off:900, cnt:{1:0, 3:3, 5:9}},
   {id:'orchard', name:'Orchard Road', short:'Orchard Rd, SG', addr:'Orchard Road, Singapore 238839', off:0, cnt:{1:0, 3:0, 5:0}, out:true},
 ];
-const AREA = id => AREAS.find(a => a.id === id) || AREAS[0];
-const placesInArea = (area, km) => area.cnt[km] ? PLACES.map(place => ({...place, m:place.m + area.off})).filter(place => place.m <= km * 1000) : [];
+const malaysiaArea = {id:'malaysia', name:'Malaysia', short:'Malaysia', country:true, off:0, cnt:{1:PLACES.length,3:PLACES.length,5:PLACES.length}};
+const AREA = id => id === malaysiaArea.id ? malaysiaArea : AREAS.find(a => a.id === id) || AREAS[0];
+const placesInArea = (area, km) => area.country ? PLACES.map(place => ({...place,m:null})) : area.cnt[km] ? PLACES.map(place => ({...place, m:place.m + area.off})).filter(place => place.m <= km * 1000) : [];
+MX.feedLocationArea = location => location.startsWith('Bangsar,') ? 'near' : location === 'Kuala Lumpur' ? 'klcc' : 'malaysia';
 MX.feedPlace = placeById;
 MX.feedArea = withoutLocation => {
   const current = AREA(MX.area);
