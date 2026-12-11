@@ -1,7 +1,11 @@
 /* ---------- Scan to Pay (3.0 Figma node 1837:49950 + Wallet 2.0 fee) ---------- */
-const SP_MERCH_SUB = m => m.kind==='personal' && !recipientTypeLabelsEnabled
-  ? 'Personal DuitNow QR'
-  : merchantRecipientLabel(m);
+const SP_MERCH_SUB = m => {
+  if (!recipientTypeLabelsEnabled) return m.kind === 'personal' ? 'Personal DuitNow QR' : merchantRecipientLabel(m);
+  const network = m.paymentNetwork || 'DuitNow';
+  if (m.kind === 'merchant') return m.youAppPartner ? 'YouApp Merchant' : `${network} Merchant`;
+  const payment = `Payment via ${network}`;
+  return m.kind === 'personal' ? `${payment}・YouApp User` : payment;
+};
 const spPayeeImage = m => m.kind==='local'
   ? `<span class="sp-payee-qr">${ic('qr')}</span>`
   : img(m.img,m.name);
