@@ -1316,7 +1316,7 @@
     const sums = $$(summary, ':scope > div');
     const tier = T();
     setHTML(frame, '.bigamt', `<span>RM</span>${esc(S.pay.amt || '0.00')}${merchant.fixed ? '' : '<i></i>'}`);
-    set(sums[1], 'span', merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
+    set(sums[1], 'span', recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
     set(sums[1], 'b', RM(value));
     set(sums[2], 'b', RM(fee));
     set(sums[2], 'em', `${tier.name} plan · ${tier.fee}%${tier.floor ? `, min ${RM(tier.floor)}` : ''}`);
