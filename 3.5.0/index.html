@@ -177,7 +177,7 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
-      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Feed</button><button type="button" data-j="people">People</button></div>
+      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openReceive">Receive</button><button type="button" data-j="sendEmpty">Send · No recipients</button><button type="button" id="openServiceFeed">Feed</button><button type="button" data-j="people">People</button></div>
     </section>
     <section class="grp feature-controls" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
       <h2 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h2>
@@ -217,6 +217,9 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="button" data-feed-preview="around-wider-search">Search Wider Area</button>
       </div></fieldset>
       <fieldset><legend>Nearby in Malaysia</legend><div class="jumps">
+        <button type="button" data-feed-preview="nearby-general">General 1</button>
+        <button type="button" data-feed-preview="nearby-general-2">General 2</button>
+        <button type="button" data-feed-preview="nearby-general-3">General 3</button>
         <button type="button" data-feed-preview="nearby:johor">Johor</button>
         <button type="button" data-feed-preview="nearby:kedah">Kedah</button>
         <button type="button" data-feed-preview="nearby:kelantan">Kelantan</button>
@@ -358,7 +361,8 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>Merchant leaderboard</span><div class="seg" role="group" aria-label="Merchant leaderboard" style="grid-template-columns:repeat(3,1fr)"><button data-s="mxLb" data-v="has">Has check-ins</button><button data-s="mxLb" data-v="none30">None in 30 days</button><button data-s="mxLb" data-v="none">None yet</button></div></div>
       <div class="ctl"><span>YouPage transaction banner</span><div class="seg" role="group" aria-label="YouPage transaction banner" style="grid-template-columns:repeat(3,1fr)"><button data-s="txb" data-v="none">None</button><button data-s="txb" data-v="processing">Processing</button><button data-s="txb" data-v="done">Completed</button><button data-s="txb" data-v="failed">Failed</button><button data-s="txb" data-v="multi">2 in progress</button></div></div>
       <div class="ctl"><span>My Activities</span><div class="seg" role="group" aria-label="My Activities" style="grid-template-columns:repeat(2,1fr)"><button data-s="actMine" data-v="has">Has activities</button><button data-s="actMine" data-v="empty">Empty</button></div></div>
-      <div class="ctl"><span>Group chats (Inbox › Group)</span><div class="seg" role="group" aria-label="Group chats" style="grid-template-columns:repeat(4,1fr)"><button data-s="gList" data-v="empty">No groups</button><button data-s="gList" data-v="owner">As owner</button><button data-s="gList" data-v="admin">As admin</button><button data-s="gList" data-v="member">As member</button></div></div>
+      <div class="ctl"><span>Locals empty states</span><div class="seg" role="group" aria-label="Locals empty states" style="grid-template-columns:repeat(4,1fr)"><button data-s="localsEmpty" data-v="normal">Normal</button><button data-s="localsEmpty" data-v="all">All</button><button data-s="localsEmpty" data-v="host">Host</button><button data-s="localsEmpty" data-v="group">Group</button></div></div>
+      <div class="ctl"><span>Group chats (Inbox › Group)</span><div class="seg" role="group" aria-label="Group chats" style="grid-template-columns:repeat(4,1fr)"><button data-s="localsEmpty" data-v="group">No groups</button><button data-s="gList" data-v="owner">As owner</button><button data-s="gList" data-v="admin">As admin</button><button data-s="gList" data-v="member">As member</button></div></div>
       <div class="ctl"><span>People · Who I scanned</span><div class="seg" role="group" aria-label="Who I scanned" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplMine" data-v="has">With people</button><button data-s="pplMine" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>People · Who scanned you</span><div class="seg" role="group" aria-label="Who scanned you" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplScannedMe" data-v="has">With people</button><button data-s="pplScannedMe" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>People · Following</span><div class="seg" role="group" aria-label="Following preview" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplLiked" data-v="live">Feed follows</button><button data-s="pplLiked" data-v="five">5 people</button><button data-s="pplLiked" data-v="has">7 people</button><button data-s="pplLiked" data-v="empty">Empty</button></div></div>
@@ -397,13 +401,13 @@ button{font:inherit; color:inherit; cursor:pointer}
 <button class="fab" id="fab" aria-label="Open prototype controls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/></svg></button>
 <div class="scrim" id="scrim"></div>
 <script src="prototype/features/red-packet/rates.js"></script>
-<script src="prototype/routes.js"></script>
+<script src="prototype/routes.js?v=send-empty-recipients"></script>
 <script src="prototype/forms-webview.js"></script>
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-m1-amount">
 <script src="prototype/receive-preview.js?v=receive-m1"></script>
-<script src="prototype/shell.js?v=expanded-feed-search"></script>
+<script src="prototype/shell.js?v=locals-empty-states"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

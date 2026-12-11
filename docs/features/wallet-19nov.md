@@ -1,5 +1,11 @@
 # Wallet refresh 19 Nov
 
+## Send without recipient history or friends in 3.5.0
+
+Open **Features → Send · No recipients** to preview the wallet’s Send screen with both recipient lists empty. The user can enter or paste a wallet address or scan a QR code. Clearing the address restores the empty state. Opening Send from the wallet starts the populated demo again.
+
+Chrome prototype QA verified the scenario entry, QR picker, external address selection, clearing the address, and reopening the populated Send screen.
+
 ## Wallet Swap in 3.3.0
 
 Douglas requested conversion between currencies on December 1, 2026. The follow-up confirmed that each payment debits one balance and that conversion and payment settle in two stages.

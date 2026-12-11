@@ -12,6 +12,7 @@ const YouAppPrototypeRoutes = (() => {
     ['invite', {screen:'invite', backTo:'discover'}],
     ['settings', {screen:'settings', backTo:'discover'}],
     ['topup', {screen:'walletTopUp', backTo:'discover'}],
+    ['sendEmpty', {screen:'sendEmpty', backTo:'home'}],
   ]);
   const appAliases = new Map([['start', 'restart'], ['host', 'hosttab']]);
 

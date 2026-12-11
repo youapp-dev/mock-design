@@ -1052,7 +1052,7 @@ V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] 
   return `<div class="screen${prototypeVersion === '3.5.0' ? ' other-profile-350' : ''}">
   <div class="phero">${media350 ? `<button class="other-profile-cover" data-profile-swipe data-act="openOtherMedia" data-i="${selected}" aria-label="Open photo ${selected+1} of ${media.length}">${img(media[selected].k,'')}</button>` : img(id==='elsa'?'profhero':h.av,h.name)}<div class="pbars" aria-hidden="true">${(media350 ? media : [0,1,2,3]).map((_,i)=>`<i class="${i===(media350 ? selected : 0)?'on':''}"></i>`).join('')}</div>
     <div style="position:absolute; inset:0 0 auto 0">${statusBar()}<div style="padding:0 16px"><button class="glassbtn" data-act="back" aria-label="Back">${ic('back')}</button></div></div>
-    <div class="pname-hero"><b>${esc(h.name)}</b> ${vbadge()}${h.host?hbadge():''}</div>
+    <div class="pname-hero"><b>${esc(h.name)}</b> ${h.verified === false ? '' : vbadge()}${h.host?hbadge():''}</div>
     <div class="pact">${[['chat','Chat','profChat'],['qr','QR','profQr'],['share','Share','share'],[followIcon,followText,likeAction]].map(([i,t,a])=>`<button data-act="${a}" data-kind="profile" ${a===likeAction?`aria-pressed="${!!liked}"`:''} ${a==='serviceFeedFollow'?`data-k="${esc(id)}" ${follow.pending ? 'disabled aria-busy="true"' : ''}`:''}>${ic(i)}${t}</button>`).join('')}</div></div>
   <div class="seg" role="tablist" style="margin-top:14px">${['profil','feed','media'].map(t=>`<button role="tab" aria-selected="${tab===t}" data-act="profTab" data-t="${t}">${t==='profil'?'Profile':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
   <div class="scroll" style="padding:14px 0 24px">
@@ -3847,7 +3847,7 @@ const locationDirections = place => 'https://www.google.com/maps/dir/?api=1&dest
 const copy6 = (txt, msg) => { try { navigator.clipboard.writeText(txt).catch(()=>{}); } catch(e){} toast(msg); };
 
 /* ---------- Locals: chat list ---------- */
-V.chats = () => { const c = C6(); const tab = S.ctab||'message'; const q = (S.cq||'').trim().toLowerCase(); const st = scen.content;
+V.chats = () => { const c = C6(); const tab = S.ctab||'message'; const q = (S.cq||'').trim().toLowerCase(); const st = S.localsEmpty === 'all' && tab === 'message' ? 'empty' : scen.content;
   const head = `<div class="screen">${statusBar()}
   <div class="topbar"><button class="iconbtn av-btn" data-act="youpage" aria-label="Open YouPage">${img('avatar','You','av32')}</button><span class="t-headline" style="flex:1; text-align:center">Locals</span><button class="iconbtn" style="margin:0 -8px 0 0; color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button></div>
   <div class="pad16"><label class="search" style="margin:0; width:100%">${ic('search')}<input id="cq" data-model="cq" value="${esc(S.cq||'')}" placeholder="Search" style="border:0; outline:0; flex:1; font:inherit; font-size:16px; background:none; min-width:0"></label>
@@ -5668,7 +5668,7 @@ if (!tripsEnabled) {
     const labels = {done:'Done', review:'Pending', pending:'Pending', draft:'Draft', rejected:'Rejected'};
     return {host:isHost(), identity:kyc()==='approved', service:labels[D.h?.svc], verification:labels[D.h?.vh]};
   };
-  window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no', upcomingBookings:upcomingBookingScenario()});
+  window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no', upcomingBookings:upcomingBookingScenario(), localsEmpty:S.localsEmpty || 'normal'});
   window.__walletProfile = () => {
     const {name, uname, passions} = C6().prof;
     return {name, handle:`@${uname}`, interests:[...(passions || [])]};
@@ -5683,7 +5683,19 @@ if (!tripsEnabled) {
     if (k === 'wallet') { if (v === 'active' || v === 'reconnect') scen.kyc = 'approved'; scen.wallet = v; saveScen(); render(); return; }
     if (k === 'upcomingBookings') { setUpcomingBookingScenario(v); return; }
     if (k === 'host') { P.scen({dataset:{k:'host', v}}); return; }
-    if (k === 'gList') { if (v==='owner'||v==='admin'||v==='member') { scen.gRole = v; v = 'has'; } scen.gList = v; saveScen(); S.session = 'user'; S.ctab = 'group'; S.cq = ''; S.sheet = null; S.dialog = null; S.hist = tripsEnabled ? ['discover', 'trips'] : ['discover']; S.screen = 'chats'; render(); return; }
+    if (k === 'localsEmpty') {
+      S.localsEmpty = v;
+      S.session = 'user';
+      S.ctab = v === 'normal' ? S.ctab || 'all' : v;
+      S.cq = '';
+      S.sheet = null;
+      S.dialog = null;
+      S.hist = tripsEnabled ? ['discover', 'trips'] : ['discover'];
+      S.screen = 'chats';
+      render();
+      return;
+    }
+    if (k === 'gList') { S.localsEmpty = 'normal'; if (v==='owner'||v==='admin'||v==='member') { scen.gRole = v; v = 'has'; } scen.gList = v; saveScen(); S.session = 'user'; S.ctab = 'group'; S.cq = ''; S.sheet = null; S.dialog = null; S.hist = tripsEnabled ? ['discover', 'trips'] : ['discover']; S.screen = 'chats'; render(); return; }
   };
 })();
 

@@ -87,6 +87,7 @@
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
     if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
+    if (k==='localsEmpty') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
     if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplFollowed', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='kyc' || k==='wallet' || k==='host') {
       win('a30').__set(k, v);
@@ -383,6 +384,7 @@
     cur.pplLiked = a.pplLiked || 'live';
     cur.pplFollowed = a.pplFollowed || 'has';
     cur.upcomingBookings = a.upcomingBookings || 'empty';
+    cur.localsEmpty = a.localsEmpty || 'normal';
     for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }

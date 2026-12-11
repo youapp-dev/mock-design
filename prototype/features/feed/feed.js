@@ -21,6 +21,11 @@
     'local-culture':['Local Culture','And History'],
     photography:['Photography','Experiences']
   };
+  const generalNearbyPhotos = {
+    'nearby-general':'general-intersection.jpg',
+    'nearby-general-2':'general-park.jpg',
+    'nearby-general-3':'general-shopfronts.jpg'
+  };
   const nearbyRegions = {
     johor:['Johor','Johor Bahru'],
     kedah:['Kedah','Alor Setar'],
@@ -58,7 +63,7 @@
     {category:'local-flavours', merchant:'px-kopi', location:'Bangsar, Kuala Lumpur', caption:'Take a coffee break just off Jalan Telawi and watch the neighbourhood go by.', note:'Check the merchant page for opening hours before you visit.', related:['px-noodle','px-dimsum','px-bread']},
     {category:'other-sports', service:'s-pt1', location:'Kuala Lumpur', caption:'Work on your fitness goals with a local personal trainer.', note:'Bring water and tell your trainer about any movements you want to adapt.'},
     {category:'local-culture', experience:'e-batu', location:'Kuala Lumpur', caption:'Walk through Kuala Lumpur’s heritage streets and hear the stories behind the district.', note:'Wear comfortable walking shoes and bring water.'},
-    {category:'photography', service:'s-photo', location:'Kuala Lumpur', caption:'Build your photography skills with a local photographer.', note:'A phone camera works too. Bring a few photos you would like to discuss.'},
+    {category:'photography', service:'s-photo', location:'Malaysia', caption:'Build your photography skills with a local photographer.', note:'A phone camera works too. Bring a few photos you would like to discuss.'},
     {category:'photography', experience:'e-sky', location:'Kuala Lumpur', caption:'Learn how to photograph the Kuala Lumpur skyline after dark.', note:'Bring a camera or phone with a night mode.'},
   ].map(post => ({...post, listing:post.merchant ? MX.feedPlace(post.merchant) : post.service ? svcById(post.service) : expById(post.experience)}));
   const matchesCategory = (post, category) => category === 'all' || category === post.category ||
@@ -79,11 +84,16 @@
     return `<img src="../features/feed/photos/${key}.webp" alt="" class="${className}" loading="lazy" decoding="async">`;
   }
 
+  function photoKeys(post) {
+    const {img:cover,gal} = post.listing;
+    return [...new Set([cover,...(post.photos || gal || [])].filter(Boolean))];
+  }
+
   function postPhotos(post) {
-    const {id,img:cover,gal} = post.listing;
-    if (!post.service) return feedPhoto(cover,'service-feed-photo');
-    const photos = [...new Set([cover,...(post.photos || gal || [])].filter(Boolean))];
-    if (photos.length < 2) return feedPhoto(cover,'service-feed-photo');
+    const {id} = post.listing;
+    const photos = photoKeys(post);
+    const slides = photos.map((key,index) => `<button type="button" class="service-feed-photo-open" data-act="serviceFeedOpenPhoto" data-k="${id}" data-i="${index}" aria-label="Expand photo ${index+1} of ${photos.length}">${feedPhoto(key,'service-feed-photo')}</button>`).join('');
+    if (photos.length < 2) return slides;
     const active = Math.min(postState(id).photo || 0,photos.length-1);
     if (active) queueMicrotask(() => {
       const track = document.getElementById(`feed-photos-${id}`);
@@ -92,7 +102,7 @@
     return `<div class="service-feed-gallery" role="group" aria-label="Post photos">
       <div class="service-feed-photo-count" aria-live="polite">${active+1} / ${photos.length}</div>
       <div class="service-feed-photo-track" id="feed-photos-${id}" data-post="${id}" tabindex="0" aria-label="Swipe or use arrow keys to browse photos">
-        ${photos.map(key=>feedPhoto(key,'service-feed-photo')).join('')}
+        ${slides}
       </div>
       <div class="service-feed-photo-dots">${photos.map((_,index)=>`<button type="button" data-act="serviceFeedPhoto" data-k="${id}" data-i="${index}" aria-label="Show photo ${index+1}" aria-pressed="${index===active}"></button>`).join('')}</div>
     </div>`;
@@ -114,6 +124,68 @@
     const track = document.getElementById(`feed-photos-${button.dataset.k}`);
     if (track) track.scrollLeft = Number(button.dataset.i) * track.clientWidth;
   };
+
+  A.serviceFeedOpenPhoto = button => {
+    keepFeedPosition();
+    S.feedViewer = {id:button.dataset.k,index:Number(button.dataset.i)};
+    postState(S.feedViewer.id).photo = S.feedViewer.index;
+    go('serviceFeedViewer');
+  };
+  V.serviceFeedViewer = () => {
+    const {id,index} = S.feedViewer;
+    const photos = photoKeys(findPost(id));
+    return `<div class="screen service-feed-viewer">${statusBar()}${topBar(`${index+1} / ${photos.length}`)}
+      <div class="service-feed-viewer-image">${feedPhoto(photos[index])}
+      ${photos.length > 1 ? `<div class="service-feed-viewer-nav">
+        <button type="button" class="iconbtn" data-act="serviceFeedViewerStep" data-step="-1" aria-label="Previous photo" ${index === 0 ? 'disabled' : ''}>${ic('chev')}</button>
+        <button type="button" class="iconbtn" data-act="serviceFeedViewerStep" data-step="1" aria-label="Next photo" ${index === photos.length-1 ? 'disabled' : ''}>${ic('chev')}</button>
+      </div>` : ''}</div>
+      ${photos.length > 1 ? `<div class="service-feed-viewer-dots" role="group" aria-label="Photos">${photos.map((_,i) =>
+        `<button type="button" data-act="serviceFeedViewerStep" data-step="${i-index}" aria-label="Show photo ${i+1}" aria-pressed="${i===index}"></button>`).join('')}</div>` : ''}
+      </div>`;
+  };
+  A.serviceFeedViewerStep = button => {
+    const viewer = S.feedViewer;
+    const last = photoKeys(findPost(viewer.id)).length - 1;
+    const next = Math.max(0,Math.min(last,viewer.index + Number(button.dataset.step)));
+    if (next === viewer.index) return;
+    viewer.index = next;
+    postState(viewer.id).photo = viewer.index;
+    render();
+    if (button instanceof HTMLElement) {
+      const selector = button.closest('.service-feed-viewer-dots') ? '.service-feed-viewer-dots [aria-pressed="true"]'
+        : `.service-feed-viewer-nav [data-step="${button.dataset.step}"]:not(:disabled), .service-feed-viewer-dots [aria-pressed="true"]`;
+      document.querySelector(selector)?.focus({preventScroll:true});
+    }
+  };
+
+  let viewerTouch;
+  document.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    viewerTouch = event.target.matches('.service-feed-viewer-image img') && event.touches.length === 1 ? touch : null;
+  }, {passive:true});
+  document.addEventListener('touchend', event => {
+    const start = viewerTouch;
+    viewerTouch = null;
+    if (!start || S.screen !== 'serviceFeedViewer') return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(end.clientY - start.clientY)) {
+      A.serviceFeedViewerStep({dataset:{step:dx < 0 ? 1 : -1}});
+    }
+  }, {passive:true});
+
+  const commentPeople = {
+    Jordan:{name:'Jordan', handle:'@jordan', av:'ca1', age:29, verified:true},
+    Aina:{name:'Aina', handle:'@aina', av:'ca3', age:27, verified:true},
+    Mei:{name:'Mei', handle:'@mei', av:'mx_w3', age:26, verified:false},
+    Ravi:{name:'Ravi', handle:'@ravi', av:'mx_m1', age:27, verified:false},
+    Hafiz:{name:'Hafiz', handle:'@hafiz', av:'mx_m2', age:31, verified:false},
+    Priya:{name:'Priya', handle:'@priya', av:'mx_w2', age:29, verified:false},
+  };
+  for (const person of Object.values(commentPeople)) {
+    HOSTS[person.handle.slice(1)] = {...person, host:false, title:'YouApp member'};
+  }
 
   const engagement = {
     's-pb1': {likes:12, comments:[
@@ -284,10 +356,9 @@
     const likes = (sample?.likes || 0) + Number(interaction.liked);
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
-        ${post.merchant ? `${img(host.av,'')}<div><strong>${esc(host.name)}</strong><span>${esc(location)}</span></div>` :
-          `<button type="button" class="feed-host-link" data-act="serviceFeedHostService" data-k="${id}">
-            ${img(host.av,'')}<span><strong>${esc(host.name)}</strong><small>${esc(location)}</small></span>
-          </button>`}
+        <button type="button" class="feed-host-avatar" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}" aria-label="Open ${esc(host.name)} details">${img(host.av,'')}</button>
+        <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong></button>
+          <button type="button" class="feed-host-location" data-act="serviceFeedLocation" data-k="${id}" aria-label="Browse merchants in ${esc(location)}">${esc(location)}</button></div>
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
         <button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>
       </div>
@@ -301,7 +372,7 @@
         </div>
         <div class="service-feed-story">
           <div class="service-feed-story-head">
-            <div>${post.merchant ? `<div class="service-feed-merchant-title"><h2>${esc(title)}</h2><span class="service-feed-merchant-label">Merchant</span></div>`
+            <div>${post.merchant ? `<div class="service-feed-merchant-title"><h2><button type="button" class="service-feed-merchant-name" data-act="serviceFeedListing" data-k="${id}">${esc(title)} ${ic('chev')}</button></h2><span class="service-feed-merchant-label">Merchant</span></div>`
               : `<p class="service-feed-topic">${post.experience ? 'Activity &middot; ' : ''}${categories[post.category]}</p><h2>${esc(title)}</h2>`}
               ${listing.localTitle ? `<p class="service-feed-local-title" dir="auto">${esc(listing.localTitle)}</p>` : ''}</div>
           </div>
@@ -309,13 +380,12 @@
           <p class="service-feed-caption"><strong>${esc(host.name)}</strong> ${esc(caption)}</p>
           ${post.merchant ? `<div class="service-feed-note-body">
             <strong>${merchantHours(listing)}</strong>
-            <button type="button" class="service-feed-link" data-act="serviceFeedListing" data-k="${id}" aria-label="View ${esc(title)}">View merchant ${ic('chev')}</button>
           </div>` : available ? '' : '<p>Currently unavailable</p>'}
           <details class="service-feed-note">
             <summary>Field note</summary>
             <p>${esc(note)}</p>
           </details>
-          ${commentSection(id, host, comments, interaction, detail)}
+          ${commentSection(post, host, comments, interaction, detail)}
           ${!post.merchant && available ? guideSection(id, host.name, categories[post.category], Boolean(post.experience)) : ''}
         </div>
       </div>
@@ -323,7 +393,8 @@
     </article>`;
   }
 
-  function commentSection(id, host, comments, interaction, detail) {
+  function commentSection(post, host, comments, interaction, detail) {
+    const id = post.listing.id;
     const ordered = comments.filter(comment => !comment.parent).flatMap(comment =>
       [comment, ...comments.filter(reply => reply.parent === comment.id)]);
     const preview = ordered.slice(0, commentPreviewLimit);
@@ -331,10 +402,17 @@
     if (latest && !preview.includes(latest)) preview[commentPreviewLimit - 1] = latest;
     const rows = (detail ? ordered : preview).map(comment => {
       const name = comment.host ? host.name : comment.name;
-      const username = comment.host ? host.handle : comment.handle;
+      const person = commentPeople[comment.name];
+      const username = comment.host ? host.handle : comment.handle || person?.handle;
+      const photo = comment.host ? host.av : comment.av || person?.av || 'avatar';
+      const own = comment.id.startsWith('local-');
+      const merchant = comment.host && post.merchant;
+      const action = own ? 'youpage' : merchant ? 'serviceFeedMerchant' : 'serviceFeedHost';
+      const profileKey = comment.host ? post.listing.host : person?.handle.slice(1);
+      const profileLink = `data-act="${action}" data-k="${esc(merchant ? id : profileKey || '')}" aria-label="Open ${esc(name)}${merchant ? ' merchant details' : ' profile'}"`;
       return `<div class="service-feed-comment-row${detail && comment.parent ? ' service-feed-reply-row' : ''}" id="feed-comment-${id}-${comment.id}" tabindex="-1">
-        ${detail ? img(comment.host ? host.av : comment.av || 'avatar', '', 'av36r') : ''}
-        <div><p><b>${esc(name)}</b>${comment.verified ? ` ${vbadge()}` : ''}${comment.host ? ` <span class="service-feed-host-crown" role="img" aria-label="Host">${postIcon('crown')}</span>` : ''}
+        <button type="button" class="service-feed-comment-avatar" ${profileLink}>${img(photo, '', 'av36r')}</button>
+        <div><p><button type="button" class="service-feed-comment-name" ${profileLink}>${esc(name)}</button>${comment.verified ? ` ${vbadge()}` : ''}${comment.host ? ` <span class="service-feed-host-crown" role="img" aria-label="Host">${postIcon('crown')}</span>` : ''}
           ${comment.mention ? `<span class="service-feed-mention">${esc(comment.mention)}</span> ` : ''}${esc(comment.text)}</p>
           <div class="service-feed-comment-meta">
             ${commentTime(comment.createdAt)}
@@ -429,10 +507,11 @@
     </div>`;
   }
 
-  function nearbyEmpty(region) {
+  function nearbyEmpty(region, general) {
     const title = region ? 'No posts nearby yet' : 'Nearby needs a location';
     const description = region
-      ? `Explore posts from other areas while we wait for new ones in ${nearbyRegions[region][0]}.`
+      ? general ? 'Explore posts from other areas while we wait for new ones nearby.'
+        : `Explore posts from other areas while we wait for new ones in ${nearbyRegions[region][0]}.`
       : 'We couldn’t determine your area. You can still browse posts from all locations.';
     return `<div class="service-feed-message service-feed-nearby-empty" role="status">
       <div class="service-feed-nearby-art${region ? '' : ' is-unavailable'}" aria-hidden="true"><span></span></div>
@@ -442,7 +521,7 @@
   }
 
   function feedBody() {
-    const {category,mode,audience} = current();
+    const {category,mode,audience,generalNearby} = current();
     const filtered = audience === 'following';
     const saved = audience === 'saved';
     const ids = filtered && !isGuest() ? following().ids : new Set();
@@ -452,7 +531,7 @@
     const candidates = saved ? isGuest() ? [] : [...savedPosts().ids].reverse().map(findPost).filter(Boolean) : posts;
     const visible = candidates.filter(post => (!filtered || ids.has(post.listing.host)) &&
       (matchesCategory(post, category) || nearbyMerchants.has(post.merchant)));
-    const title = saved ? 'Saved' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
+    const title = saved ? 'Saved' : filtered ? 'Following' : category === 'all' ? 'This week in the city' : category === 'nearby' && region && !generalNearby ? `Nearby · ${nearbyRegions[region][0]}` : categories[category];
     const peopleArt = badge => `<div class="service-feed-people-art" aria-hidden="true">${groupEmptyArt()}<span>${badge}</span></div>`;
     const bookmarkArt = `<div class="service-feed-bookmark-art" aria-hidden="true"><span class="service-feed-bookmark-cover"></span><span class="service-feed-bookmark-ribbon"></span></div>`;
     const guestEmpty = (title,art) => `${art}<h2>${title}</h2><button data-act="loginGuestSheet">Sign in</button>`;
@@ -472,13 +551,14 @@
           : isGuest() && (saved || filtered)
             ? `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
           : category === 'nearby' && !area?.nearby
-            ? nearbyEmpty(region)
+            ? nearbyEmpty(region, generalNearby)
             : filtered || saved ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
               : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
-      const landmark = region && id === 'nearby';
+      const landmark = region && !generalNearby && id === 'nearby';
       const cover = id === 'all' ? `<span class="service-feed-all-art" aria-hidden="true"><span>${ic('star')}</span></span>` : id === 'nearby'
-        ? landmark ? `<img src="../features/feed/nearby/${region}.webp?v=landmark" alt="">` : ic('pin')
+        ? generalNearby ? `<img src="../features/feed/nearby/${generalNearby}" alt="">`
+          : landmark ? `<img src="../features/feed/nearby/${region}.webp?v=landmark" alt="">` : ic('pin')
         : `<img src="../features/feed/categories/${id}.webp" alt="">`;
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
@@ -682,9 +762,11 @@
       pendingFollows.delete(id);
       const failed = scen.network === 'offline' || current().followFailure;
       current().followFailure = false;
-      if (!failed && validHost(id)) {
+      const willFollow = !ids.has(id);
+      const updated = !failed && validHost(id);
+      if (updated) {
         D.profileLikedAt ??= {};
-        if (ids.has(id)) {
+        if (!willFollow) {
           ids.delete(id);
           delete D.profileLikedAt[id];
         } else {
@@ -695,6 +777,7 @@
       }
       if (document.querySelector(`[data-act="serviceFeedFollow"][data-k="${id}"]`)) update();
       if (failed) toast('Could not update Following. Try again.','err');
+      else if (updated) toast(`${willFollow ? 'Following' : 'Unfollowed'} ${HOSTS[id].name}`);
     },300);
   };
   A.serviceFeedLike = button => {
@@ -730,7 +813,10 @@
   };
   A.serviceFeedComment = button => {
     if (S.screen === 'serviceFeedDetail') {
-      document.getElementById(`feed-comments-${S.feedDetailId}`)?.scrollIntoView({block:'start'});
+      if (isGuest()) return A.loginGuestSheet();
+      const input = document.querySelector('.service-feed-detail .service-feed-composer input[name="comment"]');
+      input?.focus({preventScroll:true});
+      input?.scrollIntoView({block:'nearest'});
       return;
     }
     const post = findPost(button.dataset.k);
@@ -930,21 +1016,39 @@
     A.mxOpen({dataset:{id:button.dataset.k}});
   };
   A.serviceFeedDirections = () => A.mxDir();
-  function openAroundYou(recentPreview = null, query = '') {
+  function openAroundYou(recentPreview = null, query = '', areaOverride) {
     MX.aroundQuery = query;
     MX.aroundWider = false;
     MX.aroundRecentPreview = recentPreview;
     MX.aroundSearching = recentPreview !== null || Boolean(query);
     const area = MX.feedArea(current().withoutLocation);
-    MX.area = area.area;
+    MX.area = areaOverride || area.area;
     MX.flt = 'all';
-    MX.sort = 'near';
+    MX.sort = areaOverride === 'malaysia' ? 'top' : 'near';
     selectView('merchants','.service-feed-back',true);
   }
   A.serviceFeedSeeAll = () => openAroundYou();
+  A.serviceFeedLocation = button => {
+    const post = findPost(button.dataset.k);
+    if (!post) return;
+    const area = MX.feedLocationArea(post.location);
+    S.feedLocationReturn = {screen:S.screen,hist:[...S.hist],area:MX.area};
+    openAroundYou(null,'',area);
+  };
 
   A.serviceFeedBackToAroundYou = () => {
     if (MX.aroundSearching) return A.mxAroundCancel();
+    const origin = S.feedLocationReturn;
+    if (origin) {
+      S.feedLocationReturn = null;
+      MX.area = origin.area;
+      selectView('feed');
+      if (origin.screen === 'serviceFeedDetail') {
+        S.hist = origin.hist;
+        go(origin.screen,{replace:true});
+      }
+      return;
+    }
     selectView('feed','[data-act="serviceFeedSeeAll"]');
   };
 
@@ -991,12 +1095,13 @@
     const feed = current();
     const requestedRegion = mode.startsWith('nearby:') ? mode.slice(7) : '';
     feed.previewRegion = Object.hasOwn(nearbyRegions, requestedRegion) ? requestedRegion : null;
+    feed.generalNearby = Object.hasOwn(generalNearbyPhotos, mode) ? generalNearbyPhotos[mode] : null;
     feed.withoutLocation = mode === 'no-location';
     feed.audience = mode === 'saved-posts' ? 'saved' : mode === 'following' ? 'following' : 'all';
     feed.followFailure = mode === 'follow-error';
     feed.mode = ['guest','no-location','merchant','local-title','post-detail','following','following-list','saved-posts','follow-error'].includes(mode) ? 'ready' : mode;
     feed.category = ({category:'pickleball','multi-photo':'pickleball','activity-post':'local-culture',empty:'other-sports',unavailable:'pickleball'})[mode] || 'all';
-    if (feed.previewRegion) { feed.category = 'nearby'; feed.mode = 'ready'; }
+    if (feed.previewRegion || feed.generalNearby) { feed.category = 'nearby'; feed.mode = 'ready'; }
     if (['category','service','experience','multi-photo','activity-post'].includes(mode)) feed.mode = 'ready';
     if (mode === 'multi-photo') postState('s-pb1').photo = 0;
     if (mode === 'service') feed.category = 'pickleball';

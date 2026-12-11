@@ -228,7 +228,7 @@ V.business = () => { const sh = shActive(); const hide = S.hsHide; const ms = hs
       : `<div class="hs-pad">${mEmpty()}</div>`}</section>`;
   return `<div class="screen bz hs">${statusBar()}${hsTabs()}
   <div class="scroll" style="padding-bottom:28px">
-    <div class="hs-pad hs-me"><img class="hs-av" src="${HS_IMG.cat}" alt=""><span class="hs-nm"><b>Catherine Lee <span class="hs-bdg">${ic('verify')}</span><span class="hs-bdg">${ic('crown')}</span></b><small>@catcan</small></span>${sh?`<button class="hs-sh" data-act="nav" data-to="superhost" aria-label="Open Elite page">Elite <span>${ic('crown')}</span></button>`:''}</div>
+    <div class="hs-pad hs-me"><img class="hs-av" src="${HS_IMG.cat}" alt=""><span class="hs-nm"><b>Catherine Lee <span class="hs-bdg">${ic('verify')}</span>${prototypeVersion === '3.5.0' ? '' : `<span class="hs-bdg">${ic('crown')}</span>`}</b><small>@catcan</small></span>${sh?`<button class="hs-sh" data-act="nav" data-to="superhost" aria-label="Open Elite page">Elite <span>${ic('crown')}</span></button>`:''}</div>
     <div class="hs-pad">
       <section class="hs-earn"><span class="hs-leaf">${WALLET_BRAND_MARK}</span><i class="hs-orb"></i>
         <div class="hs-er"><span>Host earnings</span><button class="hs-eye" data-act="hsEye" aria-label="${hide?'Show':'Hide'} earnings">${ic(hide?'eyeoff':'eye')}</button></div>
