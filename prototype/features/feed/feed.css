@@ -1,4 +1,7 @@
 .service-feed-header.appbar { display:grid; position:relative; z-index:5; grid-template-columns:44px minmax(0,1fr) auto; gap:8px; min-height:56px; padding-inline:12px; }
+.service-feed-around-header.appbar { grid-template-columns:44px minmax(0,1fr) 44px; }
+.service-feed-around-header h1 { margin:0; text-align:center; font-size:18px; font-weight:700; }
+.mx-inline-search input { flex:1; min-width:0; padding:0; border:0; background:transparent; color:var(--a-ink); font:inherit; font-size:18px; }
 .service-feed-home { display:grid; place-items:center; min-height:44px; padding:0; background:none; border:0; }
 .service-feed-brand { display:block; width:108px; max-width:100%; }
 .service-feed-header .iconbtn { width:36px; height:36px; }

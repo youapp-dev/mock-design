@@ -199,19 +199,29 @@ searchNearbyMerchants = query => {
   </button>`).join('')}</div>`;
 };
 merchantBody = function(c){
+  const inline = prototypeVersion === '3.5.0' && S.discoverFromAroundYou;
   const f = MX.flt, srt = MX.sort, ar = AREA(MX.area), km = MX.km;
-  let list = placesInArea(ar,km);
-  list = list.filter(p => f === 'all' || f === 'hot' || (f === 'cb' ? p.cb > 0 : p.cat === f));
-  list = f === 'hot' ? [...list].sort((a, b) => b.today - a.today) : srt === 'top' ? [...list].sort((a, b) => b.rating - a.rating) : [...list].sort((a, b) => a.m - b.m);
-  const head = `${redesignHome ? '' : `<button class="search mx-search" data-act="openSearch" data-k="merchants">${ic('search')}Search shops, food and places</button>`}
+  const head = `${inline ? `<label class="search mx-search mx-inline-search">${ic('search')}<input type="search" id="mxAroundQuery" aria-label="Search merchants" placeholder="Search merchants" autocomplete="off" value="${esc(MX.aroundQuery || '')}"></label>` : redesignHome ? '' : `<button class="search mx-search" data-act="openSearch" data-k="merchants">${ic('search')}Search shops, food and places</button>`}
     <div class="mx-near"><span class="mx-areaw"><button class="mx-area" data-act="mxArea" aria-label="Change area: ${ar.gps ? 'Near you, ' : ''}${esc(ar.short)}">${SV.pin}<span>${ar.gps ? '<i class="mx-ny">Near you · </i>' : ''}<b>${esc(ar.short)}</b></span>${SV.chevd}</button>${ar.gps ? '' : `<button class="mx-areax" data-act="mxAreaReset" aria-label="Back to near you">${SV.close}</button>`}</span>
       <button class="mx-sort" data-act="mxSort" aria-label="Sort: ${srt === 'top' ? 'Top rated' : 'Nearest'}">${SV.sort}${srt === 'top' ? 'Top rated' : 'Nearest'}</button></div>
     <div class="mx-flt" role="tablist" aria-label="Filter places">${FLT.map(([k, t]) => `<button role="tab" aria-selected="${f === k}" data-act="mxFlt" data-k="${k}">${k === 'hot' ? SV.flame : ''}${t}</button>`).join('')}</div>`;
-  if (c === 'loading') return head + skeletonList();
-  if (c === 'error') return head + errorBlock();
-  if (c !== 'empty' && !ar.cnt[km]) return head + stateBlock('emptycal', 'No merchants around here yet', 'Try a wider distance or a nearby area.', `<button class="btn btn-secondary btn-sm" data-act="mxArea">Change area</button>`);
-  if (c === 'empty' || !list.length) return head + stateBlock('emptycal', 'No places here yet', f === 'cb' ? `No cashback merchants ${ar.gps ? 'near you' : 'in this area'}. Try All.` : 'Try another filter or area.');
-  return head + `<div class="mx-list">${list.map(p => {
+  const results = inline ? aroundSearchResults(c) : merchantResults(c);
+  return head + (inline ? `<div id="mxAroundResults">${results}</div>` : results);
+};
+
+function merchantResults(c, query = '') {
+  const f = MX.flt, srt = MX.sort, ar = AREA(MX.area), km = MX.km;
+  if (c === 'loading') return skeletonList();
+  if (c === 'error') return errorBlock();
+  if (c !== 'empty' && !ar.cnt[km]) return stateBlock('emptycal', 'No merchants around here yet', 'Try a wider distance or a nearby area.', `<button class="btn btn-secondary btn-sm" data-act="mxArea">Change area</button>`);
+  let list = placesInArea(ar,km).filter(p => f === 'all' || f === 'hot' || (f === 'cb' ? p.cb > 0 : p.cat === f));
+  const search = query.trim().toLowerCase();
+  if (search) list = list.filter(p => [p.name,p.type,p.addr].some(value => value?.toLowerCase().includes(search)));
+  if (c === 'empty' || !list.length) return search
+    ? stateBlock('search', 'No matching merchants', 'Try a different name or address.')
+    : stateBlock('emptycal', 'No places here yet', f === 'cb' ? `No cashback merchants ${ar.gps ? 'near you' : 'in this area'}. Try All.` : 'Try another filter or area.');
+  list.sort((a,b) => f === 'hot' ? b.today-a.today : srt === 'top' ? b.rating-a.rating : a.m-b.m);
+  return `<div class="mx-list">${list.map(p => {
     return `<article class="mx-row"><button class="mx-rm" data-act="mxOpen" data-id="${p.id}" aria-label="Open ${esc(p.name)}">
       <span class="mx-ph">${img(p.img, p.name)}</span>
       <span class="mx-ri"><span class="mx-nm"><b>${esc(p.name)}</b>${p.cb ? `<em class="mx-cb">${p.cb}% back</em>` : ''}</span>
@@ -223,6 +233,52 @@ merchantBody = function(c){
         return u ? `<div class="mx-amb"><span class="mx-av">${img(u.img, u.n)}<i>${CROWN}</i></span><span class="mx-at"><b>${esc(u.n)}</b> ${am.k === 'me' ? 'are' : 'is'} the ambassador</span><small>${today} here today</small></div>`
           : `<div class="mx-amb none"><span class="mx-av none">${CROWN}</span><span class="mx-at">No ambassador yet · <b>be the first</b></span>${today ? `<small>${today} here today</small>` : ''}</div>`; })()}</article>`; }).join('')}</div>
     <p class="mx-attr">Places and reviews from Google</p>`;
+}
+
+function aroundSearchResults(c) {
+  const query = MX.aroundQuery || '';
+  if (!MX.aroundSearching || query.trim() || c === 'loading' || c === 'error') return merchantResults(c, query);
+  const recent = MX.aroundRecentPreview ?? D.recent.merchants;
+  return `<section class="pad16" aria-label="Recent searches"><h2 class="t-headline">Recent searches</h2>
+    ${recent.length ? recent.slice(0, 5).map(value=>`<button type="button" class="recent" data-act="mxAroundRecent" data-q="${esc(value)}">${ic('clock')}<span>${esc(value)}</span></button>`).join('')
+      : '<p class="t-body subtle">No recent searches yet.</p>'}</section>`;
+}
+
+function refreshAroundSearch() {
+  const results = document.getElementById('mxAroundResults');
+  if (results) results.innerHTML = aroundSearchResults(content());
+}
+
+function saveAroundSearch() {
+  const query = MX.aroundQuery?.trim();
+  if (!query) return;
+  if (MX.aroundRecentPreview) {
+    MX.aroundRecentPreview = [query,...MX.aroundRecentPreview.filter(item=>item.toLowerCase() !== query.toLowerCase())].slice(0, 10);
+  } else pushRecent('merchants', query);
+}
+
+document.addEventListener('focusin', event => {
+  if (event.target.id !== 'mxAroundQuery') return;
+  MX.aroundSearching = true;
+  refreshAroundSearch();
+});
+document.addEventListener('input', event => {
+  if (event.target.id !== 'mxAroundQuery') return;
+  MX.aroundQuery = event.target.value;
+  refreshAroundSearch();
+});
+document.addEventListener('keydown', event => {
+  if (event.target.id !== 'mxAroundQuery' || event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  saveAroundSearch();
+});
+A.mxAroundRecent = el => {
+  const input = document.getElementById('mxAroundQuery');
+  if (!input) return;
+  input.value = MX.aroundQuery = el.dataset.q;
+  saveAroundSearch();
+  input.focus();
+  refreshAroundSearch();
 };
 
 
@@ -524,7 +580,7 @@ V.merWho = () => `<div class="screen mxw">${statusBar()}${topBar('Who checks in 
 
 /* ---------- actions ---------- */
 Object.assign(A, {
-  mxOpen: el => { if (isGuest()) { openSheet('loginGuest'); return; } if (el.dataset.rec) pushRecent('merchants', el.dataset.rec); S.mer = el.dataset.id; S.mxShareVariant = el.dataset.preview || ''; MX.hours = null; go('mer'); },
+  mxOpen: el => { if (isGuest()) { openSheet('loginGuest'); return; } if (el.closest?.('#mxAroundResults')) saveAroundSearch(); if (el.dataset.rec) pushRecent('merchants', el.dataset.rec); S.mer = el.dataset.id; S.mxShareVariant = el.dataset.preview || ''; MX.hours = null; go('mer'); },
   mxSharedOpen: el => {
     if (scen.network === 'offline') return toast('No internet connection. Try again when connected.', 'err');
     if (!placeById(el.dataset.id)) return toast('This merchant is unavailable.', 'err');

@@ -227,14 +227,16 @@
 
   function header() {
     const active = view();
+    if (active === 'merchants' && S.discoverFromAroundYou) return `<header class="appbar service-feed-header service-feed-around-header">
+      <button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>
+      <h1>Around you</h1>
+    </header>`;
     const nextView = active === 'feed' ? 'locals' : 'feed';
     const viewSwitch = active === 'feed' && !showLocalsMenuItem() ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>`;
     return `<header class="appbar service-feed-header">
-      ${active === 'merchants' && S.discoverFromAroundYou
-        ? `<button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>`
-        : `<button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
+      <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
-      </button>`}
+      </button>
       ${active === 'feed' ? `<details class="service-feed-audience">
         <summary class="service-feed-home" aria-label="Feed options">
           <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">${ic('chevdown')}
@@ -928,13 +930,17 @@
     A.mxOpen({dataset:{id:button.dataset.k}});
   };
   A.serviceFeedDirections = () => A.mxDir();
-  A.serviceFeedSeeAll = () => {
+  function openAroundYou(recentPreview = null) {
+    MX.aroundQuery = '';
+    MX.aroundRecentPreview = recentPreview;
+    MX.aroundSearching = recentPreview !== null;
     const area = MX.feedArea(current().withoutLocation);
     MX.area = area.area;
     MX.flt = 'all';
     MX.sort = 'near';
     selectView('merchants','.service-feed-back',true);
-  };
+  }
+  A.serviceFeedSeeAll = () => openAroundYou();
 
   A.serviceFeedBackToAroundYou = () => selectView('feed','[data-act="serviceFeedSeeAll"]');
 
@@ -968,8 +974,9 @@
   };
 
   const state = window.__state;
-  window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:view() === 'feed' &&
-    (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1))))});
+  window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:
+    (view() === 'merchants' && S.discoverFromAroundYou && S.screen === 'discover') || (view() === 'feed' &&
+    (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1)))))});
   window.__serviceFeedShowLocalsMenu = () => showLocalsMenuItem();
   window.__serviceFeedSetLocalsMenu = enabled => {
     current().localsMenuItemEnabled = Boolean(enabled);
@@ -998,6 +1005,9 @@
     S.htab = 'serviceFeed';
     S.hist = [];
     go('discover', {replace:true});
+    if (mode === 'around-recent-empty' || mode === 'around-recent-has') {
+      openAroundYou(mode === 'around-recent-has' ? ['Kedai Kopi Lima','Dim Sum'] : []);
+    }
     if (mode === 'following-list') { S.followingQuery = ''; go('feedFollowingList'); }
     if (mode === 'merchant') window.__serviceFeedOpenPost('px-kopi');
     if (mode === 'local-title') window.__serviceFeedOpenPost('e-art');
