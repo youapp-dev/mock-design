@@ -430,8 +430,12 @@ const REVS = p => { const own = MX.reviews[p.id] ? [MX.reviews[p.id]] : [];
     {g:'Nur Aisyah', r:4, t:'Good value and easy to find. Can get crowded at lunch.', ago:'3 weeks ago'}]); };
 const revCard = v => { if (v.g) { const ini = v.g.split(' ').map(x => x[0]).join('');
     return `<article class="mx-rv"><div class="mx-rvh"><span class="mx-ini">${ini}</span><span class="mx-rvn"><b>${esc(v.g)}</b><small>${v.ago} · <em class="mx-gl">Google</em></small></span><span class="mx-rvs"><b>${v.r}</b>${starRow(v.r, 'sm')}</span></div><p>${esc(v.t)}</p></article>`; }
-  const u = who(v.k); return `<article class="mx-rv"><div class="mx-rvh">${img(u.img, u.n, 'mx-rva')}<span class="mx-rvn"><b>${esc(u.n)} <span class="mx-age">${u.age}</span>${GEN(u.g)}</b><small>${esc(v.sub)}</small></span><span class="mx-rvs"><b>${v.r}</b>${starRow(v.r, 'sm')}</span></div>
-    <p>${esc(v.t)}</p>${v.ph && v.ph.length ? `<div class="mx-rvp">${v.ph.map(k => img(k, 'Review photo')).join('')}</div>` : ''}${v.tags && v.tags.length ? `<div class="mx-rvt">${v.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<small class="mx-ago">${v.ago}</small></article>`; };
+  const u = who(v.k);
+  const aligned = prototypeVersion === '3.5.0';
+  const name = aligned ? esc(u.n) : `${esc(u.n)} <span class="mx-age">${u.age}</span>${GEN(u.g)}`;
+  const metadata = aligned ? `${esc(v.ago)} · <em class="mx-gl mx-ya-label">YouApp</em>` : esc(v.sub);
+  return `<article class="mx-rv"><div class="mx-rvh">${img(u.img, u.n, 'mx-rva')}<span class="mx-rvn"><b>${name}</b><small>${metadata}</small></span><span class="mx-rvs"><b>${v.r}</b>${starRow(v.r, 'sm')}</span></div>
+    <p>${esc(v.t)}</p>${v.ph && v.ph.length ? `<div class="mx-rvp">${v.ph.map(k => img(k, 'Review photo')).join('')}</div>` : ''}${v.tags && v.tags.length ? `<div class="mx-rvt">${v.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}${aligned ? '' : `<small class="mx-ago">${v.ago}</small>`}</article>`; };
 
 /* photos: the place's photo set (in the app: Google Places photos). The prototype cycles the stock images with different crops. */
 const POS = ['50% 50%', '20% 30%', '80% 40%', '40% 85%', '90% 90%', '10% 70%'];
@@ -910,6 +914,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="mx-css">
 .mx-ago{font:500 12px Inter, sans-serif; color:#9A93AE}
 .mx-ini{width:38px; height:38px; flex:none; border-radius:50%; background:#5B8DEF; color:#fff; display:grid; place-items:center; font:700 13px/1 Inter, sans-serif}
 .mx-gl{font-style:normal; padding:1px 6px; border-radius:5px; background:#E8F0FE; color:#1A73E8; font-weight:700}
+.mx-gl.mx-ya-label{background:var(--a-lavender,#F1EBFC); color:var(--a-indigo,#391585)}
 .mx-g{display:inline-grid; place-items:center; width:15px; height:15px} .mx-g svg{width:13px; height:13px} .mx-g.f svg{fill:#D9568C} .mx-g.m svg{fill:#4F7BE0}
 .mx-all{height:46px; border:0; border-radius:14px; background:#F4EFFF; color:#4B2A9E; font:700 14px Inter, sans-serif; display:flex; align-items:center; justify-content:center; gap:4px} .mx-all svg{width:16px; height:16px} .mx-all.in{background:none} .mx-who .mx-all.in, .mxw .mx-all.in{width:fit-content; margin:4px auto 0; padding:0 16px; align-self:center}
 .mx-pp{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px}
