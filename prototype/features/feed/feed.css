@@ -336,7 +336,7 @@
 .feed-host-avatar { flex:none; min-height:44px; }
 .feed-host-avatar img { display:block; width:34px; height:34px; border-radius:50%; object-fit:cover; }
 .feed-host-name { justify-self:start; color:var(--a-ink); }
-.feed-host-location { justify-self:start; min-height:20px; font-size:11px; color:var(--a-indigo); text-decoration:underline; text-underline-offset:2px; }
+.feed-host-location { justify-self:start; min-height:20px; font-size:11px; color:var(--a-ink); text-decoration:none; }
 .feed-following-list { padding:0 16px; }
 .feed-following-list .service-feed-message button { border:0; background:transparent; }
 .feed-following-row { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--a-line); padding:6px 0; }
