@@ -180,3 +180,5 @@ Tap the YouApp logo in Feed to choose Everything or Following. Everything is the
 Follow state is stored per demo account in the browser. Pending requests temporarily disable the control and a simulated failure keeps the previous state. Guests see the sign-in prompt. The app returns to the source post or profile after successful sign-in. Own, blocked, and unavailable hosts are excluded. Merchant follow and notifications are outside this prototype.
 
 Chrome verified the dropdown, Follow state across Feed and Host Profile, YouPage entry, list search, unfollow, save across reload, simulated failure and retry, and the guest sign-in prompt.
+
+Around you search lists nearby matches first. Strong merchant-name matches outside the selected radius appear under Outside your area. Search wider area reveals other outside matches inline and preserves the selected area and radius.

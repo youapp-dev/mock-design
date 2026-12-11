@@ -2,6 +2,11 @@
 .service-feed-around-header.appbar { grid-template-columns:44px minmax(0,1fr) 44px; }
 .service-feed-around-header h1 { margin:0; text-align:center; font-size:18px; font-weight:700; }
 .mx-inline-search input { flex:1; min-width:0; padding:0; border:0; background:transparent; color:var(--a-ink); font:inherit; font-size:18px; }
+.mx-inline-search-row { display:flex; align-items:center; gap:8px; padding:6px 16px 0; }
+.mx-inline-search-row .mx-inline-search { flex:1; min-width:0; margin:0; }
+.mx-inline-search-row .mx-inline-search-cancel { display:grid; place-items:center; flex:none; min-height:44px; color:var(--a-error); }
+.mx-inline-search-row .mx-inline-search-cancel[hidden] { display:none; }
+.mx-around-history h2, .mx-around-top h2 { margin:12px 0 8px; color:var(--a-indigo); }
 .service-feed-home { display:grid; place-items:center; min-height:44px; padding:0; background:none; border:0; }
 .service-feed-brand { display:block; width:108px; max-width:100%; }
 .service-feed-header .iconbtn { width:36px; height:36px; }

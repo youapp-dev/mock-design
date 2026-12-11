@@ -930,10 +930,11 @@
     A.mxOpen({dataset:{id:button.dataset.k}});
   };
   A.serviceFeedDirections = () => A.mxDir();
-  function openAroundYou(recentPreview = null) {
-    MX.aroundQuery = '';
+  function openAroundYou(recentPreview = null, query = '') {
+    MX.aroundQuery = query;
+    MX.aroundWider = false;
     MX.aroundRecentPreview = recentPreview;
-    MX.aroundSearching = recentPreview !== null;
+    MX.aroundSearching = recentPreview !== null || Boolean(query);
     const area = MX.feedArea(current().withoutLocation);
     MX.area = area.area;
     MX.flt = 'all';
@@ -942,7 +943,10 @@
   }
   A.serviceFeedSeeAll = () => openAroundYou();
 
-  A.serviceFeedBackToAroundYou = () => selectView('feed','[data-act="serviceFeedSeeAll"]');
+  A.serviceFeedBackToAroundYou = () => {
+    if (MX.aroundSearching) return A.mxAroundCancel();
+    selectView('feed','[data-act="serviceFeedSeeAll"]');
+  };
 
   A.serviceFeedListing = button => {
     const post = findPost(button.dataset.k);
@@ -1007,6 +1011,11 @@
     go('discover', {replace:true});
     if (mode === 'around-recent-empty' || mode === 'around-recent-has') {
       openAroundYou(mode === 'around-recent-has' ? ['Kedai Kopi Lima','Dim Sum'] : []);
+    }
+    if (mode === 'around-outside-name' || mode === 'around-wider-search') {
+      MX.area = 'near';
+      MX.km = 1;
+      openAroundYou([], mode === 'around-outside-name' ? 'Lane Studio Salon' : 'salon');
     }
     if (mode === 'following-list') { S.followingQuery = ''; go('feedFollowingList'); }
     if (mode === 'merchant') window.__serviceFeedOpenPost('px-kopi');
