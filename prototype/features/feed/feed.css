@@ -158,7 +158,8 @@
 .service-feed-guide .service-feed-place { scroll-snap-align:start; }
 .service-feed-guide .service-feed-place img { aspect-ratio:4/5; }
 .service-feed-comment-row { display:flex; align-items:flex-start; gap:8px; padding:3px 0; }
-.service-feed-comment-row > .av36r { width:28px; height:28px; flex:none; }
+.service-feed-comment-avatar { display:grid; place-items:center; flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; }
+.service-feed-comment-avatar .av36r { width:28px; height:28px; border-radius:50%; object-fit:cover; }
 .service-feed-comment-row > div { min-width:0; overflow-wrap:anywhere; }
 .service-feed-comment-row .vb { display:inline-flex; vertical-align:-2px; }
 .service-feed-comment-row .vb svg { width:14px; height:14px; }

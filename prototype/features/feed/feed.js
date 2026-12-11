@@ -115,6 +115,18 @@
     if (track) track.scrollLeft = Number(button.dataset.i) * track.clientWidth;
   };
 
+  const commentPeople = {
+    Jordan:{name:'Jordan', handle:'@jordan', av:'ca1', age:29, verified:true},
+    Aina:{name:'Aina', handle:'@aina', av:'ca3', age:27, verified:true},
+    Mei:{name:'Mei', handle:'@mei', av:'mx_w3', age:26, verified:false},
+    Ravi:{name:'Ravi', handle:'@ravi', av:'mx_m1', age:27, verified:false},
+    Hafiz:{name:'Hafiz', handle:'@hafiz', av:'mx_m2', age:31, verified:false},
+    Priya:{name:'Priya', handle:'@priya', av:'mx_w2', age:29, verified:false},
+  };
+  for (const person of Object.values(commentPeople)) {
+    HOSTS[person.handle.slice(1)] = {...person, host:false, title:'YouApp member'};
+  }
+
   const engagement = {
     's-pb1': {likes:12, comments:[
       {name:'Jordan',verified:true,text:'Is this suitable for a first-time player?'},
@@ -315,7 +327,7 @@
             <summary>Field note</summary>
             <p>${esc(note)}</p>
           </details>
-          ${commentSection(id, host, comments, interaction, detail)}
+          ${commentSection(post, host, comments, interaction, detail)}
           ${!post.merchant && available ? guideSection(id, host.name, categories[post.category], Boolean(post.experience)) : ''}
         </div>
       </div>
@@ -323,7 +335,8 @@
     </article>`;
   }
 
-  function commentSection(id, host, comments, interaction, detail) {
+  function commentSection(post, host, comments, interaction, detail) {
+    const id = post.listing.id;
     const ordered = comments.filter(comment => !comment.parent).flatMap(comment =>
       [comment, ...comments.filter(reply => reply.parent === comment.id)]);
     const preview = ordered.slice(0, commentPreviewLimit);
@@ -331,9 +344,15 @@
     if (latest && !preview.includes(latest)) preview[commentPreviewLimit - 1] = latest;
     const rows = (detail ? ordered : preview).map(comment => {
       const name = comment.host ? host.name : comment.name;
-      const username = comment.host ? host.handle : comment.handle;
+      const person = commentPeople[comment.name];
+      const username = comment.host ? host.handle : comment.handle || person?.handle;
+      const photo = comment.host ? host.av : comment.av || person?.av || 'avatar';
+      const own = comment.id.startsWith('local-');
+      const merchant = comment.host && post.merchant;
+      const action = own ? 'youpage' : merchant ? 'serviceFeedMerchant' : 'serviceFeedHost';
+      const profileKey = comment.host ? post.listing.host : person?.handle.slice(1);
       return `<div class="service-feed-comment-row${detail && comment.parent ? ' service-feed-reply-row' : ''}" id="feed-comment-${id}-${comment.id}" tabindex="-1">
-        ${detail ? img(comment.host ? host.av : comment.av || 'avatar', '', 'av36r') : ''}
+        <button type="button" class="service-feed-comment-avatar" data-act="${action}" data-k="${esc(merchant ? id : profileKey || '')}" aria-label="Open ${esc(name)}${merchant ? ' merchant details' : ' profile'}">${img(photo, '', 'av36r')}</button>
         <div><p><b>${esc(name)}</b>${comment.verified ? ` ${vbadge()}` : ''}${comment.host ? ` <span class="service-feed-host-crown" role="img" aria-label="Host">${postIcon('crown')}</span>` : ''}
           ${comment.mention ? `<span class="service-feed-mention">${esc(comment.mention)}</span> ` : ''}${esc(comment.text)}</p>
           <div class="service-feed-comment-meta">

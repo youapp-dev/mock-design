@@ -113,6 +113,7 @@ const groupEmptyArt = (badge = '') => `<svg class="gempty-svg" viewBox="0 0 120 
 <path d="M34 98c0-20 11-31 26-31s26 11 26 31z" fill="#4b23a8"/><circle cx="60" cy="46" r="15" fill="#f6c9a6"/><path d="M44 44c0-12 7-19 16-19s16 7 16 19c-4-6-9-8-16-8s-12 2-16 8z" fill="#3a1d86"/>
 ${badge}</svg>`;
 const GEMPTY_ART = groupEmptyArt('<circle cx="60" cy="82" r="10" fill="#18a76b"/><path d="M60 77v10M55 82h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>');
+const localsEmptyState = (art, title, action, label, icon, attributes = '') => `<div class="gempty">${art}<p class="t-body">${title}</p><button type="button" class="gnewbtn" data-act="${action}" ${attributes}>${ic(icon)}${label}</button></div>`;
 /* Locals tabs: All / Host / Group */
 const _chatsV = V.chats;
 V.chats = () => { const c = gStore();
@@ -125,14 +126,20 @@ V.chats = () => { const c = gStore();
   let h; try { h = _chatsV(); } finally { S.ctab = was; c.convs = saved; }
   const tabs = `<div class="ctabs" role="tablist">${[['all','msg','All'],['host','person','Host'],['group','group','Group']].map(([k,i,t])=>`<button role="tab" aria-selected="${tab===k}" data-act="ctab" data-k="${k}">${ic(i)}${t}</button>`).join('')}</div>`;
   h = h.replace(/<div class="ctabs" role="tablist">[\s\S]*?<\/div><\/div>/, tabs + '</div>');
-  const gl = hide ? groups().filter(x=>x.id!=='g-sera') : groups();
+  const gl = S.localsEmpty === 'group' ? [] : hide ? groups().filter(x=>x.id!=='g-sera') : groups();
   if (tab==='all') h = h.replace(/<span class="hb" aria-label="Host">H<\/span>/g, '');
+  if (prototypeVersion === '3.5.0' && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || scen.content === 'empty')) {
+    const body = localsEmptyState(groupEmptyArt(), 'No chats yet', 'nav', 'Find locals', 'compass', 'data-to="discover"');
+    h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`);
+  }
   if (tab==='all') gl.forEach(g => { const i = h.indexOf(`data-act="openConv" data-id="${g.id}"`); if (i<0) return; const a = h.lastIndexOf('<button', i); const b = h.indexOf('</button>', i) + 9; h = h.slice(0,a) + gRow(g) + h.slice(b); });
-  if (tab==='host') { const q = (S.cq||'').trim().toLowerCase(); const bks = D.bookings.filter(b=>!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
-    const body = `<div class="pad16">${bks.map(b=>{ const ho = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(ho.av,ho.name,'av44')}<span class="cm"><b>${esc(ho.name)} ${vbadge()}${hbadge()}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}${!bks.length ? stateBlock('emptycal','No host chats yet','Chats about services and experiences you book show up here.') : ''}</div>`;
+  if (tab==='host') { const q = (S.cq||'').trim().toLowerCase(); const bks = S.localsEmpty === 'host' ? [] : D.bookings.filter(b=>!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
+    const body = !bks.length && !q && prototypeVersion === '3.5.0'
+      ? localsEmptyState(groupEmptyArt(), 'No host chats yet', 'findHosts', 'Find hosts', 'compass')
+      : `<div class="pad16">${bks.map(b=>{ const ho = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(ho.av,ho.name,'av44')}<span class="cm"><b>${esc(ho.name)} ${vbadge()}${hbadge()}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}${!bks.length ? stateBlock('emptycal','No host chats yet','Chats about services and experiences you book show up here.') : ''}</div>`;
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`); }
   if (tab==='group') { const q = (S.cq||'').trim().toLowerCase(); const list = gl.filter(g=>!q || g.name.toLowerCase().includes(q));
-    const body = !gl.length ? `<div class="gempty">${GEMPTY_ART}<p class="t-body">You have no group chat yet</p><button class="gnewbtn" data-act="gNew">${ic('plus')}Create new group chat</button></div>`
+    const body = !gl.length ? localsEmptyState(GEMPTY_ART, 'You have no group chat yet', 'gNew', 'Create new group chat', 'plus')
       : `<div class="pad16">${list.map(gRow).join('')}${!list.length?stateBlock('search','No groups found',`No groups match “${esc(S.cq)}”.`):''}</div>`;
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`); }
   if (tab==='group') h = h.replace(/<button class="cfab" data-act="addPeople" aria-label="Add people">[\s\S]*?<\/button>/, gl.length ? `<button class="cfab" data-act="gNew" aria-label="Create group">${ic('userplus')}</button>` : '');

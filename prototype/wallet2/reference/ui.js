@@ -1565,7 +1565,7 @@
       notice:pending ? 'Your payment is still processing. Check its status before paying again.'
         : paid ? '' : 'The payment did not go through. The payment amount and fee were not debited.',
       payment:[
-        [paid ? 'Shop gets' : 'Requested amount', RM(tx.amount)],
+        [paid ? 'Recipient gets' : 'Requested amount', RM(tx.amount)],
         {label:'Payment fee', value:RM(tx.fee), hint:feeHint},
         tx.rebate && ['Fee rebate', `−${RM(tx.rebate)}`],
         funding?.app && ['Network fee', `Paid in ${funding.app}`],
