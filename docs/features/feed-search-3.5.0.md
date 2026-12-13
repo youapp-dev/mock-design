@@ -13,21 +13,21 @@ Test whether people find the Search bubble or use the Merchants shortcut when lo
 ## Product definition
 
 - Entry for guests and members across Everything, Following and Saved. Search the public catalog independently of Feed audience and category. Keep existing detail and sign-in rules.
-- Default to Merchants on each fresh visit. Activities and Services are peers. Keep one query across all three tabs.
+- Use this tab order: Merchants, Services, Activities. Default to Merchants on each fresh visit and keep one query across all three tabs.
 - For the prototype, match trimmed, case-insensitive merchant names or listing titles. Rank exact matches before prefixes, then other partial matches. Keep Around you, its radius settings and Locals chat search unchanged.
 - Defer saved search history, new filters, an All tab and changes to booking.
 
 ## Design and implementation
 
-1. **Discover → Feed.** Put the “Let’s explore” bubble after Other Sports in the horizontal category row. The magnifier and accessible label identify the search action. Use the same circle and caption sizing as the neighboring bubbles. The Merchants browse page also opens the three-tab Search from its existing search entry.
-2. **Search.** Open a dedicated page with Back and a focused search field. Show three equal-width YouApp tabs immediately below. Keep the field and tabs visible while results scroll. Use the selected indicator and announce selection. Change the placeholder with the active tab, starting with “Search merchants”. On an empty query, offer a short prompt such as “Enter a merchant name”.
-3. **Results.** Update as the user types, preserving focus. Clear resets only the query. Switching tabs reruns the same query and ignores late responses from earlier searches. Announce the active result count. Use existing compact rows and detail destinations.
+1. **Discover → Feed.** Put the “Let’s explore” bubble after Other Sports in the horizontal category row. The magnifier and accessible label identify the search action. Use the same circle and caption sizing as the neighboring bubbles. The **Merchants** shortcut in the three-dot menu opens the same Search page directly.
+2. **Search.** Open a dedicated page with Back and a focused search field. Show three equal-width YouApp tabs immediately below. Keep the field and tabs visible while results scroll. Use the selected indicator and announce selection. Change the placeholder with the active tab, starting with “Search merchants”. An empty query shows five listings in the active tab. Merchants ranks nearby places by ascending distance and supplements a short local list with catalog suggestions, preferring the user's country. When location is unavailable, the suggested list omits distances. Activities and Services each rank by descending sample publication date.
+3. **Results.** Update as the user types, preserving focus. Clear resets only the query. Switching tabs reruns the same query and ignores late responses from earlier searches. Announce the active result count. Use the existing Merchants list cards and the existing Activities and Services photo cards. Fit the photo cards into two columns in the vertical search results.
 
 | Tab | Information to show when available | Tap |
 | --- | --- | --- |
-| Merchants | Photo, name, category and area | Merchant detail |
-| Activities | Photo, title, category, country and fully booked status when available | Activity detail |
-| Services | Photo, title, host and price | Service detail |
+| Merchants | Photo, name, rating, merchant type, price range, address, available distance, hours, cashback and ambassador details | Merchant detail |
+| Services | Photo, title, hourly price and rating | Service detail |
+| Activities | Photo, title, rating, group size, free participation and fully booked status when available | Activity detail |
 
 4. **Return.** Detail Back restores the query, tab and result position with keyboard closed. Search Back returns to the originating page. On Feed it restores the audience, category, vertical scroll position and horizontal category position. Support iOS edge swipe and Android system Back. Android Back dismisses an open keyboard first.
 5. **Recovery.** Show loading in the results area. For no matches, keep the query editable and suggest a shorter name or another tab. For offline or failed requests, offer Retry with the current query and tab. Allow search without location permission and omit unknown distances.
@@ -36,18 +36,19 @@ The prototype uses sample catalogs and simulated failures. Before native handoff
 
 ## Acceptance criteria and QA
 
-The shortcut under **3.5.0 → Features → Feed Search** opens Feed with the Search bubble in view. On the Search screen, open the prototype controls and look for **Search scenarios**. Each tab has Empty Query, Matching Results, No Matches, Slow Search, Offline and Retry, and Error and Retry. Slow Search waits 2.5 seconds. Editing or changing tabs cancels the delay. Retry clears the simulated failure and keeps the tab and query.
+The shortcut under **3.5.0 → Features → Feed Search** opens Feed with the Search bubble in view. On the Search screen, open the prototype controls and look for **Search scenarios**. Each tab has Default List, Matching Results, No Matches, Slow Search, Offline and Retry, and Error and Retry. Slow Search waits 2.5 seconds. Editing or changing tabs cancels the delay. Retry clears the simulated failure and keeps the tab and query.
 
 | ID | Setup and action | Expected result | Environment | Result |
 | --- | --- | --- | --- | --- |
 | AC-01 | Scroll the category row past Other Sports and tap Search | Search opens on Merchants with focus in the field. The Feed has no full-width search bar. | Windows Chrome, local 3.5.0 | Pass at 320 and 390 CSS px |
-| AC-02 | Open Search from the Feed bubble or from Merchants, then tap Back | Returns to the entry page. Feed restores the category row and Search bubble focus. | Windows Chrome, local 3.5.0 | Pass |
+| AC-02 | Open Search from the Feed bubble or the Merchants menu shortcut, then tap Back | Both open Search on Merchants. Back restores the Feed category row and focus on the original control. | Windows Chrome, local 3.5.0 | Pass |
 | AC-03 | Try Matching Results on each tab and open a result, then tap Back | Detail matches the selected tab. Back restores the tab and query. | Windows Chrome, local 3.5.0 | Pass using Kopi, Walk and Pickleball |
-| AC-04 | Try Empty Query and No Matches on each tab, then clear the text | The prompt and recovery guidance match the current tab. | Windows Chrome, local 3.5.0 | Pass for all three tabs |
+| AC-04 | Try Default List and No Matches on each tab, then clear the text | The active tab restores five listings in its default order. No Matches offers recovery guidance. | Windows Chrome, local 3.5.0 | Pass for all three tabs, including detail navigation, guest merchant access through the sign-in gate, and the location-unavailable fallback |
 | AC-05 | Try Slow Search, Offline and Retry, and Error and Retry on each tab | Loading resolves, failure recovery preserves the tab and query, and stale loading cannot replace a newer query. | Windows Chrome, local 3.5.0 | Pass for all three tabs. Also switched tabs and searched while a simulated delay was pending. |
 | AC-06 | Open the prototype controls from Feed, Search and a result detail | Search scenarios appear only on Search. | Windows Chrome, local 3.5.0 | Pass |
+| AC-07 | Inspect all three tabs with a blank query and with matches at 320 and 390 CSS px | Merchant cards use the browse layout. Activities and Services use the Discover cards in two columns. Each card opens its detail, and Back restores the query or list position. | Windows Chrome, local 3.5.0 | Pass. Also verified Around you cards and the original Discover card widths. |
 
-The activity fixtures have no event dates. Search uses the available country and category. Merchant results include both visible directory entries and Around you places across all areas, with exact names ranked first.
+The activity fixtures have no event dates. Their publication dates and those of the service fixtures are simulated for the default lists. Query results search both visible directory entries and Around you places across all areas, with exact names ranked first.
 
 Native iOS and Android checks remain untested. Repeat each case per build with large text, screen reader, keyboard dismissal and platform Back.
 

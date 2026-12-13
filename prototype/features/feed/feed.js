@@ -306,9 +306,9 @@
 
   function header() {
     const active = view();
-    if (active === 'merchants') return `<header class="appbar service-feed-header service-feed-around-header">
-      <button type="button" class="iconbtn service-feed-back" data-act="${S.discoverFromAroundYou ? 'serviceFeedBackToAroundYou' : 'feedMerchantsBack'}" aria-label="Back">${ic('back')}</button>
-      <h1>${S.discoverFromAroundYou ? 'Around you' : 'Merchants'}</h1>
+    if (active === 'merchants' && S.discoverFromAroundYou) return `<header class="appbar service-feed-header service-feed-around-header">
+      <button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>
+      <h1>Around you</h1>
     </header>`;
     const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon('feed')}<span>Feed</span></button>`;
     return `<header class="appbar service-feed-header">
@@ -527,15 +527,34 @@
   }
 
   const searchTabs = [
-    {label:'Merchants', prompt:'Enter a merchant name', sample:'Kopi', items:MX.feedMerchants, open:'mxOpen',
-      meta:item => [item.type, item.city || item.addr]},
-    {label:'Activities', prompt:'Enter an activity title', sample:'Walk', items:() => EXPERIENCES, open:'openExp',
-      meta:item => [item.cat, COUNTRY[item.country], item.full && 'Fully booked']},
-    {label:'Services', prompt:'Enter a service title', sample:'Pickleball', items:() => SERVICES, open:'openSvc',
-      meta:item => [HOSTS[item.host]?.name, rm(item.price) + '/hour']},
+    {label:'Merchants', sample:'Kopi', items:MX.feedMerchants},
+    {label:'Services', sample:'Pickleball', items:() => SERVICES, card:item => svcCard(item, {grid:true})},
+    {label:'Activities', sample:'Walk', items:() => EXPERIENCES, card:item => expCard(item, {grid:true,free:true})},
   ];
   const searchRetryButton = '<button class="btn btn-secondary btn-sm" data-act="feedSearchRetry">Retry</button>';
   const searchName = item => item.name || item.title;
+
+  function defaultSearchResults(source, tab) {
+    const limit = 5;
+    if (tab !== 0) {
+      const results = [...source.items()]
+        .sort((a,b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
+        .slice(0, limit);
+      return {heading:'Latest ' + source.label.toLowerCase(), results};
+    }
+    const area = MX.feedArea(current().withoutLocation);
+    const local = area.list.map(item => ({...item, m:area.nearby ? item.m : null}));
+    const localIds = new Set(local.map(item => item.id));
+    const fallback = source.items().filter(item => !localIds.has(item.id)).map(item => ({...item,m:null}));
+    const country = userCountry();
+    const results = [
+      ...local,
+      ...fallback.filter(item => item.country === country),
+      ...fallback.filter(item => item.country !== country),
+    ].slice(0, limit);
+    return {heading:area.nearby && local.length >= limit ? 'Nearby merchants' : 'Suggested merchants', results};
+  }
+
   function searchResults() {
     const {tab, query, mode} = S.feedSearch;
     const source = searchTabs[tab];
@@ -544,7 +563,10 @@
       searchRetryButton);
     if (mode === 'error') return stateBlock('warn','Search didn&rsquo;t load','Try searching again.',searchRetryButton);
     if (mode === 'loading') return stateBlock('search','Searching&hellip;','');
-    if (!q) return stateBlock('search',source.prompt,'Search across all locations.');
+    if (!q) {
+      const {heading, results} = defaultSearchResults(source, tab);
+      return renderSearchCards(source, results, heading);
+    }
     const rank = item => {
       const name = searchName(item).toLowerCase();
       return name === q ? 0 : name.startsWith(q) ? 1 : 2;
@@ -552,33 +574,32 @@
     const results = source.items().filter(item => searchName(item).toLowerCase().includes(q))
       .sort((a,b) => rank(a) - rank(b));
     if (!results.length) return stateBlock('search','No '+source.label.toLowerCase()+' found','Try a shorter name or switch tabs.');
-    return `<div class="feed-search-count">${results.length} result${results.length === 1 ? '' : 's'}</div>
-      ${results.map(item => `<button class="feed-search-result" data-act="feedSearchOpen" data-id="${esc(item.id)}">
-        ${feedPhoto(item.img)}<span><strong>${esc(searchName(item))}</strong>
-        <small>${source.meta(item).filter(Boolean).map(esc).join(' &middot; ')}</small></span>${ic('chev')}
-      </button>`).join('')}`;
+    const label = results.length + (results.length === 1 ? ' result' : ' results');
+    return renderSearchCards(source, tab === 0 ? results.map(item => ({...item,m:null})) : results, label);
   }
 
-  A.feedSearch = () => {
+  function renderSearchCards(source, results, label) {
+    const cards = source.card
+      ? `<div class="feed-search-card-grid">${results.map(source.card).join('')}</div>`
+      : MX.feedSearchCards(results);
+    return `<h2 class="feed-search-count">${label}</h2>${cards}`;
+  }
+
+  function openFeedSearch(entry) {
     keepFeedPosition();
     const railOffset = document.querySelector('.service-feed-categories')?.scrollLeft || 0;
-    S.feedSearch = {tab:0, query:'', mode:'', offset:0, railOffset};
+    S.feedSearch = {tab:0, query:'', mode:'', offset:0, railOffset, entry};
     go('feedSearch');
     document.getElementById('feedQuery')?.focus();
-  };
-  const openDiscoverSearch = A.openSearch;
-  A.openSearch = button => {
-    if (S.screen === 'discover' && view() === 'merchants' && !S.discoverFromAroundYou && button.dataset.k === 'merchants') {
-      return A.feedSearch();
-    }
-    return openDiscoverSearch(button);
-  };
+  }
+  A.feedSearch = () => openFeedSearch('bubble');
   A.feedSearchBack = () => {
-    const {railOffset} = S.feedSearch;
+    const {railOffset, entry} = S.feedSearch;
     back();
     const rail = document.querySelector('.service-feed-categories');
     if (rail) rail.scrollLeft = railOffset;
-    document.querySelector('[data-act="feedSearch"], [data-act="openSearch"][data-k="merchants"]')?.focus({preventScroll:true});
+    const trigger = entry === 'menu' ? '.service-feed-host-actions summary' : '[data-act="feedSearch"]';
+    document.querySelector(trigger)?.focus({preventScroll:true});
   };
 
   window.__feedSearchPreview = (tab, mode) => {
@@ -660,10 +681,10 @@
     next.focus();
     A.feedSearchTab(next);
   });
-  A.feedSearchOpen = button => {
+  document.addEventListener('click', event => {
+    if (S.screen !== 'feedSearch' || !event.target.closest('#feedMatches .card, #feedMatches .mx-rm')) return;
     S.feedSearch.offset = document.getElementById('feedMatches').scrollTop;
-    A[searchTabs[S.feedSearch.tab].open](button);
-  };
+  }, true);
 
   function feedBody() {
     const {category,mode,audience,generalNearby} = current();
@@ -708,7 +729,7 @@
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
-    }).join('')}<button type="button" data-act="feedSearch" aria-label="Let’s explore. Search merchants, activities, and services"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
+    }).join('')}<button type="button" data-act="feedSearch" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
@@ -810,8 +831,7 @@
   };
   A.feedCreateService = () => isHost() ? A.newSvc() : A.applyHost();
   A.feedCreateExperience = () => A.actManage();
-  A.feedMerchants = () => selectView('merchants','.service-feed-back');
-  A.feedMerchantsBack = () => selectView('feed','.service-feed-host-actions summary');
+  A.feedMerchants = () => openFeedSearch('menu');
 
   A.serviceFeedCategory = button => {
     const category = button.dataset.k;

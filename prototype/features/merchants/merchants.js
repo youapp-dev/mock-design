@@ -226,7 +226,7 @@ function merchantResults(c, query = '', topRated = false) {
   return merchantResultCards(list);
 }
 
-function merchantResultCards(list, outside = false) {
+function merchantResultCards(list, outside = false, showAttribution = true) {
   return `<div class="mx-list">${list.map(p => {
     return `<article class="mx-row"><button class="mx-rm" data-act="mxOpen" data-id="${p.id}" aria-label="Open ${esc(p.name)}">
       <span class="mx-ph">${img(p.img, p.name)}</span>
@@ -238,7 +238,7 @@ function merchantResultCards(list, outside = false) {
       ${(() => { const am = ambOf(p); const u = am && who(am.k); const today = lbScen() === 'none' ? fresh(p) : p.today;
         return u ? `<div class="mx-amb"><span class="mx-av">${img(u.img, u.n)}<i>${CROWN}</i></span><span class="mx-at"><b>${esc(u.n)}</b> ${am.k === 'me' ? 'are' : 'is'} the ambassador</span><small>${today} here today</small></div>`
           : `<div class="mx-amb none"><span class="mx-av none">${CROWN}</span><span class="mx-at">No ambassador yet · <b>be the first</b></span>${today ? `<small>${today} here today</small>` : ''}</div>`; })()}</article>`; }).join('')}</div>
-    <p class="mx-attr">Places and reviews from Google</p>`;
+    ${showAttribution ? '<p class="mx-attr">Places and reviews from Google</p>' : ''}`;
 }
 
 function aroundQueryResults(query) {
@@ -365,7 +365,11 @@ const AREA = id => id === malaysiaArea.id ? malaysiaArea : AREAS.find(a => a.id 
 const placesInArea = (area, km) => area.country ? PLACES.map(place => ({...place,m:null})) : area.cnt[km] ? PLACES.map(place => ({...place, m:place.m + area.off})).filter(place => place.m <= km * 1000) : [];
 MX.feedLocationArea = location => location.startsWith('Bangsar,') ? 'near' : location === 'Kuala Lumpur' ? 'klcc' : 'malaysia';
 MX.feedPlace = placeById;
-MX.feedMerchants = () => PLACES.concat(MERCHANTS.filter(m => !m.hidden).map(m => ({...placeById(m.id), city:m.city})));
+MX.feedMerchants = () => [
+  ...PLACES.map(place => ({...place, country:'MY'})),
+  ...MERCHANTS.filter(m => !m.hidden).map(m => ({...placeById(m.id), city:m.city, country:m.country})),
+];
+MX.feedSearchCards = list => merchantResultCards(list, false, false);
 MX.feedArea = withoutLocation => {
   const current = AREA(MX.area);
   const nearby = current.gps && !MX.gpsOff && !withoutLocation && userCountry() === 'MY';

@@ -20,7 +20,7 @@ Discover opens Feed by default. The header places YouProfile on the left, the Yo
 | Feed menu | Select Host Settings | Signed-in users see Host Settings. Guests see the sign-in sheet. |
 | Feed menu | Select Create Service | Approved hosts see the category picker. Non-hosts enter host application and guests see the sign-in sheet. |
 | Feed menu | Select Create Experience | Signed-in users open My Activities. The Create Activity button there applies the existing identity verification gate. Guests see the sign-in sheet. |
-| Feed menu | Select Merchants, then Back | Opens the merchant browse page for guests and members. Back restores the Feed category and scroll position. |
+| Feed menu | Select Merchants, then Back | Opens Search on the Merchants tab for guests and members. Back restores the Feed category, scroll position, and focus on the three-dot button. |
 | Discover → Locals | Open the top-right three-dot menu and select Feed | Opens Feed. |
 | Discover → Feed | Tap Nearby next to Everything | The tile uses a generated landmark thumbnail for the user's Malaysian Home City region. Kuala Lumpur uses the existing nearby catalog. The other regions show an empty state until listings are available. An unavailable location shows the pin and a way back to Everything. |
 | Feed scenarios → Nearby in Malaysia | Choose any of the 13 states or 3 federal territories | The prototype selects Nearby and shows the matching thumbnail and heading without changing the user's saved Home City. |
@@ -83,6 +83,7 @@ Tap the YouApp logo from Discover or Feed to return to the top of Discover → H
 | 2026-12-10 | Keep Create Service visible beside Apply as Host for non-Hosts, route it through host application, and remove Plans from the Feed menu. | Preserve the base menu actions for both roles while keeping service creation Host-only and removing the redundant menu entry. |
 | 2026-12-10 | Remove Create Service from the 3.5.0 Feed menu for both roles and both scenario states; keep other Create Service entry points unchanged. | Keep the Feed overflow menu focused while preserving service creation elsewhere in the prototype. |
 | 2026-12-13 | Use the requested four-item Feed menu and add a direct Merchants shortcut. | Merchant browsing opens from the three-dot menu while creation follows the existing account checks. |
+| 2026-12-13 | Open the three-tab Search directly from the Merchants shortcut. | The default Merchants tab accepts a query immediately. |
 | 2026-12-10 | Remove the Following count button from the 3.5.0 YouPage profile and use the square-plus icon for Create Activity. | Keep profile actions focused and align the menu icon with the supplied reference. |
 | 2026-12-10 | Consolidate the Host Follows empty state when both Followers and Following are empty; put non-Host Apply as Host directly below Locals and use a shield-and-person icon. | Keep the empty-state recovery clear and align the Feed menu with the supplied reference. |
 | 2026-12-10 | Use the supplied party-popper icon for Manage Activities and round the outer square of the Create Activity icon. | Match the revised Feed menu reference while keeping the square-plus meaning clear. |

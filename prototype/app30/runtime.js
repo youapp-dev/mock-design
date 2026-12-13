@@ -578,25 +578,25 @@ const HOSTS = {
   maulaura:{name:'Maulaura Silva', handle:'@maulaura', country:'PT', title:'Surf Lessons', av:'sp2', host:true, age:29},
 };
 const SERVICES = [
-  {id:'s-photo', title:'Photography Experience by Elsa Japasal', short:'Photography Course', host:'elsa', cat:'Photography', price:100, rating:4.8, img:'svc1', gal:['svc1','svc2','svc3']},
-  {id:'s-pb1', title:'Pickleball Fundamentals Clinic', host:'lucas', cat:'Pickleball', price:60, rating:4.95, img:'pb1'},
-  {id:'s-pb2', title:'Pickleball Doubles Challenge', host:'lucas', cat:'Pickleball', price:60, rating:4.95, img:'pb2'},
-  {id:'s-pb3', title:'Pickleball Technique Masterclass', host:'maulana', cat:'Pickleball', price:60, rating:4.8, img:'pb3'},
-  {id:'s-pt1', title:'Personal Fitness Coaching', host:'nugi', cat:'Personal Training', price:60, rating:4.7, img:'pt1'},
-  {id:'s-cd1', title:'Artisan Dessert Tasting Walk', host:'maulida', cat:'Coffee & Dessert Tours', price:60, rating:4.95, img:'cd1'},
-  {id:'s-cd2', title:'Chocolate & Dessert Pairing Experience', host:'aisyah', cat:'Coffee & Dessert Tours', price:60, rating:4.7, img:'cd2'},
-  {id:'s-cd3', title:'Night Coffee & Dessert Tour in Kuala Lumpur', host:'maulia', cat:'Coffee & Dessert Tours', price:60, rating:4.8, img:'cd3'},
-  {id:'s-sc1', title:'Pickleball Beginners Workshop', host:'maulana', cat:'Pickleball', price:60, rating:4.95, img:'sc1'},
-  {id:'s-sc2', title:'Pickleball Doubles Fun Match for Every Player', host:'lucas', cat:'Pickleball', price:60, rating:4.7, img:'sc2'},
+  {id:'s-photo', publishedAt:'2026-12-12', title:'Photography Experience by Elsa Japasal', short:'Photography Course', host:'elsa', cat:'Photography', price:100, rating:4.8, img:'svc1', gal:['svc1','svc2','svc3']},
+  {id:'s-pb1', publishedAt:'2026-12-13', title:'Pickleball Fundamentals Clinic', host:'lucas', cat:'Pickleball', price:60, rating:4.95, img:'pb1'},
+  {id:'s-pb2', publishedAt:'2026-12-08', title:'Pickleball Doubles Challenge', host:'lucas', cat:'Pickleball', price:60, rating:4.95, img:'pb2'},
+  {id:'s-pb3', publishedAt:'2026-12-10', title:'Pickleball Technique Masterclass', host:'maulana', cat:'Pickleball', price:60, rating:4.8, img:'pb3'},
+  {id:'s-pt1', publishedAt:'2026-12-11', title:'Personal Fitness Coaching', host:'nugi', cat:'Personal Training', price:60, rating:4.7, img:'pt1'},
+  {id:'s-cd1', publishedAt:'2026-12-09', title:'Artisan Dessert Tasting Walk', host:'maulida', cat:'Coffee & Dessert Tours', price:60, rating:4.95, img:'cd1'},
+  {id:'s-cd2', publishedAt:'2026-12-06', title:'Chocolate & Dessert Pairing Experience', host:'aisyah', cat:'Coffee & Dessert Tours', price:60, rating:4.7, img:'cd2'},
+  {id:'s-cd3', publishedAt:'2026-12-04', title:'Night Coffee & Dessert Tour in Kuala Lumpur', host:'maulia', cat:'Coffee & Dessert Tours', price:60, rating:4.8, img:'cd3'},
+  {id:'s-sc1', publishedAt:'2026-12-07', title:'Pickleball Beginners Workshop', host:'maulana', cat:'Pickleball', price:60, rating:4.95, img:'sc1'},
+  {id:'s-sc2', publishedAt:'2026-12-03', title:'Pickleball Doubles Fun Match for Every Player', host:'lucas', cat:'Pickleball', price:60, rating:4.7, img:'sc2'},
 ];
 const EXPERIENCES = [
-  {id:'e-kl', title:'Discover Kuala Lumpur’s Hidden Spots on Foot', host:'ismaul', country:'MY', cat:'Guided Exploration', price:60, rating:4.95, pax:17, img:'act1', full:true},
-  {id:'e-batu', title:'A Cultural Walk Through Kuala Lumpur’s Heritage Streets', host:'ismaul', country:'MY', cat:'Cultural Tour', price:60, rating:4.95, pax:17, img:'act3'},
-  {id:'e-pet', title:'Traditions & Stories of Kuala Lumpur with a Local Guide', host:'elsa', country:'MY', cat:'Cultural Tour', price:60, rating:4.95, pax:17, img:'act4'},
-  {id:'e-art', title:'Street Art Photo Walk in Kuala Lumpur', localTitle:'吉隆坡街头艺术摄影漫步', host:'elsa', country:'MY', cat:'Photography', price:80, rating:4.9, pax:10, img:'act5'},
-  {id:'e-sky', title:'KL Skyline Night Photography', host:'ismail', country:'MY', cat:'Photography', price:90, rating:4.8, pax:8, img:'act6'},
-  {id:'e-boro', title:'Private Tour Borobudur Temple in Yogyakarta', host:'maulana', country:'ID', cat:'Guided Exploration', price:100, rating:4.8, pax:12, img:'act2', gal:['exp1','exp2','exp3']},
-  {id:'e-jkt', title:'Old Batavia Food Walk', host:'maulida', country:'ID', cat:'Cultural Tour', price:70, rating:4.7, pax:15, img:'exp3'},
+  {id:'e-kl', publishedAt:'2026-12-06', title:'Discover Kuala Lumpur’s Hidden Spots on Foot', host:'ismaul', country:'MY', cat:'Guided Exploration', price:60, rating:4.95, pax:17, img:'act1', full:true},
+  {id:'e-batu', publishedAt:'2026-12-12', title:'A Cultural Walk Through Kuala Lumpur’s Heritage Streets', host:'ismaul', country:'MY', cat:'Cultural Tour', price:60, rating:4.95, pax:17, img:'act3'},
+  {id:'e-pet', publishedAt:'2026-12-10', title:'Traditions & Stories of Kuala Lumpur with a Local Guide', host:'elsa', country:'MY', cat:'Cultural Tour', price:60, rating:4.95, pax:17, img:'act4'},
+  {id:'e-art', publishedAt:'2026-12-13', title:'Street Art Photo Walk in Kuala Lumpur', localTitle:'吉隆坡街头艺术摄影漫步', host:'elsa', country:'MY', cat:'Photography', price:80, rating:4.9, pax:10, img:'act5'},
+  {id:'e-sky', publishedAt:'2026-12-11', title:'KL Skyline Night Photography', host:'ismail', country:'MY', cat:'Photography', price:90, rating:4.8, pax:8, img:'act6'},
+  {id:'e-boro', publishedAt:'2026-12-07', title:'Private Tour Borobudur Temple in Yogyakarta', host:'maulana', country:'ID', cat:'Guided Exploration', price:100, rating:4.8, pax:12, img:'act2', gal:['exp1','exp2','exp3']},
+  {id:'e-jkt', publishedAt:'2026-12-09', title:'Old Batavia Food Walk', host:'maulida', country:'ID', cat:'Cultural Tour', price:70, rating:4.7, pax:15, img:'exp3'},
 ];
 const MERCHANTS = [
   {id:'m-pakdin', name:'Warung Pak Din', country:'MY', city:'Kuala Lumpur', cat:'Food & drink', addr:'Jalan Petaling, City Centre, 50000 Kuala Lumpur', img:'act4', rating:4.6, checkins:312, ratingCount:428, distance:'2.1 km', openLabel:'Open · Closes 10 PM', reviewText:'A friendly local spot with generous portions and bold Malaysian flavours.', tags:['Food','Malay'], reviews:true, cb:8},
@@ -654,12 +654,12 @@ const errorBlock = () => stateBlock('warn','Couldn’t load this page','Check yo
 const topBar = (title, right='') => `<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; margin-right:${right?0:32}px">${esc(title)}</span>${right}</div>`;
 
 /* ---------- Discover home ---------- */
-const svcCard = s => `<button class="card" data-act="openSvc" data-id="${s.id}" style="width:140px">
-  <span class="cimg" style="height:140px">${img(s.img, s.title)}</span>
+const svcCard = (s, {grid = false} = {}) => `<button class="card" data-act="openSvc" data-id="${s.id}"${grid ? '' : ' style="width:140px"'}>
+  <span class="cimg"${grid ? '' : ' style="height:140px"'}>${img(s.img, s.title)}</span>
   <span class="ctitle">${esc(s.title)}</span><span class="csub">${rm(s.price)}/hour</span><span class="csub">${stars(s.rating)}</span></button>`;
-const expCard = e => `<button class="card" data-act="openExp" data-id="${e.id}" style="width:189px">
-  <span class="cimg" style="height:189px">${img(e.img, e.title)}${e.full && (redesignHome || e.img!=='act1')?'<span class="tag-full">Fully Booked</span>':''}</span>
-  <span class="ctitle">${esc(e.title)}</span><span class="csub">From ${rm(e.price)}/pax</span>
+const expCard = (e, {grid = false, free = false} = {}) => `<button class="card" data-act="openExp" data-id="${e.id}"${grid ? '' : ' style="width:189px"'}>
+  <span class="cimg"${grid ? '' : ' style="height:189px"'}>${img(e.img, e.title)}${e.full && (redesignHome || e.img!=='act1')?'<span class="tag-full">Fully Booked</span>':''}</span>
+  <span class="ctitle">${esc(e.title)}</span>${free ? '<span class="csub act-free">Free &middot; owner approves</span>' : `<span class="csub">From ${rm(e.price)}/pax</span>`}
   <span class="csub" style="display:flex; gap:12px">${stars(e.rating)}<span class="rate">${ic('person')}${e.pax} pax</span></span></button>`;
 
 const discoverBanner = () => `<div class="banner"><img src="${IMG.banner}" alt="Don’t stop at Hi, say Nice to meet you. 100% real users, powered by A.I."></div>`;

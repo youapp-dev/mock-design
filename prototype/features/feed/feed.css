@@ -8,19 +8,23 @@
 .feed-search-field input { flex:1; min-width:0; padding:0; border:0; outline:none; background:none; color:var(--a-ink); font:400 16px Inter,sans-serif; }
 .feed-search-field input::-webkit-search-cancel-button { display:none; }
 .feed-search-tabs { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--a-line); padding:0 8px; }
-.feed-search-tabs button, .feed-search-result { border:0; background:transparent; cursor:pointer; }
-.feed-search-tabs button:active, .feed-search-result:active { background:var(--a-indigo-100); }
+.feed-search-tabs button { border:0; background:transparent; cursor:pointer; }
+.feed-search-tabs button:active { background:var(--a-indigo-100); }
 .feed-search-tabs button { position:relative; min-height:46px; padding:0; font:600 14px Inter,sans-serif; color:var(--a-ink-2); }
 .feed-search-tabs [aria-selected=true] { color:var(--a-indigo); }
 .feed-search-tabs [aria-selected=true]::after { content:""; position:absolute; inset:auto 8px 0; height:3px; border-radius:3px; background:var(--a-grad); }
 #feedMatches { padding:0 16px 32px; }
-.feed-search-count { margin:18px 0 4px; font-size:13px; color:var(--a-ink-2); }
-.feed-search-result { display:flex; width:100%; align-items:center; gap:12px; padding:12px 0; text-align:left; color:var(--a-ink); border-bottom:1px solid var(--a-line); }
-.feed-search-result img { width:60px; height:60px; object-fit:cover; border-radius:12px; flex:none; }
-.feed-search-result > span:not(.ico) { flex:1; display:grid; gap:4px; }
-.feed-search-result strong { font:600 15px/1.3 Inter,sans-serif; }
-.feed-search-result small { color:var(--a-ink-2); font:400 13px/1.4 Inter,sans-serif; }
-.feed-search-result > .ico { color:var(--a-ink-3); flex:none; }
+.feed-search-count { margin:18px 0 4px; font:600 14px Inter,sans-serif; color:var(--a-ink-2); }
+#feedMatches .mx-list { padding-inline:0; }
+#feedMatches .mx-nm { flex-wrap:wrap; }
+#feedMatches .mx-nm b { white-space:normal; }
+#feedMatches .mx-amb { flex-wrap:wrap; }
+#feedMatches .mx-at { white-space:normal; }
+.feed-search-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; padding-top:4px; }
+.feed-search-card-grid .card { width:100%; align-self:start; cursor:pointer; }
+.feed-search-card-grid .cimg { width:100%; aspect-ratio:1; }
+.feed-search-card-grid .csub { flex-wrap:wrap; }
+#feedMatches :is(.mx-rm,.card):focus-visible { outline:2px solid var(--a-indigo); outline-offset:-2px; }
 
 .service-feed-header.appbar { display:grid; position:relative; z-index:5; grid-template-columns:44px minmax(0,1fr) auto; gap:8px; min-height:56px; padding-inline:12px; }
 .service-feed-around-header.appbar { grid-template-columns:44px minmax(0,1fr) 44px; }
