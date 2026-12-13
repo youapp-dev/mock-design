@@ -365,6 +365,7 @@ const AREA = id => id === malaysiaArea.id ? malaysiaArea : AREAS.find(a => a.id 
 const placesInArea = (area, km) => area.country ? PLACES.map(place => ({...place,m:null})) : area.cnt[km] ? PLACES.map(place => ({...place, m:place.m + area.off})).filter(place => place.m <= km * 1000) : [];
 MX.feedLocationArea = location => location.startsWith('Bangsar,') ? 'near' : location === 'Kuala Lumpur' ? 'klcc' : 'malaysia';
 MX.feedPlace = placeById;
+MX.feedMerchants = () => PLACES.concat(MERCHANTS.filter(m => !m.hidden).map(m => ({...placeById(m.id), city:m.city})));
 MX.feedArea = withoutLocation => {
   const current = AREA(MX.area);
   const nearby = current.gps && !MX.gpsOff && !withoutLocation && userCountry() === 'MY';

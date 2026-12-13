@@ -137,11 +137,11 @@
     document.getElementById('fab').focus();
   }
   const openServiceFeed = document.getElementById('openServiceFeed');
+  const openFeedSearch = document.getElementById('openFeedSearch');
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
-  const feedLocalsMenuButtons = [...(serviceFeedScenarios?.querySelectorAll('[data-feed-locals-menu]') || [])];
+  const feedSearchScenarios = document.getElementById('feedSearchScenarios');
   const openUpcomingBookings = document.getElementById('openUpcomingBookings');
   const upcomingBookingScenarios = document.getElementById('upcomingBookingScenarios');
-  let feedLocalsMenuVisible = true;
   openUpcomingBookings?.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return;
     win('a30').__set('upcomingBookings', 'mixed');
@@ -152,20 +152,19 @@
     if (!ready('a30') || !win('a30').__serviceFeedPreview) return;
     show('a30');
     win('a30').__serviceFeedPreview(mode);
-    win('a30').__serviceFeedSetLocalsMenu?.(feedLocalsMenuVisible);
     status();
     closeFeatureDrawer();
   }
   openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
+  openFeedSearch?.addEventListener('click', () => previewServiceFeed('search-entry'));
   serviceFeedScenarios?.querySelectorAll('[data-feed-preview]').forEach(button => {
     button.addEventListener('click', () => previewServiceFeed(button.dataset.feedPreview));
   });
-  feedLocalsMenuButtons.forEach(button => {
+  feedSearchScenarios?.querySelectorAll('[data-search-state]').forEach(button => {
     button.addEventListener('click', () => {
-      feedLocalsMenuVisible = button.dataset.feedLocalsMenu === 'true';
-      feedLocalsMenuButtons.forEach(option => option.setAttribute('aria-pressed',
-        String((option.dataset.feedLocalsMenu === 'true') === feedLocalsMenuVisible)));
-      if (ready('a30')) win('a30').__serviceFeedSetLocalsMenu?.(feedLocalsMenuVisible);
+      if (active !== 'a30' || ctxOf(active).screen !== 'feedSearch') return;
+      win('a30').__feedSearchPreview(Number(button.dataset.searchTab), button.dataset.searchState);
+      closeFeatureDrawer();
     });
   });
   openMoonReferral?.addEventListener('click', () => {
@@ -333,18 +332,17 @@
   function status(){
     checkReceive?.();
     updateDemoInputs();
-    const showFeedLocals = ready('a30') ? win('a30').__serviceFeedShowLocalsMenu?.() : null;
-    if (typeof showFeedLocals === 'boolean') {
-      feedLocalsMenuVisible = showFeedLocals;
-      feedLocalsMenuButtons.forEach(button => button.setAttribute('aria-pressed',
-        String((button.dataset.feedLocalsMenu === 'true') === feedLocalsMenuVisible)));
-    }
     const st = ctxOf(active);
     if (serviceFeedScenarios) {
       document.getElementById('fab').hidden = active === 'a30' && Boolean(st.feedShareOpen);
       const visible = active === 'a30' && st.serviceFeedContext;
       if (!visible && serviceFeedScenarios.contains(document.activeElement)) openServiceFeed.focus();
       serviceFeedScenarios.hidden = !visible;
+    }
+    if (feedSearchScenarios) {
+      const visible = active === 'a30' && st.screen === 'feedSearch';
+      if (!visible && feedSearchScenarios.contains(document.activeElement)) openFeedSearch.focus();
+      feedSearchScenarios.hidden = !visible;
     }
     if (upcomingBookingScenarios) {
       const visible = active === 'w2' && st.screen === 'home';

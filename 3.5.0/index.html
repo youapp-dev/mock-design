@@ -177,7 +177,7 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
-      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openReceive">Receive</button><button type="button" data-j="sendEmpty">Send · No recipients</button><button type="button" id="openServiceFeed">Feed</button><button type="button" data-j="people">People</button></div>
+      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openReceive">Receive</button><button type="button" data-j="sendEmpty">Send · No recipients</button><button type="button" id="openServiceFeed">Feed</button><button type="button" id="openFeedSearch">Feed Search</button><button type="button" data-j="people">People</button></div>
     </section>
     <section class="grp feature-controls" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
       <h2 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h2>
@@ -191,10 +191,6 @@ button{font:inherit; color:inherit; cursor:pointer}
     </section>
     <section class="grp feature-controls" id="serviceFeedScenarios" aria-labelledby="serviceFeedTitle" hidden>
       <h2 id="serviceFeedTitle">Feed scenarios</h2>
-      <div class="ctl"><span>Extended Feed menu</span><div class="seg" role="group" aria-label="Extended Feed menu" style="grid-template-columns:repeat(2,1fr)">
-        <button type="button" data-feed-locals-menu="true" aria-pressed="true">True</button>
-        <button type="button" data-feed-locals-menu="false" aria-pressed="false">False</button>
-      </div></div>
       <fieldset><legend>Browse and open a listing</legend><div class="jumps">
         <button type="button" data-feed-preview="ready">Everything</button>
         <button type="button" data-feed-preview="category">Pickleball Filter</button>
@@ -244,6 +240,33 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="button" data-feed-preview="empty">Empty Category</button>
         <button type="button" data-feed-preview="error">Load Error and Retry</button>
         <button type="button" data-feed-preview="unavailable">Unavailable Service</button>
+      </div></fieldset>
+    </section>
+    <section class="grp feature-controls" id="feedSearchScenarios" aria-labelledby="feedSearchScenariosTitle" hidden>
+      <h2 id="feedSearchScenariosTitle">Search scenarios</h2>
+      <fieldset><legend>Merchants</legend><div class="jumps">
+        <button type="button" data-search-tab="0" data-search-state="start">Empty Query</button>
+        <button type="button" data-search-tab="0" data-search-state="results">Matching Results</button>
+        <button type="button" data-search-tab="0" data-search-state="empty">No Matches</button>
+        <button type="button" data-search-tab="0" data-search-state="loading">Slow Search</button>
+        <button type="button" data-search-tab="0" data-search-state="offline">Offline and Retry</button>
+        <button type="button" data-search-tab="0" data-search-state="error">Error and Retry</button>
+      </div></fieldset>
+      <fieldset><legend>Activities</legend><div class="jumps">
+        <button type="button" data-search-tab="1" data-search-state="start">Empty Query</button>
+        <button type="button" data-search-tab="1" data-search-state="results">Matching Results</button>
+        <button type="button" data-search-tab="1" data-search-state="empty">No Matches</button>
+        <button type="button" data-search-tab="1" data-search-state="loading">Slow Search</button>
+        <button type="button" data-search-tab="1" data-search-state="offline">Offline and Retry</button>
+        <button type="button" data-search-tab="1" data-search-state="error">Error and Retry</button>
+      </div></fieldset>
+      <fieldset><legend>Services</legend><div class="jumps">
+        <button type="button" data-search-tab="2" data-search-state="start">Empty Query</button>
+        <button type="button" data-search-tab="2" data-search-state="results">Matching Results</button>
+        <button type="button" data-search-tab="2" data-search-state="empty">No Matches</button>
+        <button type="button" data-search-tab="2" data-search-state="loading">Slow Search</button>
+        <button type="button" data-search-tab="2" data-search-state="offline">Offline and Retry</button>
+        <button type="button" data-search-tab="2" data-search-state="error">Error and Retry</button>
       </div></fieldset>
     </section>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
@@ -408,7 +431,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-m1-amount">
 <script src="prototype/receive-preview.js?v=receive-m1"></script>
-<script src="prototype/shell.js?v=people-scan-layouts"></script>
+<script src="prototype/shell.js?v=search-scenarios"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

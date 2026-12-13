@@ -11,10 +11,18 @@
     'other-sports':'Other Sports'
   };
   const hostShortcuts = {
-    openHset:['sliders','Host Settings'],
-    applyHost:['userShield','Apply as Host'],
-    actManage:['activityPlus','Create Activity'],
-    menuManageExp:['partyPopper','Manage Activities']
+    openHset:[ic('sliders'),'Host Settings'],
+    feedCreateService:[ic('plus'),'Create Service'],
+    feedCreateExperience:[ic('activityPlus'),'Create Experience'],
+    // Match the storefront icon in the Business role picker.
+    feedMerchants:[`<span class="ico" aria-hidden="true">${sv6(
+      '<path d="M4 9l1.5-4.5h13L20 9"/>' +
+      '<path d="M4 9h16v1.5a2.7 2.7 0 01-5.3 0 2.7 2.7 0 01-5.4 0 2.7 2.7 0 01-5.3 0z"/>' +
+      '<path d="M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>'
+    )}</span>`,'Merchants'],
+    applyHost:[ic('userShield'),'Apply as Host'],
+    actManage:[ic('activityPlus'),'Create Activity'],
+    menuManageExp:[ic('partyPopper'),'Manage Activities']
   };
   const twoLineCaptions = {
     'local-flavours':['The Best In','Local Flavours'],
@@ -223,8 +231,7 @@
     return `<time datetime="${date.toISOString()}" title="${esc(commentDateFormat.format(date))}">${label}</time>`;
   }
 
-  const current = () => S.serviceFeed ??= {category:'all', mode:'ready', audience:'all', posts:new Map(), offset:0, localsMenuItemEnabled:true};
-  const showLocalsMenuItem = () => current().localsMenuItemEnabled !== false;
+  const current = () => S.serviceFeed ??= {category:'all', mode:'ready', audience:'all', posts:new Map(), offset:0};
   const followingByAccount = new Map();
   const pendingFollows = new Set();
   const validHost = id => Boolean(HOSTS[id]?.host && id !== 'elsa' &&
@@ -287,24 +294,23 @@
   const view = () => S.discoverView || 'feed';
 
   function hostMenuItems() {
-    const actions = isHost()
-      ? ['openHset','actManage']
-      : ['applyHost','openHset','actManage'];
-    if (showLocalsMenuItem()) actions.push('menuManageExp');
+    const actions = view() === 'feed'
+      ? ['openHset','feedCreateService','feedCreateExperience','feedMerchants']
+      : ['openHset','actManage','menuManageExp'];
+    if (view() !== 'feed' && !isHost()) actions.unshift('applyHost');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
-      return `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${ic(icon)}<span>${label}</span></button>`;
+      return `<button type="button" data-act="serviceFeedHostShortcut" data-k="${action}">${icon}<span>${label}</span></button>`;
     }).join('');
   }
 
   function header() {
     const active = view();
-    if (active === 'merchants' && S.discoverFromAroundYou) return `<header class="appbar service-feed-header service-feed-around-header">
-      <button type="button" class="iconbtn service-feed-back" data-act="serviceFeedBackToAroundYou" aria-label="Back">${ic('back')}</button>
-      <h1>Around you</h1>
+    if (active === 'merchants') return `<header class="appbar service-feed-header service-feed-around-header">
+      <button type="button" class="iconbtn service-feed-back" data-act="${S.discoverFromAroundYou ? 'serviceFeedBackToAroundYou' : 'feedMerchantsBack'}" aria-label="Back">${ic('back')}</button>
+      <h1>${S.discoverFromAroundYou ? 'Around you' : 'Merchants'}</h1>
     </header>`;
-    const nextView = active === 'feed' ? 'locals' : 'feed';
-    const viewSwitch = active === 'feed' && !showLocalsMenuItem() ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon(nextView)}<span>${nextView === 'feed' ? 'Feed' : 'Locals'}</span></button>`;
+    const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon('feed')}<span>Feed</span></button>`;
     return `<header class="appbar service-feed-header">
       <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
@@ -520,6 +526,145 @@
     </div>`;
   }
 
+  const searchTabs = [
+    {label:'Merchants', prompt:'Enter a merchant name', sample:'Kopi', items:MX.feedMerchants, open:'mxOpen',
+      meta:item => [item.type, item.city || item.addr]},
+    {label:'Activities', prompt:'Enter an activity title', sample:'Walk', items:() => EXPERIENCES, open:'openExp',
+      meta:item => [item.cat, COUNTRY[item.country], item.full && 'Fully booked']},
+    {label:'Services', prompt:'Enter a service title', sample:'Pickleball', items:() => SERVICES, open:'openSvc',
+      meta:item => [HOSTS[item.host]?.name, rm(item.price) + '/hour']},
+  ];
+  const searchRetryButton = '<button class="btn btn-secondary btn-sm" data-act="feedSearchRetry">Retry</button>';
+  const searchName = item => item.name || item.title;
+  function searchResults() {
+    const {tab, query, mode} = S.feedSearch;
+    const source = searchTabs[tab];
+    const q = query.trim().toLowerCase();
+    if (mode === 'offline' || (q && scen.network === 'offline')) return stateBlock('warn','You&rsquo;re offline','Check your connection and try again.',
+      searchRetryButton);
+    if (mode === 'error') return stateBlock('warn','Search didn&rsquo;t load','Try searching again.',searchRetryButton);
+    if (mode === 'loading') return stateBlock('search','Searching&hellip;','');
+    if (!q) return stateBlock('search',source.prompt,'Search across all locations.');
+    const rank = item => {
+      const name = searchName(item).toLowerCase();
+      return name === q ? 0 : name.startsWith(q) ? 1 : 2;
+    };
+    const results = source.items().filter(item => searchName(item).toLowerCase().includes(q))
+      .sort((a,b) => rank(a) - rank(b));
+    if (!results.length) return stateBlock('search','No '+source.label.toLowerCase()+' found','Try a shorter name or switch tabs.');
+    return `<div class="feed-search-count">${results.length} result${results.length === 1 ? '' : 's'}</div>
+      ${results.map(item => `<button class="feed-search-result" data-act="feedSearchOpen" data-id="${esc(item.id)}">
+        ${feedPhoto(item.img)}<span><strong>${esc(searchName(item))}</strong>
+        <small>${source.meta(item).filter(Boolean).map(esc).join(' &middot; ')}</small></span>${ic('chev')}
+      </button>`).join('')}`;
+  }
+
+  A.feedSearch = () => {
+    keepFeedPosition();
+    const railOffset = document.querySelector('.service-feed-categories')?.scrollLeft || 0;
+    S.feedSearch = {tab:0, query:'', mode:'', offset:0, railOffset};
+    go('feedSearch');
+    document.getElementById('feedQuery')?.focus();
+  };
+  const openDiscoverSearch = A.openSearch;
+  A.openSearch = button => {
+    if (S.screen === 'discover' && view() === 'merchants' && !S.discoverFromAroundYou && button.dataset.k === 'merchants') {
+      return A.feedSearch();
+    }
+    return openDiscoverSearch(button);
+  };
+  A.feedSearchBack = () => {
+    const {railOffset} = S.feedSearch;
+    back();
+    const rail = document.querySelector('.service-feed-categories');
+    if (rail) rail.scrollLeft = railOffset;
+    document.querySelector('[data-act="feedSearch"], [data-act="openSearch"][data-k="merchants"]')?.focus({preventScroll:true});
+  };
+
+  window.__feedSearchPreview = (tab, mode) => {
+    if (S.screen !== 'feedSearch' || !searchTabs[tab]) return;
+    const query = mode === 'start' ? '' : mode === 'empty' ? 'zzz' : searchTabs[tab].sample;
+    const session = S.feedSearch = {...S.feedSearch, tab, query, mode, offset:0};
+    render();
+    if (mode === 'loading') setTimeout(() => {
+      if (S.feedSearch === session && session.mode === 'loading') {
+        session.mode = '';
+        if (S.screen === 'feedSearch') refreshFeedSearch();
+      }
+    }, 2500);
+  };
+  V.feedSearch = () => {
+    const {tab,query,offset} = S.feedSearch;
+    const placeholder = 'Search ' + searchTabs[tab].label.toLowerCase();
+    if (offset) queueMicrotask(() => {
+      const list = document.getElementById('feedMatches');
+      if (list) list.scrollTop = offset;
+    });
+    return `<div class="screen feed-search">${statusBar()}
+      <header class="feed-search-head">
+        <button class="iconbtn" data-act="feedSearchBack" aria-label="Back">${ic('back')}</button>
+        <div class="feed-search-field">${ic('search')}
+          <input type="search" id="feedQuery" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(query)}" autocomplete="off">
+          <button class="iconbtn" data-act="feedSearchClear" aria-label="Clear search" ${query ? '' : 'hidden'}>${ic('xcircle')}</button>
+        </div>
+      </header>
+      <div class="feed-search-tabs" role="tablist" aria-label="Search categories">
+        ${searchTabs.map(({label},i) => `<button role="tab" id="feedTab${i}" data-act="feedSearchTab" data-i="${i}" aria-controls="feedMatches" aria-selected="${i===tab}" tabindex="${i===tab ? 0 : -1}">${label}</button>`).join('')}
+      </div>
+      <main class="scroll" id="feedMatches" role="tabpanel" aria-labelledby="feedTab${tab}" aria-live="polite">${searchResults()}</main>
+    </div>`;
+  };
+  function refreshFeedSearch() {
+    const field = document.getElementById('feedQuery');
+    const list = document.getElementById('feedMatches');
+    const {tab} = S.feedSearch;
+    S.feedSearch.offset = 0;
+    field.placeholder = 'Search ' + searchTabs[tab].label.toLowerCase();
+    field.setAttribute('aria-label',field.placeholder);
+    document.querySelector('[data-act="feedSearchClear"]').hidden = !field.value;
+    list.setAttribute('aria-labelledby','feedTab'+tab);
+    list.innerHTML = searchResults();
+    list.scrollTop = 0;
+  }
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'feedQuery') return;
+    S.feedSearch.query = event.target.value;
+    A.feedSearchRetry();
+  });
+  A.feedSearchRetry = () => {
+    S.feedSearch.mode = '';
+    refreshFeedSearch();
+  };
+  A.feedSearchClear = () => {
+    const field = document.getElementById('feedQuery');
+    S.feedSearch.query = field.value = '';
+    A.feedSearchRetry();
+    field.focus();
+  };
+  A.feedSearchTab = button => {
+    if (S.feedSearch.tab === Number(button.dataset.i)) return;
+    S.feedSearch.tab = Number(button.dataset.i);
+    for (const option of button.parentElement.children) {
+      option.setAttribute('aria-selected',String(option === button));
+      option.tabIndex = option === button ? 0 : -1;
+    }
+    A.feedSearchRetry();
+  };
+  document.addEventListener('keydown', event => {
+    if (!event.target.matches?.('[data-act="feedSearchTab"]')) return;
+    const step = {ArrowLeft:-1, ArrowRight:1}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const index = (S.feedSearch.tab + step + searchTabs.length) % searchTabs.length;
+    const next = document.getElementById('feedTab'+index);
+    next.focus();
+    A.feedSearchTab(next);
+  });
+  A.feedSearchOpen = button => {
+    S.feedSearch.offset = document.getElementById('feedMatches').scrollTop;
+    A[searchTabs[S.feedSearch.tab].open](button);
+  };
+
   function feedBody() {
     const {category,mode,audience,generalNearby} = current();
     const filtered = audience === 'following';
@@ -563,7 +708,7 @@
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
-    }).join('')}</div>
+    }).join('')}<button type="button" data-act="feedSearch" aria-label="Let’s explore. Search merchants, activities, and services"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
@@ -602,7 +747,7 @@
   }
 
   A.serviceFeedSwitchView = () => {
-    selectView(view() === 'feed' ? 'locals' : 'feed','.service-feed-host-actions summary');
+    selectView('feed','.service-feed-host-actions summary');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelector('#mainScroll')?.animate([
         {opacity:0,transform:'translateY(14px)'},
@@ -660,9 +805,13 @@
     if (!Object.hasOwn(hostShortcuts, action)) return;
     button.closest('details').open = false;
     keepFeedPosition();
-    if (isGuest()) return openSheet('loginGuest');
+    if (action !== 'feedMerchants' && isGuest()) return openSheet('loginGuest');
     A[action]();
   };
+  A.feedCreateService = () => isHost() ? A.newSvc() : A.applyHost();
+  A.feedCreateExperience = () => A.actManage();
+  A.feedMerchants = () => selectView('merchants','.service-feed-back');
+  A.feedMerchantsBack = () => selectView('feed','.service-feed-host-actions summary');
 
   A.serviceFeedCategory = button => {
     const category = button.dataset.k;
@@ -1083,13 +1232,8 @@
 
   const state = window.__state;
   window.__state = () => ({...state(), feedShareOpen:S.sheet === 'share31' && Boolean(S.sh31?.post), serviceFeedContext:
-    (view() === 'merchants' && S.discoverFromAroundYou && S.screen === 'discover') || (view() === 'feed' &&
+    (view() === 'merchants' && S.screen === 'discover') || (view() === 'feed' &&
     (['discover','serviceFeedDetail','feedFollowingList'].includes(S.screen) || (['svc','exp','mer'].includes(S.screen) && ['discover','serviceFeedDetail'].includes(S.hist.at(-1)))))});
-  window.__serviceFeedShowLocalsMenu = () => showLocalsMenuItem();
-  window.__serviceFeedSetLocalsMenu = enabled => {
-    current().localsMenuItemEnabled = Boolean(enabled);
-    if (S.screen === 'discover' && view() === 'feed') render();
-  };
   window.__serviceFeedPreview = (mode = 'ready') => {
     clearTimeout(loadingTimer);
     const feed = current();
@@ -1103,6 +1247,7 @@
     feed.category = ({category:'pickleball','multi-photo':'pickleball','activity-post':'local-culture',empty:'other-sports',unavailable:'pickleball'})[mode] || 'all';
     if (feed.previewRegion || feed.generalNearby) { feed.category = 'nearby'; feed.mode = 'ready'; }
     if (['category','service','experience','multi-photo','activity-post'].includes(mode)) feed.mode = 'ready';
+    if (mode === 'search-entry') feed.mode = 'ready';
     if (mode === 'multi-photo') postState('s-pb1').photo = 0;
     if (mode === 'service') feed.category = 'pickleball';
     if (mode === 'experience') feed.category = 'photography';
@@ -1114,6 +1259,11 @@
     S.htab = 'serviceFeed';
     S.hist = [];
     go('discover', {replace:true});
+    if (mode === 'search-entry') {
+      const rail = document.querySelector('.service-feed-categories');
+      rail.scrollLeft = rail.scrollWidth;
+      return;
+    }
     if (mode === 'around-recent-empty' || mode === 'around-recent-has') {
       openAroundYou(mode === 'around-recent-has' ? ['Kedai Kopi Lima','Dim Sum'] : []);
     }

@@ -523,7 +523,7 @@ try { render(); } catch(e) {}
     const T = titles();
     const w = document.createTreeWalker(ph, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { const v = n.nodeValue; if (!/xperience/.test(v) || KEEP.test(v) || T.has(v.trim())) continue;
-      const p = n.parentElement; if (p && p.closest('script,style')) continue;
+      const p = n.parentElement; if (p && p.closest('script,style,[data-k="feedCreateExperience"]')) continue;
       if ([...T].some(t => t && v.includes(t) && /xperience/.test(t))) continue;
       n.nodeValue = swap(v); }
     ph.querySelectorAll('[aria-label*="xperience"],[placeholder*="xperience"]').forEach(el => {
