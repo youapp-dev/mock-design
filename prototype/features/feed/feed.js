@@ -344,6 +344,7 @@
     save:'<path d="M6 4h12v16l-6-4-6 4z"/>',
   };
   const postIcon = name => `<svg class="service-feed-post-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${postIconPaths[name]}</svg>`;
+  const ownsFeedListing = post => S.session === 'user' && !post.merchant && post.listing.host === 'elsa';
 
   function postCard(post, detail = false) {
     const {listing, location, caption, note} = post;
@@ -351,6 +352,10 @@
     const title = post.merchant ? listing.name : listing.title;
     const available = current().mode !== 'unavailable' || post !== posts[0];
     const id = listing.id;
+    const ownListing = ownsFeedListing(post);
+    const bookingLabel = ownListing ? (post.service ? 'Manage Service' : 'Manage Activity') :
+      post.experience ? 'Request to Join' : 'Book Now';
+    const saveButton = `<button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${!isGuest() && savedPosts().ids.has(id)}">${postIcon('save')}</button>`;
     const interaction = postState(id);
     const sample = engagement[id];
     const comments = [
@@ -366,7 +371,7 @@
         <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong></button>
           <button type="button" class="feed-host-location" data-act="serviceFeedLocation" data-k="${id}" aria-label="Browse merchants in ${esc(location)}">${esc(location)}</button></div>
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
-        <button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>
+        ${ownListing ? '' : `<button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>`}
       </div>
       ${postPhotos(post)}
       <div class="service-feed-listing">
@@ -374,13 +379,14 @@
           <button type="button" class="iconbtn" data-act="serviceFeedLike" data-k="${id}" aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${interaction.liked}">${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedComment" data-k="${id}" aria-label="${countLabel('Comment',comments.length,'comment')}">${postIcon('comment')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(comments.length)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedShare" data-k="${id}" aria-label="Share">${postIcon('share')}</button>
-          <button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${!isGuest() && savedPosts().ids.has(id)}">${postIcon('save')}</button>
+          ${saveButton}
         </div>
         <div class="service-feed-story">
           <div class="service-feed-story-head">
             <div>${post.merchant ? `<div class="service-feed-merchant-title"><h2><button type="button" class="service-feed-merchant-name" data-act="serviceFeedListing" data-k="${id}">${esc(title)} ${ic('chev')}</button></h2><span class="service-feed-merchant-label">Merchant</span></div>`
               : `<p class="service-feed-topic">${post.experience ? 'Activity &middot; ' : ''}${categories[post.category]}</p><h2>${esc(title)}</h2>`}
               ${listing.localTitle ? `<p class="service-feed-local-title" dir="auto">${esc(listing.localTitle)}</p>` : ''}</div>
+            ${!post.merchant && (available || ownListing) ? `<button type="button" class="service-feed-book" data-act="serviceFeedBook" data-k="${id}">${ic('cal')}${bookingLabel}</button>` : ''}
           </div>
           <p class="service-feed-byline">${esc(host.name)} &middot; ${esc(location)}</p>
           <p class="service-feed-caption"><strong>${esc(host.name)}</strong> ${esc(caption)}</p>
@@ -522,8 +528,19 @@
     return `<div class="service-feed-message service-feed-nearby-empty" role="status">
       <div class="service-feed-nearby-art${region ? '' : ' is-unavailable'}" aria-hidden="true"><span></span></div>
       <h2>${title}</h2><p>${description}</p>
-      <button type="button" data-act="serviceFeedCategory" data-k="all">Browse all posts</button>
     </div>`;
+  }
+
+  function nearbyFallback(region, general) {
+    const preview = posts.slice(0, 2);
+    return `${nearbyEmpty(region, general)}
+      <section class="service-feed-nearby-fallback" aria-labelledby="feed-other-areas">
+        <div class="service-feed-section-head">
+          <h2 id="feed-other-areas">Explore other areas</h2>
+          <button type="button" class="service-feed-link" data-act="serviceFeedCategory" data-k="all" aria-label="See all posts">See all</button>
+        </div>
+        ${preview.map(post => postCard(post)).join('')}
+      </section>`;
   }
 
   const searchTabs = [
@@ -716,9 +733,10 @@
           ? '<div class="service-feed-message" role="status"><h2>No posts in this category yet</h2><p>Explore another category to find local services and experiences.</p><button data-act="serviceFeedCategory" data-k="all">See everything</button></div>'
           : isGuest() && (saved || filtered)
             ? `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
-          : category === 'nearby' && !area?.nearby
-            ? nearbyEmpty(region, generalNearby)
-            : filtered || saved ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
+          : filtered || saved
+            ? visible.map(post=>postCard(post)).join('') || `<div class="service-feed-message" role="status">${saved ? savedEmpty : followingEmpty}</div>`
+            : category === 'nearby' && !visible.length
+              ? nearbyFallback(region, generalNearby)
               : feedPosts(visible);
     return `<div class="service-feed-categories" role="group" aria-label="Feed categories">${Object.entries(categories).map(([id, label]) => {
       const landmark = region && !generalNearby && id === 'nearby';
@@ -1019,7 +1037,8 @@
   };
   A.serviceFeedReportMenu = button => {
     const {k:postId,comment:commentId} = button.dataset;
-    if (!findPost(postId) || (commentId && S.screen !== 'serviceFeedDetail')) return;
+    const post = findPost(postId);
+    if (!post || (commentId ? S.screen !== 'serviceFeedDetail' : ownsFeedListing(post))) return;
     if (button.getAttribute('aria-expanded') === 'true') {
       document.querySelector('.service-feed-report-popover:popover-open')?.hidePopover();
       return;
@@ -1229,6 +1248,22 @@
     else if (post.service) A.openSvc({dataset:{id:post.service}});
     else A.openExp({dataset:{id:post.experience}});
   };
+  A.serviceFeedBook = button => {
+    const post = findPost(button.dataset.k);
+    if (!post || post.merchant) return;
+    keepFeedPosition();
+    if (ownsFeedListing(post)) {
+      if (post.experience) return A.actManageOwn({dataset:{id:post.experience}});
+      const service = H().listings.find(listing => listing.svcId === post.service);
+      return service ? A.editSvc({dataset:{id:service.id}}) : A.openHset();
+    }
+    if (current().mode === 'unavailable' && post === posts[0]) return;
+    if (isGuest()) return openSheet('loginGuest');
+    A.serviceFeedListing(button);
+    const action = post.service ? 'reserve' : 'actJoin';
+    const entry = document.querySelector(`#phone .screen [data-act="${action}"]`);
+    if (entry && !entry.disabled && entry.getAttribute('aria-disabled') !== 'true') A[action](entry);
+  };
   A.serviceFeedGuideRecommendation = button => {
     const id = button.dataset.k;
     keepFeedPosition();
@@ -1273,7 +1308,7 @@
     if (mode === 'experience') feed.category = 'photography';
     feed.offset = 0;
     if (mode === 'guest') S.session = 'guest';
-    else if (S.session === 'guest') S.session = 'user';
+    else S.session = 'user';
     S.discoverView = 'feed';
     S.discoverFromAroundYou = false;
     S.htab = 'serviceFeed';

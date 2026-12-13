@@ -22,7 +22,8 @@ Discover opens Feed by default. The header places YouProfile on the left, the Yo
 | Feed menu | Select Create Experience | Signed-in users open My Activities. The Create Activity button there applies the existing identity verification gate. Guests see the sign-in sheet. |
 | Feed menu | Select Merchants, then Back | Opens Search on the Merchants tab for guests and members. Back restores the Feed category, scroll position, and focus on the three-dot button. |
 | Discover → Locals | Open the top-right three-dot menu and select Feed | Opens Feed. |
-| Discover → Feed | Tap Nearby next to Everything | The tile uses a generated landmark thumbnail for the user's Malaysian Home City region. Kuala Lumpur uses the existing nearby catalog. The other regions show an empty state until listings are available. An unavailable location shows the pin and a way back to Everything. |
+| Discover → Feed | Tap Nearby next to Everything | The tile uses the landmark for the user's Malaysian Home City region. Kuala Lumpur uses the existing nearby catalog. When there are no matching posts, the local empty state appears above Explore other areas with two posts from Everything in Feed order. See all opens Everything. With location unavailable, the location message appears above the same preview. |
+| Feed scenarios → Nearby in Malaysia → Johor | Open a suggested post and go Back, then tap See all | The post opens through the regular Feed flow. Back restores Nearby and its scroll position. See all selects Everything and shows the full Feed. |
 | Feed scenarios → Nearby in Malaysia | Choose any of the 13 states or 3 federal territories | The prototype selects Nearby and shows the matching thumbnail and heading without changing the user's saved Home City. |
 | Feed scenarios → Nearby in Malaysia → General 1, General 2, or General 3 | Compare three location-neutral photos | Nearby opens with the selected photo (intersection, neighborhood park, or shopfronts) and the heading “Nearby”. The existing location still determines which listings appear. |
 | Bottom navigation | Select Locals | Signed-in users open Chats. Guests see the sign-in sheet. |
@@ -77,6 +78,7 @@ Tap the YouApp logo from Discover or Feed to return to the top of Discover → H
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 2026-12-13 | Show two posts from Everything below an empty Nearby state, with See all opening the full Feed. | Give users something to explore immediately while keeping the local availability message visible. |
 | 2026-12-10 | Rename the host-only Followed section to Followers and the People tab label to Follows. | Use clearer labels for accounts following the Host and the tab entry. |
 | 2026-12-10 | Rename Bookmarks to Saved, rename the People Liked Hosts list to Following, and add Host-only Followed previews with See all lists. | Keep saved-item wording consistent and distinguish accounts the user follows from accounts following a Host. |
 | 2026-12-10 | Extend the 3.5.0 Feed menu scenario: True shows Locals, Manage Activities, and Plans; False hides them. Keep Host Settings, Create Service for Hosts, and Create Activity; show Apply as Host to non-Hosts in either state. | Let the Feed scenario expose the complete host/activity menu while preserving role-aware service creation. |
@@ -90,6 +92,10 @@ Tap the YouApp logo from Discover or Feed to return to the top of Discover → H
 | 2026-12-10 | Restore the Locals switch in the 3.5.0 Feed overflow menu and add a True/False Feed scenario, defaulting to True. | Restore the menu entry while keeping it available for scenario review. |
 | 2026-12-10 | Remove the Locals switch from the Feed overflow menu in 3.5.0. | Keep the bottom navigation unchanged while removing the Locals action from the Feed menu. |
 | 2026-12-07 | Move Feed to 3.5.0 and place Hosts, Activities, Merchants, and Feed in one navigation row. | Users can open any Discover view in one tap. The 3.4.0 release keeps its original Discover layout and Moon Referral scenarios. |
+
+### Nearby fallback QA
+
+Orca desktop browser on Windows verified the 3.5.0 prototype at embedded widths of 320 and 390 CSS pixels. Johor showed two posts below the local availability message, with no horizontal overflow and a 44-pixel-tall See all target. Opening comments and going Back restored Nearby at the same scroll position. See all opened Everything with all seven sample posts. Kuala Lumpur showed its nearby post and the location-unavailable scenario showed its location message with the fallback.
 
 ### Bottom navigation QA
 
@@ -146,7 +152,22 @@ Windows headless Chrome at 390 px and 320 px verified the zero-, two-, three-, a
 
 ## Save and Directions in post actions
 
-Save is the trailing action below the photo. It toggles for signed-in viewers and shares session state between Feed and Post Detail. The merchant-only Directions icon sits immediately before Post options in the author row and uses the existing Maps simulation. The Merchant chip sits beside the post title. Service and activity booking remains available from the listing opened through the guide link.
+Service and activity cards in Feed and Post Detail show Follow or Following for eligible hosts in the author row, followed by Post options when available. Save sits at the right end of the action row below the photo and shares signed-in state across both screens. The booking or management action sits to the right of the listing title. Merchant posts show Save below the photo and Directions in the author row.
+
+| Viewer and listing | Card action | Expected result |
+| --- | --- | --- |
+| Signed-in viewer, another host's service | Book Now | Opens the listing's Schedule flow directly when eligible. |
+| Signed-in viewer, another host's activity | Request to Join | Opens the existing session picker directly when eligible. If the listing action is unavailable, the detail shows the applicable status. |
+| Signed-in host, own service | Manage Service | Opens the editor for the linked host service, with Host Settings as a fallback if the link is missing. Post options are hidden. |
+| Signed-in host, own activity | Manage Activity | Opens the host's activity management detail. Post options are hidden. |
+| Guest | Book Now or Request to Join | Opens sign-in from the source Feed or Post Detail. |
+| Unavailable Service scenario | No booking action | The post still shows its unavailable state. |
+
+Ownership is determined from the signed-in account and the listing owner. The prototype uses Elsa as the signed-in account. The ownership rule applies to the post-level three-dot report menu. Comment moderation remains available on Post Detail.
+
+Use Features → Feed → Pickleball Filter for another host's service. In Activity Post, Elsa's Street Art Photo Walk shows Manage Activity and the Heritage Streets activity shows Request to Join. In Everything, Elsa's Photography Course shows Manage Service. Use Guest Browse and Follow and Unavailable Service for the corresponding recovery cases.
+
+Orca on Windows verified the direct Schedule and Request to Join shortcuts, both owner management routes, hidden post options on own cards and own service Post Detail, guest sign-in, and the unavailable-service state at embedded widths of 320 and 390 CSS pixels.
 
 Windows Chrome at 320 px and 390 px verified action placement, the Save toggle across both screens, and the merchant Directions feedback.
 
