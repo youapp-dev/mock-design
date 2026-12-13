@@ -19,7 +19,7 @@ Test whether people find the Search bubble or use the Merchants shortcut when lo
 
 ## Design and implementation
 
-1. **Discover → Feed.** Put the “Let’s explore” bubble after Other Sports in the horizontal category row. The magnifier and accessible label identify the search action. Use the same circle and caption sizing as the neighboring bubbles. The **Merchants** shortcut in the three-dot menu opens the same Search page directly.
+1. **Discover → Feed.** Place the Search icon immediately to the left of the three-dot menu. Keep the “Let’s explore” bubble after Other Sports in the category row and the **Merchants** shortcut in the three-dot menu. All three open the same Search page.
 2. **Search.** Open a dedicated page with Back and a focused search field. Show three equal-width YouApp tabs immediately below. Keep the field and tabs visible while results scroll. Use the selected indicator and announce selection. Change the placeholder with the active tab, starting with “Search merchants”. An empty query shows five listings in the active tab. Merchants ranks nearby places by ascending distance and supplements a short local list with catalog suggestions, preferring the user's country. When location is unavailable, the suggested list omits distances. Activities and Services each rank by descending sample publication date.
 3. **Results.** Update as the user types, preserving focus. Clear resets only the query. Switching tabs reruns the same query and ignores late responses from earlier searches. Announce the active result count. Use the existing Merchants list cards and the existing Activities and Services photo cards. Fit the photo cards into two columns in the vertical search results.
 

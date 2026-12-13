@@ -7,7 +7,7 @@ Decision owner &nbsp; YouApp Product
 
 The Discover screen gains a Feed where people can find local services and experiences through posts. The supplied Culture Feed screenshot guides the visual structure. The prototype uses existing YouApp hosts and listings with generated sample post and guide photos. The linked Claude artifact returned its viewer shell without accessible design content.
 
-Discover opens Feed by default. The header places YouProfile on the left, the YouApp audience picker in the center, and the three-dot menu on the right. The menu shows Host Settings, Create Service, Create Experience, and Merchants in that order for every account state. Bottom navigation provides Discover, Scan, and Locals. The bottom Locals tab opens Chats. The last category bubble, “Let’s explore”, opens the [three-tab search](feed-search-3.5.0.md).
+Discover opens Feed by default. The header places YouProfile on the left, the YouApp audience picker in the center, and Search immediately to the left of the three-dot menu. The menu shows Host Settings, Create Service, Create Experience, and Merchants in that order for every account state. Bottom navigation provides Discover, Scan, and Locals. The bottom Locals tab opens Chats. Search and the last category bubble, “Let’s explore”, open the same [three-tab search](feed-search-3.5.0.md).
 
 ## Main scenario and sub-scenarios
 

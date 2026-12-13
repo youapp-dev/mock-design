@@ -311,7 +311,7 @@
       <h1>Around you</h1>
     </header>`;
     const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon('feed')}<span>Feed</span></button>`;
-    return `<header class="appbar service-feed-header">
+    return `<header class="appbar service-feed-header${active === 'feed' ? ' service-feed-header-with-search' : ''}">
       <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
       </button>
@@ -325,13 +325,16 @@
       </details>` : active === 'locals' ? `<div class="service-feed-home"><img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></div>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
-      <details class="service-feed-audience service-feed-host-actions">
-        <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
-        <div class="service-feed-audience-options">
-          ${viewSwitch}
-          ${hostMenuItems()}
-        </div>
-      </details>
+      <div class="service-feed-header-actions">
+        ${active === 'feed' ? `<button type="button" class="iconbtn service-feed-search-button" data-act="feedSearch" data-k="header" aria-label="Search">${ic('search')}</button>` : ''}
+        <details class="service-feed-audience service-feed-host-actions">
+          <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
+          <div class="service-feed-audience-options">
+            ${viewSwitch}
+            ${hostMenuItems()}
+          </div>
+        </details>
+      </div>
     </header>`;
   }
 
@@ -609,13 +612,13 @@
     go('feedSearch');
     document.getElementById('feedQuery')?.focus();
   }
-  A.feedSearch = () => openFeedSearch('bubble');
+  A.feedSearch = el => openFeedSearch(el.dataset.k);
   A.feedSearchBack = () => {
     const {railOffset, entry} = S.feedSearch;
     back();
     const rail = document.querySelector('.service-feed-categories');
     if (rail) rail.scrollLeft = railOffset;
-    const trigger = entry === 'menu' ? '.service-feed-host-actions summary' : '[data-act="feedSearch"]';
+    const trigger = entry === 'menu' ? '.service-feed-host-actions summary' : `[data-act="feedSearch"][data-k="${entry}"]`;
     document.querySelector(trigger)?.focus({preventScroll:true});
   };
 
@@ -747,7 +750,7 @@
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
-    }).join('')}<button type="button" data-act="feedSearch" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
+    }).join('')}<button type="button" data-act="feedSearch" data-k="bubble" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
