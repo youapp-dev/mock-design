@@ -5,7 +5,7 @@ Decision owner — Engineering release owner, name pending
 
 ## Scope and schedule
 
-The [Tech Timeline](../../timeline/) includes the developer's What's New list and the Android changes on `dev-3.3.0` from 12–13 December WIB. It contains 15 features, 32 user stories, and 68 work items. The version and its features are in Deploy. Work items remain In Review pending native verification. The submission date records the App Store handoff. App Store approval, availability, and inclusion of the weekend additions in the submitted iOS build are unverified.
+The [Tech Timeline](../../timeline/) includes the developer's What's New list and the Android changes on `dev-3.3.0` from 12–13 December WIB. The version, all 15 features, and all 68 work items are in Deploy across 32 user stories. Release progress shows 68/68 for the App Store handoff. Native QA is tracked in the Verification table below. App Store approval, availability, and inclusion of the weekend additions in the submitted iOS build are unverified.
 
 | Milestone | Date |
 | --- | --- |
@@ -67,5 +67,6 @@ The [3.3.0 artifact](../../3.3.0/) also lists SWAP, Fiat Wallet, and My money in
 | Open /3.3.0 and inspect the Features panel and Discover and Scan entries. | Local Chrome on Windows | Pass. Entry controls are present. |
 | Load the original 3.3.0 baseline and verify 10 features, 21 stories, and 46 work items. Open Calendar and check the milestone labels. | Local Chrome on Windows using hosted board configuration and the original snapshot | Pass |
 | Open 3.3.0 in the updated snapshot. Verify Deploy and all 15 feature rows, expand Explore Search with the keyboard, check 68 work items in Kanban, inspect History, and open the version Timeline from its Deploy Store event. | Orca browser on Windows at 1440 and 390 CSS px, using the same embedded snapshot as Pages | Pass |
+| Verify all 68 work items show Deploy in Scope and Kanban, the Deploy lane shows 68, In Review shows zero, and version progress shows 68/68. | Orca browser on Windows at 1440 and 390 CSS px, using the same embedded snapshot as Pages | Pass |
 | Verify each developer-listed behavior and its recovery paths on the release candidates, including live providers, notifications, and localization. | Native iOS and Android | Untested |
 | Repeat the weekend verification scenarios on release candidates and confirm build inclusion on each platform. | Native iOS and Android | Untested |

@@ -14,7 +14,7 @@ const fieldsByKind = {
 const dateLabels = { deadline: 'Deploy Store', eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End' };
 const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Deploy', 'Cancelled'];
 const featurePhases = ['', 'Deploy'];
-const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Cancelled'];
+const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Deploy', 'Cancelled'];
 const additions = { 'Add Version': 'version', 'Add Feature': 'feature', 'Add User Story': 'story', 'Add Work Item': 'task' };
 const formatDate = value => value ? new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -109,7 +109,7 @@ async function update() {
         throw Error('Work items must contain a stable ID, title, and valid status.');
       }
       if (new Set(entry.items.map(item => item[0])).size !== entry.items.length ||
-          entry.items.filter(item => item[2] === 'Done').length !== entry.done ||
+          entry.items.filter(([, , status]) => status === 'Done' || status === 'Deploy').length !== entry.done ||
           entry.items.filter(item => item[2] !== 'Cancelled').length !== entry.total) {
         throw Error('Work item counts must match the version summary.');
       }

@@ -10,7 +10,7 @@
     try { state = JSON.parse(localStorage.getItem(storageKey)) || state; } catch {}
   }
   const sampleActivity = new Map(timelineSamples.filter(row => row.kind === 'version').map(row => [row.id, row.active]));
-  const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Cancelled'];
+  const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Deploy', 'Cancelled'];
   const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Deploy', 'Cancelled'];
   const kinds = { version: 'Version', feature: 'Feature', story: 'User Story', task: 'Work Item' };
   const schedules = { eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End', deadline: 'Deploy Store' };
@@ -54,7 +54,8 @@
     return row?.kind === 'version' ? row.id : '';
   };
   const items = version => all().filter(row => row.kind === 'task' && versionOf(row) === version);
-  const isBlocker = row => !['Done', 'Cancelled'].includes(row.status) && (row.status === 'Blocked' || Boolean(row.blocker));
+  const isComplete = row => row.status === 'Done' || row.status === 'Deploy';
+  const isBlocker = row => !isComplete(row) && row.status !== 'Cancelled' && (row.status === 'Blocked' || Boolean(row.blocker));
   const name = row => row.kind === 'version' ? row.title : kinds[row.kind];
   const day = value => value ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z')) : '—';
   const milestoneDay = value => value ? day(value) : 'TBD';
@@ -78,13 +79,14 @@
   function summary(version) {
     const active = items(version.id).filter(row => row.status !== 'Cancelled');
     const done = active.filter(row => row.status === 'Done').length;
+    const complete = active.filter(isComplete).length;
     const blocked = active.filter(isBlocker).length;
     const slip = deltaDays(version.qaEnd > version.eta ? version.qaEnd : version.eta, version.deadline);
     const ready = version.phase === 'Tech Ready' && active.length > 0 && done === active.length;
     const health = version.phase === 'Cancelled' ? 'Cancelled' : blocked ? 'Blocked' : ready ? 'Tech Ready' :
       slip > 0 ? 'At Risk' : !active.length || !version.deadline || !version.eta || !version.qaEnd ? 'Unconfirmed' : 'On Track';
     const imported = !active.length && version.planeProgress;
-    return { done: imported ? imported.done : done, blocked, active: imported ? imported.total : active.length, slip, health, imported };
+    return { done, complete: imported ? imported.done : complete, blocked, active: imported ? imported.total : active.length, slip, health, imported };
   }
   function pill(label) {
     const tone = ['Blocked', 'At Risk'].includes(label) ? 'risk' : ['Tech Ready', 'Done', 'On Track'].includes(label) ? 'good' : 'neutral';
@@ -98,7 +100,7 @@
       pill('Blocked') + (count ? '<small>' + count + ' ' + noun + '</small>' : '') + '</button>';
   }
   function progress(data) {
-    return data.active ? '<div class="progress"><progress value="' + data.done + '" max="' + data.active + '" aria-label="Work items complete"></progress><span>' + data.done + '/' + data.active + '</span></div>' +
+    return data.active ? '<div class="progress"><progress value="' + data.complete + '" max="' + data.active + '" aria-label="Work items complete"></progress><span>' + data.complete + '/' + data.active + '</span></div>' +
       (data.imported && !hosting ? '<small>Plane module</small>' : '') : '<span class="muted">No Scope</span>';
   }
   function render() {
@@ -252,8 +254,11 @@
       escape(label) + ' <span aria-hidden="true">↗</span></a>').join('') + '</span>' : '';
   }
   function kanban(version) {
-    const tasks = items(version.id).filter(matches);
-    return '<div class="view-actions">' + filters() + '</div><div class="kanban">' + statuses.map(status => {
+    const work = items(version.id);
+    const tasks = work.filter(matches);
+    const baseLanes = statuses.filter(status => status !== 'Deploy');
+    const lanes = version.phase === 'Deploy' || work.some(row => row.status === 'Deploy') ? ['Deploy', ...baseLanes] : baseLanes;
+    return '<div class="view-actions">' + filters() + '</div><div class="kanban">' + lanes.map(status => {
       const list = tasks.filter(row => row.status === status);
       return '<section class="lane"><h3>' + status + ' <span>' + list.length + '</span></h3>' + (list.map(taskRow).join('') || '<p class="empty">No items</p>') + '</section>';
     }).join('') + '</div>';
