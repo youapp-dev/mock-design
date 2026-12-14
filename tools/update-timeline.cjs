@@ -6,13 +6,14 @@ const { timelinePlane } = require('./timeline-plane.cjs');
 const file = path.join(__dirname, '../timeline/published.json');
 const parentKind = { feature: 'version', story: 'feature', task: 'story' };
 const fieldsByKind = {
-  version: ['title', 'owner', 'phase', 'active', 'deadline', 'eta', 'qaStart', 'qaEnd'],
-  feature: ['title', 'parent', 'deadline', 'eta', 'qaStart', 'qaEnd'],
+  version: ['title', 'owner', 'phase', 'deploymentNote', 'active', 'deadline', 'eta', 'qaStart', 'qaEnd'],
+  feature: ['title', 'parent', 'phase', 'deadline', 'eta', 'qaStart', 'qaEnd'],
   story: ['title', 'parent'],
   task: ['title', 'parent', 'track', 'platform', 'owner', 'status', 'blocker'],
 };
 const dateLabels = { deadline: 'Deploy Store', eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End' };
-const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Cancelled'];
+const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Deploy', 'Cancelled'];
+const featurePhases = ['', 'Deploy'];
 const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Cancelled'];
 const additions = { 'Add Version': 'version', 'Add Feature': 'feature', 'Add User Story': 'story', 'Add Work Item': 'task' };
 const formatDate = value => value ? new Intl.DateTimeFormat('en-GB', {
@@ -50,7 +51,7 @@ function validate(kind, fields) {
     if (typeof value !== 'string') throw Error(key + ' must be text.');
     const text = value.trim();
     if (key === 'title' && !text) throw Error('Title is required.');
-    if (key === 'phase' && !phases.includes(text)) throw Error('Unknown phase.');
+    if (key === 'phase' && !(kind === 'feature' ? featurePhases : phases).includes(text)) throw Error('Unknown phase.');
     if (key === 'status' && !statuses.includes(text)) throw Error('Unknown status.');
     if (key === 'track' && !['', 'FE', 'BE'].includes(text)) throw Error('Track must be FE, BE, or blank.');
     if (key in dateLabels && text && (!/^\d{4}-\d{2}-\d{2}$/.test(text) ||
@@ -165,7 +166,7 @@ async function update() {
           TIMELINE_DEPLOY_STORE: deployStore, TIMELINE_TECH_COMPLETE: techComplete,
         } = process.env;
         if (title?.trim()) formFields.title = title;
-        if (progress && progress !== 'Keep current') formFields[kind === 'version' ? 'phase' : 'status'] = progress;
+        if (progress && progress !== 'Keep current') formFields[kind === 'task' ? 'status' : 'phase'] = progress;
         if (active && active !== 'Keep current') formFields.active = active === 'Active';
         if (deployStore?.trim()) formFields.deadline = deployStore;
         if (techComplete?.trim()) formFields.eta = techComplete;

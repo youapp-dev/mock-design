@@ -1,19 +1,52 @@
 # YouApp 3.3.0 release checklist
 
-Status — Developer handoff received, release verification pending
+Status — Deploy. Submitted to App Store on 13 December 2026 WIB, as reported by the requester.
 Decision owner — Engineering release owner, name pending
 
 ## Scope and schedule
 
-The developer's What's New list defines the manual release scope in [Tech Timeline](../../timeline/). The release contains 10 features, 21 user stories, and 46 FE or BE work items. The work items are in review. This status records the developer handoff and leaves release verification open.
+The [Tech Timeline](../../timeline/) includes the developer's What's New list and the Android changes on `dev-3.3.0` from 12–13 December WIB. It contains 15 features, 32 user stories, and 68 work items. The version and its features are in Deploy. Work items remain In Review pending native verification. The submission date records the App Store handoff. App Store approval, availability, and inclusion of the weekend additions in the submitted iOS build are unverified.
 
 | Milestone | Date |
 | --- | --- |
+| Tech Complete | 13 December 2026 |
 | QA & Bugfix | 10–13 December 2026 |
-| Tech Complete forecast | 12 December 2026 |
-| Deploy Store | 14 December 2026 |
+| Deploy Store | 13 December 2026 |
 
-The Tech Complete forecast falls inside the requested QA window. No release blocker or store deployment has been confirmed.
+The version's Tech Complete uses the latest scoped Android commit, `d4dd370a` at 20:51 WIB. QA & Bugfix uses the recorded release start of 10 December and ends on the submission date. Feature dates use related Android commits and estimated QA windows within that release schedule. The exact QA execution dates are unverified. Security uses the shared QA window and has Tech Complete set to TBD because the release-specific Payment PIN reset OTP update could not be dated from the Android branch.
+
+| Feature | Tech Complete (Dec 2026, WIB) | QA & Bugfix (Dec 2026, WIB) | Android evidence |
+| --- | --- | --- | --- |
+| Discover & City Feed | 13 | 10–13 | `5f3cd4e3`, `99379a10`, `d4dd370a` |
+| Scan & Pay | 13 | 10–13 | `06c52d1e`, `42255e4d`, `9dea406f` |
+| Wallet & My QR | 11 | 10–11 | `c424c5fa`, `06898ba8` |
+| Security | TBD | 10–13 | Release-specific OTP update undated |
+| VIP Membership | 11 | 10–11 | `289323d0`, `6ad5fda5` |
+| Chat | 2 | 10–13 | `ead0518d`, `23f5009d` |
+| Notifications | 4 | 10–13 | `eba6a421`, `4846556a` |
+| Red Packet & Rewards | 13 | 10–13 | `efeb0d5b`, `88a50796`, `00be1ff8`, `3b6400ce` |
+| Language & Polish | 13 | 10–13 | `b3dcd768`, `37934798`, `9dea406f` |
+| Web3 Send & Receive | 12 | 10–12 | `5cfac4a2`, `ff31fd4c` |
+| Explore Search | 13 | 13 | `2b8446aa`, `3211ed8b`, `667e2f9b`, `c32d5d26` |
+| Merchant Owner Dashboard & Outlets | 13 | 13 | `9dea406f` |
+| Merchant Photo Gallery | 13 | 13 | `c9f3b0c8`, `f8cbb440` |
+| Paydibs Top-Up | 13 | 12–13 | `293c5143`, `c874771e`, `25ef4f49`, `58bcd3aa` |
+| Self-Paid External Wallet Transfers | 12 | 12 | `b0495aab`, `ff31fd4c` |
+
+Deploy Store is 13 December for every feature row.
+
+## Weekend verification scope
+
+| Entry point | Expected behavior and recovery |
+| --- | --- |
+| Discover → Explore | Search merchants, services, and activities. Check location allowed and denied, retry after a loading error, and show popular merchants when there are no nearby results. The prototype flow is documented in the [3.5.0 Explore Search spec](feed-search-3.5.0.md). |
+| Discover → City Feed | Open a booking action from an eligible post. Switch to Nearby with and without local results and confirm the other-area preview appears only when the local feed is empty. |
+| Merchant owner profile → Dashboard | Switch outlets and date ranges, review the float pool and ledger, and retry a failed request. Check the empty outlet state and the cashback estimate on a supported Scan & Pay checkout. |
+| Merchant details → Photos | Open the photo viewer, navigate with the filmstrip, zoom, and dismiss. Check single-photo and multi-photo listings. |
+| Wallet → Top Up → Paydibs | Review the fee, amount received, and total. Confirm the first top-up asks for wallet proof, cancel and retry signing, and compare the receipt and history at the minimum supported amount. |
+| Wallet → Send → External wallet | Submit a self-paid transfer and check its fee on the review, result, and receipt. Recover after an insufficient ETH balance or an interrupted signing attempt. |
+| Scan → Scan & Pay | Switch wallets and confirm the amount persists. Retry with a new scan after expiry. With an insufficient balance, verify Convert and Pay opens before Top Up and Pay where applicable. |
+| Red Packet → Send and Chat | Check funding wallets and balances and the send and claim animations. Open an expired packet in Chat and verify that its card shows Expired and prevents reopening it. |
 
 ## Artifact comparison
 
@@ -32,5 +65,7 @@ The [3.3.0 artifact](../../3.3.0/) also lists SWAP, Fiat Wallet, and My money in
 | Scenario | Environment | Result |
 | --- | --- | --- |
 | Open /3.3.0 and inspect the Features panel and Discover and Scan entries. | Local Chrome on Windows | Pass. Entry controls are present. |
-| Load the shared 3.3.0 release and verify the 10 features, 21 stories, and 46 work items. Open Calendar and check the milestone labels. | Local Chrome on Windows using hosted board configuration and the shared snapshot | Pass |
+| Load the original 3.3.0 baseline and verify 10 features, 21 stories, and 46 work items. Open Calendar and check the milestone labels. | Local Chrome on Windows using hosted board configuration and the original snapshot | Pass |
+| Open 3.3.0 in the updated snapshot. Verify Deploy and all 15 feature rows, expand Explore Search with the keyboard, check 68 work items in Kanban, inspect History, and open the version Timeline from its Deploy Store event. | Orca browser on Windows at 1440 and 390 CSS px, using the same embedded snapshot as Pages | Pass |
 | Verify each developer-listed behavior and its recovery paths on the release candidates, including live providers, notifications, and localization. | Native iOS and Android | Untested |
+| Repeat the weekend verification scenarios on release candidates and confirm build inclusion on each platform. | Native iOS and Android | Untested |

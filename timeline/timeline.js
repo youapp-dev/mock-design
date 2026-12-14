@@ -11,7 +11,7 @@
   }
   const sampleActivity = new Map(timelineSamples.filter(row => row.kind === 'version').map(row => [row.id, row.active]));
   const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done', 'Cancelled'];
-  const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Cancelled'];
+  const phases = ['Planned', 'In Development', 'QA & Bugfix', 'Tech Ready', 'Deploy', 'Cancelled'];
   const kinds = { version: 'Version', feature: 'Feature', story: 'User Story', task: 'Work Item' };
   const schedules = { eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End', deadline: 'Deploy Store' };
   const children = { version: 'feature', feature: 'story', story: 'task' };
@@ -58,7 +58,8 @@
   const name = row => row.kind === 'version' ? row.title : kinds[row.kind];
   const day = value => value ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z')) : '—';
   const milestoneDay = value => value ? day(value) : 'TBD';
-  const qaWindow = row => row.qaStart || row.qaEnd ? milestoneDay(row.qaStart) + ' – ' + milestoneDay(row.qaEnd) : 'TBD';
+  const qaWindow = row => row.qaStart === row.qaEnd ? milestoneDay(row.qaStart) :
+    row.qaStart || row.qaEnd ? milestoneDay(row.qaStart) + ' – ' + milestoneDay(row.qaEnd) : 'TBD';
   const scheduleColumns = row => [
     ['Tech Complete', milestoneDay(row.eta), ''],
     ['QA & Bugfix', qaWindow(row), ''],
@@ -132,7 +133,8 @@
         return '<div class="version-row ' + (current ? 'selected' : '') + '">' +
           '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" aria-expanded="' + current + '"' +
           (current ? ' aria-controls="detail"' : '') + '><strong><span aria-hidden="true" class="version-chevron"></span>' + escape(row.title) + '</strong>' +
-          (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') + '</button>' +
+          (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') +
+          (row.phase === 'Deploy' ? pill(row.phase) : '') + '</button>' +
           '<div data-label="Health">' + (data.health === 'Blocked' ? blockerButton(row.id, row.title, data.blocked) : pill(data.health)) + '</div><div data-label="Progress">' + progress(data) +
           '</div>' + scheduleColumns(row).map(([label, date, style]) => '<div class="' + style + '" data-label="' + escape(label) + '">' +
             escape(date) + '</div>').join('') + '</div>' +
@@ -198,7 +200,8 @@
     const tabs = ['Scope', 'Timeline', 'Kanban', 'History'].map(label =>
       '<button type="button" data-action="view" data-id="' + label + '" aria-pressed="' + (view === label) + '">' + label + '</button>').join('');
     const content = { Scope: scope, Timeline: timeline, Kanban: kanban, History: history }[view](version);
-    return '<div class="section-head detail-head"><div><h2>' + escape(version.title) + '</h2><p>' + escape(phase) + (data.slip > 0 ? ' · Forecast ends ' + data.slip + (data.slip === 1 ? ' day' : ' days') + ' after Deploy Store' : '') +
+    const deploymentNote = phase === 'Deploy' && version.deploymentNote ? ' · ' + escape(version.deploymentNote) : '';
+    return '<div class="section-head detail-head"><div><h2>' + escape(version.title) + '</h2><p>' + escape(phase) + deploymentNote + (data.slip > 0 ? ' · Forecast ends ' + data.slip + (data.slip === 1 ? ' day' : ' days') + ' after Deploy Store' : '') +
       '</p></div>' + (canEdit() ? button('Edit Version', 'edit', version.id) : '') + '</div>' +
       '<nav class="tabs" aria-label="Version views">' + tabs + '</nav>' + content;
   }
@@ -232,7 +235,8 @@
     return '<div class="view-actions">' + filters() + addChild(version) + '</div>' +
       (features.length ? features.map(feature => '<details class="feature" data-group="' + escape(feature.id) + '"' + (expanded.has(feature.id) ? ' open' : '') +
         '><summary><span class="feature-name"><strong>' + escape(hosting && feature.title === 'Plane Work Items' && feature.id.endsWith(':plane-items') ? 'Work Items' : feature.title) +
-        '</strong><small>' + under('story', feature.id).length + (under('story', feature.id).length === 1 ? ' story' : ' stories') + '</small></span>' +
+        '</strong><small>' + under('story', feature.id).length + (under('story', feature.id).length === 1 ? ' story' : ' stories') + '</small>' +
+        (feature.phase === 'Deploy' ? pill(feature.phase) : '') + '</span>' +
         scheduleColumns(feature).map(([label, date, style]) => '<span class="feature-date ' + style + '"><small>' + escape(label) + '</small><span>' + escape(date) + '</span></span>').join('') +
         previewLinks(feature) + '</summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
         (under('story', feature.id).map(story => '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' + editRow(story) + addChild(story) +
@@ -283,7 +287,11 @@
     }
     if (kind === 'version') {
       fields += textField('owner', 'Release Owner', value.owner) + choice('phase', 'Phase', value.phase, phases) +
+        textField('deploymentNote', 'Deployment Note', value.deploymentNote) +
         '<label class="check"><input type="checkbox" name="active" value="active"' + (value.active === 'active' ? ' checked' : '') + '> Active Version</label>';
+    }
+    if (kind === 'feature') {
+      fields += choice('phase', 'Release Status', value.phase || '', [['', 'Unspecified'], 'Deploy']);
     }
     if (kind === 'version' || kind === 'feature') {
       fields += '<div class="date-grid">' + Object.entries(schedules).map(([key, label]) => textField(key, label, value[key], 'date')).join('') + '</div>' +
@@ -296,7 +304,7 @@
     }
     const overrides = Object.keys(state.overrides[row?.id] || {});
     if (overrides.length) fields += '<fieldset><legend>Follow Plane Again</legend>' + overrides.map(key =>
-      '<label class="check"><input type="checkbox" name="follow" value="' + escape(key) + '"> ' + escape(schedules[key] || ({ parent: 'Scope', title: 'Title', owner: 'Owner', status: 'Status', active: 'Active Version' })[key] || key) + '</label>').join('') + '</fieldset>';
+      '<label class="check"><input type="checkbox" name="follow" value="' + escape(key) + '"> ' + escape(schedules[key] || ({ parent: 'Scope', title: 'Title', owner: 'Owner', phase: 'Phase', deploymentNote: 'Deployment Note', status: 'Status', active: 'Active Version' })[key] || key) + '</label>').join('') + '</fieldset>';
     if (row) fields += button('Remove ' + kinds[kind], 'remove', row.id, 'danger-button');
     showEditor((row ? 'Edit ' : 'Add ') + kinds[kind], fields);
   }
@@ -362,7 +370,7 @@
     const changed = Object.keys(fields).filter(key => (row?.[key] || '') !== fields[key]);
     const nextVersion = kind === 'version' ? id : versionOf(by(fields.parent));
     const diff = changed.map(key => {
-      const label = schedules[key] || ({ title:'Title', owner:'Owner', parent:'Scope', phase:'Phase', active:'Active Version', status:'Status', blocker:'Blocker', track:'Track', platform:'Platform' })[key] || key;
+      const label = schedules[key] || ({ title:'Title', owner:'Owner', parent:'Scope', phase:'Phase', deploymentNote:'Deployment Note', active:'Active Version', status:'Status', blocker:'Blocker', track:'Track', platform:'Platform' })[key] || key;
       const format = value => key in schedules ? day(value) : key === 'parent' ? (by(value)?.title || '—') : key === 'active' ? (value ? 'Active' : 'Inactive') : value || '—';
       return label + ': ' + format(row?.[key]) + ' → ' + format(fields[key]);
     });

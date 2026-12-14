@@ -28,7 +28,7 @@ on:
         description: Title or version number
         type: string
       progress:
-        description: Version phase or work item status
+        description: Version phase, feature release status, or work item status
         type: choice
         options:
           - Keep current
@@ -36,6 +36,7 @@ on:
           - In Development
           - QA & Bugfix
           - Tech Ready
+          - Deploy
           - To Do
           - In Progress
           - In Review

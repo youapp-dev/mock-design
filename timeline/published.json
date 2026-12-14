@@ -500,12 +500,13 @@
       "kind": "version",
       "local": true,
       "title": "3.3.0",
-      "phase": "QA & Bugfix",
+      "phase": "Deploy",
       "active": "active",
-      "deadline": "2026-12-14",
-      "eta": "2026-12-12",
+      "deadline": "2026-12-13",
+      "eta": "2026-12-13",
       "qaStart": "2026-12-10",
-      "qaEnd": "2026-12-13"
+      "qaEnd": "2026-12-13",
+      "deploymentNote": "Submitted to App Store"
     },
     {
       "id": "local:release-3.3.0:feature-1",
@@ -519,7 +520,12 @@
           "demo": "discover",
           "label": "Discover Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-1:story-1",
@@ -658,6 +664,33 @@
       "status": "In Review"
     },
     {
+      "id": "local:release-3.3.0:feature-1:weekend-feed-actions",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1",
+      "title": "Book from City Feed and recover from an empty Nearby feed"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:weekend-feed-actions:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:weekend-feed-actions",
+      "title": "Show booking actions on eligible City Feed posts",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-1:weekend-feed-actions:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-1:weekend-feed-actions",
+      "title": "Preview other areas when Nearby has no results and verify that populated feeds load independently",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
       "id": "local:release-3.3.0:feature-2",
       "kind": "feature",
       "local": true,
@@ -669,7 +702,12 @@
           "demo": "scan-pay",
           "label": "Scan & Pay Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-2:story-1",
@@ -738,6 +776,33 @@
       "status": "In Review"
     },
     {
+      "id": "local:release-3.3.0:feature-2:weekend-payment-recovery",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2",
+      "title": "Recover from an expired scan or a wallet change"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:weekend-payment-recovery:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:weekend-payment-recovery",
+      "title": "Select the wallet with the most MYRT and preserve the amount when switching wallets",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-2:weekend-payment-recovery:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-2:weekend-payment-recovery",
+      "title": "Offer a new scan for expired attempts and route Convert and Pay before Top Up and Pay",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
       "id": "local:release-3.3.0:feature-3",
       "kind": "feature",
       "local": true,
@@ -749,7 +814,12 @@
           "demo": "my-qr",
           "label": "My QR Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-11",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-11",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-3:story-1",
@@ -838,7 +908,11 @@
           "demo": "payment-pin",
           "label": "Payment PIN Reset Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-4:story-1",
@@ -877,7 +951,12 @@
           "demo": "vip-expired",
           "label": "Expired VIP Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-11",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-11",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-5:story-1",
@@ -925,7 +1004,12 @@
           "demo": "group-chat",
           "label": "Group Chat Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-02",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-6:story-1",
@@ -989,7 +1073,12 @@
           "demo": "permissions",
           "label": "Permissions Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-04",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-7:story-1",
@@ -1058,7 +1147,12 @@
           "demo": "rewards",
           "label": "Rewards Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-8:story-1",
@@ -1111,6 +1205,33 @@
       "status": "In Review"
     },
     {
+      "id": "local:release-3.3.0:feature-8:weekend-red-packet",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8",
+      "title": "Choose a funding wallet and handle expired Red Packets"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:weekend-red-packet:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8:weekend-red-packet",
+      "title": "Show wallet logos and balances and verify the sending and claim animations",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:feature-8:weekend-red-packet:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:feature-8:weekend-red-packet",
+      "title": "Show Expired in chat for lapsed packets and prevent reopening them",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
       "id": "local:release-3.3.0:feature-9",
       "kind": "feature",
       "local": true,
@@ -1122,7 +1243,12 @@
           "demo": "language",
           "label": "Language Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-9:story-1",
@@ -1166,7 +1292,12 @@
           "demo": "receive",
           "label": "Receive Preview"
         }
-      ]
+      ],
+      "phase": "Deploy",
+      "eta": "2026-12-12",
+      "qaStart": "2026-12-10",
+      "qaEnd": "2026-12-12",
+      "deadline": "2026-12-13"
     },
     {
       "id": "local:release-3.3.0:feature-10:story-1",
@@ -1216,6 +1347,282 @@
       "parent": "local:release-3.3.0:feature-10:story-2",
       "title": "Verify Sera inbound transfer detection and wallet credit",
       "track": "BE",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Explore Search",
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-13",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search:search-categories",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:explore-search",
+      "title": "Find merchants, services, and activities"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search:search-categories:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:explore-search:search-categories",
+      "title": "Open Explore from Discover and search across the Merchants, Services, and Activities tabs",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search:search-categories:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:explore-search:search-categories",
+      "title": "Verify loading, empty, and retriable error states and reset the scroll position for a new search",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search:location-fallback",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:explore-search",
+      "title": "Explore when nearby results are unavailable"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search:location-fallback:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:explore-search:location-fallback",
+      "title": "Request location when opening Explore and show popular merchants when nothing is nearby",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:explore-search:location-fallback:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:explore-search:location-fallback",
+      "title": "Verify search and fallback results with location allowed, denied, and unavailable",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Merchant Owner Dashboard & Outlets",
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-13",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard:merchant-outlets",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-owner-dashboard",
+      "title": "Review merchant and outlet performance"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard:merchant-outlets:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-owner-dashboard:merchant-outlets",
+      "title": "Open the owner dashboard from the merchant profile and switch between merchant and outlet analytics",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard:merchant-outlets:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-owner-dashboard:merchant-outlets",
+      "title": "Verify date-range changes, no-outlet and empty activity states, and recovery after a request fails",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard:merchant-float",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-owner-dashboard",
+      "title": "Review float and estimated cashback"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard:merchant-float:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-owner-dashboard:merchant-float",
+      "title": "View the float pool and ledger and see an estimated merchant cashback amount in Scan & Pay",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-owner-dashboard:merchant-float:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-owner-dashboard:merchant-float",
+      "title": "Verify when the estimate is available and how missing dashboard data is presented",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-photo-gallery",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Merchant Photo Gallery",
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-13",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-photo-gallery:browse-merchant-photos",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-photo-gallery",
+      "title": "Browse merchant photos and reviews"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-photo-gallery:browse-merchant-photos:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-photo-gallery:browse-merchant-photos",
+      "title": "Open merchant photos in a gallery with a thumbnail filmstrip and zoom using pinch or double tap",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:merchant-photo-gallery:browse-merchant-photos:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:merchant-photo-gallery:browse-merchant-photos",
+      "title": "Verify photo selection and dismissal with single-photo and multi-photo listings",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Paydibs Top-Up",
+      "phase": "Deploy",
+      "eta": "2026-12-13",
+      "qaStart": "2026-12-12",
+      "qaEnd": "2026-12-13",
+      "deadline": "2026-12-13"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up:cost-and-receipt",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:paydibs-top-up",
+      "title": "Understand top-up fees and totals"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up:cost-and-receipt:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:paydibs-top-up:cost-and-receipt",
+      "title": "Show the transaction fee, amount received, and total paid at review and on the receipt",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up:cost-and-receipt:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:paydibs-top-up:cost-and-receipt",
+      "title": "Verify minimum output and amounts in transaction history and the related receipt",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up:wallet-ownership",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:paydibs-top-up",
+      "title": "Prove wallet ownership on the first top-up"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up:wallet-ownership:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:paydibs-top-up:wallet-ownership",
+      "title": "Prompt for the wallet ownership signature before the first eligible Paydibs top-up",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:paydibs-top-up:wallet-ownership:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:paydibs-top-up:wallet-ownership",
+      "title": "Verify signing, cancellation, and retry before any top-up is submitted",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:self-paid-transfers",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.3.0",
+      "title": "Self-Paid External Wallet Transfers",
+      "phase": "Deploy",
+      "eta": "2026-12-12",
+      "qaStart": "2026-12-12",
+      "qaEnd": "2026-12-12",
+      "deadline": "2026-12-13"
+    },
+    {
+      "id": "local:release-3.3.0:self-paid-transfers:pay-transfer-fee",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.3.0:self-paid-transfers",
+      "title": "Pay the network fee from an external wallet"
+    },
+    {
+      "id": "local:release-3.3.0:self-paid-transfers:pay-transfer-fee:item-1",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:self-paid-transfers:pay-transfer-fee",
+      "title": "Review and submit a self-paid transfer and show the network fee on the result and receipt",
+      "track": "FE",
+      "platform": "Android",
+      "status": "In Review"
+    },
+    {
+      "id": "local:release-3.3.0:self-paid-transfers:pay-transfer-fee:item-2",
+      "kind": "task",
+      "local": true,
+      "parent": "local:release-3.3.0:self-paid-transfers:pay-transfer-fee",
+      "title": "Verify recovery from an insufficient ETH balance or an interrupted signing attempt",
+      "track": "FE",
+      "platform": "Android",
       "status": "In Review"
     },
     {
@@ -5604,6 +6011,26 @@
   "overrides": {},
   "hidden": [],
   "history": [
+    {
+      "title": "Recorded 3.3.0 App Store submission",
+      "detail": "Phase: QA & Bugfix → Deploy. Tech Complete: 12 → 13 Dec 2026. QA & Bugfix: 10–13 Dec 2026. Deploy Store: 14 → 13 Dec 2026. Set Deploy and recorded milestone dates on all 15 feature rows.",
+      "versions": [
+        "local:release-3.3.0"
+      ],
+      "reason": "The requester reported App Store submission on 13 December WIB. Tech Complete follows the latest scoped Android commit, and the QA window carries forward the release start and ends on submission day. Feature schedules use commit evidence where available. Payment PIN reset remains TBD for Tech Complete.",
+      "actor": "Tech Timeline",
+      "at": "2026-12-14T01:36:02.008Z"
+    },
+    {
+      "title": "Added weekend scope to 3.3.0",
+      "detail": "Added Explore Search, Merchant Owner Dashboard & Outlets, Merchant Photo Gallery, Paydibs Top-Up, and Self-Paid External Wallet Transfers. Extended Discover & City Feed, Scan & Pay, and Red Packet & Rewards with weekend updates.",
+      "versions": [
+        "local:release-3.3.0"
+      ],
+      "reason": "Weekend changes on Android dev-3.3.0, 12–13 December WIB, through d4dd370a. Native verification and individual App Store build inclusion remain pending.",
+      "actor": "Tech Timeline",
+      "at": "2026-12-14T01:36:02.008Z"
+    },
     {
       "title": "Added 3.4.0 release scope",
       "detail": "Drafted the scope from the 3.4.0 artifact and feature decisions. Schedule is TBD.",

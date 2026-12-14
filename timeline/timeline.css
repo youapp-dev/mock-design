@@ -66,6 +66,7 @@ input:not([type="checkbox"]), select, textarea { border: 1px solid #cbc5d5; padd
 .version-chevron { display: inline-block; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); margin: 0 9px 2px 2px; }
 .version-link[aria-expanded="true"] .version-chevron { transform: rotate(45deg); }
 .version-link small { padding-inline-start: 18px; }
+.version-link .pill { margin-inline-start: 18px; }
 .deploy-date { color: #16603e; font-weight: 700; }
 .version-row small { display: block; font-weight: 450; font-size: 11px; }
 .version-row .pill + small { margin-top: 4px; }
