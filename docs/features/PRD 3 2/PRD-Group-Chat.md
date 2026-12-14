@@ -142,6 +142,12 @@ Figma: Group chat flow (Create Group, Chat Group, Group as Owner, Group as Admin
 - Members can send text, photo, video, document, GIF, and voice note. The Owner and Admins can always send everything.
 - Own messages appear on the right (purple). Messages from others appear on the left with the sender display name and avatar. Consecutive messages from the same sender are grouped.
 - Reply, voice note (record, slide to cancel, lock, pause, resume), reactions, forwarding, and message deletion use the shared chat controls. Voice and video call controls and Red Packet are also present in the group chat.
+
+#### Voice note gestures in prototype 3.5.0
+
+Open **Features → Voice notes** to enter the YouApp Products group chat. The same composer behavior applies to direct and booking chats. Hold the mic for at least 400 ms and release to send. A shorter tap shows a recording hint. Slide left 130 px to discard or up 95 px to lock. In locked mode, pause to preview, then play, resume, delete, or send. Resuming adds to the existing duration. Only one preview or message can play at a time.
+
+The browser prototype simulates recording, waveform, and playback without capturing microphone audio. Chrome QA covered the scenario entry, mouse gestures, touch-emulated swipe to lock, short-tap recovery, preview, resume, send, single playback, and composer width at 375 px. Direct and booking chats were also checked for the shared composer. Native audio and haptics remain unverified.
 - A user can delete their own message for everyone or for themselves. Deleting another user’s message is available only for the current user.
 - Pin and unpin controls are available to all roles in the prototype. No pin system message is added.
 - If Send messages is OFF, the composer of a member is replaced with “Only admins can send messages in this group.”

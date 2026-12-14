@@ -3872,6 +3872,7 @@ V.chats = () => { const c = C6(); const tab = S.ctab||'message'; const q = (S.cq
   <button class="cfab" data-act="addPeople" aria-label="Add people">${ic('userplus')}</button>${bottomNav('locals')}</div>`; };
 
 /* ---------- chatroom (shared by personal chats and booking chats) ---------- */
+let voiceNotes350;
 function msgHTML(m, c, idx){
   if (m.sys && m.kyc) return ''; /* no identity check in host chats (27 Nov) */
   if (m.sys) return `<div class="sysmsg">${m.text}${m.kyc && kyc()!=='approved'?`<button class="btn btn-tertiary btn-sm" style="margin-top:10px; color:var(--a-indigo)" data-act="chatKyc">Badge Verification</button>`:''}${m.review && c.bk && !c.bk.review?`<button class="btn btn-tertiary btn-sm" style="margin-top:10px; color:var(--a-indigo)" data-act="openTxn" data-id="${c.bk.id}">Give Review</button>`:''}<span class="t-caption subtle" style="display:block; text-align:right; margin-top:6px">System Generated · ${m.at}</span></div>`;
@@ -3881,6 +3882,7 @@ function msgHTML(m, c, idx){
   let body;
   if (m.del) body = `<em class="delm">${ic('block')}This message was deleted</em>`;
   else if (feedCard) body = feedCard;
+  else if (m.t==='voice' && voiceNotes350) body = voiceNotes350.message(m, c.msgs);
   else if (m.t==='voice') { const p = pl ? S.vplay.p : 0; body = `<span class="vn"><button class="vplay" data-act="vPlay" data-id="${m.id}" aria-label="${pl&&!S.vplay.paused?'Pause':'Play'} voice message">${ic(pl&&!S.vplay.paused?'pause':'play')}</button><span class="wave">${Array.from({length:26},(_,i)=>`<i class="${i/26<p?'on':''}" style="height:${6+((i*37)%13)}px"></i>`).join('')}</span></span><span class="vmeta">${fmtDur(pl?Math.floor(p*m.dur):m.dur)}</span>`; }
   else if (m.t==='img' || m.t==='video') body = `<span class="mimg">${img(m.img,'Photo')}${m.t==='video'?`<span class="vbadge">${ic('play')}0:12</span>`:''}${m.st==='up'?`<span class="upov"><span class="spin"></span></span>`:''}</span>${m.cap?`<span class="mcap">${esc(m.cap)}</span>`:''}`;
   else if (m.t==='merchant') body = m.merchant ? window.MX.renderChatShare(m.merchant) : window.YouAppMerchantShare.card(m);
@@ -3898,7 +3900,7 @@ function msgHTML(m, c, idx){
 function chatHTML(c, o){
   const msgs = c.msgs; const pinned = c.pin!==undefined && msgs.find(m=>m.id===c.pin && !m.del);
   const blocked = C6().blocked.some(b=>b.name===c.name);
-  const status = scen.network==='offline' ? 'Connecting to the network…' : S.typing===c.name ? 'Typing message…' : 'Online';
+  const status = voiceNotes350?.recording() ? 'Recording voice message…' : scen.network==='offline' ? 'Connecting to the network…' : S.typing===c.name ? 'Typing message…' : 'Online';
   const selM = S.cs!==undefined && S.cs!==null ? msgs.find(m=>m.id===S.cs) : null;
   const header = selM ? `<div class="topbar selbar"><button class="iconbtn" data-act="mDesel" aria-label="Cancel selection">${ic('close')}</button><b style="flex:1">1 selected</b>
       ${selM.del?'':`<button class="iconbtn" data-act="mReply" aria-label="Reply">${ic('reply')}</button><button class="iconbtn" data-act="mPin" aria-label="${c.pin===selM.id?'Unpin':'Pin'}">${ic('pinm')}</button>${selM.t==='text'?`<button class="iconbtn" data-act="mCopy" aria-label="Copy">${ic('copy')}</button>`:''}${selM.me?`<button class="iconbtn" style="color:var(--a-error)" data-act="mDel" aria-label="Delete">${ic('trash')}</button>`:''}`}</div>`
@@ -3908,9 +3910,11 @@ function chatHTML(c, o){
   const reply = S.creply ? `<div class="rprev"><span><b>${esc(S.creply.who)}</b>${S.creply.prev}</span><button class="iconbtn" style="margin:0" data-act="cReplyX" aria-label="Cancel reply">${ic('close')}</button></div>` : '';
   let bar;
   if (blocked) bar = `<div class="cblocked"><span>You blocked ${esc(c.name)}. Unblock to send messages.</span><button class="link" data-act="cUnblock">Unblock</button></div>`;
+  else if (voiceNotes350 && S.rec) bar = voiceNotes350.composer(S.rec);
   else if (S.rec) { const r = S.rec;
     bar = r.locked ? `<div class="recbar locked"><button class="iconbtn" data-act="recCancel" aria-label="Delete recording" style="color:var(--a-error)">${ic('trash')}</button><span class="rdot ${r.paused?'paused':''}"></span><b id="recT">${fmtDur(r.sec)}</b><span class="wave sm">${Array.from({length:16},(_,i)=>`<i style="height:${5+((i*29)%11)}px"></i>`).join('')}</span><button class="iconbtn" data-act="recPause" aria-label="${r.paused?'Resume':'Pause'} recording">${ic(r.paused?'mic':'pause')}</button><button class="csend" data-act="recSend" aria-label="Send voice message">${ic('send')}</button></div>`
       : `<div class="recbar"><span class="rdot"></span><b id="recT">${fmtDur(r.sec)}</b><button class="slidecancel" data-act="recCancel">‹ Slide to cancel</button><button class="iconbtn" data-act="recLock" aria-label="Lock for hands-free recording">${ic('lock')}</button><button class="csend big" data-act="recSend" aria-label="Release to send">${ic('send')}</button></div>`; }
+  else if (voiceNotes350) bar = voiceNotes350.idle(o);
   else bar = `<div class="cbar2 ${S.ctext?'typing':''}"><button class="iconbtn" style="margin:0" data-act="cAttach" aria-label="Attach photo or video">${ic('clip')}</button><input class="cinput" id="${o.inId}" data-model="ctext" value="${esc(S.ctext||'')}" placeholder="Message" maxlength="1000" autocomplete="off"><button class="csend micb" data-act="recStart" aria-label="Record voice message">${ic('mic')}</button><button class="csend sendb" data-act="${o.sendAct}" aria-label="Send">${ic('send')}</button></div>`;
   return `<div class="screen">${statusBar()}${header}
     ${pinned?`<div class="pinbar"><button data-act="pinGo">${ic('pinm')}<span><b>Pinned message</b><small>${preview(pinned)}</small></span></button><button class="iconbtn" style="margin:0" data-act="mUnpin" aria-label="Unpin">${ic('close')}</button></div>`:''}
@@ -4258,7 +4262,7 @@ function openConvFor(name, av){ const c6 = C6(); let c = c6.convs.find(x=>x.name
 function addMsg(list, m, ok=true){ list.push(m); if (m.me && (m.t!=='text' || scen.network==='offline')) { m.st = 'up'; clearTimeout(timers['up'+m.id]); timers['up'+m.id] = setTimeout(()=>{ m.st = (scen.network==='offline' || (scen.upload==='fail' && m.t!=='text' && ok)) ? 'fail' : 'sent'; if (['chat','bchat'].includes(S.screen)) { render(); scrollChat(); } }, m.t==='text'?900:1400); } }
 function sendText(list, who){ const t = (S.ctext||'').trim(); if (!t) return; const m = {id:nid(), me:true, t:'text', text:t, at:nowHM()}; if (S.creply) m.reply = S.creply; addMsg(list, m); S.ctext=''; S.creply=null; render(); scrollChat();
   if (S.screen==='chat' && scen.network!=='offline') { const c = conv(); clearTimeout(timers.typ); timers.typ = setTimeout(()=>{ S.typing = c.name; if (S.screen==='chat') render(); timers.typ = setTimeout(()=>{ S.typing=null; c.msgs.push({id:nid(), t:'text', text:'Sounds good! 😊', at:nowHM()}); if (S.screen==='chat') { render(); scrollChat(); } }, 1600); }, 700); } }
-function stopRec(){ clearInterval(timers.rec); S.rec = null; }
+function stopRec(){ voiceNotes350?.stopRecording(); clearInterval(timers.rec); S.rec = null; }
 Object.assign(A, {
   nav: (orig => el => { const to = el.dataset.to;
     if (to==='scan' && !isGuest() && payOff()) { S.hist=['discover']; go('maint',{replace:true}); return; }
@@ -4279,7 +4283,7 @@ Object.assign(A, {
   profChat: guard(() => openConvFor(HOSTS[S.prof||'elsa'].name, HOSTS[S.prof||'elsa'].av)),
   sayHi: guard(el => openConvFor(el.dataset.n, 'avatar')),
   reqChat: el => openConvFor(el.dataset.n, el.dataset.av || (H().reqs.find(r=>r.guest===el.dataset.n)||H().appl.find(a=>a.guest===el.dataset.n)||{}).av),
-  chatBack: () => { if (S.rec) { S.dialog='d6recBack'; render(); return; } S.cs=null; S.creply=null; S.ctext=''; S.vplay=null; clearInterval(timers.vp); back(); },
+  chatBack: () => { if (S.rec && S.rec.mode !== 'trash') { S.dialog='d6recBack'; render(); return; } stopRec(); voiceNotes350?.stopPlayback(); S.cs=null; S.creply=null; S.ctext=''; S.vplay=null; clearInterval(timers.vp); back(); },
   recBackOk: () => { stopRec(); S.dialog=null; S.ctext=''; back(); },
   chatMenu: () => openSheet('chatMenu'),
   chatSearchStub: () => { S.sheet=null; render(); toast('Search in chat follows the current app.'); },
@@ -4300,16 +4304,17 @@ Object.assign(A, {
   mDelOk: () => { const c = curChat(); const m = c.msgs.find(x=>x.id===S.cs); m.del = true; if (c.pin===m.id) c.pin = undefined; S.cs=null; S.dialog=null; render(); toast('Message deleted.'); },
   mRetry: el => { const c = curChat(); const m = c.msgs.find(x=>String(x.id)===el.dataset.id); m.st='up'; render(); clearTimeout(timers['up'+m.id]); timers['up'+m.id] = setTimeout(()=>{ m.st = scen.network==='offline' ? 'fail' : 'sent'; if (['chat','bchat'].includes(S.screen)) render(); }, 1200); },
   vPlay: el => { const c = curChat(); const id = isNaN(+el.dataset.id) ? el.dataset.id : +el.dataset.id; const m = c.msgs.find(x=>x.id===id);
+    if (voiceNotes350) return voiceNotes350.playMessage(m, c.msgs, el);
     if (S.vplay && S.vplay.id===id) { S.vplay.paused = !S.vplay.paused; render(); return; }
     clearInterval(timers.vp); S.vplay = {id, p:0, paused:false}; render();
     timers.vp = setInterval(()=>{ const v = S.vplay; if (!v || v.paused) return; v.p += 0.1/m.dur*1; if (v.p>=1) { clearInterval(timers.vp); S.vplay=null; } if (['chat','bchat'].includes(S.screen) && !S.sheet && !S.dialog) render(); }, 100); },
-  recStart: () => { if (scen.network==='offline') { toast('No internet connection. Voice messages can’t be sent right now.','err'); return; } S.rec = {sec:0, locked:false, paused:false}; render();
+  recStart: () => { if (scen.network==='offline') { toast('No internet connection. Voice messages can’t be sent right now.','err'); return; } if (voiceNotes350) return voiceNotes350.start(); S.rec = {sec:0, locked:false, paused:false}; render();
     clearInterval(timers.rec); timers.rec = setInterval(()=>{ if (!S.rec || S.rec.paused) return; S.rec.sec++; const t = document.getElementById('recT'); if (t) t.textContent = fmtDur(S.rec.sec); if (S.rec.sec>=300) A.recSend(); }, 1000); },
-  recLock: () => { S.rec.locked = true; render(); },
-  recPause: () => { S.rec.paused = !S.rec.paused; render(); },
-  recCancel: () => { stopRec(); render(); toast('Voice message cancelled.'); },
-  recSend: () => { const r = S.rec; if (!r) return; if (r.sec < 1) { stopRec(); render(); toast('Hold the mic a little longer to record a voice message.','err'); return; }
-    const list = S.screen==='bchat' ? (bkById(S.txn)||D.bookings[0]).msgs : conv().msgs; const m = {id:nid(), me:true, t:'voice', dur:r.sec, at:nowHM()}; if (S.creply) m.reply = S.creply; S.creply=null; stopRec(); addMsg(list, m); render(); scrollChat(); },
+  recLock: () => { if (voiceNotes350) return voiceNotes350.lock(); S.rec.locked = true; render(); },
+  recPause: () => { if (voiceNotes350) return voiceNotes350.pause(); S.rec.paused = !S.rec.paused; render(); },
+  recCancel: () => { if (voiceNotes350) return voiceNotes350.cancel(); stopRec(); render(); toast('Voice message cancelled.'); },
+  recSend: () => { const r = S.rec; if (!r) return; const waveform = voiceNotes350?.finish(r); if (voiceNotes350 && !waveform) return; if (!voiceNotes350 && r.sec < 1) { stopRec(); render(); toast('Hold the mic a little longer to record a voice message.','err'); return; }
+    const list = curChat().msgs; const m = {id:nid(), me:true, t:'voice', dur:r.sec, at:nowHM(), ...(waveform ? {waveform} : {})}; if (S.creply) m.reply = S.creply; S.creply=null; stopRec(); addMsg(list, m); if (voiceNotes350) voiceNotes350.sent(m.id); else { render(); scrollChat(); } },
   cAttach: () => openSheet('cAttach'),
   attachCam: () => { S.sheet=null; toast('Camera captured a photo.'); openEditor('mountain','chat',{chat:S.screen, back:S.screen}); },
   attachGal: () => openSheet('gal6'),
