@@ -1,11 +1,11 @@
 const renderPrototypeVersionLinks = (() => {
   const root = new URL('../', document.currentScript.src);
-  const currentVersion = '3.4.0';
+  const currentVersions = ['3.3.0', '3.4.0'];
   const versions = [
     ['Redesign Home', '3.2.0/?scenario=redesign-home'],
     ['3.2.0', '3.2.0/'],
-    ['3.3.0', '3.3.0/'],
-    [currentVersion, `${currentVersion}/`],
+    ['3.3.0 (App Store Adjustment)', '3.3.0/'],
+    ['3.4.0', '3.4.0/'],
     ['3.5.0', '3.5.0/'],
     ['Feature Trip', 'feature-trip/'],
     ['Admin Panel', 'admin-panel/'],
@@ -13,10 +13,10 @@ const renderPrototypeVersionLinks = (() => {
 
   const groups = {Old: [], Current: [], Next: []};
   for (const [label, path] of versions) {
-    const comparison = /^\d+\.\d+\.\d+$/.test(label)
-      ? label.localeCompare(currentVersion, 'en', {numeric: true})
-      : 1;
-    const group = comparison < 0 ? 'Old' : comparison === 0 ? 'Current' : 'Next';
+    const version = /^(\d+\.\d+\.\d+)\/$/.exec(path)?.[1];
+    const group = currentVersions.includes(version) ? 'Current'
+      : version && version.localeCompare(currentVersions[0], 'en', {numeric: true}) < 0 ? 'Old'
+      : 'Next';
     groups[group].push({label, path, url: new URL(path, root)});
   }
 
@@ -26,18 +26,18 @@ const renderPrototypeVersionLinks = (() => {
     const isSelected = ({url}) => url.pathname === pagePath &&
       url.searchParams.get('scenario') === page.searchParams.get('scenario');
     const activeGroup = Object.keys(groups).find(group => groups[group].some(isSelected)) || 'Current';
-    const link = (release, label = release.label, className = '') =>
-      `<a${className ? ` class="${className}"` : ''} href="${shell ? release.path : release.url.pathname + release.url.search}"${shell ? '' : ' target="_top"'}${isSelected(release) ? ' aria-current="page"' : ''}>${label}</a>`;
+    const link = release =>
+      `<a href="${shell ? release.path : release.url.pathname + release.url.search}"${shell ? '' : ' target="_top"'}${isSelected(release) ? ' aria-current="page"' : ''}>${release.label}</a>`;
 
     return `<div class="${shell ? 'grp' : 'pgroup'}"><h2>Version</h2>
       <nav class="version-links" aria-label="Prototype version">
         ${Object.entries(groups).map(([group, releases]) => group === 'Current'
-          ? link(releases[0], `Current - ${currentVersion}`, 'version-current')
+          ? `<div class="version-current" role="group" aria-label="Current"><span aria-hidden="true">Current</span>${releases.map(link).join('')}</div>`
           : `
           <details${group === activeGroup ? ' open' : ''}>
             <summary>${group}</summary>
             <div class="version-options">
-              ${releases.map(release => link(release)).join('')}
+              ${releases.map(link).join('')}
             </div>
           </details>`).join('')}
       </nav>

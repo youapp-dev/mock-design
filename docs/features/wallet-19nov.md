@@ -249,6 +249,16 @@ App Review reported that the reviewer could not access the subscription purchase
 - **Preview.** In prototype controls, select **VIP end date → Expired**, then open **YouPage**. The scenario sets the account to Free.
 - **QA.** Chrome passed in shell 3.2.0 at a 1440 px browser viewport and 3.3.0 at 375 px. Checks covered visibility by state, placement, card width, entry to VIP, cancelling the period picker, and successful simulated monthly checkout. Native subscription behavior and demo-account access remain unverified.
 
+### Expired VIP in Settings
+
+**YouPage → Settings** shows a compact **Membership** row directly below the profile. It displays **Free plan**, **VIP active**, or **SVIP active** according to the account tier. Free members with expired VIP history see **VIP expired**, a pale gold crown, **You’re on the Free plan.**, and **Renew**. The action opens the existing VIP plan picker. Back returns to Settings. Dismissing the YouPage reminder leaves the Settings action available. Successful renewal changes the row to **VIP active**.
+
+**Scenario.** In 3.3.0, select **Features → Expired VIP** to seed a former VIP on the Free plan and open Settings. **Expired VIP scenarios** appears directly below the feature shortcuts. Switch among **Expired**, **Free**, **VIP active**, and **SVIP active** while Settings is open. The selected button reflects the current state. Use **Renew** in the expired state to preview plan selection and renewal.
+
+Settings shows the account tier in Membership. Tapping the Free, VIP, or SVIP row opens its Tier Benefits sheet. Free shows standard fees and rewards. VIP shows the simulated expiry date, 30 days from the current date by default or three days away in the reminder scenario. SVIP shows lifetime membership for the paid tier or access through Elite for an active Elite grant. Native expiry dates must come from the account entitlement.
+
+**QA.** Local headless Windows Chrome on 3.3.0 verified the feature shortcut at 375 px, membership states, the expired row and its alignment, direct entry to VIP plan selection, cancellation back to Settings, and successful simulated renewal. The App Store review build and native purchase remain unverified.
+
 ### Three-day VIP reminder
 
 Active VIP members see an illustrated renewal reminder above Invite Friends three days before expiry. **Renew VIP** opens the VIP plan picker. A successful simulated renewal clears the reminder. Preview it by selecting **VIP end date → In 3 days** before opening YouPage.

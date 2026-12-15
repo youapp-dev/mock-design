@@ -86,7 +86,7 @@ The prototype sums its simulated history and available Wallet 2.0 MYRT Scan to P
 
 ## Prototype controls
 
-Open **Features → Fiat Wallet** in [3.3.0](../../3.3.0/) or [3.4.0](../../3.4.0/) to reach **My money**. Select the Fiat Wallet chip under **Wallets** to reach activation or wallet details. **Fiat Wallet scenarios** appears in My money and while the activation, details, bills, reload, or Receive flow is active.
+Open **Features → Fiat Wallet** in [3.4.0](../../3.4.0/) or **YouPage → See all currencies** in [3.3.0](../../3.3.0/) to reach **My money**. Select the Fiat Wallet chip under **Wallets** to reach activation or wallet details. **Fiat Wallet scenarios** appears in My money and while the activation, details, bills, reload, or Receive flow is active.
 
 Fiat Wallet › Not activated clears the shared verified phone so the first-time verification flow can be tested again.
 

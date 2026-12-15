@@ -128,6 +128,10 @@
   const myMoneyScenarios = document.getElementById('myMoneyScenarios');
   const moneyButtons = [...(myMoneyScenarios?.querySelectorAll('[data-money-preview]') || [])];
   const openFiatWallet = document.getElementById('openFiatWallet');
+  const openExpiredVip = document.getElementById('openExpiredVip');
+  const expiredVipScenarios = document.getElementById('expiredVipScenarios');
+  const membershipButtons = [...(expiredVipScenarios?.querySelectorAll('[data-membership-preview]') || [])];
+  let membershipPreviewOpen = false;
   const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
   const openMoonReferral = document.getElementById('openMoonReferral');
@@ -231,6 +235,23 @@
     status();
     closeFeatureDrawer();
   });
+  openExpiredVip?.addEventListener('click', () => {
+    if (!(ready('a30') && ready('w2'))) return;
+    membershipPreviewOpen = true;
+    win('w2').__set('vipEnd', 'expired');
+    jump('settings');
+    status();
+    closeFeatureDrawer();
+  });
+  membershipButtons.forEach(button => button.addEventListener('click', () => {
+    const tier = button.dataset.membershipPreview;
+    const wallet = win('w2');
+    membershipPreviewOpen = true;
+    wallet.__set('vipEnd', tier === 'expired' ? 'expired' : 'far');
+    if (tier !== 'expired') wallet.__set('tier', tier);
+    status();
+    closeFeatureDrawer();
+  }));
   swapButtons.forEach(button => button.addEventListener('click', () => {
     if (active !== 'w2' || ctxOf('w2').screen !== 'walletConvert') return;
     win('w2').__myMoneyPreview?.clear();
@@ -343,6 +364,14 @@
     checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
+    if (expiredVipScenarios) {
+      const expired = st.tier === 'free' && st.vipEnd === 'expired';
+      const visible = active === 'w2' && st.screen === 'settings' && (membershipPreviewOpen || expired);
+      if (!visible && expiredVipScenarios.contains(document.activeElement)) openExpiredVip.focus();
+      expiredVipScenarios.hidden = !visible;
+      const selected = expired ? 'expired' : st.tier;
+      membershipButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.membershipPreview === selected)));
+    }
     if (serviceFeedScenarios) {
       document.getElementById('fab').hidden = active === 'a30' && Boolean(st.feedShareOpen);
       const visible = active === 'a30' && st.serviceFeedContext;
