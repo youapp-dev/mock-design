@@ -551,7 +551,6 @@
   const searchRetryButton = '<button class="btn btn-secondary btn-sm" data-act="feedSearchRetry">Retry</button>';
   const searchName = item => item.name || item.title;
   const usesHostSearch = () => prototypeVersion === '3.4.0' && S.feedSearch.tab !== 0;
-  const hostSearchTitle = tab => tab === 1 ? 'Search Service Locals' : 'Search Activity Host';
   const searchPlaceholder = tab => usesHostSearch() ? `Search by host or ${tab === 1 ? 'service' : 'activity'}` : 'Search ' + searchTabs[tab].label.toLowerCase();
 
   function hostSearchResults(query, tab) {
@@ -692,7 +691,6 @@
     return `<div class="screen feed-search${usesHostSearch() ? ' has-activity-hosts' : ''}">${statusBar()}
       <header class="feed-search-head">
         <button class="iconbtn" data-act="feedSearchBack" aria-label="Back">${ic('back')}</button>
-        ${prototypeVersion === '3.4.0' ? `<h1 class="feed-activity-search-title">${hostSearchTitle(tab)}</h1>` : ''}
         <div class="feed-search-field">${ic('search')}
           <input type="search" id="feedQuery" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(query)}" autocomplete="off">
           <button class="iconbtn" data-act="feedSearchClear" aria-label="Clear search" ${query ? '' : 'hidden'}>${ic('xcircle')}</button>
@@ -712,8 +710,6 @@
     S.feedSearch.expandedHosts = {};
     S.feedSearch.expandedRegion = null;
     field.closest('.feed-search').classList.toggle('has-activity-hosts', usesHostSearch());
-    const title = document.querySelector('.feed-activity-search-title');
-    if (title) title.textContent = hostSearchTitle(tab);
     field.placeholder = searchPlaceholder(tab);
     field.setAttribute('aria-label',field.placeholder);
     document.querySelector('[data-act="feedSearchClear"]').hidden = !field.value;

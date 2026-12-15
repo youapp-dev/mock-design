@@ -24,10 +24,7 @@
 .feed-search-card-grid .card { width:100%; align-self:start; cursor:pointer; }
 .feed-search-card-grid .cimg { width:100%; aspect-ratio:1; }
 .feed-search-card-grid .csub { flex-wrap:wrap; }
-.feed-activity-search-title { display:none; }
-.has-activity-hosts .feed-search-head { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:4px 8px; padding:0 16px 8px; }
-.has-activity-hosts .feed-activity-search-title { display:block; margin:0; font-size:19px; text-align:center; color:var(--a-ink); }
-.has-activity-hosts .feed-search-field { grid-column:1/-1; border-radius:999px; background:var(--a-white); }
+.has-activity-hosts .feed-search-field { border-radius:999px; background:var(--a-white); }
 .feed-activity-host-section { margin:16px 0 20px; }
 .feed-activity-section-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:28px; }
 .feed-activity-section-head h2 { margin:0; color:var(--a-indigo); font-size:16px; }
