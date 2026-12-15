@@ -1433,3 +1433,38 @@
   border-radius: 999px;
   background: var(--deep, #391879);
 }
+
+.wallet-reference [data-reference].wr-pay-with-keypad {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+.wr-pay-with-keypad .mer2 { margin-top: 0; gap: 1px; }
+.wr-pay-with-keypad .mer2 svg:first-child { width: 18px; height: 18px; margin-bottom: 0; }
+.wr-pay-with-keypad .bigamt.xl { font-size: clamp(36px, 12cqi, 50px); margin-top: 8px; }
+.wr-pay-with-keypad .bigamt.xl span { font-size: 19px; margin-top: 7px; }
+.wr-pay-with-keypad .bigamt.xl i { height: .85em; }
+.wr-pay-with-keypad .wr-scan-fx { margin: 3px auto 2px; padding-block: 4px; }
+.wr-pay-with-keypad .wr-pay-presets { margin: 3px 12px; }
+.wr-pay-with-keypad .sum.s2 { margin-top: 4px; padding-block: 2px 4px; }
+.wr-pay-with-keypad .sum > div { padding-block: 4px; }
+.wr-pay-with-keypad .sum .hint { margin-block: 2px; }
+.wr-pay-with-keypad .wr-note { margin: 4px 16px; padding: 5px 8px; font-size: 12px; }
+.wr-pay-with-keypad .paybtn { flex: 0 0 44px; height: 44px; margin-top: 6px; }
+.wallet-reference [data-reference].wr-pay-with-keypad .keys {
+  flex: 0 0 auto;
+  height: auto;
+  grid-template-rows: repeat(4, minmax(44px, auto));
+  gap: 4px;
+  padding: 4px 8px 8px;
+}
+.wr-pay-with-keypad .keys div { font-size: 21px; }
+
+@media (max-height: 760px) {
+  .wr-pay-with-keypad .sb, .wr-pay-with-keypad .top { height: 36px; min-height: 36px; }
+  .wr-pay-with-keypad .mer2 svg:first-child { display: none; }
+  .wr-pay-with-keypad .bigamt.xl { margin-block: 4px 2px; }
+  .wr-pay-with-keypad .wr-scan-fx { margin-block: 1px; }
+  .wr-pay-with-keypad .sum > div { padding-block: 2px; }
+  .wr-pay-with-keypad .sum .hint { padding-block: 3px; margin-block: 0; }
+  .wallet-reference [data-reference].wr-pay-with-keypad .keys { padding-bottom: 4px; }
+}

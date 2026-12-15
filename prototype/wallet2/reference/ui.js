@@ -1309,6 +1309,7 @@
     const low = convertEnabled && value ? !funding : total > source.rm + 1e-8 || sourceUnits(total, source.rate) > source.units + 1e-8;
     const invalid = !value || value > T().per || S.busy;
     const onYouAppRinggit = !external && !converted;
+    const compactPayment = release === '3.4.0' && !merchant.fixed;
     const summary = $(frame, '.sum');
     const sourceChip = $(summary, '.pf2');
     sourceChip.firstElementChild.outerHTML = flag(source.key);
@@ -1339,7 +1340,7 @@
       const fx = $(summary, '.cv span');
       fx.insertAdjacentHTML('beforeend', `<em>${moneyIn(source.key, 1)} ≈ ${RM(source.rate)} · Demo rate</em>`);
       set(summary, '.cv b', moneyIn(source.key, sourceUnits(total, source.rate)));
-    } else if (tier.key !== 'svip' && value) {
+    } else if (tier.key !== 'svip' && value && !(compactPayment && low)) {
       set(summary, '.hint', `With SVIP, the fee here is ${RM(feeFor(value, TIERS.svip))} ›`);
       click(summary, '.hint', 'walletReferencePlan', {key:'svip'});
     } else $(summary, '.hint')?.remove();
@@ -1349,12 +1350,17 @@
     bind(button, 'walletPaymentGo');
     if (invalid || (low && !onYouAppRinggit)) button.setAttribute('aria-disabled', 'true');
     if (value > tier.per) button.insertAdjacentHTML('beforebegin', note(`Your ${tier.name} limit is ${RM(tier.per)} per payment.`));
-    else if (low && value) button.insertAdjacentHTML('beforebegin', note(convertEnabled && !external
+    else if (low && value) button.insertAdjacentHTML('beforebegin', note(compactPayment
+      ? (onYouAppRinggit && total > source.rm ? `Top up ${RM(total - source.rm)} to pay.` : 'Choose a currency with enough balance.')
+      : convertEnabled && !external
       ? `This balance cannot cover the payment. ${paymentShortfall() ? `Add ${RM(paymentShortfall())} to your Ringgit balance to pay from it.` : 'Your Ringgit balance can cover the full payment.'}`
       : onYouAppRinggit ? `Top up ${RM(total - source.rm)} to cover the payment.` : 'Choose a currency with enough balance.'));
     if (merchant.kind === 'personal') button.insertAdjacentHTML('beforebegin', note('Check the recipient’s name before paying.'));
     if (merchant.fixed) $(frame, '.keys').remove();
-    else bindKeypad(frame, 'kp', 'kpDel');
+    else {
+      if (compactPayment) frame.classList.add('wr-pay-with-keypad');
+      bindKeypad(frame, 'kp', 'kpDel');
+    }
     if (convertEnabled && value && !invalid) {
       if (paymentExpired()) {
         button.removeAttribute('aria-disabled');
