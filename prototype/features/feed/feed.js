@@ -363,9 +363,10 @@
       ...interaction.comments,
     ];
     const likes = (sample?.likes || 0) + Number(interaction.liked);
-    const bookingLayout = prototypeVersion === '3.3.0';
+    const saveInHeader = prototypeVersion === '3.3.0';
+    const showBooking = saveInHeader || prototypeVersion === '3.4.0';
     const ownActivity = !isGuest() && post.experience && listing.host === 'elsa';
-    const bookable = bookingLayout && available && !post.merchant && !ownActivity && !listing.full;
+    const bookable = showBooking && available && !post.merchant && !ownActivity && !listing.full;
     const save = `<button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${!isGuest() && savedPosts().ids.has(id)}">${postIcon('save')}</button>`;
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
@@ -373,7 +374,7 @@
         <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong></button>
           <button type="button" class="feed-host-location" data-act="serviceFeedLocation" data-k="${id}" aria-label="Browse merchants in ${esc(location)}">${esc(location)}</button></div>
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
-        ${bookingLayout ? save : ''}
+        ${saveInHeader ? save : ''}
         <button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>
       </div>
       ${postPhotos(post)}
@@ -382,7 +383,7 @@
           <button type="button" class="iconbtn" data-act="serviceFeedLike" data-k="${id}" aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${interaction.liked}">${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedComment" data-k="${id}" aria-label="${countLabel('Comment',comments.length,'comment')}">${postIcon('comment')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(comments.length)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedShare" data-k="${id}" aria-label="Share">${postIcon('share')}</button>
-          ${bookingLayout ? '' : save}
+          ${saveInHeader ? '' : save}
         </div>
         <div class="service-feed-story">
           <div class="service-feed-story-head">
