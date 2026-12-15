@@ -137,6 +137,9 @@ button{font:inherit; color:inherit; cursor:pointer}
   .stage.has-preview-dock + .fab{bottom:calc(3px + env(safe-area-inset-bottom,0px)); width:36px; height:36px; border-radius:11px; box-shadow:none}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+#merchantReferralAdmin form{display:grid; gap:6px; margin:8px 0}
+#merchantReferralAdmin input:not([type="checkbox"]),#merchantReferralAdmin select{width:100%; min-width:0}
+#merchantReferralAdmin li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -177,6 +180,7 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
+      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button></div>
       <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
       <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
       <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
@@ -289,6 +293,66 @@ button{font:inherit; color:inherit; cursor:pointer}
         </div></fieldset>
       </section>
     </section>
+    <section class="grp feature-controls" id="moonReferralScenarios" aria-labelledby="moonReferralTitle" hidden>
+      <h2 id="moonReferralTitle">Moon Referral scenarios</h2>
+      <fieldset><legend>Enter Referral Code</legend><div class="jumps">
+        <button type="button" data-moon-preview="moon">Signup · MOON</button>
+        <button type="button" data-moon-preview="moonexe">Signup · MOONEXE</button>
+        <button type="button" data-moon-preview="invalid">Invalid Code</button>
+        <button type="button" data-moon-preview="settings-code">Settings · Enter Code</button>
+        <button type="button" data-moon-preview="settings-linked">Settings · Already Linked</button>
+      </div></fieldset>
+      <fieldset><legend>Seamless Referral</legend><div class="jumps">
+        <a href="3.4.0/?ref=moonexe">Open Moon Signup Link</a>
+        <button type="button" data-moon-preview="link-valid">Link Applied</button>
+        <button type="button" data-moon-preview="link-install">Link Restored After Install</button>
+        <button type="button" data-moon-preview="link-lost">Link Lost After Install</button>
+        <button type="button" data-moon-preview="link-invalid">Invalid Link</button>
+        <button type="button" data-moon-preview="link-conflict">Moon Link First, Different Referral</button>
+        <button type="button" data-moon-preview="link-repeat">Moon Link Opened Twice</button>
+        <button type="button" data-moon-preview="code-first">Manual Code First, Moon Link Later</button>
+        <button type="button" data-moon-preview="link-returning">Returning Account Opens Link</button>
+        <button type="button" data-moon-preview="link-already-claimed">Already Claimed Opens Link</button>
+      </div></fieldset>
+      <fieldset><legend>YouPage</legend><div class="jumps">
+        <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
+        <button type="button" data-moon-preview="reconnect">Wallet Needs Reconnect</button>
+        <button type="button" data-moon-preview="ready">Red Packet Delivered</button>
+        <button type="button" data-moon-preview="pool-empty">Reward Pool Empty</button>
+      </div></fieldset>
+      <fieldset><legend>Red Packet and History</legend><div class="jumps">
+        <button type="button" data-moon-preview="packet">Open Red Packet</button>
+        <button type="button" data-moon-preview="success">8.88 MYRT Received</button>
+        <button type="button" data-moon-preview="received">My Red Packet · Received</button>
+        <button type="button" data-moon-preview="receipt">Red Packet Receipt</button>
+      </div></fieldset>
+    </section>
+    <details class="grp feature-controls" id="merchantReferralAdmin">
+      <summary>Merchant Referral Admin</summary>
+      <label>Merchant <select data-merchant-picker><option value="moonexe">moonexe</option></select></label>
+      <p class="hint" data-merchant-account></p>
+      <details>
+        <summary>Provision demo merchant</summary>
+        <form data-merchant-provision>
+          <label>Merchant username <input name="id" required maxlength="32" pattern="[a-z0-9_\-]+"></label>
+          <label>Merchant name <input name="name" required maxlength="80"></label>
+          <label>Merchant email or alias <input name="email" required type="email"></label>
+          <label><input name="confirmed" required type="checkbox"> Manual KYB confirmed</label>
+          <button type="submit">Create Demo Merchant</button>
+        </form>
+      </details>
+      <div data-merchant-pool aria-live="polite"></div>
+      <form data-merchant-deposit>
+        <label>Simulated deposit to YouApp Malaysia <input name="amount" type="number" required min="0.01" step="0.01" placeholder="MYRT"></label>
+        <button type="submit">Record Deposit</button>
+      </form>
+      <h3>Funding history</h3><ul data-merchant-funding></ul>
+      <h3>Referral groups and distributions</h3>
+      <label>Referral group <select data-merchant-group><option value="">All groups</option></select></label>
+      <ul data-merchant-users></ul>
+      <h3>Referral group changes</h3><ul data-merchant-changes></ul>
+      <p data-merchant-status class="hint" role="status"></p>
+    </details>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
       <label>Receiving wallet
@@ -470,7 +534,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/shell.js?v=feature-trip-split"></script>
+<script src="prototype/shell.js?v=moon-referral-340"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
+<script src="prototype/features/moon-referral/admin.js"></script>
 </body>
 </html>

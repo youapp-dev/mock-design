@@ -295,8 +295,9 @@
 
   function hostMenuItems() {
     const actions = view() === 'feed'
-      ? ['openHset','feedCreateService','feedCreateExperience','feedMerchants']
+      ? ['openHset','feedCreateService','feedCreateExperience']
       : ['openHset','actManage','menuManageExp'];
+    if (view() === 'feed' && prototypeVersion !== '3.4.0') actions.push('feedMerchants');
     if (view() !== 'feed' && !isHost()) actions.unshift('applyHost');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
@@ -740,7 +741,7 @@
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
-    }).join('')}<button type="button" data-act="feedSearch" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
+    }).join('')}${prototypeVersion === '3.4.0' ? '' : `<button type="button" data-act="feedSearch" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button>`}</div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }

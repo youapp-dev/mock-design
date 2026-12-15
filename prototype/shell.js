@@ -171,9 +171,10 @@
     });
   });
   openMoonReferral?.addEventListener('click', () => {
-    if (!(ready('a30') && ready('w2'))) return;
+    const moonReferral = win('w2').__moonReferral;
+    if (!ready('a30') || !moonReferral) return;
     jump('signup');
-    win('w2').__moonReferral.startPreview();
+    moonReferral.startPreview();
     status();
     closeFeatureDrawer();
   });
@@ -313,6 +314,10 @@
     const demoVersion = releaseVersion === '3.4.0' && !featureTrip ? '3.3.0' : releaseVersion;
     if (!Object.hasOwn(demos, demoVersion)) return false;
     const actions = { ...shared, ...demos[demoVersion] };
+    if (openMoonReferral) {
+      actions['moon-referral'] = demos['3.4.0']['moon-referral'];
+      actions['referral-admin'] = demos['3.4.0']['referral-admin'];
+    }
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
     status();

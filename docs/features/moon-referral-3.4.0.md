@@ -21,7 +21,9 @@ Decision owner **Client for campaign rules. Product, Finance, and Engineering fo
 
 ## Review and QA
 
-Open **Features → Moon Referral** in [Feature Trip](../../feature-trip/). To inspect the internal ledger, open **Merchant Referral Admin** in the main scenario panel.
+Open **Features → Moon Referral** in [3.4.0](../../3.4.0/) or [Feature Trip](../../feature-trip/). To inspect the internal ledger, open **Merchant Referral Admin** in the main scenario panel.
+
+Local Chrome on Windows verified the 3.4.0 entry point, MOONEXE lookup, packet and receipt scenarios, admin ledger, and invite capture. The Feature Trip entry and 3.3.0 isolation were also checked.
 
 | Scenario | Expected result and recovery |
 | --- | --- |
