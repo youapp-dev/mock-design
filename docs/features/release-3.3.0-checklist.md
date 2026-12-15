@@ -5,6 +5,12 @@ Decision owner — Engineering release owner, name pending
 
 ## Scope and schedule
 
+The browser prototype also previews the 3.5.0 Discover Feed in 3.3.0. Open **Discover** in the bottom navigation or **Features → Discover** in the scenario panel. Discover and Search scenarios appear inside **Features** while their corresponding screens are active. Shared post links target the release they were generated from. This preview does not update the developer release scope below.
+
+Open **Features → Locals** to preview the shared chat behavior. The contextual scenarios cover the All, Host, and Group empty states, group roles, voice notes, and the People QR layouts. Chrome QA verified the inbox entry, empty states, QR layout selection, and simulated voice note gestures and playback. Native audio and haptics remain unverified.
+
+**Features → Voice notes** goes directly to the YouApp Products chat. **Features → Upcoming** opens YouPage with mixed bookings and exposes the No bookings, Service, Activity, Mixed bookings, and Completed only presets. Chrome QA verified both shortcuts, all five booking presets, and the transition from Upcoming to Plans.
+
 The [Tech Timeline](../../timeline/) includes the developer's What's New list and the Android changes on `dev-3.3.0` from 12–13 December WIB. The version, all 15 features, and all 68 work items are in Deploy across 32 user stories. Release progress shows 68/68 for the App Store handoff. Native QA is tracked in the Verification table below. App Store approval, availability, and inclusion of the weekend additions in the submitted iOS build are unverified.
 
 | Milestone | Date |

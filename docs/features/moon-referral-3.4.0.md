@@ -21,7 +21,7 @@ Decision owner **Client for campaign rules. Product, Finance, and Engineering fo
 
 ## Review and QA
 
-Open [3.4.0](../../3.4.0/index.html) → **Features → Moon Referral**. To inspect the internal ledger, open **Merchant Referral Admin** in the main scenario panel.
+Open **Features → Moon Referral** in [Feature Trip](../../feature-trip/). To inspect the internal ledger, open **Merchant Referral Admin** in the main scenario panel.
 
 | Scenario | Expected result and recovery |
 | --- | --- |

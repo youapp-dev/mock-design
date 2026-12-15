@@ -5,7 +5,9 @@
     new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version') === '3.2.0';
   const launchApp30 = redesignHome || params.get('app') === 'app30';
   const launchJump = launchApp30 ? (params.get('jump') || (redesignHome ? 'discover' : null)) : null;
-  const releaseVersion = new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version');
+  const releaseParams = new URL(F.a30.dataset.src, document.baseURI).searchParams;
+  const featureTrip = releaseParams.get('scenario') === 'feature-trip';
+  const releaseVersion = releaseParams.get('version');
 
   if (redesignHome) {
     const links = document.querySelector('.version-links');
@@ -140,6 +142,7 @@
   const openFeedSearch = document.getElementById('openFeedSearch');
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
   const feedSearchScenarios = document.getElementById('feedSearchScenarios');
+  const localsChatScenarios = document.getElementById('localsChatScenarios');
   const openUpcomingBookings = document.getElementById('openUpcomingBookings');
   const upcomingBookingScenarios = document.getElementById('upcomingBookingScenarios');
   openUpcomingBookings?.addEventListener('click', () => {
@@ -307,8 +310,9 @@
         }),
       },
     };
-    if (!Object.hasOwn(demos, releaseVersion)) return false;
-    const actions = { ...shared, ...demos[releaseVersion] };
+    const demoVersion = releaseVersion === '3.4.0' && !featureTrip ? '3.3.0' : releaseVersion;
+    if (!Object.hasOwn(demos, demoVersion)) return false;
+    const actions = { ...shared, ...demos[demoVersion] };
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
     status();
@@ -343,6 +347,11 @@
       const visible = active === 'a30' && st.screen === 'feedSearch';
       if (!visible && feedSearchScenarios.contains(document.activeElement)) openFeedSearch.focus();
       feedSearchScenarios.hidden = !visible;
+    }
+    if (localsChatScenarios) {
+      const visible = active === 'a30' && ['chats','chat','bchat','gpick','gform','ginfo','people','peopleScanned','peopleFollowList'].includes(st.screen);
+      if (!visible && localsChatScenarios.contains(document.activeElement)) document.getElementById('openLocalsChat')?.focus();
+      localsChatScenarios.hidden = !visible;
     }
     if (upcomingBookingScenarios) {
       const visible = active === 'w2' && st.screen === 'home';

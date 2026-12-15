@@ -128,13 +128,13 @@ V.chats = () => { const c = gStore();
   h = h.replace(/<div class="ctabs" role="tablist">[\s\S]*?<\/div><\/div>/, tabs + '</div>');
   const gl = S.localsEmpty === 'group' ? [] : hide ? groups().filter(x=>x.id!=='g-sera') : groups();
   if (tab==='all') h = h.replace(/<span class="hb" aria-label="Host">H<\/span>/g, '');
-  if (prototypeVersion === '3.5.0' && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || scen.content === 'empty')) {
+  if (localsChatEnabled && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || scen.content === 'empty')) {
     const body = localsEmptyState(groupEmptyArt(), 'No chats yet', 'nav', 'Find locals', 'compass', 'data-to="discover"');
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`);
   }
   if (tab==='all') gl.forEach(g => { const i = h.indexOf(`data-act="openConv" data-id="${g.id}"`); if (i<0) return; const a = h.lastIndexOf('<button', i); const b = h.indexOf('</button>', i) + 9; h = h.slice(0,a) + gRow(g) + h.slice(b); });
   if (tab==='host') { const q = (S.cq||'').trim().toLowerCase(); const bks = S.localsEmpty === 'host' ? [] : D.bookings.filter(b=>!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
-    const body = !bks.length && !q && prototypeVersion === '3.5.0'
+    const body = !bks.length && !q && localsChatEnabled
       ? localsEmptyState(groupEmptyArt(), 'No host chats yet', 'findHosts', 'Find hosts', 'compass')
       : `<div class="pad16">${bks.map(b=>{ const ho = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(ho.av,ho.name,'av44')}<span class="cm"><b>${esc(ho.name)} ${vbadge()}${hbadge()}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}${!bks.length ? stateBlock('emptycal','No host chats yet','Chats about services and experiences you book show up here.') : ''}</div>`;
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`); }
@@ -168,7 +168,7 @@ const _chatV = V.chat;
 V.chat = () => { const c = conv(); if (!c.group) return _chatV(); c.unread = 0; S.gid = c.id; gFix(c);
   let h = chatHTML(c, {inId:'chatIn', sendAct:'cSend', profAct:'gInfo', top:`<p class="sysline">Today</p>`});
   const a = h.indexOf('<button class="hostedby"'); if (a>=0) { const b = h.indexOf('</button>', a) + 9;
-    h = h.slice(0,a) + `<button class="hostedby" data-act="gInfo">${gAv(c,'av36g')}<span style="text-align:left"><b style="font-size:16px">${esc(c.name)}</b><span class="cstatus">${c.mem.length} ${c.mem.length === 1 ? "member" : "members"}</span></span></button>` + h.slice(b); }
+    h = h.slice(0,a) + `<button class="hostedby" data-act="gInfo">${gAv(c,'av36g')}<span style="text-align:left"><b style="font-size:16px">${esc(c.name)}</b><span class="cstatus">${voiceNotes350?.recording() ? "Recording voice message…" : `${c.mem.length} ${c.mem.length === 1 ? "member" : "members"}`}</span></span></button>` + h.slice(b); }
   h = h.replace(/<button class="iconbtn" data-act="cxCall" data-k="video" aria-label="Video call">[\s\S]*?<\/button>/, '');
   const r = myRole(c);
   if (r==='member' && !c.perm.send) h = h.replace(/<div class="cbar2[\s\S]*?<\/div>(?=<\/div><\/div>$)/, `<div class="gnosend">${ic('lock')}Only admins can send messages in this group.</div>`);

@@ -83,6 +83,9 @@
 .service-feed-author span { color:var(--a-subtle,#68646e); font-size:11px; line-height:13px; }
 .service-feed-follow { flex:none; min-height:44px; padding:0 6px; border:0; background:transparent; box-shadow:none; color:var(--a-indigo); font:inherit; font-size:12px; font-weight:650; }
 .service-feed-author .service-feed-post-options { width:44px; height:44px; flex:none; margin:0 -8px 0 -6px; }
+.service-feed-author .service-feed-post-save { width:44px; height:44px; flex:none; margin:0; color:var(--a-subtle,#68646e); }
+.service-feed-author .service-feed-post-save[aria-pressed="true"] { color:var(--a-indigo); }
+.service-feed-author .service-feed-post-save[aria-pressed="true"] svg { fill:currentColor; }
 .service-feed-post-directions {
   position:relative;
   display:inline-flex;
@@ -191,6 +194,10 @@
 .service-feed-story { padding:13px 15px 16px; }
 .service-feed-story-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .service-feed-story-head > div { min-width:0; overflow-wrap:anywhere; }
+.service-feed-story-head:has(.service-feed-book-now) h2 { overflow-wrap:anywhere; }
+.service-feed-story-head > .service-feed-book-now { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:6px; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:var(--a-grad); color:#fff; font:700 13px/1.2 Inter,sans-serif; white-space:nowrap; }
+.service-feed-book-now .ico { width:16px; height:16px; }
+.service-feed-book-now:focus-visible,.service-feed-author .service-feed-post-save:focus-visible { outline:2px solid var(--a-indigo); outline-offset:2px; }
 .service-feed-story p { font-size:13px; line-height:1.45; }
 .service-feed-story h2,.service-feed-message h2 { margin:3px 0 0; font-size:18px; line-height:1.18; }
 .service-feed-listing .service-feed-topic { margin:0; color:var(--a-indigo); font-size:11px; font-weight:700; }

@@ -73,9 +73,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
 .feature-controls fieldset{min-width:0; border:0; padding:0; margin:0 0 10px}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
-#merchantReferralAdmin form{display:grid; gap:6px; margin:8px 0}
-#merchantReferralAdmin input:not([type="checkbox"]),#merchantReferralAdmin select{width:100%; min-width:0}
-#merchantReferralAdmin li{overflow-wrap:anywhere}
+.feature-scenarios{margin-top:14px}
+.feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
 .ctl{margin-bottom:10px}
 .merchant-loading-control{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; align-items:center; gap:8px; color:var(--text-2); font-size:12.5px}
 .merchant-loading-control input{width:100%; min-height:36px; padding:6px 8px; border:1px solid var(--rule); border-radius:8px; color:var(--text); background:var(--surface); font:inherit}
@@ -170,79 +169,141 @@ button{font:inherit; color:inherit; cursor:pointer}
         <a href="3.3.0/">3.3.0</a>
         <a href="3.4.0/" aria-current="page">3.4.0</a>
         <a href="3.5.0/">3.5.0</a>
+        <a href="feature-trip/">Feature Trip</a>
         <a href="admin-panel/">Admin Panel</a>
       </nav>
     </div>
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <div class="jumps"><button type="button" data-j="trips">Trips</button><button type="button" id="openReceive">Receive</button><button type="button" id="openMoonReferral">Moon Referral</button></div>
+      <p><a href="timeline/">Tech Timeline</a></p>
+      <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
+      <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
+      <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
+        <h3 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h3>
+        <fieldset><legend>Bookings on YouPage</legend><div class="jumps">
+          <button type="button" data-s="upcomingBookings" data-v="empty">No bookings</button>
+          <button type="button" data-s="upcomingBookings" data-v="service">Service</button>
+          <button type="button" data-s="upcomingBookings" data-v="activity">Activity</button>
+          <button type="button" data-s="upcomingBookings" data-v="mixed">Mixed bookings</button>
+          <button type="button" data-s="upcomingBookings" data-v="completed">Completed only</button>
+        </div></fieldset>
+      </section>
+      <section class="feature-scenarios" id="localsChatScenarios" aria-labelledby="localsChatTitle" hidden>
+        <h3 id="localsChatTitle">Locals scenarios</h3>
+        <fieldset><legend>Inbox</legend><div class="jumps">
+          <button type="button" data-s="localsEmpty" data-v="normal">Normal</button>
+          <button type="button" data-s="localsEmpty" data-v="all">All empty</button>
+          <button type="button" data-s="localsEmpty" data-v="host">Host empty</button>
+          <button type="button" data-s="localsEmpty" data-v="group">Group empty</button>
+        </div></fieldset>
+        <fieldset><legend>Group chat</legend><div class="jumps">
+          <button type="button" data-j="products">Voice notes</button>
+          <button type="button" data-s="gList" data-v="owner">As owner</button>
+          <button type="button" data-s="gList" data-v="admin">As admin</button>
+          <button type="button" data-s="gList" data-v="member">As member</button>
+        </div></fieldset>
+        <fieldset><legend>People · Scan QR</legend><div class="jumps">
+          <button type="button" data-s="pplScanLayout" data-v="b">B · In-camera controls</button>
+          <button type="button" data-s="pplScanLayout" data-v="c">C · Controls below</button>
+        </div></fieldset>
+      </section>
+      <section class="feature-scenarios" id="serviceFeedScenarios" aria-labelledby="serviceFeedTitle" hidden>
+        <h3 id="serviceFeedTitle">Discover scenarios</h3>
+        <fieldset><legend>Browse and open a listing</legend><div class="jumps">
+          <button type="button" data-feed-preview="ready">Everything</button>
+          <button type="button" data-feed-preview="category">Pickleball Filter</button>
+          <button type="button" data-feed-preview="multi-photo">Service with Multiple Photos</button>
+          <button type="button" data-feed-preview="service">Service Detail</button>
+          <button type="button" data-feed-preview="experience">Experience Detail</button>
+          <button type="button" data-feed-preview="activity-post">Activity Post</button>
+          <button type="button" data-feed-preview="merchant">Merchant Post</button>
+          <button type="button" data-feed-preview="local-title">Local Language Title</button>
+          <button type="button" data-feed-preview="post-detail">Post Detail &amp; Comments</button>
+          <button type="button" data-feed-preview="following">Following Feed</button>
+          <button type="button" data-feed-preview="following-list">Following List</button>
+          <button type="button" data-feed-preview="saved-posts">Saved</button>
+          <button type="button" data-feed-preview="guest">Guest Browse and Follow</button>
+        </div></fieldset>
+        <fieldset><legend>Around you search</legend><div class="jumps">
+          <button type="button" data-feed-preview="around-recent-empty">No Recent Searches</button>
+          <button type="button" data-feed-preview="around-recent-has">With Recent Searches</button>
+          <button type="button" data-feed-preview="around-outside-name">Merchant Outside Radius</button>
+          <button type="button" data-feed-preview="around-wider-search">Search Wider Area</button>
+        </div></fieldset>
+        <fieldset><legend>Nearby in Malaysia</legend><div class="jumps">
+          <button type="button" data-feed-preview="nearby-general">General 1</button>
+          <button type="button" data-feed-preview="nearby-general-2">General 2</button>
+          <button type="button" data-feed-preview="nearby-general-3">General 3</button>
+          <button type="button" data-feed-preview="nearby:johor">Johor</button>
+          <button type="button" data-feed-preview="nearby:kedah">Kedah</button>
+          <button type="button" data-feed-preview="nearby:kelantan">Kelantan</button>
+          <button type="button" data-feed-preview="nearby:melaka">Melaka</button>
+          <button type="button" data-feed-preview="nearby:negeri-sembilan">Negeri Sembilan</button>
+          <button type="button" data-feed-preview="nearby:pahang">Pahang</button>
+          <button type="button" data-feed-preview="nearby:penang">Penang</button>
+          <button type="button" data-feed-preview="nearby:perak">Perak</button>
+          <button type="button" data-feed-preview="nearby:perlis">Perlis</button>
+          <button type="button" data-feed-preview="nearby:sabah">Sabah</button>
+          <button type="button" data-feed-preview="nearby:sarawak">Sarawak</button>
+          <button type="button" data-feed-preview="nearby:selangor">Selangor</button>
+          <button type="button" data-feed-preview="nearby:terengganu">Terengganu</button>
+          <button type="button" data-feed-preview="nearby:kuala-lumpur">Kuala Lumpur</button>
+          <button type="button" data-feed-preview="nearby:labuan">Labuan</button>
+          <button type="button" data-feed-preview="nearby:putrajaya">Putrajaya</button>
+        </div></fieldset>
+        <fieldset><legend>Edge cases</legend><div class="jumps">
+          <button type="button" data-feed-preview="follow-error">Follow Request Fails</button>
+          <button type="button" data-feed-preview="loading">Loading</button>
+          <button type="button" data-feed-preview="no-location">Location Unavailable</button>
+          <button type="button" data-feed-preview="empty">Empty Category</button>
+          <button type="button" data-feed-preview="error">Load Error and Retry</button>
+          <button type="button" data-feed-preview="unavailable">Unavailable Service</button>
+        </div></fieldset>
+      </section>
+      <section class="feature-scenarios" id="feedSearchScenarios" aria-labelledby="feedSearchScenariosTitle" hidden>
+        <h3 id="feedSearchScenariosTitle">Discover search scenarios</h3>
+        <fieldset><legend>Merchants</legend><div class="jumps">
+          <button type="button" data-search-tab="0" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="0" data-search-state="results">Matching Results</button>
+          <button type="button" data-search-tab="0" data-search-state="empty">No Matches</button>
+          <button type="button" data-search-tab="0" data-search-state="loading">Slow Search</button>
+          <button type="button" data-search-tab="0" data-search-state="offline">Offline and Retry</button>
+          <button type="button" data-search-tab="0" data-search-state="error">Error and Retry</button>
+        </div></fieldset>
+        <fieldset><legend>Services</legend><div class="jumps">
+          <button type="button" data-search-tab="1" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="1" data-search-state="results">Matching Results</button>
+          <button type="button" data-search-tab="1" data-search-state="empty">No Matches</button>
+          <button type="button" data-search-tab="1" data-search-state="loading">Slow Search</button>
+          <button type="button" data-search-tab="1" data-search-state="offline">Offline and Retry</button>
+          <button type="button" data-search-tab="1" data-search-state="error">Error and Retry</button>
+        </div></fieldset>
+        <fieldset><legend>Activities</legend><div class="jumps">
+          <button type="button" data-search-tab="2" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="2" data-search-state="results">Matching Results</button>
+          <button type="button" data-search-tab="2" data-search-state="empty">No Matches</button>
+          <button type="button" data-search-tab="2" data-search-state="loading">Slow Search</button>
+          <button type="button" data-search-tab="2" data-search-state="offline">Offline and Retry</button>
+          <button type="button" data-search-tab="2" data-search-state="error">Error and Retry</button>
+        </div></fieldset>
+      </section>
     </section>
-    <section class="grp feature-controls" id="moonReferralScenarios" aria-labelledby="moonReferralTitle" hidden>
-      <h2 id="moonReferralTitle">Moon Referral scenarios</h2>
-      <fieldset><legend>Enter Referral Code</legend><div class="jumps">
-        <button type="button" data-moon-preview="moon">Signup · MOON</button>
-        <button type="button" data-moon-preview="moonexe">Signup · MOONEXE</button>
-        <button type="button" data-moon-preview="invalid">Invalid Code</button>
-        <button type="button" data-moon-preview="settings-code">Settings · Enter Code</button>
-        <button type="button" data-moon-preview="settings-linked">Settings · Already Linked</button>
-      </div></fieldset>
-      <fieldset><legend>Seamless Referral</legend><div class="jumps">
-        <a href="3.4.0/?ref=moonexe">Open Moon Signup Link</a>
-        <button type="button" data-moon-preview="link-valid">Link Applied</button>
-        <button type="button" data-moon-preview="link-install">Link Restored After Install</button>
-        <button type="button" data-moon-preview="link-lost">Link Lost After Install</button>
-        <button type="button" data-moon-preview="link-invalid">Invalid Link</button>
-        <button type="button" data-moon-preview="link-conflict">Moon Link First, Different Referral</button>
-        <button type="button" data-moon-preview="link-repeat">Moon Link Opened Twice</button>
-        <button type="button" data-moon-preview="code-first">Manual Code First, Moon Link Later</button>
-        <button type="button" data-moon-preview="link-returning">Returning Account Opens Link</button>
-        <button type="button" data-moon-preview="link-already-claimed">Already Claimed Opens Link</button>
-      </div></fieldset>
-      <fieldset><legend>YouPage</legend><div class="jumps">
-        <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
-        <button type="button" data-moon-preview="reconnect">Wallet Needs Reconnect</button>
-        <button type="button" data-moon-preview="ready">Red Packet Delivered</button>
-        <button type="button" data-moon-preview="pool-empty">Reward Pool Empty</button>
-      </div></fieldset>
-      <fieldset><legend>Red Packet and History</legend><div class="jumps">
-        <button type="button" data-moon-preview="packet">Open Red Packet</button>
-        <button type="button" data-moon-preview="success">8.88 MYRT Received</button>
-        <button type="button" data-moon-preview="received">My Red Packet · Received</button>
-        <button type="button" data-moon-preview="receipt">Red Packet Receipt</button>
-      </div></fieldset>
-    </section>
-    <details class="grp feature-controls" id="merchantReferralAdmin">
-      <summary>Merchant Referral Admin</summary>
-      <label>Merchant <select data-merchant-picker><option value="moonexe">moonexe</option></select></label>
-      <p class="hint" data-merchant-account></p>
-      <details>
-        <summary>Provision demo merchant</summary>
-        <form data-merchant-provision>
-          <label>Merchant username <input name="id" required maxlength="32" pattern="[a-z0-9_\-]+"></label>
-          <label>Merchant name <input name="name" required maxlength="80"></label>
-          <label>Merchant email or alias <input name="email" required type="email"></label>
-          <label><input name="confirmed" required type="checkbox"> Manual KYB confirmed</label>
-          <button type="submit">Create Demo Merchant</button>
-        </form>
-      </details>
-      <div data-merchant-pool aria-live="polite"></div>
-      <form data-merchant-deposit>
-        <label>Simulated deposit to YouApp Malaysia <input name="amount" type="number" required min="0.01" step="0.01" placeholder="MYRT"></label>
-        <button type="submit">Record Deposit</button>
-      </form>
-      <h3>Funding history</h3><ul data-merchant-funding></ul>
-      <h3>Referral groups and distributions</h3>
-      <label>Referral group <select data-merchant-group><option value="">All groups</option></select></label>
-      <ul data-merchant-users></ul>
-      <h3>Referral group changes</h3><ul data-merchant-changes></ul>
-      <p data-merchant-status class="hint" role="status"></p>
-    </details>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
       <label>Receiving wallet
-        <select><option value="ya">YouApp Wallet</option><option value="mm">MetaMask</option><option value="okx">OKX Wallet</option></select>
+        <select>
+          <option value="ya">YouApp Wallet</option>
+          <option value="fiat">Fiat Wallet</option>
+          <option value="mm">MetaMask</option>
+          <option value="okx">OKX Wallet</option>
+          <option value="cb">Coinbase Wallet</option>
+          <option value="imtoken">imToken</option>
+          <option value="tp">TP Wallet</option>
+          <option value="wc">WalletConnect</option>
+        </select>
       </label>
+      <div class="jumps"><button type="button" data-receive="notice-error">Show Receive Popup With Load Error</button></div>
       <fieldset><legend>Incoming transfer</legend><div class="jumps">
         <button type="button" data-receive="foreground">Receive on Current Screen</button>
         <button type="button" data-receive="background">Receive in Background</button>
@@ -258,6 +319,23 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="button" data-receive="duplicate">Send Duplicate Event</button>
         <button type="button" data-receive="detail-error">Transaction Detail Fails</button>
         <button type="button" data-receive="replay" disabled>Replay Viewed Transfer</button>
+      </div></fieldset>
+    </section>
+    <section class="grp feature-controls" id="myMoneyScenarios" aria-labelledby="myMoneyScenariosTitle" hidden>
+      <h2 id="myMoneyScenariosTitle">My money scenarios</h2>
+      <fieldset><legend>Wallet setup</legend><div class="jumps">
+        <button type="button" data-money-preview="default">Current wallet setup</button>
+        <button type="button" data-money-preview="youapp">YouApp Wallet only</button>
+        <button type="button" data-money-preview="connected">Connected wallets</button>
+        <button type="button" data-money-preview="limit">Five connected wallets</button>
+        <button type="button" data-money-preview="external">External wallet only</button>
+        <button type="button" data-money-preview="fiat-zero">Active Fiat · Zero balance</button>
+        <button type="button" data-money-preview="fiat-funded">Active Fiat · Funded</button>
+      </div></fieldset>
+      <fieldset><legend>Balance and activity</legend><div class="jumps">
+        <button type="button" data-money-preview="hidden">Balances hidden</button>
+        <button type="button" data-money-preview="zero">All balances zero</button>
+        <button type="button" data-money-preview="no-recent">No recent activity</button>
       </div></fieldset>
     </section>
     <section class="grp feature-controls" id="swapScenarios" aria-labelledby="swapScenariosTitle" hidden>
@@ -312,16 +390,13 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button data-j="home">YouPage<small>Balance, tier</small></button>
         <button data-j="scan">Scan to Pay<small>DuitNow QR</small></button>
         <button data-j="subscribe">Choose plan<small>VIP, SVIP</small></button>
-        <button type="button" id="openSwap">SWAP</button>
-        <button type="button" id="openFiatWallet">Fiat Wallet</button>
         <button data-j="bills">Pay Bill<small>Billers</small></button>
         <button data-j="mreload">Mobile reload<small>Prepaid</small></button>
         <button data-j="ewallet">Activate Fiat Wallet<small>Paid activation screen</small></button>
         <button data-j="invite">Refer a friend<small>Rewards</small></button>
         <button data-j="host">Host tab<small>Dashboard</small></button>
         <button data-j="topup">Top Up<small>Stablecoin, FPX</small></button>
-        <button data-j="trips">Trips<small>Stats, add a trip</small></button>
-        <button data-j="inbox">Inbox<small>Chats</small></button>
+        <button data-j="locals">Locals<small>Messages</small></button>
         <button data-j="products">YouApp Products<small>Group chat showcase</small></button>
         <button data-j="merchantGroup">YouApp Merchant<small>Merchant sharing showcase</small></button>
         <a href="share/merchant/px-kopi.html?version=3.4.0" target="_blank" rel="noopener">Merchant web app<small>Open a shared place as a guest</small></a>
@@ -347,18 +422,16 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>Business role</span><div class="seg" role="group" aria-label="Business role" style="grid-template-columns:repeat(2,1fr)"><button data-s="biz" data-v="off">None</button><button data-s="biz" data-v="merchant">Merchant</button></div></div>
       <div class="ctl"><span>Merchant request</span><div class="seg" role="group" aria-label="Merchant request" style="grid-template-columns:repeat(2,1fr)"><button data-s="mreq" data-v="none">Not sent</button><button data-s="mreq" data-v="pending">In review</button></div></div>
       <div class="ctl"><span>Elite merchants</span><div class="seg" role="group" aria-label="Elite merchants" style="grid-template-columns:repeat(2,1fr)"><button data-s="merch" data-v="has">Has merchants</button><button data-s="merch" data-v="none">Empty</button></div></div>
-      <div class="ctl"><span>Trips</span><div class="seg" role="group" aria-label="Trips" style="grid-template-columns:repeat(2,1fr)"><button data-s="tpList" data-v="has">Has trips</button><button data-s="tpList" data-v="empty">Empty</button></div></div>
-      <div class="ctl"><span>Leaderboard</span><div class="seg" role="group" aria-label="Leaderboard" style="grid-template-columns:repeat(2,1fr)"><button data-s="tpLb" data-v="friends">With friends</button><button data-s="tpLb" data-v="alone">Just you</button></div></div>
-      <div class="ctl"><span>Trips screens</span><div class="seg" role="group" aria-label="Trips screens" style="grid-template-columns:repeat(4,1fr)"><button data-j="tripAdd">Add a trip</button><button data-j="tripPage">Trip page</button><button data-j="tripInvite">Friend adds you</button><button data-j="tpBoard">Leaderboard</button></div></div>
       <div class="ctl"><span>Merchant leaderboard</span><div class="seg" role="group" aria-label="Merchant leaderboard" style="grid-template-columns:repeat(3,1fr)"><button data-s="mxLb" data-v="has">Has check-ins</button><button data-s="mxLb" data-v="none30">None in 30 days</button><button data-s="mxLb" data-v="none">None yet</button></div></div>
+      <div class="ctl"><span>Transaction history</span><div class="seg" role="group" aria-label="Transaction history" style="grid-template-columns:repeat(2,1fr)"><button data-s="transactionHistory" data-v="populated">With transactions</button><button data-s="transactionHistory" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>YouPage transaction banner</span><div class="seg" role="group" aria-label="YouPage transaction banner" style="grid-template-columns:repeat(3,1fr)"><button data-s="txb" data-v="none">None</button><button data-s="txb" data-v="processing">Processing</button><button data-s="txb" data-v="done">Completed</button><button data-s="txb" data-v="failed">Failed</button><button data-s="txb" data-v="multi">2 in progress</button></div></div>
       <div class="ctl"><span>My Activities</span><div class="seg" role="group" aria-label="My Activities" style="grid-template-columns:repeat(2,1fr)"><button data-s="actMine" data-v="has">Has activities</button><button data-s="actMine" data-v="empty">Empty</button></div></div>
-      <div class="ctl"><span>Group chats (Inbox › Group)</span><div class="seg" role="group" aria-label="Group chats" style="grid-template-columns:repeat(4,1fr)"><button data-s="gList" data-v="empty">No groups</button><button data-s="gList" data-v="owner">As owner</button><button data-s="gList" data-v="admin">As admin</button><button data-s="gList" data-v="member">As member</button></div></div>
+      <div class="ctl"><span>Group chats (Locals › Group)</span><div class="seg" role="group" aria-label="Group chats" style="grid-template-columns:repeat(4,1fr)"><button data-s="localsEmpty" data-v="group">No groups</button><button data-s="gList" data-v="owner">As owner</button><button data-s="gList" data-v="admin">As admin</button><button data-s="gList" data-v="member">As member</button></div></div>
       <div class="ctl"><span>People · Who I scanned</span><div class="seg" role="group" aria-label="Who I scanned" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplMine" data-v="has">With people</button><button data-s="pplMine" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>People · Who scanned you</span><div class="seg" role="group" aria-label="Who scanned you" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplScannedMe" data-v="has">With people</button><button data-s="pplScannedMe" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>People · Liked Hosts</span><div class="seg" role="group" aria-label="Liked Hosts" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplLiked" data-v="has">With people</button><button data-s="pplLiked" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>Group permissions (as member)</span><div class="seg" role="group" aria-label="Group permissions as member" style="grid-template-columns:repeat(3,1fr)"><button data-j="gPerm:off">Media off</button><button data-j="gPerm:doc">Documents only</button><button data-j="gPerm:voice">Voice off</button><button data-j="gPerm:none">Media and voice off</button><button data-j="gPerm:all" style="grid-column:span 2">Everything allowed</button></div></div>
-      <div class="ctl"><span>Group creation</span><div class="seg" role="group" aria-label="Group creation" style="grid-template-columns:repeat(2,1fr)"><button data-j="inbox">Inbox › Group</button><button data-j="gInvite">Invite link</button></div></div>
+      <div class="ctl"><span>Group creation</span><div class="seg" role="group" aria-label="Group creation" style="grid-template-columns:repeat(2,1fr)"><button data-j="localsGroup">Locals › Group</button><button data-j="gInvite">Invite link</button></div></div>
       <div class="ctl"><span>Red Packet</span><div class="jumps" role="group" aria-label="Red Packet"><button data-j="apNew">Create</button><button data-j="apChat">Chat card</button><button data-j="apRecv:ready">Receive</button><button data-j="apRecv:full">Fully claimed</button><button data-j="apRecv:lucky">Lucky draw from Lara</button><button data-j="apHistory">My Red Packet</button><button data-j="apHistory:empty">Empty history</button></div></div>
       <details class="lucky-rates" id="luckyRateAdmin">
         <summary>Lucky draw rates</summary>
@@ -395,10 +468,9 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/forms-webview.js"></script>
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components/bundle.css">
-<link rel="stylesheet" href="prototype/receive-preview.css?v=receive-m1-amount">
+<link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/shell.js?v=release-demos"></script>
-<script src="prototype/features/moon-referral/admin.js"></script>
+<script src="prototype/shell.js?v=feature-trip-split"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ Source: the "YouApp Trips tab" design board (31 screens). Prototype code: [`prot
 
 Leadership deferred Trips from 3.3.0. Its bottom **Locals** tab opens messages and uses the same navigation as 3.2.0. The **Locals → Group** entry is available from the scenario panel, and old Trips links fall back to Discover.
 
-3.4.0 preserves the former 3.3.0 prototype, including Trips and the Inbox shortcuts. Use [the 3.4.0 entry point](../../3.4.0/index.html) to review Trips, Leaderboard, and Plans.
+Use the [Feature Trip prototype](../../feature-trip/) to review Trips, Leaderboard, Plans, and the Inbox shortcuts.
 
 ## Prototype verification
 

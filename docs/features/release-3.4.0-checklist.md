@@ -1,6 +1,6 @@
 # YouApp 3.4.0 release checklist
 
-Status — Proposed engineering scope from the 3.4.0 prototype
+Status — Proposed engineering scope from the previous 3.4.0 prototype
 Decision owner — Engineering release owner, name pending
 
 ## Schedule
@@ -9,7 +9,7 @@ Deploy Store, Tech Complete, QA & Bugfix start, and QA & Bugfix end are all TBD.
 
 ## Scope
 
-The manual [Tech Timeline](../../timeline/) entry contains seven features, 14 user stories, and 32 FE or BE work items. The [3.4.0 artifact](../../3.4.0/) is the behavior reference for this checklist.
+The manual [Tech Timeline](../../timeline/) entry contains seven features, 14 user stories, and 32 FE or BE work items. [Feature Trip](../../feature-trip/) preserves the previous 3.4.0 artifact and is the behavior reference for this checklist. The current [3.4.0 prototype](../../3.4.0/) uses the 3.3.0 artifact as its baseline.
 
 | Feature | Entry point and scope |
 | --- | --- |

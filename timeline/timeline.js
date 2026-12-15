@@ -250,7 +250,7 @@
     const links = (feature.previews || []).filter(item =>
       ['3.3.0', '3.4.0'].includes(item.version) && /^[a-z0-9-]+$/.test(item.demo));
     return links.length ? '<span class="feature-previews">' + links.map(({ version, demo, label }) =>
-      '<a href="../' + version + '/?demo=' + demo + '" target="_blank" rel="noopener">' +
+      '<a href="../' + (version === '3.4.0' ? 'feature-trip' : version) + '/?demo=' + demo + '" target="_blank" rel="noopener">' +
       escape(label) + ' <span aria-hidden="true">↗</span></a>').join('') + '</span>' : '';
   }
   function kanban(version) {

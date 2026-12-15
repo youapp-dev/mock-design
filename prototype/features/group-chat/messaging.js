@@ -60,7 +60,7 @@ chatHTML = function(c, o){ let h = _chatCx(c, o);
       const at = dots > 0 && dots < end ? h.lastIndexOf('<button', dots) : end;
       h = h.slice(0, at) + calls + h.slice(at); } }
   h = h.replace(/(<button class="hostedby"[^>]*>[\s\S]*?<span style="text-align:left">)([\s\S]*?)(<span class="cstatus)/, '$1<span class="cx-nm">$2</span>$3');
-  h = h.replace('<input class="cinput"', `<button class="iconbtn cx-emob" style="margin:0" data-act="cxEmo" aria-label="Emoji">${ic('cxSmile')}</button><input class="cinput"`);
+  if (!voiceNotes350) h = h.replace('<input class="cinput"', `<button class="iconbtn cx-emob" style="margin:0" data-act="cxEmo" aria-label="Emoji">${ic('cxSmile')}</button><input class="cinput"`);
   return h; };
 /* group chat removes the 3-dot menu after chatHTML: keep our call buttons (they are not the menu) */
 
