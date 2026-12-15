@@ -86,6 +86,7 @@
   const feedPhotoKeys = new Set([
     'pb1','pb2','pb3','sc1','pt1','svc1','act1','act3','act4','act5','act6','mx_cafe',
   ]);
+  const feedPhotoSource = key => feedPhotoKeys.has(key) ? `../features/feed/photos/${key}.webp` : IMG[key];
 
   function feedPhoto(key, className = '') {
     if (!feedPhotoKeys.has(key)) return img(key, '', className);
@@ -118,6 +119,12 @@
 
   document.addEventListener('scroll', event => {
     const track = event.target;
+    if (S.screen === 'profile' && track.matches?.('.other-profile-scroll')) {
+      S.profileFeedOffset = track.scrollTop;
+      const navigation = track.querySelector('.other-profile-navigation');
+      const collapseAt = track.querySelector('.phero').offsetHeight - parseFloat(getComputedStyle(navigation).top);
+      track.classList.toggle('is-collapsed', track.scrollTop >= collapseAt - 1);
+    }
     if (!track.matches?.('.service-feed-photo-track') || !track.clientWidth) return;
     const index = Math.min(track.children.length-1,Math.round(track.scrollLeft / track.clientWidth));
     const state = postState(track.dataset.post);
@@ -340,7 +347,6 @@
   }
 
   const postIconPaths = {
-    crown:'<path d="M4 17 3 8l5 4 4-6 4 6 5-4-1 9zM4 20h16"/>',
     like:'<path d="M20.84 4.89a5.5 5.5 0 0 0-7.78 0L12 5.95l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.5l8.84-8.83a5.5 5.5 0 0 0 0-7.78Z"/>',
     comment:'<path d="M12 3a9 9 0 1 0 4.2 17l4.8 1-1-4.8A9 9 0 0 0 12 3Z"/>',
     share:'<path d="m3 10 18-7-7 18-3.5-7.5L3 10Zm7.5 3.5L21 3"/>',
@@ -372,7 +378,7 @@
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
         <button type="button" class="feed-host-avatar" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}" aria-label="Open ${esc(host.name)} details">${img(host.av,'')}</button>
-        <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong></button>
+        <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong>${identityBadges(host.host, '')}</button>
           <button type="button" class="feed-host-location" data-act="serviceFeedLocation" data-k="${id}" aria-label="Browse merchants in ${esc(location)}">${esc(location)}</button></div>
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
         ${saveInHeader ? save : ''}
@@ -429,7 +435,7 @@
       const profileLink = `data-act="${action}" data-k="${esc(merchant ? id : profileKey || '')}" aria-label="Open ${esc(name)}${merchant ? ' merchant details' : ' profile'}"`;
       return `<div class="service-feed-comment-row${detail && comment.parent ? ' service-feed-reply-row' : ''}" id="feed-comment-${id}-${comment.id}" tabindex="-1">
         <button type="button" class="service-feed-comment-avatar" ${profileLink}>${img(photo, '', 'av36r')}</button>
-        <div><p><button type="button" class="service-feed-comment-name" ${profileLink}>${esc(name)}</button>${comment.verified ? ` ${vbadge()}` : ''}${comment.host ? ` <span class="service-feed-host-crown" role="img" aria-label="Host">${postIcon('crown')}</span>` : ''}
+        <div><p><button type="button" class="service-feed-comment-name" ${profileLink}>${esc(name)}</button> ${identityBadges(comment.host || HOSTS[profileKey]?.host, (comment.verified ? vbadge() : '') + (comment.host ? hostCrown() : ''))}
           ${comment.mention ? `<span class="service-feed-mention">${esc(comment.mention)}</span> ` : ''}${esc(comment.text)}</p>
           <div class="service-feed-comment-meta">
             ${commentTime(comment.createdAt)}
@@ -893,10 +899,20 @@
   const profile = V.profile;
   V.profile = () => {
     const id = S.prof;
+    const showDiscoverPosts = prototypeVersion === '3.4.0' && S.profTab === 'feed';
+    const discoverPosts = showDiscoverPosts
+      ? posts.filter(post => !post.merchant && post.listing.host === id).map(post => postCard(post)).join('')
+      : null;
+    if (prototypeVersion === '3.4.0' && S.profileFeedOffset) {
+      queueMicrotask(() => {
+        const scroll = document.querySelector('.other-profile-scroll');
+        if (scroll) scroll.scrollTop = S.profileFeedOffset;
+      });
+    }
     return profile(validHost(id) ? {
       active: !isGuest() && following().ids.has(id),
       pending: pendingFollows.has(id)
-    } : null);
+    } : null, discoverPosts);
   };
   V.feedFollowingList = () => {
     const ids = isGuest() ? [] : [...following().ids];
@@ -1123,7 +1139,10 @@
       id:post.listing.id,
       url:url.href,
       title:post.merchant ? post.listing.name : post.listing.title,
-
+      host:post.merchant ? '' : HOSTS[post.listing.host]?.name,
+      location:post.location,
+      caption:post.caption,
+      image:feedPhotoSource(photoKeys(post)[0])
     });
   };
 

@@ -401,12 +401,27 @@
 .other-profile-cover:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
 .other-profile-350 .pbars { pointer-events:none; }
 .other-profile-350 .pname-hero { bottom:80px; font-size:18px; }
+.other-profile-350 .pname-hero .service-feed-host-crown { color:inherit; }
 .other-profile-350 .pact { bottom:25px; gap:4px; }
 .other-profile-350 .pact button { height:48px; flex-direction:row; gap:6px; padding:0 4px; border-radius:8px; color:#fff; background:rgba(20,16,28,.56); }
 .other-profile-350 .pact button[aria-pressed="true"] { background:var(--a-indigo); }
 .other-profile-350 .pact .ico { width:18px; height:18px; }
 .other-profile-350 > .seg { grid-template-columns:repeat(3,minmax(0,1fr)); position:relative; z-index:2; margin-top:-2px; box-shadow:0 0 0 14px #fff; }
 .other-profile-350 > .seg button[aria-selected="false"] { color:var(--a-ink); }
+.other-profile-scroll { --compact-profile-height:96px; scroll-padding-top:160px; }
+.other-profile-navigation { position:sticky; top:var(--compact-profile-height); z-index:5; padding:8px 0; background:var(--a-white); }
+.other-profile-navigation > .seg { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:0; }
+.other-profile-navigation > .seg button[aria-selected="false"] { color:var(--a-ink); }
+.other-profile-compact { position:absolute; inset:auto 0 100%; height:var(--compact-profile-height); visibility:hidden; background:var(--a-white); color:var(--a-ink); }
+.other-profile-scroll.is-collapsed .other-profile-compact { visibility:visible; }
+.other-profile-compact-row { display:grid; position:relative; grid-template-columns:44px minmax(0,1fr) 44px 44px; align-items:center; min-height:48px; gap:4px; padding-inline:10px; }
+.other-profile-compact-name { display:flex; align-items:center; gap:5px; min-width:0; }
+.other-profile-compact-name > strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.other-profile-compact-name > .service-feed-host-crown { flex:none; }
+.other-profile-compact-row .iconbtn { display:grid; place-items:center; width:44px; height:44px; margin:0; color:var(--a-indigo); }
+.other-profile-compact-row .ico { width:18px; height:18px; }
+.other-profile-compact-row .service-feed-audience-options { left:auto; right:12px; transform:none; }
+.other-profile-tab-content { min-height:calc(100% - 152px); padding:14px 0 24px; }
 .other-profile-350 .boxcard > .pl { color:var(--a-ink); font-size:14px; margin-bottom:6px; }
 .other-profile-350 .galgrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .other-profile-350 .galgrid button { height:auto; aspect-ratio:1; border-radius:8px; }

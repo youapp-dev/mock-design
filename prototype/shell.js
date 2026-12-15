@@ -90,6 +90,7 @@
     if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='localsEmpty') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
+    if (k==='chatConnection') { win('a30').__set(k, v); status(); closeFeatureDrawer(); return; }
     if (k==='pplScanLayout') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
     if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplFollowed', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='kyc' || k==='wallet' || k==='host') {
@@ -143,6 +144,7 @@
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
   const feedSearchScenarios = document.getElementById('feedSearchScenarios');
   const localsChatScenarios = document.getElementById('localsChatScenarios');
+  const chatConnectionScenarios = document.getElementById('chatConnectionScenarios');
   const openUpcomingBookings = document.getElementById('openUpcomingBookings');
   const upcomingBookingScenarios = document.getElementById('upcomingBookingScenarios');
   openUpcomingBookings?.addEventListener('click', () => {
@@ -358,6 +360,7 @@
       if (!visible && localsChatScenarios.contains(document.activeElement)) document.getElementById('openLocalsChat')?.focus();
       localsChatScenarios.hidden = !visible;
     }
+    if (chatConnectionScenarios) chatConnectionScenarios.hidden = active !== 'a30' || !['chat','bchat'].includes(st.screen);
     if (upcomingBookingScenarios) {
       const visible = active === 'w2' && st.screen === 'home';
       if (!visible && upcomingBookingScenarios.contains(document.activeElement)) openUpcomingBookings.focus();
@@ -399,6 +402,7 @@
     cur.pplFollowed = a.pplFollowed || 'has';
     cur.upcomingBookings = a.upcomingBookings || 'empty';
     cur.localsEmpty = a.localsEmpty || 'normal';
+    cur.chatConnection = a.chatConnection || 'online';
     for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }

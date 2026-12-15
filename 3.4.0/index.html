@@ -75,6 +75,14 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
+.release-notes summary{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:8px 10px; border:1px solid var(--rule); border-radius:10px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; list-style:none}
+.release-notes summary::-webkit-details-marker{display:none}
+.release-notes summary::after{content:""; flex:none; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg)}
+.release-notes[open] summary::after{transform:rotate(225deg)}
+.release-notes summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.release-notes:not([open]) ul{display:none}
+.release-notes ul{margin:8px 0 0; padding-inline-start:18px; color:var(--text-2); font-size:12px; line-height:1.5}
+.release-notes li + li{margin-top:6px}
 .ctl{margin-bottom:10px}
 .merchant-loading-control{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; align-items:center; gap:8px; color:var(--text-2); font-size:12.5px}
 .merchant-loading-control input{width:100%; min-height:36px; padding:6px 8px; border:1px solid var(--rule); border-radius:8px; color:var(--text); background:var(--surface); font:inherit}
@@ -181,6 +189,15 @@ button{font:inherit; color:inherit; cursor:pointer}
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
       <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button></div>
+      <details class="feature-scenarios release-notes">
+        <summary>What changed in 3.4.0</summary>
+        <ul>
+          <li><strong>Moon Referral.</strong> New signups using MOON or MOONEXE can receive a one-time 8.88 MYRT welcome Red Packet after wallet activation.</li>
+          <li><strong>Discover.</strong> The bookmark moved from the post header to the action row below the photo. Book Now sits beside the listing title. Search opens from the header icon. The Let’s explore tile and the Merchants menu shortcut were removed.</li>
+          <li><strong>Other profiles.</strong> The Feed tab uses the host’s Discover posts. Scrolling down replaces the cover with a compact header showing the name, Chat, and a three-dot menu above the pinned Profile, Feed, and Media tabs.</li>
+          <li><strong>Chat connection.</strong> The chat header can show Online, Reconnecting…, or No internet connection. Preview all three under Locals scenarios while a conversation is open.</li>
+        </ul>
+      </details>
       <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
       <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
       <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
@@ -195,6 +212,11 @@ button{font:inherit; color:inherit; cursor:pointer}
       </section>
       <section class="feature-scenarios" id="localsChatScenarios" aria-labelledby="localsChatTitle" hidden>
         <h3 id="localsChatTitle">Locals scenarios</h3>
+        <fieldset id="chatConnectionScenarios" hidden><legend>Chat connection</legend><div class="jumps">
+          <button type="button" data-s="chatConnection" data-v="online">Online</button>
+          <button type="button" data-s="chatConnection" data-v="reconnecting">Reconnecting</button>
+          <button type="button" data-s="chatConnection" data-v="offline">Offline</button>
+        </div></fieldset>
         <fieldset><legend>Inbox</legend><div class="jumps">
           <button type="button" data-s="localsEmpty" data-v="normal">Normal</button>
           <button type="button" data-s="localsEmpty" data-v="all">All empty</button>
@@ -534,7 +556,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/shell.js?v=moon-referral-340"></script>
+<script src="prototype/shell.js?v=chat-connection-340"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js"></script>
 </body>
