@@ -30,6 +30,8 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
   const failed = (type, title, options = {}) => flow(type, title, {outcome:'failure', ...options});
   const action = (label, act) => ({label, act});
 
+  const scanAmount = (fx, amount) => fx ? `${fx.currency} ${(fx.amount ?? amount).toFixed(2)}` : RM(amount);
+
   function scanMotion() {
     if (S.screen === 'scanReceipt' && S.scanReceiptFrom !== 'payment') return;
     const tx = ['done', 'scanReceipt'].includes(S.screen) ? walletScanRecord() : null;
@@ -39,7 +41,7 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
     });
     if (tx?.status === 'Completed') {
       if (S.screen === 'scanReceipt' && S.scanReceiptChecked !== tx.id) return;
-      return result('payment', `Paid ${RM(tx.amount)}!`, {
+      return result('payment', `Paid ${scanAmount(tx.fx, tx.amount)}!`, {
         description:`${tx.merchant} received the payment.`,
         note:tx.cashback ? `+${RM(tx.cashback)} cashback to Rewards` : '',
         actions:[action('Done', S.screen === 'done' ? 'walletScanReceipt' : 'txShowDetails')],
@@ -53,12 +55,12 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
       const merchant = MERCH[S.pay.id];
       return flow('payment', 'Processing your payment', {
         duration:S.scanPresentationDuration,
-        description:merchant ? `${RM(Number(S.pay.amt))} to ${merchant.name}` : '',
+        description:merchant ? `${scanAmount(merchant.fx, Number(S.pay.amt))} to ${merchant.name}` : '',
         stageCopy:[
-          ['Kak Hornbill is flying it', `${RM(Number(S.pay.amt))} leaving your wallet`],
+          ['Kak Hornbill is flying it', `${RM(spTotal())} leaving your wallet`],
           ['Abang Utan is stacking kuih lapis', 'Confirming your payment'],
           ['Teh tarik time!', 'Preparing the ringgit payment'],
-          ['Beca on the way', merchant ? `Ringgit to ${merchant.name} by DuitNow` : 'Paying by DuitNow'],
+          ['Beca on the way', merchant ? `${merchant.name} via ${merchant.paymentNetwork || 'DuitNow'}` : 'Paying by DuitNow'],
         ],
         actions:[action('Back', 'walletScanHome')],
         note:'You can leave this screen and check your payment in History.',

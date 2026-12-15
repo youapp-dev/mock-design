@@ -1349,3 +1349,87 @@
 .wr-receive-transaction h2 { margin: 8px 0; font-size: 28px; }
 .wr-receive-transaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-top: 24px; padding: 16px; border-radius: 16px; background: var(--lav); text-align: left; }
 .wr-receive-transaction dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.wr-scan-fx {
+  align-self: center;
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f0eafa;
+  color: #3c167f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wallet-reference .wr-pay-presets {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 12px;
+}
+.wallet-reference .wr-pay-presets button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--lav2, #e8ddf7);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--deep, #391879);
+  font: 600 13px Inter, sans-serif;
+}
+.wallet-reference .wr-pay-presets button[aria-pressed="true"] {
+  background: var(--grad);
+  color: #fff;
+}
+.wallet-reference .wr-settings-profile-card {
+  margin: 8px 16px 0;
+  border-radius: 20px;
+  background: #fff;
+}
+.wallet-reference .wr-settings-profile-card .spf {
+  margin: 0;
+  padding-bottom: 0;
+  background: transparent;
+}
+.wallet-reference .wr-settings-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0 14px 10px 88px;
+  color: var(--deep, #391879);
+  font: 600 12px Inter, sans-serif;
+}
+.wallet-reference .wr-settings-plan-details {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+}
+.wr-plan-expired {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #edecef;
+  color: #514c59;
+}
+.wr-plan-expired .ico { width: 12px; height: 12px; }
+.wallet-reference .wr-plan-resubscribe {
+  min-height: 44px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 700 12px Inter, sans-serif;
+}
+.wr-plan-resubscribe span {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--deep, #391879);
+}

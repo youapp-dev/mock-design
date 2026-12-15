@@ -1,5 +1,6 @@
 /* ---------- Scan to Pay (3.0 Figma node 1837:49950 + Wallet 2.0 fee) ---------- */
 const SP_MERCH_SUB = m => {
+  if (m.fx) return `Payment via ${m.paymentNetwork}`;
   if (!recipientTypeLabelsEnabled) return m.kind === 'personal' ? 'Personal DuitNow QR' : merchantRecipientLabel(m);
   const network = m.paymentNetwork || 'DuitNow';
   if (m.kind === 'merchant') return m.youAppPartner ? 'YouApp Merchant' : `${network} Merchant`;
@@ -109,7 +110,7 @@ const GAS = 1.00, MIN_PAY = 0; /* V2: no minimum payment */
 const myrt = v => v.toLocaleString('en-MY',{minimumFractionDigits:2, maximumFractionDigits:2});
 const tierBadge = t => `<span class="tbadge ${t.key}">${ic('crown')}${t.key==='free'?'FREE':t.name}</span>`;
 /* V2: no gas fee on Scan and Pay (fee docs: no gas line). Elite 1-3 get the own fee rebate in Phase 2. */
-const spFees = amt => { const fee = amt>0?feeFor(amt):0; const reb = rebFor(amt); return {fee, gas:0, reb, total: Math.round((amt+fee-reb)*100)/100}; };
+const spFees = (amt, gas = 0) => { const fee = amt>0?feeFor(amt):0; const reb = rebFor(amt); return {fee, gas, reb, total: Math.round((amt+fee+gas-reb)*100)/100}; };
 const rebRow = reb => reb ? `<div class="kv"><span>${elName()} fee rebate</span><b class="pos"><i class="sp-pct g">${elLv().reb.toFixed(2)}%</i>-${reb.toFixed(2)}</b></div>` : '';
 V.confirm = () => { const p = S.pay; const m = MERCH[p.id]; const t = T(); const amt = +p.amt || 0; const {fee, gas, reb, total} = spFees(amt);
   const overLim = amt > t.per; const low = total > bal(); const under = !m.fixed && amt>0 && amt < MIN_PAY; const zero = amt<=0; const short = Math.max(0, total-bal());
@@ -1169,7 +1170,15 @@ Object.assign(SHEETS, {
       ${btn((m==='duitnow'?'Approve ':'Pay ')+amt,'gwApprove')}${btn('Cancel','gwCancel',{kind:'btn-tertiary'})}</div>`; },
 });
 
-const spTotal = () => spFees(+S.pay.amt||0).total;
+const scanRinggitAmount = payment => {
+  const merchant = MERCH[payment.id];
+  const amount = Number(payment.amt) || 0;
+  return merchant?.fx && !merchant.fixed ? Math.round(amount * merchant.fx.rate * 100) / 100 : amount;
+};
+const spTotal = () => {
+  const amount = scanRinggitAmount(S.pay);
+  return spFees(amount, amount ? MERCH[S.pay.id]?.fx?.gas : 0).total;
+};
 function spProceed(){
   if (S.busy || !S.pay || !kycOk()) return;
   if (S.pay.expires != null && Date.now() >= S.pay.expires) {
@@ -1178,11 +1187,11 @@ function spProceed(){
     return;
   }
   const merchant = MERCH[S.pay.id];
-  const amount = Number(S.pay.amt);
+  const amount = scanRinggitAmount(S.pay);
   const tier = T();
   if (!merchant || !Number.isFinite(amount) || amount <= 0 || amount > tier.per ||
       (merchant.fixed && amount !== merchant.fixed)) return;
-  const {fee, reb, total} = spFees(amount);
+  const {fee, reb, total} = spFees(amount, merchant.fx?.gas);
   const totalCents = Math.round(total * 100);
   const topUp = S.tp;
   const topUpCents = topUp ? Math.round(topUp.amt * 100) : 0;
@@ -1215,7 +1224,7 @@ function spProceed(){
     const paidAt = new Date();
     const tx = {
       id:'scan-' + paidAt.getTime(), merchantId:merchant.id, merchant:merchant.name,
-      amount, fee, rebate:reb, totalCents, paidAt, status, tier:tier.name, cashback, funding, expires:payment.expires,
+      amount, fee, rebate:reb, totalCents, fx:merchant.fx ? {...merchant.fx, amount:merchant.fx.amount ?? Number(payment.amt)} : undefined, paymentNetwork:merchant.paymentNetwork, paidAt, status, tier:tier.name, cashback, funding, expires:payment.expires,
     };
     S.scanTopUpCents = (S.scanTopUpCents || 0) + topUpCents;
     (S.scanPayments ||= []).unshift(tx);

@@ -291,3 +291,15 @@ The latest design uses a floating notice near the bottom of YouPage for both VIP
 - **Decision.** Use the supplied Scan to Pay receipt as the shared layout for transaction details in both prototype renderers. Keep the status and amount above the Payment and Details sections, with Download and Share at the bottom. Show the rows recorded for each transaction and keep existing recovery and follow-up actions available.
 - **History.** Successful bill and membership payments add records to the prototype history, retaining the amounts and payment methods used at checkout. Top-up records created before this change can still open, with fee and total shown when recorded. A full transaction hash opens the configured explorer in a new tab and can be copied separately. Placeholder and abbreviated hashes are omitted.
 - **Chrome prototype QA.** The 393 px receipt check opens Scan, Top Up, Swap, Bill, VIP, Red Packet and booking details through history, including returning from Wallet 2.0 to App 3.0 history. It checks the full explorer URL with a seeded hash, copies the hash, and downloads the receipt as text. The swap suite separately exercises payment recovery and the 375 px layout. Native builds and the native share sheet were not exercised.
+
+## Singapore PayNow scenario in 3.4.0
+
+Open **Scan → Pay → PayNow QR · Singapore**. The fixed sample pays Sandbox CFC Hawker SGD 50.00. The Pay screen shows the demo exchange rate (1 SGD = RM3.1954) under the recipient amount, followed by the MYR conversion, gas fee, payment fee and total. The wallet debit and payment limits use MYR. Review the payment and enter the usual wallet PIN when prompted.
+
+In **Transaction History**, open the Sandbox CFC Hawker sample to review the original SGD amount, exchange rate and MYR breakdown. The sample does not affect wallet balance. Completing the scenario adds a separate record. The rate and payment are simulated.
+
+Prototype QA passed in headless Windows Chrome at 1440 × 1024. Checked the scanner sample, Pay screen rate and total, PIN, completed receipt, sample history receipt, and return to history. Native builds and provider settlement remain untested.
+
+Choose **PayNow QR · Enter amount** to try an open-amount SGD payment. The Pay screen offers 50, 100, 120 and 240 in the recipient currency and a numeric keypad for custom amounts. The MYR conversion, fee and total update with the amount. Fixed QR codes keep their locked amount.
+
+In **YouPage → Settings**, the profile card shows the current plan, the VIP end date, or the SVIP lifetime status. An expired VIP has a gray status chip and a primary Resubscribe button that opens VIP plans. Windows Chrome prototype checks covered fixed and editable SGD, the amount presets, keypad entry, expired VIP, and the Discover search tile.
