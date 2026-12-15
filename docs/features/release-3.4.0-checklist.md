@@ -25,8 +25,28 @@ The checklist includes three prominent feature entries plus the supporting admin
 
 ## Verification
 
+**Discover → Search → Activities** groups matching activities by host and booking country. Search accepts a host name, username, or activity title. Each card previews one matching activity and can expand to show the host’s other experiences in that country. The **Local Hosts** and **No Local Hosts** scenarios use the prototype catalog to show both arrangements. A host card opens the profile, while an activity opens its detail and applies the existing booking rules.
+
+**Discover → Search → Services** lists service hosts by country. Search accepts a host name, username, or service title. Selecting a host opens the matching service. The **Local Hosts** and **No Local Hosts** scenarios also cover service results.
+
+To review a host’s Feed, open **Discover → Pickleball Fundamentals Clinic → Hosted by Lucas Martin → Feed**. The tab shows that host’s Discover posts with the same reactions, bookmarks, gallery, comments, and booking actions. Back returns to the profile Feed after viewing a photo or post. Profiles without matching Discover posts show **No posts yet**.
+
+Open a conversation and choose **Features → Locals scenarios → Chat connection**. Online shows **Online**, Reconnecting shows **Reconnecting…**, and Offline shows **No internet connection**. Select Online again to preview recovery. The controls simulate the header only and keep the current conversation and draft in place.
+
+Open **Discover → Share** on a service, activity, or merchant post and choose an external destination to view a simulated conversation, social post, or share sheet. The example uses the selected post’s copy, cover photo when available, and link. Back returns to the share options. The link opens the original post in the prototype. Choosing a destination does not launch an app or send content.
+
+Open a transaction **Receipt → Share** to see the same destination examples. The share image frames the current receipt’s details in a branded YouApp ticket. **View YouApp receipt** opens a local receipt page with **Open full image**. Back returns through the receipt page and the destination picker. Close returns to the receipt. The link is simulated within the prototype and does not publish transaction data.
+
 | Scenario | Environment | Result |
 | --- | --- | --- |
+| Search Services for Maul with Indonesia selected, open a service, and go Back. Preview both country scenarios and switch to Activities. | Local Windows Chrome, 390 px browser viewport | Pass. The local and worldwide counts match the catalog, the search query is restored, and Activities retains its experience cards. |
+| Open Activities search, expand a host’s experiences, try the local and worldwide scenarios, then open a result and go Back. | Local Windows Chrome, 390 px browser viewport | Pass. The query and tab are preserved on return. The 3.3.0 activity grid was also checked. |
+| Complete a simulated Scan to Pay payment and share its receipt to each destination. Repeat with an app transaction receipt. | Local Windows Chrome, 390 px browser viewport | Pass. Checked the receipt image and caption, Back and Close, focus restoration, and that no external app or device share sheet opens. |
+| Choose each external destination from a Pickleball post, then repeat with a merchant and an activity. | Local Windows Chrome | Pass. Each example displays the selected post. Back returns to the share sheet, the post link stays in the prototype, and no external app or device share sheet opens. |
+| Open Catherine Lee’s chat and switch from Online to Reconnecting, Offline, and back to Online with a draft in the composer. | Local Windows Chrome | Pass. The header and selected scenario update while the draft stays in place. |
+| Open Lucas Martin’s service and profile, open an activity’s host details, start Chat, and inspect the Business Host view. | Local Windows Chrome | Pass. Each tested host identity shows one crown. Emma Carter’s non-host verification badge and the 3.3.0 service badges were also checked. |
+| Scroll down on Lucas Martin’s profile, switch tabs, open the three-dot menu, enter Chat and go Back, then scroll to the top. | Local Windows Chrome, 375 and 430 px browser viewports | Pass. The compact name and actions stay above the tabs. Back restores the collapsed position and scrolling to the top reveals the cover. |
+| Open Lucas Martin’s Feed and exercise Like, Save, photo viewer and Back, Report, comments and Back, and Book Now. | Local Windows Chrome, 430 px browser viewport | Pass. The booking schedule opens for Pickleball Fundamentals Clinic. |
 | Inspect Trips, Receive, Moon Referral, and Merchant Referral Admin entry controls. | Local Windows Chrome, 3.4.0 artifact | Pass |
 | Verify the shared board hierarchy and all four TBD milestones. Exercise the Calendar with an unscheduled version. | Local Windows Chrome, shared snapshot | Pass |
 | Verify production integrations and native behavior for the release candidate. | iOS and Android builds | Untested |

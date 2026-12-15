@@ -86,6 +86,7 @@
   const feedPhotoKeys = new Set([
     'pb1','pb2','pb3','sc1','pt1','svc1','act1','act3','act4','act5','act6','mx_cafe',
   ]);
+  const feedPhotoSource = key => feedPhotoKeys.has(key) ? `../features/feed/photos/${key}.webp` : IMG[key];
 
   function feedPhoto(key, className = '') {
     if (!feedPhotoKeys.has(key)) return img(key, '', className);
@@ -118,6 +119,12 @@
 
   document.addEventListener('scroll', event => {
     const track = event.target;
+    if (S.screen === 'profile' && track.matches?.('.other-profile-scroll')) {
+      S.profileFeedOffset = track.scrollTop;
+      const navigation = track.querySelector('.other-profile-navigation');
+      const collapseAt = track.querySelector('.phero').offsetHeight - parseFloat(getComputedStyle(navigation).top);
+      track.classList.toggle('is-collapsed', track.scrollTop >= collapseAt - 1);
+    }
     if (!track.matches?.('.service-feed-photo-track') || !track.clientWidth) return;
     const index = Math.min(track.children.length-1,Math.round(track.scrollLeft / track.clientWidth));
     const state = postState(track.dataset.post);
@@ -295,8 +302,9 @@
 
   function hostMenuItems() {
     const actions = view() === 'feed'
-      ? ['openHset','feedCreateService','feedCreateExperience','feedMerchants']
+      ? ['openHset','feedCreateService','feedCreateExperience']
       : ['openHset','actManage','menuManageExp'];
+    if (view() === 'feed' && prototypeVersion !== '3.4.0') actions.push('feedMerchants');
     if (view() !== 'feed' && !isHost()) actions.unshift('applyHost');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
@@ -339,7 +347,6 @@
   }
 
   const postIconPaths = {
-    crown:'<path d="M4 17 3 8l5 4 4-6 4 6 5-4-1 9zM4 20h16"/>',
     like:'<path d="M20.84 4.89a5.5 5.5 0 0 0-7.78 0L12 5.95l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.5l8.84-8.83a5.5 5.5 0 0 0 0-7.78Z"/>',
     comment:'<path d="M12 3a9 9 0 1 0 4.2 17l4.8 1-1-4.8A9 9 0 0 0 12 3Z"/>',
     share:'<path d="m3 10 18-7-7 18-3.5-7.5L3 10Zm7.5 3.5L21 3"/>',
@@ -378,7 +385,7 @@
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
         <button type="button" class="feed-host-avatar" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}" aria-label="Open ${esc(host.name)} details">${img(host.av,'')}</button>
-        <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong></button>
+        <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong>${identityBadges(host.host, '')}</button>
           <button type="button" class="feed-host-location" data-act="serviceFeedLocation" data-k="${id}" aria-label="Browse merchants in ${esc(location)}">${esc(location)}</button></div>
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
         ${saveInHeader ? saveButton : ''}
@@ -435,7 +442,7 @@
       const profileLink = `data-act="${action}" data-k="${esc(merchant ? id : profileKey || '')}" aria-label="Open ${esc(name)}${merchant ? ' merchant details' : ' profile'}"`;
       return `<div class="service-feed-comment-row${detail && comment.parent ? ' service-feed-reply-row' : ''}" id="feed-comment-${id}-${comment.id}" tabindex="-1">
         <button type="button" class="service-feed-comment-avatar" ${profileLink}>${img(photo, '', 'av36r')}</button>
-        <div><p><button type="button" class="service-feed-comment-name" ${profileLink}>${esc(name)}</button>${comment.verified ? ` ${vbadge()}` : ''}${comment.host ? ` <span class="service-feed-host-crown" role="img" aria-label="Host">${postIcon('crown')}</span>` : ''}
+        <div><p><button type="button" class="service-feed-comment-name" ${profileLink}>${esc(name)}</button> ${identityBadges(comment.host || HOSTS[profileKey]?.host, (comment.verified ? vbadge() : '') + (comment.host ? hostCrown() : ''))}
           ${comment.mention ? `<span class="service-feed-mention">${esc(comment.mention)}</span> ` : ''}${esc(comment.text)}</p>
           <div class="service-feed-comment-meta">
             ${commentTime(comment.createdAt)}
@@ -561,6 +568,50 @@
   ];
   const searchRetryButton = '<button class="btn btn-secondary btn-sm" data-act="feedSearchRetry">Retry</button>';
   const searchName = item => item.name || item.title;
+  const usesHostSearch = () => prototypeVersion === '3.4.0' && S.feedSearch.tab !== 0;
+  const searchPlaceholder = tab => usesHostSearch() ? `Search by host or ${tab === 1 ? 'service' : 'activity'}` : 'Search ' + searchTabs[tab].label.toLowerCase();
+
+  function hostSearchResults(query, tab) {
+    const isService = tab === 1;
+    const country = userCountry();
+    const groups = new Map();
+    const catalog = [...searchTabs[tab].items()].sort((a,b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+    for (const listing of catalog) {
+      const host = HOSTS[listing.host];
+      if (!host || ![listing.title, host.name, host.handle].some(value => value?.toLowerCase().includes(query))) continue;
+      const listingCountry = isService ? host.country : listing.country;
+      const key = `${listingCountry}-${listing.host}`;
+      if (groups.has(key)) continue;
+      const otherActivities = isService ? [] : catalog.filter(item => item.host === listing.host && item.country === listing.country && item.id !== listing.id);
+      groups.set(key, {key, country:listingCountry, host, id:listing.host, listings:[listing,...otherActivities]});
+    }
+    if (!groups.size) return stateBlock('search',`No ${isService ? 'service' : 'activity'} hosts found`, `Try another host name, username, or ${isService ? 'service' : 'activity'}.`);
+    const hosts = [...groups.values()];
+    const expanded = S.feedSearch.expandedHosts || {};
+    const activityRow = activity => `<button type="button" class="feed-activity-listing" data-act="openExp" data-id="${esc(activity.id)}">
+      ${feedPhoto(activity.img)}<span><strong>${esc(activity.title)}</strong><small>${activity.full ? 'Fully booked' : 'Free · owner approves'}</small></span></button>`;
+    const hostCard = ({key, country, host, id, listings}) => `<article class="feed-activity-host${isService ? ' feed-service-host' : ''}">
+      <button type="button" class="feed-activity-host-profile" ${isService ? `data-act="openSvc" data-id="${esc(listings[0].id)}"` : `data-act="openProfile" data-h="${esc(id)}"`}>
+        ${img(host.av,'')}<span><strong>${esc(host.name)} ${identityBadges(host.host, '')}</strong><small>${esc(host.handle)}</small></span>
+        <small class="feed-activity-country">${esc(COUNTRY[country] || country)}</small>
+      </button>
+      ${isService ? '' : `<div class="feed-activity-list">${(expanded[key] ? listings : listings.slice(0,1)).map(activityRow).join('')}</div>`}
+      ${listings.length > 1 ? `<button type="button" class="feed-activity-toggle" data-act="feedSearchHostListings" data-k="${esc(key)}" aria-expanded="${Boolean(expanded[key])}">${expanded[key] ? 'Show less' : 'See all ' + listings.length + ' experiences'}</button>` : ''}
+    </article>`;
+    const section = (key, title, items, note = '') => {
+      const all = S.feedSearch.expandedRegion === key;
+      const limit = isService ? 5 : 3;
+      return `<section class="feed-activity-host-section"><div class="feed-activity-section-head">
+        <h2>${esc(title)} (${items.length})</h2>
+        ${items.length > limit ? `<button type="button" class="link" data-act="feedSearchHostRegion" data-k="${key}" aria-expanded="${all}">${all ? 'Show less' : 'See All'}</button>` : ''}
+        </div>${note ? `<p>${note}</p>` : ''}
+        <div class="feed-activity-host-results">${(all ? items : items.slice(0,limit)).map(hostCard).join('')}</div></section>`;
+    };
+    const local = hosts.filter(host => host.country === country);
+    const worldwide = hosts.filter(host => host.country !== country);
+    return section('local', 'Hosts in ' + (COUNTRY[country] || country), local) +
+      (worldwide.length ? section('world', 'More Hosts Worldwide', worldwide, 'Booking is currently available only for hosts in your own country.') : '');
+  }
 
   function defaultSearchResults(source, tab) {
     const limit = 5;
@@ -591,6 +642,7 @@
       searchRetryButton);
     if (mode === 'error') return stateBlock('warn','Search didn&rsquo;t load','Try searching again.',searchRetryButton);
     if (mode === 'loading') return stateBlock('search','Searching&hellip;','');
+    if (usesHostSearch()) return hostSearchResults(q, tab);
     if (!q) {
       const {heading, results} = defaultSearchResults(source, tab);
       return renderSearchCards(source, results, heading);
@@ -633,8 +685,12 @@
 
   window.__feedSearchPreview = (tab, mode) => {
     if (S.screen !== 'feedSearch' || !searchTabs[tab]) return;
-    const query = mode === 'start' ? '' : mode === 'empty' ? 'zzz' : searchTabs[tab].sample;
-    const session = S.feedSearch = {...S.feedSearch, tab, query, mode, offset:0};
+    const country = userCountry();
+    const worldwide = mode === 'worldwide';
+    const local = mode === 'local-hosts';
+    const hostSample = (worldwide || local) && searchTabs[tab].items().find(item => ((tab === 1 ? HOSTS[item.host]?.country : item.country) !== country) === worldwide);
+    const query = hostSample?.title || (mode === 'start' ? '' : mode === 'empty' ? 'zzz' : searchTabs[tab].sample);
+    const session = S.feedSearch = {...S.feedSearch, tab, query, mode, offset:0, expandedHosts:{}, expandedRegion:null};
     render();
     if (mode === 'loading') setTimeout(() => {
       if (S.feedSearch === session && session.mode === 'loading') {
@@ -645,12 +701,12 @@
   };
   V.feedSearch = () => {
     const {tab,query,offset} = S.feedSearch;
-    const placeholder = 'Search ' + searchTabs[tab].label.toLowerCase();
+    const placeholder = searchPlaceholder(tab);
     if (offset) queueMicrotask(() => {
       const list = document.getElementById('feedMatches');
       if (list) list.scrollTop = offset;
     });
-    return `<div class="screen feed-search">${statusBar()}
+    return `<div class="screen feed-search${usesHostSearch() ? ' has-activity-hosts' : ''}">${statusBar()}
       <header class="feed-search-head">
         <button class="iconbtn" data-act="feedSearchBack" aria-label="Back">${ic('back')}</button>
         <div class="feed-search-field">${ic('search')}
@@ -669,7 +725,10 @@
     const list = document.getElementById('feedMatches');
     const {tab} = S.feedSearch;
     S.feedSearch.offset = 0;
-    field.placeholder = 'Search ' + searchTabs[tab].label.toLowerCase();
+    S.feedSearch.expandedHosts = {};
+    S.feedSearch.expandedRegion = null;
+    field.closest('.feed-search').classList.toggle('has-activity-hosts', usesHostSearch());
+    field.placeholder = searchPlaceholder(tab);
     field.setAttribute('aria-label',field.placeholder);
     document.querySelector('[data-act="feedSearchClear"]').hidden = !field.value;
     list.setAttribute('aria-labelledby','feedTab'+tab);
@@ -700,6 +759,23 @@
     }
     A.feedSearchRetry();
   };
+  function toggleActivityHostResults(button, update) {
+    update();
+    const {act,k} = button.dataset;
+    const results = document.getElementById('feedMatches');
+    const offset = results.scrollTop;
+    results.innerHTML = searchResults();
+    results.scrollTop = offset;
+    results.querySelector(`[data-act="${act}"][data-k="${k}"]`)?.focus({preventScroll:true});
+  }
+  A.feedSearchHostListings = button => toggleActivityHostResults(button, () => {
+    const expanded = S.feedSearch.expandedHosts ||= {};
+    expanded[button.dataset.k] = !expanded[button.dataset.k];
+  });
+  A.feedSearchHostRegion = button => toggleActivityHostResults(button, () => {
+    const key = button.dataset.k;
+    S.feedSearch.expandedRegion = S.feedSearch.expandedRegion === key ? null : key;
+  });
   document.addEventListener('keydown', event => {
     if (!event.target.matches?.('[data-act="feedSearchTab"]')) return;
     const step = {ArrowLeft:-1, ArrowRight:1}[event.key];
@@ -711,7 +787,7 @@
     A.feedSearchTab(next);
   });
   document.addEventListener('click', event => {
-    if (S.screen !== 'feedSearch' || !event.target.closest('#feedMatches .card, #feedMatches .mx-rm')) return;
+    if (S.screen !== 'feedSearch' || !event.target.closest('#feedMatches :is(.card,.mx-rm,.feed-activity-listing,.feed-activity-host-profile)')) return;
     S.feedSearch.offset = document.getElementById('feedMatches').scrollTop;
   }, true);
 
@@ -759,7 +835,7 @@
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
-    }).join('')}<button type="button" data-act="feedSearch" data-k="bubble" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button></div>
+    }).join('')}${prototypeVersion === '3.4.0' ? '' : `<button type="button" data-act="feedSearch" data-k="bubble" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button>`}</div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
@@ -911,10 +987,20 @@
   const profile = V.profile;
   V.profile = () => {
     const id = S.prof;
+    const showDiscoverPosts = prototypeVersion === '3.4.0' && S.profTab === 'feed';
+    const discoverPosts = showDiscoverPosts
+      ? posts.filter(post => !post.merchant && post.listing.host === id).map(post => postCard(post)).join('')
+      : null;
+    if (prototypeVersion === '3.4.0' && S.profileFeedOffset) {
+      queueMicrotask(() => {
+        const scroll = document.querySelector('.other-profile-scroll');
+        if (scroll) scroll.scrollTop = S.profileFeedOffset;
+      });
+    }
     return profile(validHost(id) ? {
       active: !isGuest() && following().ids.has(id),
       pending: pendingFollows.has(id)
-    } : null);
+    } : null, discoverPosts);
   };
   V.feedFollowingList = () => {
     const ids = isGuest() ? [] : [...following().ids];
@@ -1142,7 +1228,10 @@
       id:post.listing.id,
       url:url.href,
       title:post.merchant ? post.listing.name : post.listing.title,
-
+      host:post.merchant ? '' : HOSTS[post.listing.host]?.name,
+      location:post.location,
+      caption:post.caption,
+      image:feedPhotoSource(photoKeys(post)[0])
     });
   };
 

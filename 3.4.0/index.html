@@ -75,6 +75,14 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
+.release-notes summary{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:8px 10px; border:1px solid var(--rule); border-radius:10px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; list-style:none}
+.release-notes summary::-webkit-details-marker{display:none}
+.release-notes summary::after{content:""; flex:none; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg)}
+.release-notes[open] summary::after{transform:rotate(225deg)}
+.release-notes summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.release-notes:not([open]) ul{display:none}
+.release-notes ul{margin:8px 0 0; padding-inline-start:18px; color:var(--text-2); font-size:12px; line-height:1.5}
+.release-notes li + li{margin-top:6px}
 .ctl{margin-bottom:10px}
 .merchant-loading-control{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; align-items:center; gap:8px; color:var(--text-2); font-size:12.5px}
 .merchant-loading-control input{width:100%; min-height:36px; padding:6px 8px; border:1px solid var(--rule); border-radius:8px; color:var(--text); background:var(--surface); font:inherit}
@@ -137,6 +145,9 @@ button{font:inherit; color:inherit; cursor:pointer}
   .stage.has-preview-dock + .fab{bottom:calc(3px + env(safe-area-inset-bottom,0px)); width:36px; height:36px; border-radius:11px; box-shadow:none}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+#merchantReferralAdmin form{display:grid; gap:6px; margin:8px 0}
+#merchantReferralAdmin input:not([type="checkbox"]),#merchantReferralAdmin select{width:100%; min-width:0}
+#merchantReferralAdmin li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -177,6 +188,18 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
+      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button></div>
+      <details class="feature-scenarios release-notes">
+        <summary>What changed in 3.4.0</summary>
+        <ul>
+          <li><strong>Moon Referral.</strong> New signups using MOON or MOONEXE can receive a one-time 8.88 MYRT welcome Red Packet after wallet activation.</li>
+          <li><strong>Discover.</strong> The bookmark moved from the post header to the action row below the photo. Book Now sits beside the listing title. Search opens from the header icon. The Let’s explore tile and the Merchants menu shortcut were removed.</li>
+          <li><strong>Other profiles.</strong> The Feed tab uses the host’s Discover posts. Scrolling down replaces the cover with a compact header showing the name, Chat, and a three-dot menu above the pinned Profile, Feed, and Media tabs.</li>
+          <li><strong>Chat connection.</strong> The chat header can show Online, Reconnecting…, or No internet connection. Preview all three under Locals scenarios while a conversation is open.</li>
+          <li><strong>Activities search.</strong> Results show host cards with experience previews, grouped by your country and worldwide.</li>
+          <li><strong>Services search.</strong> Results list hosts by country. If your country has no matches, its count shows (0) and worldwide matches appear below.</li>
+        </ul>
+      </details>
       <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
       <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
       <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
@@ -191,6 +214,11 @@ button{font:inherit; color:inherit; cursor:pointer}
       </section>
       <section class="feature-scenarios" id="localsChatScenarios" aria-labelledby="localsChatTitle" hidden>
         <h3 id="localsChatTitle">Locals scenarios</h3>
+        <fieldset id="chatConnectionScenarios" hidden><legend>Chat connection</legend><div class="jumps">
+          <button type="button" data-s="chatConnection" data-v="online">Online</button>
+          <button type="button" data-s="chatConnection" data-v="reconnecting">Reconnecting</button>
+          <button type="button" data-s="chatConnection" data-v="offline">Offline</button>
+        </div></fieldset>
         <fieldset><legend>Inbox</legend><div class="jumps">
           <button type="button" data-s="localsEmpty" data-v="normal">Normal</button>
           <button type="button" data-s="localsEmpty" data-v="all">All empty</button>
@@ -273,6 +301,8 @@ button{font:inherit; color:inherit; cursor:pointer}
         </div></fieldset>
         <fieldset><legend>Services</legend><div class="jumps">
           <button type="button" data-search-tab="1" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="1" data-search-state="local-hosts">Local Hosts</button>
+          <button type="button" data-search-tab="1" data-search-state="worldwide">No Local Hosts</button>
           <button type="button" data-search-tab="1" data-search-state="results">Matching Results</button>
           <button type="button" data-search-tab="1" data-search-state="empty">No Matches</button>
           <button type="button" data-search-tab="1" data-search-state="loading">Slow Search</button>
@@ -281,6 +311,8 @@ button{font:inherit; color:inherit; cursor:pointer}
         </div></fieldset>
         <fieldset><legend>Activities</legend><div class="jumps">
           <button type="button" data-search-tab="2" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="2" data-search-state="local-hosts">Local Hosts</button>
+          <button type="button" data-search-tab="2" data-search-state="worldwide">No Local Hosts</button>
           <button type="button" data-search-tab="2" data-search-state="results">Matching Results</button>
           <button type="button" data-search-tab="2" data-search-state="empty">No Matches</button>
           <button type="button" data-search-tab="2" data-search-state="loading">Slow Search</button>
@@ -289,6 +321,66 @@ button{font:inherit; color:inherit; cursor:pointer}
         </div></fieldset>
       </section>
     </section>
+    <section class="grp feature-controls" id="moonReferralScenarios" aria-labelledby="moonReferralTitle" hidden>
+      <h2 id="moonReferralTitle">Moon Referral scenarios</h2>
+      <fieldset><legend>Enter Referral Code</legend><div class="jumps">
+        <button type="button" data-moon-preview="moon">Signup · MOON</button>
+        <button type="button" data-moon-preview="moonexe">Signup · MOONEXE</button>
+        <button type="button" data-moon-preview="invalid">Invalid Code</button>
+        <button type="button" data-moon-preview="settings-code">Settings · Enter Code</button>
+        <button type="button" data-moon-preview="settings-linked">Settings · Already Linked</button>
+      </div></fieldset>
+      <fieldset><legend>Seamless Referral</legend><div class="jumps">
+        <a href="3.4.0/?ref=moonexe">Open Moon Signup Link</a>
+        <button type="button" data-moon-preview="link-valid">Link Applied</button>
+        <button type="button" data-moon-preview="link-install">Link Restored After Install</button>
+        <button type="button" data-moon-preview="link-lost">Link Lost After Install</button>
+        <button type="button" data-moon-preview="link-invalid">Invalid Link</button>
+        <button type="button" data-moon-preview="link-conflict">Moon Link First, Different Referral</button>
+        <button type="button" data-moon-preview="link-repeat">Moon Link Opened Twice</button>
+        <button type="button" data-moon-preview="code-first">Manual Code First, Moon Link Later</button>
+        <button type="button" data-moon-preview="link-returning">Returning Account Opens Link</button>
+        <button type="button" data-moon-preview="link-already-claimed">Already Claimed Opens Link</button>
+      </div></fieldset>
+      <fieldset><legend>YouPage</legend><div class="jumps">
+        <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
+        <button type="button" data-moon-preview="reconnect">Wallet Needs Reconnect</button>
+        <button type="button" data-moon-preview="ready">Red Packet Delivered</button>
+        <button type="button" data-moon-preview="pool-empty">Reward Pool Empty</button>
+      </div></fieldset>
+      <fieldset><legend>Red Packet and History</legend><div class="jumps">
+        <button type="button" data-moon-preview="packet">Open Red Packet</button>
+        <button type="button" data-moon-preview="success">8.88 MYRT Received</button>
+        <button type="button" data-moon-preview="received">My Red Packet · Received</button>
+        <button type="button" data-moon-preview="receipt">Red Packet Receipt</button>
+      </div></fieldset>
+    </section>
+    <details class="grp feature-controls" id="merchantReferralAdmin">
+      <summary>Merchant Referral Admin</summary>
+      <label>Merchant <select data-merchant-picker><option value="moonexe">moonexe</option></select></label>
+      <p class="hint" data-merchant-account></p>
+      <details>
+        <summary>Provision demo merchant</summary>
+        <form data-merchant-provision>
+          <label>Merchant username <input name="id" required maxlength="32" pattern="[a-z0-9_\-]+"></label>
+          <label>Merchant name <input name="name" required maxlength="80"></label>
+          <label>Merchant email or alias <input name="email" required type="email"></label>
+          <label><input name="confirmed" required type="checkbox"> Manual KYB confirmed</label>
+          <button type="submit">Create Demo Merchant</button>
+        </form>
+      </details>
+      <div data-merchant-pool aria-live="polite"></div>
+      <form data-merchant-deposit>
+        <label>Simulated deposit to YouApp Malaysia <input name="amount" type="number" required min="0.01" step="0.01" placeholder="MYRT"></label>
+        <button type="submit">Record Deposit</button>
+      </form>
+      <h3>Funding history</h3><ul data-merchant-funding></ul>
+      <h3>Referral groups and distributions</h3>
+      <label>Referral group <select data-merchant-group><option value="">All groups</option></select></label>
+      <ul data-merchant-users></ul>
+      <h3>Referral group changes</h3><ul data-merchant-changes></ul>
+      <p data-merchant-status class="hint" role="status"></p>
+    </details>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
       <label>Receiving wallet
@@ -470,7 +562,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/shell.js?v=feature-trip-split"></script>
+<script src="prototype/shell.js?v=chat-connection-340"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
+<script src="prototype/features/moon-referral/admin.js"></script>
 </body>
 </html>

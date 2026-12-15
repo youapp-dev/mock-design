@@ -31,7 +31,7 @@
   const rowChat = (c, q) => { const last = [...(c.msgs || [])].reverse().find(m => !m.sys && !m.gsys) || {};
     return `<button class="clrow" data-act="openConv" data-id="${c.id}">${avatar(c)}<span class="cm"><b>${mark(c.name, q)}</b><small>${isGroup(c) ? `${c.mem ? c.mem.length : ''} members` : preview(last)}</small></span><span class="cr"><small>${c.at || 'Today'}</small></span></button>`; };
   const rowPerson = (k, q) => { const h = HOSTS[k];
-    return `<button class="clrow" data-act="openProfile" data-h="${k}">${img(h.av, h.name, 'av44')}<span class="cm"><b>${mark(h.name, q)} ${vbadge()}${h.host ? hbadge() : ''}</b><small>${mark(h.handle, q)}</small></span></button>`; };
+    return `<button class="clrow" data-act="openProfile" data-h="${k}">${img(h.av, h.name, 'av44')}<span class="cm"><b>${mark(h.name, q)} ${identityBadges(h.host, vbadge() + (h.host ? hbadge() : ''))}</b><small>${mark(h.handle, q)}</small></span></button>`; };
   const rowMsg = ({c, m, plain}, q) => { const who = senderOf(c, m);
     return `<button class="clrow" data-act="openConv" data-id="${c.id}">${avatar(c)}<span class="cm"><b>${esc(c.name)}</b><small><span class="ls-t">${who ? esc(who) + ': ' : ''}${mark(snippet(plain, q), q)}</span></small></span><span class="cr"><small>${esc(m.at || c.at || '')}</small></span></button>`; };
 

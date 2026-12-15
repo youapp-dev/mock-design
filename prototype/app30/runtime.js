@@ -645,6 +645,9 @@ const kyc = () => scen.kyc || 'none';
 const img = (k, alt='', cls='', st='') => `<img src="${IMG[k]||IMG.avatar}" alt="${esc(alt)}" class="${cls}" style="${st}" loading="lazy">`;
 const vbadge = () => `<span class="vb" aria-label="Verified">${SVG.vetted}</span>`;
 const hbadge = () => `<span class="hb" aria-label="Host">H</span>`;
+const usesHostCrown = prototypeVersion === '3.4.0' && uses330Baseline;
+const hostCrown = () => `<span class="service-feed-host-crown" role="img" aria-label="Host"><svg class="service-feed-post-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17 3 8l5 4 4-6 4 6 5-4-1 9zM4 20h16"/></svg></span>`;
+const identityBadges = (host, legacyBadges) => usesHostCrown && host ? hostCrown() : legacyBadges;
 const rm = n => 'RM' + (Number.isInteger(n) ? n : n.toFixed(2));
 const stars = n => `<span class="rate">${ic('star')}${String(n).replace('.',',')}</span>`;
 const svcById = id => SERVICES.find(s=>s.id===id);
@@ -746,7 +749,7 @@ const skeletonList = () => `<div style="padding:16px; display:grid; gap:12px">${
 function feedBody(){
   const c = content();
   const guest = isGuest();
-  const composer = guest ? '' : `<div class="composer"><span class="av36">${img('avatar')}</span><button class="cmp" data-act="createPost"><b>${esc(me().name)}</b> ${kyc()==='approved'?vbadge():''}<span class="subtle" style="display:block">What's your story today?</span></button><button class="link" data-act="myFeed" style="display:flex; align-items:center; gap:4px">My Feed ${ic('back','flip')}</button></div>`;
+  const composer = guest ? '' : `<div class="composer"><span class="av36">${img('avatar')}</span><button class="cmp" data-act="createPost"><b>${esc(me().name)}</b> ${identityBadges(isHost(), kyc()==='approved' ? vbadge() : '')}<span class="subtle" style="display:block">What's your story today?</span></button><button class="link" data-act="myFeed" style="display:flex; align-items:center; gap:4px">My Feed ${ic('back','flip')}</button></div>`;
   if (c==='loading') return composer + skeletonList();
   if (c==='error') return composer + errorBlock();
   const posts = [...(guest?[]:D.myPosts), ...D.posts].filter(p=>!D.blocked[p.by]);
@@ -761,7 +764,7 @@ function postHTML(p, where){
   return `<article class="post" ${where==='list'?`data-act="openPost" data-id="${p.id}"`:''}>
     <button class="av36" data-act="${own?'noop':'openProfile'}" data-h="${p.by}" aria-label="${esc(author.name)}">${img(author.av, author.name)}</button>
     <div style="min-width:0; flex:1">
-      <div class="row-between"><div><b class="pname">${esc(author.name)}</b> ${own? (kyc()==='approved'?vbadge():'') : vbadge()}${author.host?hbadge():''} <span class="subtle">· ${p.time}</span></div>
+      <div class="row-between"><div><b class="pname">${esc(author.name)}</b> ${identityBadges(own ? isHost() : author.host, (own && kyc()!=='approved' ? '' : vbadge()) + (author.host ? hbadge() : ''))} <span class="subtle">· ${p.time}</span></div>
         ${isGuest()?'':`<button class="iconbtn" style="width:32px;height:32px;margin:-6px -8px 0 0" data-act="postMenu" data-id="${p.id}" aria-label="Post options">${ic('dots')}</button>`}</div>
       ${p.loc?`<div class="ploc">${ic('pin')}${esc(p.loc)}</div>`:''}
       <p class="ptext">${esc(short?p.text.slice(0,150)+'… ':p.text)}${short?'<span style="color:var(--a-info)">more</span>':''}</p>
@@ -794,7 +797,7 @@ V.sub = () => { const cat = S.cat||'Pickleball'; const list = SERVICES.filter(s=
     <div class="hscroll" style="gap:20px">${['maulana','aisyah','maulia'].map((h,i)=>`<button class="fhost" data-act="openHost" data-h="${h}">${img(['sp1','sp2','sp3'][i],HOSTS[h].name)}<b>${esc(HOSTS[h].title)}</b><span>${esc(HOSTS[h].name)}</span></button>`).join('')}</div>
     <div class="sec-title" style="cursor:default">${esc(cat)}</div>
     <div class="grid2">${show.map(s=>`<button class="card" data-act="openSvc" data-id="${s.id}"><span class="cimg" style="aspect-ratio:1">${img(s.img,s.title)}</span>
-      <span class="hostline">${img(HOSTS[s.host].av,'','mini')}${esc(HOSTS[s.host].name)} ${vbadge()}</span>
+      <span class="hostline">${img(HOSTS[s.host].av,'','mini')}${esc(HOSTS[s.host].name)} ${identityBadges(HOSTS[s.host].host, vbadge())}</span>
       <span class="ctitle">${esc(s.title)}</span><span class="csub">${rm(s.price)}/hour</span><span class="csub">${stars(s.rating)}</span></button>`).join('')}</div>
   </div></div>`; };
 
@@ -812,7 +815,7 @@ V.svc = () => { const s = svcById(S.svc)||SERVICES[0]; const h = HOSTS[s.host]; 
     <div class="gal3"><button data-act="viewGal" data-i="0">${img(gal[0],s.title)}</button><button data-act="viewGal" data-i="1">${img(gal[1],'')}</button><button class="wide" data-act="viewGal" data-i="2">${img(gal[2],'')}</button></div>
     <div class="pad16${detail350 ? ' svc-credentials' : ''}">
       <h1 class="t-title-lg" style="color:var(--a-indigo); margin:16px 0 12px">${esc(s.title)}</h1>
-      <button class="hostedby${detail350 ? ' svc-host' : ''}" data-act="openProfile" data-h="${s.host}">${img(h.av,h.name,'mini')}${detail350 ? `<span class="svc-host-copy"><span class="svc-host-meta"><span><b>Hosted by ${esc(h.name)}</b> ${vbadge()}</span><span class="svc-host-verified">Verified on 22 Dec 2024</span></span><span class="t-caption subtle">${esc(h.title)}</span></span>` : `<b>Hosted by ${esc(h.name)}</b> ${vbadge()}<span class="vtag">Verified on 22 Dec 2024</span>`}</button>
+      <button class="hostedby${detail350 ? ' svc-host' : ''}" data-act="openProfile" data-h="${s.host}">${img(h.av,h.name,'mini')}${detail350 ? `<span class="svc-host-copy"><span class="svc-host-meta"><span><b>Hosted by ${esc(h.name)}</b> ${identityBadges(h.host, vbadge())}</span>${usesHostCrown && h.host ? '' : '<span class="svc-host-verified">Verified on 22 Dec 2024</span>'}</span><span class="t-caption subtle">${esc(h.title)}</span></span>` : `<b>Hosted by ${esc(h.name)}</b> ${identityBadges(h.host, vbadge())}${usesHostCrown && h.host ? '' : '<span class="vtag">Verified on 22 Dec 2024</span>'}`}</button>
       ${detail350 ? '' : `<p class="t-caption subtle" style="margin:2px 0 14px 30px">${esc(h.title)}</p>`}
       ${[['cal','Years of Experience','Since 2021 with 4 years of experience'],['image','Documentary Film Class Certified 2022','Certification of Documentary Film Class 2022'],['vetted','Honorary RDS Visual Art Award 2024','Honorary winner for RDS Visual Art Award contest 2024']].map(([i,t,d])=>`<div class="cred">${ic(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}
       ${cross?`<div class="notice">${ic('info')}<span>Booking is currently available only for hosts in your own country. This host is in ${COUNTRY[h.country]}.</span></div>`:''}
@@ -851,7 +854,7 @@ V.exp = () => { const e = expById(S.exp)||EXPERIENCES[0]; const h = HOSTS[e.host
       <button class="link" style="display:block" data-act="toast" data-msg="Shows the full description.">Show more</button>
     </div>
     <div class="pad16" style="border-top:1px solid var(--a-line); border-bottom:1px solid var(--a-line); margin-top:14px; padding-block:12px">
-      <button class="hostedby" data-act="openProfile" data-h="${e.host}">${img(h.av,h.name,'mini')}<b>Hosted by ${esc(h.name)}</b> ${vbadge()}<span class="vtag">Verified on 22 Dec 2024</span></button></div>
+      <button class="hostedby" data-act="openProfile" data-h="${e.host}">${img(h.av,h.name,'mini')}<b>Hosted by ${esc(h.name)}</b> ${identityBadges(h.host, vbadge())}${usesHostCrown && h.host ? '' : '<span class="vtag">Verified on 22 Dec 2024</span>'}</button></div>
     ${cross?`<div class="pad16"><div class="notice">${ic('info')}<span>Booking is currently available only for hosts in your own country. This experience is in ${COUNTRY[e.country]}.</span></div></div>`:''}
     <h2 class="h2">What We Will Do</h2>
     <div class="pad16 timeline">${[['ea1','Meet and greet','We meet at the gate, grab a coffee and plan the route together.'],['ea2','Old town walk','Walk the heritage streets and hear the stories behind each building.'],['ea3','Hidden viewpoint','A short climb to a viewpoint most visitors never find.'],['ea4','Local lunch','Finish with lunch at a family-run stall.']].map(([i,t,d])=>`<div class="tl">${img(i,t)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
@@ -956,7 +959,7 @@ function searchBody(){
   const world = k==='activities' ? pool.filter(e=>e.country!==uc) : hosts.filter(([,h])=>h.country!==uc);
   if (redesignHome && k==='activities' && !local.length && !world.length) return stateBlock('search','No activities found','Try another activity name or host.');
   if (!local.length && !world.length) return stateBlock('search','Host not found','We couldn’t find a matching host. Please check your spelling or try different keywords.');
-  const hostRow = ([id,h]) => `<button class="hrow" data-act="openHost" data-h="${id}" data-rec="${esc(h.name)}">${img(h.av,h.name,'av48')}<span style="flex:1; min-width:0"><b>${esc(h.name)}</b> ${vbadge()}${hbadge()}<span class="subtle" style="display:block">${esc(h.handle)}</span></span><span class="subtle t-body">${COUNTRY[h.country]}</span></button>`;
+  const hostRow = ([id,h]) => `<button class="hrow" data-act="openHost" data-h="${id}" data-rec="${esc(h.name)}">${img(h.av,h.name,'av48')}<span style="flex:1; min-width:0"><b>${esc(h.name)}</b> ${identityBadges(true, vbadge() + hbadge())}<span class="subtle" style="display:block">${esc(h.handle)}</span></span><span class="subtle t-body">${COUNTRY[h.country]}</span></button>`;
   const expRow = e => `<button class="hrow" data-act="openExp" data-id="${e.id}" data-rec="${esc(e.title)}">${img(e.img,e.title,'av48 sq')}<span style="flex:1; min-width:0"><b>${esc(e.title)}</b><span class="subtle" style="display:block">${esc(HOSTS[e.host].name)} · ${redesignHome ? 'Free' : rm(e.price)+'/pax'}</span></span><span class="subtle t-body">${COUNTRY[e.country]}</span></button>`;
   const row = k==='activities' ? expRow : hostRow;
   const sec = (title, list, which, note) => `<div class="row-between pad16" style="padding-top:16px"><b class="t-headline" style="font-size:16px; color:var(--a-indigo)">${title} <span style="color:var(--a-ink); font-weight:500">(${list.length})</span></b>${list.length>3?`<button class="link" data-act="seeAll" data-w="${which}">See All</button>`:''}</div>${note?`<p class="t-caption subtle pad16" style="margin:2px 0 0">${note}</p>`:''}<div class="pad16" style="display:grid">${list.slice(0,4).map(row).join('')}</div>`;
@@ -972,7 +975,7 @@ function searchAll(){
   const label = redesignHome && k==='activities' ? 'Activities' : 'Hosts';
   return `<div class="pad16" style="padding-top:12px"><b class="t-headline" style="font-size:16px; color:var(--a-indigo)">${S.searchAll==='local'?label+' in '+COUNTRY[uc]:label+' Worldwide'}</b></div><div class="pad16" style="display:grid">${list.map(x=>k==='activities'
     ? `<button class="hrow" data-act="openExp" data-id="${x.id}">${img(x.img,x.title,'av48 sq')}<span style="flex:1"><b>${esc(x.title)}</b><span class="subtle" style="display:block">${esc(HOSTS[x.host].name)}</span></span><span class="subtle">${COUNTRY[x.country]}</span></button>`
-    : `<button class="hrow" data-act="openHost" data-h="${x[0]}">${img(x[1].av,x[1].name,'av48')}<span style="flex:1"><b>${esc(x[1].name)}</b> ${vbadge()}<span class="subtle" style="display:block">${esc(x[1].handle)}</span></span><span class="subtle">${COUNTRY[x[1].country]}</span></button>`).join('')}</div>`;
+    : `<button class="hrow" data-act="openHost" data-h="${x[0]}">${img(x[1].av,x[1].name,'av48')}<span style="flex:1"><b>${esc(x[1].name)}</b> ${identityBadges(x[1].host, vbadge())}<span class="subtle" style="display:block">${esc(x[1].handle)}</span></span><span class="subtle">${COUNTRY[x[1].country]}</span></button>`).join('')}</div>`;
 }
 
 /* ---------- feed screens ---------- */
@@ -1044,7 +1047,10 @@ function otherProfileMedia() {
   const media = photos.length ? [...new Set(photos)] : [id === 'elsa' ? 'profhero' : HOSTS[id].av];
   return media.map(k => ({k}));
 }
-V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] || HOSTS.elsa; const tab = S.profTab||'profil'; const guest = isGuest(); const liked = follow?.active ?? D.likes['u-'+id];
+V.profile = (follow = null, discoverPosts = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] || HOSTS.elsa; const tab = S.profTab||'profil'; const guest = isGuest(); const liked = follow?.active ?? D.likes['u-'+id];
+  const showDiscoverPosts = tab === 'feed' && discoverPosts !== null;
+  const compactProfile = usesHostCrown;
+  const crown = identityBadges(h.host, '');
   const likeAction = follow ? 'serviceFeedFollow' : 'profLike';
   const media350 = discoverFeedEnabled;
   const followLabels = media350 && follow;
@@ -1053,13 +1059,30 @@ V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] 
   const media = media350 ? otherProfileMedia() : [];
   const selected = S.otherPhoto || 0;
   const theirPosts = D.posts.filter(p=>p.by===id);
-  return `<div class="screen${media350 ? ' other-profile-350' : ''}">
+  return `<div class="screen${media350 ? ' other-profile-350' : ''}${showDiscoverPosts ? ' service-feed' : ''}">
+  ${compactProfile ? '<div class="scroll other-profile-scroll" id="mainScroll" aria-label="Profile content">' : ''}
   <div class="phero">${media350 ? `<button class="other-profile-cover" data-profile-swipe data-act="openOtherMedia" data-i="${selected}" aria-label="Open photo ${selected+1} of ${media.length}">${img(media[selected].k,'')}</button>` : img(id==='elsa'?'profhero':h.av,h.name)}<div class="pbars" aria-hidden="true">${(media350 ? media : [0,1,2,3]).map((_,i)=>`<i class="${i===(media350 ? selected : 0)?'on':''}"></i>`).join('')}</div>
     <div style="position:absolute; inset:0 0 auto 0">${statusBar()}<div style="padding:0 16px"><button class="glassbtn" data-act="back" aria-label="Back">${ic('back')}</button></div></div>
-    <div class="pname-hero"><b>${esc(h.name)}</b> ${h.verified === false ? '' : vbadge()}${h.host?hbadge():''}</div>
+    <div class="pname-hero"><b>${esc(h.name)}</b> ${crown || `${h.verified === false ? '' : vbadge()}${h.host ? hbadge() : ''}`}</div>
     <div class="pact">${[['chat','Chat','profChat'],['qr','QR','profQr'],['share','Share','share'],[followIcon,followText,likeAction]].map(([i,t,a])=>`<button data-act="${a}" data-kind="profile" ${a===likeAction?`aria-pressed="${!!liked}"`:''} ${a==='serviceFeedFollow'?`data-k="${esc(id)}" ${follow.pending ? 'disabled aria-busy="true"' : ''}`:''}>${ic(i)}${t}</button>`).join('')}</div></div>
-  <div class="seg" role="tablist" style="margin-top:14px">${['profil','feed','media'].map(t=>`<button role="tab" aria-selected="${tab===t}" data-act="profTab" data-t="${t}">${t==='profil'?'Profile':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
-  <div class="scroll" style="padding:14px 0 24px">
+  ${compactProfile ? `<div class="other-profile-navigation">
+    <header class="other-profile-compact">${statusBar()}
+      <div class="other-profile-compact-row">
+        <button type="button" class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button>
+        <div class="other-profile-compact-name"><strong>${esc(h.name)}</strong>${crown}</div>
+        <button type="button" class="iconbtn" data-act="profChat" aria-label="Chat">${ic('chat')}</button>
+        <details class="service-feed-audience">
+          <summary class="iconbtn" aria-label="Profile options">${ic('dots')}</summary>
+          <div class="service-feed-audience-options">
+            <button type="button" data-act="profQr">${ic('qr')}<span>QR</span></button>
+            <button type="button" data-act="share" data-kind="profile">${ic('share')}<span>Share</span></button>
+            ${guest ? '' : `<button type="button" data-act="report" data-kind="user">${ic('warn')}<span>Report</span></button>`}
+          </div>
+        </details>
+      </div>
+    </header>` : ''}
+  <div class="seg" role="tablist"${compactProfile ? '' : ' style="margin-top:14px"'}>${['profil','feed','media'].map(t=>`<button role="tab" aria-selected="${tab===t}" data-act="profTab" data-t="${t}">${t==='profil'?'Profile':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+  ${compactProfile ? '</div><div class="other-profile-tab-content">' : '<div class="scroll" style="padding:14px 0 24px">'}
    ${tab==='profil' ? `<div class="pad16" style="display:grid; gap:12px">
       <div class="boxcard"><span class="pl">Username</span><span>${esc(h.handle)}</span><span class="pl" style="margin-top:12px">Age</span><span>${h.age}</span>
         <span class="pl" style="margin-top:12px">Bio</span><span class="t-body">${esc(h.bio||'Always open to new experiences and exciting friendships.')}</span>
@@ -1068,9 +1091,9 @@ V.profile = (follow = null) => { const id = S.prof||'elsa'; const h = HOSTS[id] 
       <div class="boxcard"><span class="pl">Education</span><div style="display:flex; gap:12px; align-items:center; margin-top:8px">${img('edu','School','av48 sq')}<span><b>${esc((h.edu||'Universiti Malaya · Degree').split(' · ')[0])}</b><span style="display:block">${esc((h.edu||'x · Bachelor’s Degree').split(' · ')[1])}</span><span class="subtle t-caption">2016 - 2020</span></span></div></div>
       ${guest?'':`<button class="dangerrow" data-act="blockUser" data-h="${id}">${ic('block')}Block this user</button><button class="dangerrow" data-act="report" data-kind="user">${ic('warn')}Report this user</button>`}
     </div>`
-   : tab==='feed' ? (theirPosts.length ? theirPosts.map(p=>postHTML(p,'list')).join('') : stateBlock('image','No posts yet', esc(h.name.split(' ')[0])+' hasn’t posted anything yet.'))
+   : tab==='feed' ? ((discoverPosts ?? theirPosts.map(p=>postHTML(p,'list')).join('')) || stateBlock('image','No posts yet', esc(h.name.split(' ')[0])+' hasn’t posted anything yet.'))
    : `<div class="pad16 galgrid">${media350 ? media.map(({k},i)=>`<button data-act="openOtherMedia" data-i="${i}" aria-label="Open photo ${i+1}">${img(k,'')}</button>`).join('') : ['gal1','gal2','gal3','svc2'].map((p,i)=>`<button class="${i===0?'wide':''}" data-act="toast" data-msg="Opens the media viewer.">${img(p,'Media')}</button>`).join('')}</div>`}
-  </div></div>`; };
+  </div>${compactProfile ? '</div>' : ''}</div>`; };
 
 /* ---------- overlays for phase 2 ---------- */
 function ov2(){
@@ -1149,7 +1172,7 @@ Object.assign(A, {
   merchantDirections: el => { const m=merById(el.dataset.id); if (m) toast('Directions are not connected in this prototype yet.'); },
   openHost: el => { if (el.dataset.rec) pushRecent(S.sk||'locals', el.dataset.rec); const h = el.dataset.h; const s = SERVICES.find(x=>x.host===h);
     if (s) { S.svc = s.id; go('svc'); } else { const virt = {id:'s-'+h, title:`${HOSTS[h].title} with ${HOSTS[h].name}`, host:h, cat:HOSTS[h].title, price:60, rating:4.8, img:HOSTS[h].av, gal:['svc1','svc2','svc3']}; if (!svcById(virt.id)) SERVICES.push(virt); S.svc = virt.id; go('svc'); } },
-  openProfile: el => { const h = el.dataset.h; if (!h || !HOSTS[h]) return; S.prof = h; S.profTab='profil'; S.otherPhoto=0; go('profile'); },
+  openProfile: el => { const h = el.dataset.h; if (!h || !HOSTS[h]) return; S.prof = h; S.profTab='profil'; S.otherPhoto=0; S.profileFeedOffset=0; go('profile'); },
   openOtherMedia: el => { S.otherPhoto = +el.dataset.i; go('othermediav'); },
   pickActCountry: () => openSheet('actCountry'),
   setActCountry: el => { S.actCountry = el.dataset.c; S.sheet=null; render(); },
@@ -1230,7 +1253,15 @@ Object.assign(A, {
   saveEdit: el => { if (el.getAttribute('aria-disabled')) return; Object.assign(D.editing, {text:D.draft.text.trim(), loc:D.draft.loc}); D.editing=null; back(); toast('Post updated.'); },
   deletePostAsk: () => { S.sheet=null; S.dialog='deletePost'; render(); },
   deletePost: () => { D.myPosts = D.myPosts.filter(p=>p.id!==S.menuPost); S.dialog=null; if (S.screen==='post') back(); else render(); toast('Post deleted.'); },
-  profTab: el => { S.profTab = el.dataset.t; render(); },
+  profTab: el => {
+    const scroll = el.closest('.other-profile-scroll');
+    if (scroll && S.profTab !== el.dataset.t) {
+      const navigation = scroll.querySelector('.other-profile-navigation');
+      S.profileFeedOffset = Math.min(scroll.scrollTop, scroll.querySelector('.phero').offsetHeight - parseFloat(getComputedStyle(navigation).top));
+    }
+    S.profTab = el.dataset.t;
+    render();
+  },
   profChat: guard(() => stub('Chat with '+HOSTS[S.prof].name,'Phase 6',['Chatroom with this local'])),
   profQr: guard(() => toast(`${HOSTS[S.prof].name}’s QR code opens here.`)),
   profLike: guard(() => {
@@ -1633,7 +1664,7 @@ const STATUS = {pending:['Pending','pend'], accepted:['Accepted','acc'], complet
 V.bchat = () => { const b = bkById(S.txn) || D.bookings[0]; const h = HOSTS[b.host]; const st = STATUS[b.status];
   return `<div class="screen">${statusBar()}
   <div class="topbar" style="border-bottom:1px solid var(--a-line)"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button>
-    <button class="hostedby" data-act="openProfile" data-h="${b.host}">${img(h.av,h.name,'av36r')}<span style="text-align:left"><b style="font-size:16px">${esc(h.name)}</b> ${vbadge()}${hbadge()}<span style="display:block; color:var(--a-indigo); font-size:12px">Online</span></span></button></div>
+    <button class="hostedby" data-act="openProfile" data-h="${b.host}">${img(h.av,h.name,'av36r')}<span style="text-align:left"><b style="font-size:16px">${esc(h.name)}</b> ${identityBadges(true, vbadge() + hbadge())}<span style="display:block; color:var(--a-indigo); font-size:12px">Online</span></span></button></div>
   <div class="scroll chatbg" id="chatScroll">
     <button class="bkcard" data-act="openTxn" data-id="${b.id}"><div class="row-between"><span class="kind">${ic(b.kind==='service'?'person':'cal')}${b.kind==='service'?'Service':'Experience'}</span><span class="stchip ${st[1]}">${st[0]}</span></div>
       <div style="display:flex; gap:10px; margin-top:8px">${img(b.img,b.title,'thumb56')}<div style="min-width:0; text-align:left"><b>${esc(b.title)}</b><span class="t-caption" style="display:block">${b.when} · ${b.time}</span><span class="t-caption" style="display:flex; gap:4px; align-items:center">${ic('pin')}${b.place}</span></div></div>
@@ -2181,7 +2212,7 @@ V.youpage = () => { const w = W(); const act = wActive(); const st = w.stable.fi
     <div class="row-between pad16" style="margin-top:18px"><h2 class="t-headline" style="font-size:16px; margin:0">Your journey so far</h2>${act?'<button class="link" data-act="openHist">See All</button>':''}</div>
     ${act ? `<div class="pad16" style="padding-top:10px"><div class="boxcard" style="padding:2px 14px">${w.txns.slice(0,3).map(t=>txRow(t,true)).join('')}</div></div>` : stateBlock('receipt','No transaction yet','You don’t have any transaction yet.')}
     <h2 class="t-headline pad16" style="font-size:16px; margin:20px 0 10px">Your traveller profile</h2>
-    <div class="pad16"><div class="aboutcard"><span class="abav">${img('avatar','Elsa')}</span><b>${esc(me().name==='Elsa'?'Elsa Japasal':me().name)} ${kyc()==='approved'?vbadge():''}</b><span class="subtle">@elsajap · ${kyc()==='approved'?'Identity verified':'Not verified yet'}</span>
+    <div class="pad16"><div class="aboutcard"><span class="abav">${img('avatar','Elsa')}</span><b>${esc(me().name==='Elsa'?'Elsa Japasal':me().name)} ${identityBadges(isHost(), kyc()==='approved' ? vbadge() : '')}</b><span class="subtle">@elsajap · ${kyc()==='approved'?'Identity verified':'Not verified yet'}</span>
       <div style="display:flex; gap:8px; margin-top:10px">${[['edit','Edit','ypEdit'],['qr','MyQR','openMyqr'],['share','Refer','ypRefer']].map(([i,t,a])=>`<button class="minibtn" data-act="${a}">${ic(i)}${t}</button>`).join('')}</div></div></div>
     <div class="pad16" style="margin-top:12px"><div class="boxcard" style="padding:2px 14px">
       <div class="kvrow"><b>Username</b><b>@elsajap</b></div>
@@ -2353,7 +2384,7 @@ function settle(){ const s = S.sp; const m = QRS[s.m]; const w = W(); const {amt
 V.myqr = () => `<div class="screen">${statusBar()}${topBar('Get Paid')}
   <div class="scroll pad16" style="text-align:center">
     <h1 class="t-title" style="margin:6px 0 6px">My Ethereum QR</h1><p class="t-body subtle" style="margin:0 12px 14px">Travellers and friends abroad send stablecoins here. Any currency, converted to MYRT on arrival.</p>
-    <div class="boxcard" style="align-items:center; gap:8px">${img('wQr','QR code for your Ethereum address','',"width:240px; max-width:100%")}<b>Elsa Japasal ${vbadge()}</b><span class="t-caption subtle" style="word-break:break-all">${MY_ADDR}</span><button class="link" data-act="copyAddr">${ic('copy')} Copy Address</button></div>
+    <div class="boxcard" style="align-items:center; gap:8px">${img('wQr','QR code for your Ethereum address','',"width:240px; max-width:100%")}<b>Elsa Japasal ${identityBadges(isHost(), vbadge())}</b><span class="t-caption subtle" style="word-break:break-all">${MY_ADDR}</span><button class="link" data-act="copyAddr">${ic('copy')} Copy Address</button></div>
     <p class="t-caption subtle" style="margin:18px 12px 0">Ethereum mainnet only. ERC-20 USDT, USDC and MYRT accepted. YouApp fee 0%.</p></div>
   <div class="cta" style="border:0"><button class="btn btn-secondary" data-act="extShare">${ic('share')}Share QR</button></div></div>`;
 
@@ -3049,7 +3080,7 @@ V.hosttab = () => { const h = H();
   const tot = h.earn.filter(e=>e.kind!=='withdraw').reduce((n,e)=>n+earn(e.gross),0);
   return `<div class="screen">${statusBar()}${hostTop()}
   <div class="scroll pad16" style="padding-bottom:20px">
-    <div style="display:flex; gap:10px; align-items:center; margin:4px 0 12px">${img('avatar','','av36r')}<span><b>Elsa Japasal</b> ${vbadge()}${hbadge()}<small class="subtle" style="display:block">@elsajap</small></span></div>
+    <div style="display:flex; gap:10px; align-items:center; margin:4px 0 12px">${img('avatar','','av36r')}<span><b>Elsa Japasal</b> ${identityBadges(true, vbadge() + hbadge())}<small class="subtle" style="display:block">@elsajap</small></span></div>
     <button class="balcard" style="width:100%; border:0; text-align:left" data-act="openEarn"><div class="row-between"><span>Host earnings</span>${ic('eye')}</div><span class="cur">MYR</span><b class="amt">${fmt2(tot)}</b><span class="foot">12 sessions · 4.9 ★ from 86 guests</span></button>
     <div class="wacts" style="grid-template-columns:repeat(3,1fr)">${[['plus','Create Activity','hCreate'],['cal','Plans','hPlans'],['gear','Availability','hAvail']].map(([i,t,a])=>`<button data-act="${a}"><span>${ic(i)}</span>${t}</button>`).join('')}</div>
     <div class="row-between" style="margin-top:18px"><h2 class="t-headline" style="font-size:16px; margin:0">Upcoming</h2><button class="link" data-act="hPlans">See All</button></div>
@@ -3079,7 +3110,7 @@ V.hstep = () => { const h = H(); const f = h.f; const n = S.hs || 1;
       <textarea class="input" id="hBio" data-model="hBio" rows="6" maxlength="500" placeholder="Start writing" style="height:auto; padding:12px 14px; margin-top:10px; resize:none">${esc(f.bio[L]||'')}</textarea>
       <div class="row-between t-caption subtle" style="margin-top:4px"><span>${L==='English'?'English is required, at least 30 characters.':'Optional translation.'}</span><span id="hBioN">${(f.bio[L]||'').length}/500</span></div>
       <p class="kicker2" style="color:var(--a-ink-3); margin:16px 0 6px">Preview</p>
-      <div class="aboutcard"><span class="abav">${img('avatar','Elsa')}</span><b>Elsa Japasal ${vbadge()}</b><p class="t-body" style="margin:6px 0 0" id="hBioPrev">${esc(f.bio.English||'Your intro shows here.')}</p></div>`; }
+      <div class="aboutcard"><span class="abav">${img('avatar','Elsa')}</span><b>Elsa Japasal ${identityBadges(isHost(), vbadge())}</b><p class="t-body" style="margin:6px 0 0" id="hBioPrev">${esc(f.bio.English||'Your intro shows here.')}</p></div>`; }
   if (n===2) { const sel = S.hday || 'Tue';
     body = `<h1 class="t-headline" style="margin:4px 0 4px">Set your weekly hours</h1><p class="t-body muted" style="margin:0 0 12px">Guests book sessions of 2 hours or more inside these windows.</p>
       <div class="hours">${DAYS7.map(d=>`<button class="hrow2 ${d===sel?'on':''}" data-act="hDay" data-d="${d}"><span>${d}</span><span class="track">${f.hours[d].map(([a,b])=>`<i style="left:${a/24*100}%; width:${(b-a)/24*100}%"></i>`).join('')}</span></button>`).join('')}
@@ -3160,7 +3191,7 @@ V.hreview = () => { const f = H().f; const s0 = f.services[0];
     <div class="pad16"><b>Here’s your host profile</b><p class="t-caption subtle" style="margin:2px 0 10px">This is roughly what guests will see. Tap Edit to change anything before you submit.</p></div>
     <div class="gal3">${[0,1,2].map(i=>`<button class="${i===2?'wide':''}" data-act="noop">${img((f.services[i]||s0).img,'')}</button>`).join('')}</div>
     <div class="pad16"><h1 class="t-title-lg" style="color:var(--a-indigo); margin:14px 0 8px">${esc(f.sub)} by Elsa Japasal</h1>
-      <div class="hostedby">${img('avatar','','mini')}<b>Hosted by Elsa Japasal</b> ${vbadge()}</div><p class="t-caption subtle" style="margin:2px 0 10px 30px">${esc(f.title)} · since ${f.since}</p>
+      <div class="hostedby">${img('avatar','','mini')}<b>Hosted by Elsa Japasal</b> ${identityBadges(true, vbadge())}</div><p class="t-caption subtle" style="margin:2px 0 10px 30px">${esc(f.title)} · since ${f.since}</p>
       ${[...f.certs.map(c=>['file',c]), ...f.awards.map(a=>['vetted',a])].map(([i,a])=>`<div class="cred">${ic(i)}<div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('')}</div>
     <div class="row-between pad16"><h2 class="h2" style="padding:0">Services</h2><button class="link" data-act="hEditStep" data-n="5">Edit</button></div>
     <div class="pad16" style="display:grid; gap:10px">${f.services.map(s=>`<div class="srow">${img(s.img,s.title)}<span><b>${esc(s.title)}</b><span class="price">${RM(s.price)}/hour</span><span class="subtle">${esc(s.desc)}</span></span></div>`).join('')}</div>
@@ -3863,12 +3894,12 @@ V.chats = () => { const c = C6(); const tab = S.ctab||'message'; const q = (S.cq
     const list = st==='empty' ? [] : c.convs.filter(x=>!q || x.name.toLowerCase().includes(q));
     const annRow = (scen.ann!=='none' && st!=='empty' && !q) ? `<button class="clrow" data-act="openAnn"><span class="annav">${ic('megaphone')}</span><span class="cm"><b>Announcement &amp; Notification</b><small>${esc(ANNS[0].title)}</small></span><span class="cr">${c.annUnread?`<i class="ucount">${c.annUnread}</i>`:''}</span></button>` : '';
     body = `<div class="pad16">${annRow}${list.length?`<p class="kicker3">Locals</p>`:''}${list.map(x=>{ const last = [...x.msgs].reverse().find(m=>!m.sys) || x.msgs[x.msgs.length-1]; const bl = c.blocked.some(b=>b.name===x.name);
-      return `<button class="clrow" data-act="openConv" data-id="${x.id}">${img(x.av,x.name,'av44')}<span class="cm"><b>${esc(x.name)} ${vbadge()}${x.host?hbadge():''}</b><small>${bl?'<em>Blocked</em>':x.draft?`<em class="dr">Draft:</em> ${esc(x.draft)}`:preview(last)}</small></span><span class="cr"><small>${x.at||'Today'}</small>${x.unread?`<i class="ucount">${x.unread}</i>`:''}</span></button>`; }).join('')}
+      return `<button class="clrow" data-act="openConv" data-id="${x.id}">${img(x.av,x.name,'av44')}<span class="cm"><b>${esc(x.name)} ${identityBadges(x.host, vbadge() + (x.host ? hbadge() : ''))}</b><small>${bl?'<em>Blocked</em>':x.draft?`<em class="dr">Draft:</em> ${esc(x.draft)}`:preview(last)}</small></span><span class="cr"><small>${x.at||'Today'}</small>${x.unread?`<i class="ucount">${x.unread}</i>`:''}</span></button>`; }).join('')}
       ${!list.length ? (q ? stateBlock('search','No chats found',`No chats match “${esc(S.cq)}”.`) : stateBlock('msg','No chats yet','Say hi to a local from their profile, or book a service to start chatting.', `<button class="btn btn-primary btn-sm" data-act="nav" data-to="discover">Find locals</button>`)) : ''}</div>`;
   } else {
     const bks = D.bookings.filter(b=>b.kind===tab && (!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q)));
     const reqs = (tab==='service' && isHost()) ? H().reqs.filter(r=>!q || r.guest.toLowerCase().includes(q)) : [];
-    body = `<div class="pad16">${bks.map(b=>{ const h = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(h.av,h.name,'av44')}<span class="cm"><b>${esc(h.name)} ${vbadge()}${hbadge()}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}
+    body = `<div class="pad16">${bks.map(b=>{ const h = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(h.av,h.name,'av44')}<span class="cm"><b>${esc(h.name)} ${identityBadges(true, vbadge() + hbadge())}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}
       ${reqs.map(r=>`<button class="clrow" data-act="reqChat" data-n="${esc(r.guest)}" data-av="${r.av}">${img(r.av,r.guest,'av44')}<span class="cm"><b>${esc(r.guest)} ${vbadge()}</b><small><span class="ichip sm">You’re hosting</span> ${esc(r.title)}</small></span><span class="cr"><small>${r.status==='pending'?'New':''}</small></span></button>`).join('')}
       ${!bks.length && !reqs.length ? stateBlock('emptycal', tab==='service'?'No service chats yet':'No experience chats yet', tab==='service'?'Chats about services you book show up here.':'Chats about experiences you join show up here.') : ''}</div>`;
   }
@@ -3901,15 +3932,27 @@ function msgHTML(m, c, idx){
   return `<div class="bub ${m.me?'me':''} ${sel?'sel':''} ${m.t==='img'||m.t==='video'?'media':''}${m.t==='merchant'&&!m.del?' mx-chat-bubble':''}${feedCard?' feed-chat-bubble':''}" data-act="mSel" data-id="${m.id}">${quote}${body}<span class="bmeta">${c.pin===m.id?ic('pinm'):''}${m.at} ${tick}</span></div>
     ${m.st==='fail'?`<button class="mretry" data-act="mRetry" data-id="${m.id}">${ic('alert')}Not sent. Tap to retry</button>`:''}`;
 }
+const chatConnectionScenariosEnabled = uses330Baseline && prototypeVersion === '3.4.0';
+const chatConnectionState = () => S.chatConnection || scen.network;
+function chatStatus(name) {
+  if (chatConnectionScenariosEnabled) {
+    const connection = chatConnectionState();
+    if (connection === 'offline') return 'No internet connection';
+    if (connection === 'reconnecting') return 'Reconnecting…';
+  }
+  if (voiceNotes350?.recording()) return 'Recording voice message…';
+  if (!chatConnectionScenariosEnabled && scen.network === 'offline') return 'Connecting to the network…';
+  return S.typing === name ? 'Typing message…' : 'Online';
+}
 function chatHTML(c, o){
   const msgs = c.msgs; const pinned = c.pin!==undefined && msgs.find(m=>m.id===c.pin && !m.del);
   const blocked = C6().blocked.some(b=>b.name===c.name);
-  const status = voiceNotes350?.recording() ? 'Recording voice message…' : scen.network==='offline' ? 'Connecting to the network…' : S.typing===c.name ? 'Typing message…' : 'Online';
+  const disconnected = chatConnectionScenariosEnabled ? chatConnectionState() !== 'online' : scen.network === 'offline';
   const selM = S.cs!==undefined && S.cs!==null ? msgs.find(m=>m.id===S.cs) : null;
   const header = selM ? `<div class="topbar selbar"><button class="iconbtn" data-act="mDesel" aria-label="Cancel selection">${ic('close')}</button><b style="flex:1">1 selected</b>
       ${selM.del?'':`<button class="iconbtn" data-act="mReply" aria-label="Reply">${ic('reply')}</button><button class="iconbtn" data-act="mPin" aria-label="${c.pin===selM.id?'Unpin':'Pin'}">${ic('pinm')}</button>${selM.t==='text'?`<button class="iconbtn" data-act="mCopy" aria-label="Copy">${ic('copy')}</button>`:''}${selM.me?`<button class="iconbtn" style="color:var(--a-error)" data-act="mDel" aria-label="Delete">${ic('trash')}</button>`:''}`}</div>`
     : `<div class="topbar" style="border-bottom:1px solid var(--a-line)"><button class="iconbtn" data-act="chatBack" aria-label="Back">${ic('back')}</button>
-      <button class="hostedby" data-act="${o.profAct}" data-h="${o.hostKey||''}">${img(c.av,c.name,'av36r')}<span style="text-align:left"><b style="font-size:16px">${esc(c.name)}</b> ${vbadge()}${c.host?hbadge():''}<span class="cstatus ${scen.network==='offline'?'off':''}">${status}</span></span></button>
+      <button class="hostedby" data-act="${o.profAct}" data-h="${o.hostKey||''}">${img(c.av,c.name,'av36r')}<span style="text-align:left"><b style="font-size:16px">${esc(c.name)}</b> ${identityBadges(c.host || HOSTS[o.hostKey]?.host, vbadge() + (c.host ? hbadge() : ''))}<span class="cstatus ${disconnected ? 'off' : ''}"${chatConnectionScenariosEnabled ? ' role="status"' : ''}>${chatStatus(c.name)}</span></span></button>
       <span style="flex:1"></span><button class="iconbtn" style="margin:0 -8px 0 0" data-act="chatMenu" aria-label="More options">${ic('dots')}</button></div>`;
   const reply = S.creply ? `<div class="rprev"><span><b>${esc(S.creply.who)}</b>${S.creply.prev}</span><button class="iconbtn" style="margin:0" data-act="cReplyX" aria-label="Cancel reply">${ic('close')}</button></div>` : '';
   let bar;
@@ -3982,7 +4025,7 @@ V.settings = () => { const c = C6(); const p = c.prof; const act = wActive() && 
       ${act?srow('export','Export Wallet','Export your private key','openExport'):''}
       ${srow('userplus','Refer a friend','Invite friends, earn rewards, and grow together!','openRefer')}</div></div>`;
   return `<div class="screen">${statusBar()}${topBar('Settings')}<div class="scroll" style="padding-bottom:24px">
-    ${sec('Your account')}<div class="pad16"><button class="setrow acc" data-act="openProfEdit">${img(p.media[0].k,'You','av44')}<span><b>${esc(p.name)} ${kyc()==='approved'?vbadge():''}</b><small>@${esc(p.uname)}</small></span>${ic('chev')}</button></div>
+    ${sec('Your account')}<div class="pad16"><button class="setrow acc" data-act="openProfEdit">${img(p.media[0].k,'You','av44')}<span><b>${esc(p.name)} ${identityBadges(isHost(), kyc()==='approved' ? vbadge() : '')}</b><small>@${esc(p.uname)}</small></span>${ic('chev')}</button></div>
     ${wallet}
     ${sec('Security')}<div class="pad16"><div class="setgroup">${srow('link','Connected account', connSub,'openConn', conns?'<span class="stchip acc">Verified</span>':'')}${act?srow('lock','Security question', w.secQ?'3.1.0 · Set':'3.1.0 · Not set','openSecq'):''}</div></div>
     ${sec('Privacy')}<div class="pad16"><div class="setgroup">${stog('eyeloc','Show me in Locals nearby','nearby')}${stog('msg','Let anyone message me','anyone')}${stog('bars','Show my recent activities','recent')}${srow('ublock','Blocked users','','openBlocked',`<span class="subtle" style="display:flex; gap:4px; align-items:center">${c.blocked.length}${ic('chev')}</span>`)}</div></div>
@@ -4076,7 +4119,7 @@ V.profedit = () => { const p = S.pf; const e = S.pfErr||{}; const active = Math.
       <div class="pf-photo-count" role="img" aria-label="Photo ${active+1} of ${p.media.length}">${p.media.map((_,i)=>`<span class="${i===active?'on':''}"></span>`).join('')}</div>
       <button class="glassbtn" data-act="pfBack" aria-label="Back">${ic('back')}</button>
     </div>
-      <div class="pfhero-bottom"><b class="pfname">${esc(p.name||'Your name')} ${kyc()==='approved'?vbadge():''}</b>
+      <div class="pfhero-bottom"><b class="pfname">${esc(p.name||'Your name')} ${identityBadges(isHost(), kyc()==='approved' ? vbadge() : '')}</b>
         <div class="pf-photo-row"><div class="pfthumbs">${p.media.map((m,i)=>`<button class="${i===active?'on':''}" data-act="openMediaV" data-i="${i}" aria-label="${i===0?'Cover photo':`Photo ${i+1}`}${m.pending?', in review':''}"${i===active?' aria-current="true"':''}>${img(m.k,'')}${m.pending?'<i>In review</i>':''}</button>`).join('')}</div>${p.media.length<9?`<button class="add" data-act="pfAdd" aria-label="Add photo">${ic('plus')}</button>`:''}</div>
       </div></div>
     <div class="pfform"><h2 class="t-headline">About You</h2><div class="pf-fields">
@@ -4601,9 +4644,9 @@ const _freshData6s = freshData; freshData = function(){ const d = _freshData6s()
 const expsOf = id => EXPERIENCES.filter(e=>e.host===id);
 const hostMatch = (h, q) => (h.name+' '+h.handle).toLowerCase().includes(q);
 const lhRow = (id, rm) => { const h = HOSTS[id];
-  return `<div class="lhrow"><button class="lhmain" data-act="openHost6" data-h="${id}">${img(h.av,h.name,'av48')}<span class="lhm"><b>${esc(h.name)} ${vbadge()}${h.host?hbadge():''}</b><small>${esc(h.handle)}</small></span><span class="lhc">${COUNTRY[h.country]||h.country}</span></button>${rm?`<button class="iconbtn" style="width:32px;height:32px;margin:0" data-act="delRecentH" data-h="${id}" aria-label="Remove ${esc(h.name)}">${ic('close')}</button>`:''}</div>`; };
+  return `<div class="lhrow"><button class="lhmain" data-act="openHost6" data-h="${id}">${img(h.av,h.name,'av48')}<span class="lhm"><b>${esc(h.name)} ${identityBadges(h.host, vbadge() + (h.host ? hbadge() : ''))}</b><small>${esc(h.handle)}</small></span><span class="lhc">${COUNTRY[h.country]||h.country}</span></button>${rm?`<button class="iconbtn" style="width:32px;height:32px;margin:0" data-act="delRecentH" data-h="${id}" aria-label="Remove ${esc(h.name)}">${ic('close')}</button>`:''}</div>`; };
 const ahCard = (id, rm, world) => { const h = HOSTS[id]; const ex = expsOf(id); const e = ex.find(x=>!x.full) || ex[0];
-  return `<div class="ahwrap"><div class="ahcard"><button class="ahhead" data-act="openHost6" data-h="${id}" data-mode="exp">${img(h.av,h.name,'av48')}<span class="lhm"><b>${esc(h.name)} ${vbadge()}${hbadge()}</b><small>${esc(h.handle)}</small></span><span class="lhc">${COUNTRY[h.country]||h.country}</span></button>
+  return `<div class="ahwrap"><div class="ahcard"><button class="ahhead" data-act="openHost6" data-h="${id}" data-mode="exp">${img(h.av,h.name,'av48')}<span class="lhm"><b>${esc(h.name)} ${identityBadges(true, vbadge() + hbadge())}</b><small>${esc(h.handle)}</small></span><span class="lhc">${COUNTRY[h.country]||h.country}</span></button>
     ${world?'<span class="ahlab">Available Experience</span>':''}
     <button class="ahexp" data-act="openExp6" data-id="${e.id}" data-h="${id}">${img(e.img,e.title,'ahimg')}${e.full?'<span class="ahfull">Fully Booked</span>':''}<span><b>${esc(e.title)}</b><small>RM${e.price}/pax</small></span></button>
     <button class="ahall" data-act="hostExps" data-h="${id}">see all ${ex.length} Experience${ex.length>1?'s':''}</button></div>
@@ -4641,7 +4684,7 @@ Object.assign(A, {
 });
 const _ov6c = overlayHTML; overlayHTML = () => { let h = _ov6c(); if (S.sheet==='hostExps') { const id = S.hx6; const ho = HOSTS[id];
   h += `<div class="scrim ${S.sheetAnim?'anim':''}" data-act="closeSheet2"></div><div class="sheet ${S.sheetAnim?'anim':''}" role="dialog" aria-label="Experience List"><div class="grab"></div>
-    <div class="ahhost">${img(ho.av,ho.name,'av56')}<span><b>${esc(ho.name)} ${vbadge()}${hbadge()}</b><small>${esc(ho.title)} · ${COUNTRY[ho.country]||ho.country}</small></span></div>
+    <div class="ahhost">${img(ho.av,ho.name,'av56')}<span><b>${esc(ho.name)} ${identityBadges(true, vbadge() + hbadge())}</b><small>${esc(ho.title)} · ${COUNTRY[ho.country]||ho.country}</small></span></div>
     <h2 class="t-headline" style="color:var(--a-indigo); font-size:16px; margin:14px 0 8px">Experience List</h2>
     <div style="display:grid; max-height:380px; overflow:auto">${expsOf(id).map(e=>`<button class="ahli" data-act="openExp6" data-id="${e.id}" data-h="${id}">${img(e.img,e.title,'ahimg')}<span><b>${esc(e.title)}</b><small style="color:var(--a-ink); font-weight:600">RM${e.price}/pax${e.full?' · <em style="color:var(--a-error); font-style:normal">Fully Booked</em>':''}</small><small>${esc((e.cat||'')+' · '+e.rating+' ★')}</small></span>${ic('chev')}</button>`).join('')}</div>
     ${ho.country!==userCountry()?`<p class="t-caption subtle" style="margin:10px 0 0">Booking is currently available only for hosts in your own country.</p>`:''}</div>`; } return h; };
@@ -4701,7 +4744,7 @@ V.settings = () => { const c = C6(); const p = c.prof; const act = wActive() && 
           : paid ? sr7('link','Referral code','Codes can only be added before your first payment.','openRefCode')
           : sr7('link','Referral code','Add the code a friend shared with you','openRefCode','<span class="link">Add</span>'); })()}`);
   return `<div class="screen">${statusBar()}${topBar('Settings')}<div class="scroll set7">
-    ${sg7('Your account', `<button class="srow7 acc7" data-act="openProfEdit">${img(p.media[0].k,'You','av44')}<span class="st7"><b class="nm7">${esc(p.name)} ${kyc()==='approved'?vbadge():''}</b><small>@${esc(p.uname)}</small></span><span class="sr7">${ic('chev')}</span></button>`)}
+    ${sg7('Your account', `<button class="srow7 acc7" data-act="openProfEdit">${img(p.media[0].k,'You','av44')}<span class="st7"><b class="nm7">${esc(p.name)} ${identityBadges(isHost(), kyc()==='approved' ? vbadge() : '')}</b><small>@${esc(p.uname)}</small></span><span class="sr7">${ic('chev')}</span></button>`)}
     ${wallet}
     ${sg7('Security', `${sr7('link','Connected account', connSub,'openConn', conns?'<span class="vchip7">Verified</span>':'')}${act?sr7('lock','Security question', w.secQ?'3.1.0 · Set':'3.1.0 · Not set','openSecq'):''}`)}
     ${sg7('Privacy', `${tg7('eyeloc','Show me in locals nearby','nearby')}${tg7('msg','Let anyone message me','anyone')}${tg7('bars','Show my recent activities','recent')}${sr7('ublock','Blocked users','','openBlocked',`<span>${c.blocked.length}</span>`)}`)}
@@ -4745,7 +4788,7 @@ V.srefer = () => { const r = REF7(); const p = C6().prof; const link = `youapp.a
       <div class="rstats7"><div>${ic('group')}<span><small>Friends who booked</small><b>${r.booked} <em>friends</em></b></span></div><div>${ic('link')}<span><small>Total referrals</small><b>${r.total} <em>friends</em></b></span></div></div>
       <b class="t-body" style="font-weight:700; margin-top:4px">Referred friends</b>
       ${empty ? `<div class="rempty7">${ic('group')}<b>No Referred user</b><span>Invite a friend to join and claim your rewards.</span><button class="btn btn-primary btn-sm" data-act="refShareLink">Invite friend</button></div>`
-        : r.list.map(f=>`<div class="blk7">${img(f.av,f.n,'av40')}<span class="st7"><b>${esc(f.n)} ${vbadge()}${hbadge()}</b><small>${esc(f.u)}</small></span></div>`).join('')}
+        : r.list.map(f=>`<div class="blk7">${img(f.av,f.n,'av40')}<span class="st7"><b>${esc(f.n)} ${identityBadges(true, vbadge() + hbadge())}</b><small>${esc(f.u)}</small></span></div>`).join('')}
     </div></div></div>`; };
 
 /* Export wallet (Privy webview) */
@@ -4967,7 +5010,7 @@ V.compose = () => { const d = D.draft; const ed = !!D.editing; const off = isOff
   return `<div class="screen">${statusBar()}
   <div class="topbar"><button class="iconbtn" data-act="closeCompose" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center; margin-right:40px">${ed?'Edit Feed':'New Feed'}</span></div>
   <div class="scroll" style="padding:8px 16px 24px">
-    <div class="cph7">${img('avatar','','av36r')}<div style="flex:1; min-width:0"><b class="cpn7">${esc(C6().prof.name)} ${kyc()==='approved'?vbadge():''}${isHost()?hbadge():''}</b>
+    <div class="cph7">${img('avatar','','av36r')}<div style="flex:1; min-width:0"><b class="cpn7">${esc(C6().prof.name)} ${identityBadges(isHost(), (kyc()==='approved' ? vbadge() : '') + (isHost() ? hbadge() : ''))}</b>
       <textarea id="cap" data-model="cap" maxlength="256" rows="1" placeholder="What's your story today?" class="cpt7">${esc(d.text)}</textarea><span id="capCount" hidden></span>
       <p id="offMsg" class="cpw7" style="${off?'':'display:none'}">${ic('info')}Please ensure your content remains respectful.</p>
       <p id="capErr7" class="cpw7" style="${er.cap&&!d.text.trim()?'':'display:none'}">${ic('info')}Write a caption for your post.</p>
@@ -5679,7 +5722,7 @@ if (!tripsEnabled) {
     const labels = {done:'Done', review:'Pending', pending:'Pending', draft:'Draft', rejected:'Rejected'};
     return {host:isHost(), identity:kyc()==='approved', service:labels[D.h?.svc], verification:labels[D.h?.vh]};
   };
-  window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no', upcomingBookings:upcomingBookingScenario(), localsEmpty:S.localsEmpty || 'normal'});
+  window.__state = () => ({gList:scen.gList==='has' ? (scen.gRole||'owner') : 'empty', screen:S.screen, tripsEnabled, kyc:scen.kyc, wallet:scen.wallet, host:scen.host, session:S.session, hostSt: scen.host==='yes' ? 'yes' : (D.h && D.h.svc==='review' && D.h.vh==='pending') ? 'pending' : 'no', upcomingBookings:upcomingBookingScenario(), localsEmpty:S.localsEmpty || 'normal', chatConnection:chatConnectionState()});
   window.__walletProfile = () => {
     const {name, uname, passions} = C6().prof;
     return {name, handle:`@${uname}`, interests:[...(passions || [])]};
@@ -5693,6 +5736,16 @@ if (!tripsEnabled) {
     if (k === 'kyc') { scen.kyc = v; if (v !== 'approved') scen.wallet = 'off'; saveScen(); render(); return; }
     if (k === 'wallet') { if (v === 'active' || v === 'reconnect') scen.kyc = 'approved'; scen.wallet = v; saveScen(); render(); return; }
     if (k === 'upcomingBookings') { setUpcomingBookingScenario(v); return; }
+    if (k === 'chatConnection' && chatConnectionScenariosEnabled && ['online','reconnecting','offline'].includes(v)) {
+      S.chatConnection = v;
+      const status = document.querySelector('#phone .topbar .cstatus');
+      if (status) {
+        const name = status.closest('.hostedby')?.querySelector('b')?.textContent;
+        status.textContent = chatStatus(name);
+        status.classList.toggle('off', v !== 'online');
+      }
+      return;
+    }
     if (k === 'host') { P.scen({dataset:{k:'host', v}}); return; }
     if (k === 'localsEmpty') {
       S.localsEmpty = v;

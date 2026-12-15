@@ -55,7 +55,7 @@
   const scanDate = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Kuala_Lumpur'});
   const card = (k, date, direction) => { const h = HOSTS[k]; if (!h) return '';
     return `<li class="pp-card"><button class="pp-pic" data-act="openProfile" data-h="${k}" aria-label="Open ${esc(h.name)}’s profile">${img(h.av, '', 'pp-img')}
-        <span class="pp-meta"><b><span class="pp-n">${esc(h.name)}</span>${vbadge()}${h.host ? hbadge() : ''}</b><small>${esc(h.title || '')}</small>${date ? `<small class="pp-date">${direction === 'me' ? 'Scanned you' : 'Scanned'} ${scanDate.format(date)}</small>` : ''}</span></button>
+        <span class="pp-meta"><b><span class="pp-n">${esc(h.name)}</span>${identityBadges(h.host, vbadge() + (h.host ? hbadge() : ''))}</b><small>${esc(h.title || '')}</small>${date ? `<small class="pp-date">${direction === 'me' ? 'Scanned you' : 'Scanned'} ${scanDate.format(date)}</small>` : ''}</span></button>
       <button class="pp-chat" data-act="pplChat" data-h="${k}" aria-label="Chat with ${esc(h.name)}">Chat</button></li>`; };
   const grid = (ks, dates, direction) => `<ul class="pp-grid">${ks.map(k => card(k, dates?.[k], direction)).join('')}</ul>`;
   const empty = (icon, title, text, act, label) => `<div class="pp-empty"><span class="pp-empty-art${act ? ' pp-empty-illustrated' : ''}" aria-hidden="true">${act ? groupEmptyArt() : ''}<span class="pp-eic">${ic(icon)}</span></span><b>${title}</b><p>${text}</p>${act ? btn(label, act, {kind:'btn-secondary', cls:'btn-sm'}) : ''}</div>`;

@@ -223,12 +223,13 @@ A.hsAllListings = () => go('hostListings');
 V.hostListings = () => `<div class="screen hs">${statusBar()}${topBar('My Listing')}<div class="scroll hs-pad hs-col">${hostListingRows()}</div></div>`;
 
 V.business = () => { const sh = shActive(); const hide = S.hsHide; const ms = hsList();
+  const crownOnly = prototypeVersion === '3.4.0' && new URLSearchParams(location.search).get('scenario') !== 'feature-trip';
   const merch = (!sh || !ms.length) ? '' : `<section class="hs-sec">${hsSec('Registered Merchant', ms.length?'hsAll':'')}
     ${ms.length ? `<div class="hs-strip">${ms.map(m=>`<button class="hs-mc" data-act="hsOpen" data-id="${m.id}">${hsThumb(m)}<span class="hs-mid"><b>${m.name}</b>${mOn(m)?`<small>${m.rate}% cashback rate</small>`:`<small class="hs-off">Cashback paused</small>`}<small>Registered in ${m.reg}</small></span></button>`).join('')}</div>`
       : `<div class="hs-pad">${mEmpty()}</div>`}</section>`;
   return `<div class="screen bz hs">${statusBar()}${hsTabs()}
   <div class="scroll" style="padding-bottom:28px">
-    <div class="hs-pad hs-me"><img class="hs-av" src="${HS_IMG.cat}" alt=""><span class="hs-nm"><b>Catherine Lee <span class="hs-bdg">${ic('verify')}</span>${prototypeVersion === '3.5.0' ? '' : `<span class="hs-bdg">${ic('crown')}</span>`}</b><small>@catcan</small></span>${sh?`<button class="hs-sh" data-act="nav" data-to="superhost" aria-label="Open Elite page">Elite <span>${ic('crown')}</span></button>`:''}</div>
+    <div class="hs-pad hs-me"><img class="hs-av" src="${HS_IMG.cat}" alt=""><span class="hs-nm"><b>Catherine Lee ${crownOnly ? '' : `<span class="hs-bdg">${ic('verify')}</span>`}${prototypeVersion === '3.5.0' ? '' : `<span class="hs-bdg" role="img" aria-label="Host">${ic('crown')}</span>`}</b><small>@catcan</small></span>${sh?`<button class="hs-sh" data-act="nav" data-to="superhost" aria-label="Open Elite page">Elite <span>${ic('crown')}</span></button>`:''}</div>
     <div class="hs-pad">
       <section class="hs-earn"><span class="hs-leaf">${WALLET_BRAND_MARK}</span><i class="hs-orb"></i>
         <div class="hs-er"><span>Host earnings</span><button class="hs-eye" data-act="hsEye" aria-label="${hide?'Show':'Hide'} earnings">${ic(hide?'eyeoff':'eye')}</button></div>
