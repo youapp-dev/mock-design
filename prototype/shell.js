@@ -5,7 +5,9 @@
     new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version') === '3.2.0';
   const launchApp30 = redesignHome || params.get('app') === 'app30';
   const launchJump = launchApp30 ? (params.get('jump') || (redesignHome ? 'discover' : null)) : null;
-  const releaseVersion = new URL(F.a30.dataset.src, document.baseURI).searchParams.get('version');
+  const releaseParams = new URL(F.a30.dataset.src, document.baseURI).searchParams;
+  const featureTrip = releaseParams.get('scenario') === 'feature-trip';
+  const releaseVersion = releaseParams.get('version');
 
   if (redesignHome) {
     const links = document.querySelector('.version-links');
@@ -308,8 +310,9 @@
         }),
       },
     };
-    if (!Object.hasOwn(demos, releaseVersion)) return false;
-    const actions = { ...shared, ...demos[releaseVersion] };
+    const demoVersion = releaseVersion === '3.4.0' && !featureTrip ? '3.3.0' : releaseVersion;
+    if (!Object.hasOwn(demos, demoVersion)) return false;
+    const actions = { ...shared, ...demos[demoVersion] };
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
     status();

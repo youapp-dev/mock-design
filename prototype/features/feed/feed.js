@@ -311,7 +311,7 @@
       <h1>Around you</h1>
     </header>`;
     const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon('feed')}<span>Feed</span></button>`;
-    const headerSearch = active === 'feed' && prototypeVersion === '3.3.0';
+    const headerSearch = active === 'feed' && uses330Baseline;
     return `<header class="appbar service-feed-header${headerSearch ? ' service-feed-header-with-search' : ''}">
       <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
@@ -363,12 +363,17 @@
       ...interaction.comments,
     ];
     const likes = (sample?.likes || 0) + Number(interaction.liked);
+    const bookingLayout = prototypeVersion === '3.3.0';
+    const ownActivity = !isGuest() && post.experience && listing.host === 'elsa';
+    const bookable = bookingLayout && available && !post.merchant && !ownActivity && !listing.full;
+    const save = `<button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${!isGuest() && savedPosts().ids.has(id)}">${postIcon('save')}</button>`;
     return `<article class="service-feed-post" id="feed-post-${id}">
       <div class="service-feed-author">
         <button type="button" class="feed-host-avatar" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}" aria-label="Open ${esc(host.name)} details">${img(host.av,'')}</button>
         <div><button type="button" class="feed-host-name" data-act="${post.merchant ? 'serviceFeedMerchant' : 'serviceFeedHostService'}" data-k="${id}"><strong>${esc(host.name)}</strong></button>
           <button type="button" class="feed-host-location" data-act="serviceFeedLocation" data-k="${id}" aria-label="Browse merchants in ${esc(location)}">${esc(location)}</button></div>
         ${post.merchant ? `<button type="button" class="service-feed-post-directions" data-act="serviceFeedDirections" data-k="${id}" aria-label="Directions to ${esc(title)}">${postIcon('directions')}Directions</button>` : followButton(listing.host)}
+        ${bookingLayout ? save : ''}
         <button type="button" class="iconbtn service-feed-post-options" data-act="serviceFeedReportMenu" data-k="${id}" aria-label="Post options" aria-haspopup="dialog" aria-expanded="false">${ic('dots')}</button>
       </div>
       ${postPhotos(post)}
@@ -377,13 +382,14 @@
           <button type="button" class="iconbtn" data-act="serviceFeedLike" data-k="${id}" aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${interaction.liked}">${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedComment" data-k="${id}" aria-label="${countLabel('Comment',comments.length,'comment')}">${postIcon('comment')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(comments.length)}</span></button>
           <button type="button" class="iconbtn" data-act="serviceFeedShare" data-k="${id}" aria-label="Share">${postIcon('share')}</button>
-          <button type="button" class="iconbtn service-feed-post-save" data-act="serviceFeedSave" data-k="${id}" aria-label="Save post" aria-pressed="${!isGuest() && savedPosts().ids.has(id)}">${postIcon('save')}</button>
+          ${bookingLayout ? '' : save}
         </div>
         <div class="service-feed-story">
           <div class="service-feed-story-head">
             <div>${post.merchant ? `<div class="service-feed-merchant-title"><h2><button type="button" class="service-feed-merchant-name" data-act="serviceFeedListing" data-k="${id}">${esc(title)} ${ic('chev')}</button></h2><span class="service-feed-merchant-label">Merchant</span></div>`
               : `<p class="service-feed-topic">${post.experience ? 'Activity &middot; ' : ''}${categories[post.category]}</p><h2>${esc(title)}</h2>`}
               ${listing.localTitle ? `<p class="service-feed-local-title" dir="auto">${esc(listing.localTitle)}</p>` : ''}</div>
+            ${bookable ? `<button type="button" class="service-feed-book-now" data-act="serviceFeedBook" data-k="${id}">${ic('cal')}Book Now</button>` : ''}
           </div>
           <p class="service-feed-byline">${esc(host.name)} &middot; ${esc(location)}</p>
           <p class="service-feed-caption"><strong>${esc(host.name)}</strong> ${esc(caption)}</p>
@@ -1126,7 +1132,7 @@
       try {
         const url = new URL(link);
         if ((url.origin === location.origin || url.hostname === 'youapp-dev.github.io') &&
-            /\/3\.[35]\.0\/$/.test(url.pathname) && url.searchParams.get('jump') === 'discover') id = url.searchParams.get('post');
+            /\/3\.[345]\.0\/$/.test(url.pathname) && url.searchParams.get('jump') === 'discover') id = url.searchParams.get('post');
       } catch {}
     }
     const post = findPost(id);
@@ -1232,6 +1238,18 @@
     if (post.merchant) A.serviceFeedMerchant(button);
     else if (post.service) A.openSvc({dataset:{id:post.service}});
     else A.openExp({dataset:{id:post.experience}});
+  };
+  A.serviceFeedBook = button => {
+    const post = findPost(button.dataset.k);
+    if (!post || post.merchant || post.listing.full) return;
+    if (isGuest()) {
+      keepFeedPosition();
+      return openSheet('loginGuest');
+    }
+    A.serviceFeedListing(button);
+    if (S.screen !== 'svc' && S.screen !== 'exp') return;
+    const reserve = document.querySelector('.screen .cta [data-act="reserve"], .screen .cta [data-act="actJoin"]');
+    if (reserve && !reserve.disabled && reserve.getAttribute('aria-disabled') !== 'true') reserve.click();
   };
   A.serviceFeedGuideRecommendation = button => {
     const id = button.dataset.k;

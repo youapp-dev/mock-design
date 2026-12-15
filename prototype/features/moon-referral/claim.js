@@ -1,5 +1,5 @@
 ﻿(() => {
-  if (new URLSearchParams(location.search).get('version') !== '3.4.0') return;
+  if (new URLSearchParams(location.search).get('scenario') !== 'feature-trip') return;
 
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';

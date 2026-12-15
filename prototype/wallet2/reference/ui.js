@@ -2,6 +2,8 @@
 (() => {
   const original = {...V};
   const release = new URLSearchParams(location.search).get('version');
+  const featureTrip = new URLSearchParams(location.search).get('scenario') === 'feature-trip';
+  const uses330Baseline = release === '3.3.0' || (release === '3.4.0' && !featureTrip);
   const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const templates = new Map();
@@ -443,7 +445,7 @@
     click(frame, '.sec a', 'walletScanHistory');
     const tx = transactions().find(row => row.kind === 'pay');
     $(frame, '.tx').replaceWith(transactionRow($(frame, '.tx'), tx, true));
-    const upcomingBookings = ['3.3.0', '3.5.0'].includes(release)
+    const upcomingBookings = uses330Baseline || release === '3.5.0'
       ? window.parent.YouAppPrototypeWallet?.upcomingBookings?.() || []
       : [];
     if (upcomingBookings.length) {
@@ -2037,7 +2039,7 @@
   }
 
   let swapPreview;
-  const myMoneyEnabled = new URLSearchParams(location.search).get('version') === '3.3.0';
+  const myMoneyEnabled = uses330Baseline;
   const redesignMoneyAvailability = new URLSearchParams(location.search).get('scenario') === 'redesign-home';
   let myMoneyPreview;
   const moneyWalletSetups = {
