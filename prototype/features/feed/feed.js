@@ -1,5 +1,5 @@
 (function () {
-  if (prototypeVersion !== '3.5.0') return;
+  if (!discoverFeedEnabled) return;
 
   const categories = {
     all:'Everything',
@@ -237,7 +237,7 @@
   const validHost = id => Boolean(HOSTS[id]?.host && id !== 'elsa' &&
     !C6().blocked.some(person=>person.name === HOSTS[id].name || person.handle === HOSTS[id].handle) && !D.blocked[id]);
   function following() {
-    const key = 'youapp-following-3.5.0:' + C6().prof.uname;
+    const key = `youapp-following-${prototypeVersion}:` + C6().prof.uname;
     if (!followingByAccount.has(key)) {
       let saved = [];
       try { const data = JSON.parse(localStorage.getItem(key)); if (Array.isArray(data)) saved = data; } catch {}
@@ -260,7 +260,7 @@
 
   const savedByAccount = new Map();
   function savedPosts() {
-    const key = 'youapp-saved-posts-3.5.0:' + C6().prof.uname;
+    const key = `youapp-saved-posts-${prototypeVersion}:` + C6().prof.uname;
     if (!savedByAccount.has(key)) {
       let saved = [];
       try { const data = JSON.parse(localStorage.getItem(key)); if (Array.isArray(data)) saved = data; } catch {}
@@ -311,7 +311,8 @@
       <h1>Around you</h1>
     </header>`;
     const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon('feed')}<span>Feed</span></button>`;
-    return `<header class="appbar service-feed-header">
+    const headerSearch = active === 'feed' && prototypeVersion === '3.3.0';
+    return `<header class="appbar service-feed-header${headerSearch ? ' service-feed-header-with-search' : ''}">
       <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
       </button>
@@ -325,6 +326,7 @@
       </details>` : active === 'locals' ? `<div class="service-feed-home"><img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp"></div>` : `<button type="button" class="service-feed-home" data-act="discoverHostsHome" aria-label="Discover Hosts">
         <img class="service-feed-brand" src="../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg" alt="YouApp">
       </button>`}
+      ${headerSearch ? `<div class="service-feed-header-actions"><button type="button" class="iconbtn service-feed-header-search" data-act="feedSearch" data-entry="header" aria-label="Search merchants, services, and activities">${ic('search')}</button>` : ''}
       <details class="service-feed-audience service-feed-host-actions">
         <summary class="iconbtn" aria-label="Discover shortcuts">${ic('dots')}</summary>
         <div class="service-feed-audience-options">
@@ -332,6 +334,7 @@
           ${hostMenuItems()}
         </div>
       </details>
+      ${headerSearch ? '</div>' : ''}
     </header>`;
   }
 
@@ -592,13 +595,14 @@
     go('feedSearch');
     document.getElementById('feedQuery')?.focus();
   }
-  A.feedSearch = () => openFeedSearch('bubble');
+  A.feedSearch = button => openFeedSearch(button?.dataset.entry || 'bubble');
   A.feedSearchBack = () => {
     const {railOffset, entry} = S.feedSearch;
     back();
     const rail = document.querySelector('.service-feed-categories');
     if (rail) rail.scrollLeft = railOffset;
-    const trigger = entry === 'menu' ? '.service-feed-host-actions summary' : '[data-act="feedSearch"]';
+    const trigger = entry === 'menu' ? '.service-feed-host-actions summary'
+      : entry === 'header' ? '.service-feed-header-search' : '.service-feed-categories [data-act="feedSearch"]';
     document.querySelector(trigger)?.focus({preventScroll:true});
   };
 
@@ -1105,7 +1109,7 @@
     const post = findPost(button.dataset.k);
     if (!post) return;
     keepFeedPosition();
-    const url = new URL('../../3.5.0/',location.href);
+    const url = new URL(`../../${prototypeVersion}/`,location.href);
     url.search = new URLSearchParams({app:'app30',jump:'discover',post:post.listing.id});
     A.shareFeedPost({
       id:post.listing.id,
@@ -1122,7 +1126,7 @@
       try {
         const url = new URL(link);
         if ((url.origin === location.origin || url.hostname === 'youapp-dev.github.io') &&
-            /\/3\.5\.0\/$/.test(url.pathname) && url.searchParams.get('jump') === 'discover') id = url.searchParams.get('post');
+            /\/3\.[35]\.0\/$/.test(url.pathname) && url.searchParams.get('jump') === 'discover') id = url.searchParams.get('post');
       } catch {}
     }
     const post = findPost(id);

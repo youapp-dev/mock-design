@@ -199,7 +199,7 @@ searchNearbyMerchants = query => {
   </button>`).join('')}</div>`;
 };
 merchantBody = function(c){
-  const inline = prototypeVersion === '3.5.0' && S.discoverFromAroundYou;
+  const inline = discoverFeedEnabled && S.discoverFromAroundYou;
   const f = MX.flt, srt = MX.sort, ar = AREA(MX.area), km = MX.km;
   const head = `${inline ? `<div class="mx-inline-search-row"><label class="search mx-search mx-inline-search">${ic('search')}<input type="search" id="mxAroundQuery" aria-label="Search merchants" placeholder="Search merchants" autocomplete="off" value="${esc(MX.aroundQuery || '')}"></label><button type="button" class="link mx-inline-search-cancel" data-act="mxAroundCancel"${MX.aroundSearching ? '' : ' hidden'}>Cancel</button></div>` : redesignHome ? '' : `<button class="search mx-search" data-act="openSearch" data-k="merchants">${ic('search')}Search shops, food and places</button>`}
     <div class="mx-near"><span class="mx-areaw"><button class="mx-area" data-act="mxArea" aria-label="Change area: ${ar.gps ? 'Near you, ' : ''}${esc(ar.short)}">${SV.pin}<span>${ar.gps ? '<i class="mx-ny">Near you · </i>' : ''}<b>${esc(ar.short)}</b></span>${SV.chevd}</button>${ar.gps ? '' : `<button class="mx-areax" data-act="mxAreaReset" aria-label="Back to near you">${SV.close}</button>`}</span>
@@ -438,7 +438,7 @@ const REVS = p => { const own = MX.reviews[p.id] ? [MX.reviews[p.id]] : [];
 const revCard = v => { if (v.g) { const ini = v.g.split(' ').map(x => x[0]).join('');
     return `<article class="mx-rv"><div class="mx-rvh"><span class="mx-ini">${ini}</span><span class="mx-rvn"><b>${esc(v.g)}</b><small>${v.ago} · <em class="mx-gl">Google</em></small></span><span class="mx-rvs"><b>${v.r}</b>${starRow(v.r, 'sm')}</span></div><p>${esc(v.t)}</p></article>`; }
   const u = who(v.k);
-  const aligned = prototypeVersion === '3.5.0';
+  const aligned = discoverFeedEnabled;
   const name = aligned ? esc(u.n) : `${esc(u.n)} <span class="mx-age">${u.age}</span>${GEN(u.g)}`;
   const metadata = aligned ? `${esc(v.ago)} · <em class="mx-gl mx-ya-label">YouApp</em>` : esc(v.sub);
   return `<article class="mx-rv"><div class="mx-rvh">${img(u.img, u.n, 'mx-rva')}<span class="mx-rvn"><b>${name}</b><small>${metadata}</small></span><span class="mx-rvs"><b>${v.r}</b>${starRow(v.r, 'sm')}</span></div>

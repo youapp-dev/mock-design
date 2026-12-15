@@ -27,6 +27,11 @@
 #feedMatches :is(.mx-rm,.card):focus-visible { outline:2px solid var(--a-indigo); outline-offset:-2px; }
 
 .service-feed-header.appbar { display:grid; position:relative; z-index:5; grid-template-columns:44px minmax(0,1fr) auto; gap:8px; min-height:56px; padding-inline:12px; }
+.service-feed-header-with-search.appbar { grid-template-columns:88px minmax(0,1fr) 88px; }
+.service-feed-header-actions { display:flex; align-items:center; justify-content:end; }
+.service-feed-header-actions .iconbtn.service-feed-header-search { display:grid; place-items:center; flex:none; width:44px; height:44px; margin:0; color:var(--a-indigo); }
+.service-feed-header-actions .service-feed-host-actions { flex:0 0 44px; }
+.service-feed-header-actions .service-feed-host-actions > summary { margin:0; }
 .service-feed-around-header.appbar { grid-template-columns:44px minmax(0,1fr) 44px; }
 .service-feed-around-header h1 { margin:0; text-align:center; font-size:18px; font-weight:700; }
 .mx-inline-search input { flex:1; min-width:0; padding:0; border:0; background:transparent; color:var(--a-ink); font:inherit; font-size:18px; }

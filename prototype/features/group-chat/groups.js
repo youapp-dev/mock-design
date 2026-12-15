@@ -128,13 +128,13 @@ V.chats = () => { const c = gStore();
   h = h.replace(/<div class="ctabs" role="tablist">[\s\S]*?<\/div><\/div>/, tabs + '</div>');
   const gl = S.localsEmpty === 'group' ? [] : hide ? groups().filter(x=>x.id!=='g-sera') : groups();
   if (tab==='all') h = h.replace(/<span class="hb" aria-label="Host">H<\/span>/g, '');
-  if (prototypeVersion === '3.5.0' && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || scen.content === 'empty')) {
+  if (localsChatEnabled && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || scen.content === 'empty')) {
     const body = localsEmptyState(groupEmptyArt(), 'No chats yet', 'nav', 'Find locals', 'compass', 'data-to="discover"');
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`);
   }
   if (tab==='all') gl.forEach(g => { const i = h.indexOf(`data-act="openConv" data-id="${g.id}"`); if (i<0) return; const a = h.lastIndexOf('<button', i); const b = h.indexOf('</button>', i) + 9; h = h.slice(0,a) + gRow(g) + h.slice(b); });
   if (tab==='host') { const q = (S.cq||'').trim().toLowerCase(); const bks = S.localsEmpty === 'host' ? [] : D.bookings.filter(b=>!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
-    const body = !bks.length && !q && prototypeVersion === '3.5.0'
+    const body = !bks.length && !q && localsChatEnabled
       ? localsEmptyState(groupEmptyArt(), 'No host chats yet', 'findHosts', 'Find hosts', 'compass')
       : `<div class="pad16">${bks.map(b=>{ const ho = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(ho.av,ho.name,'av44')}<span class="cm"><b>${esc(ho.name)} ${vbadge()}${hbadge()}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}${!bks.length ? stateBlock('emptycal','No host chats yet','Chats about services and experiences you book show up here.') : ''}</div>`;
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`); }

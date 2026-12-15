@@ -1,5 +1,5 @@
 (() => {
-  if (prototypeVersion !== '3.5.0') return;
+  if (!localsChatEnabled) return;
 
   const phone = document.getElementById('phone');
   const micSelector = '.cbar2 [data-act="recStart"]';

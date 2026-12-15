@@ -10,7 +10,7 @@ Leadership requested one place to see version-level engineering deadlines, forec
 
 ## Product definition
 
-The entry point is [Tech Timeline](../../timeline/). The 3.5.0 Features panel and Admin Panel also link to it. Expand a version row to see its features in place, then expand a feature to see its user stories and FE/BE work items. Scope and Kanban read the same data. Version and feature schedules show Tech Complete, the QA & Bugfix window, and Deploy Store in that order. Deploy Store uses green text. Feature dates are independent of version dates. Unscheduled milestones show TBD. History records manual updates with the displayed editor and time in WIB.
+The entry point is [Tech Timeline](../../timeline/). The Features panels for 3.2.0 through 3.5.0 and the Admin Panel also link to it. Expand a version row to see its features in place, then expand a feature to see its user stories and FE/BE work items. Scope and Kanban read the same data. Version and feature schedules show Tech Complete, the QA & Bugfix window, and Deploy Store in that order. Deploy Store uses green text. Feature dates are independent of version dates. Unscheduled milestones show TBD. History records manual updates with the displayed editor and time in WIB.
 
 Each 3.3.0 and 3.4.0 feature row includes a preview link to the relevant release artifact. Preview links open in a new tab and apply an allowlisted demo at startup. The 3.3.0 Discover and Notifications rows open the existing Discover and Permissions previews. The City Feed and dedicated notification settings are outside those artifact screens. Payment, incoming transfers, and other preset outcomes are simulated.
 

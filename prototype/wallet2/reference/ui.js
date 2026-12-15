@@ -443,7 +443,7 @@
     click(frame, '.sec a', 'walletScanHistory');
     const tx = transactions().find(row => row.kind === 'pay');
     $(frame, '.tx').replaceWith(transactionRow($(frame, '.tx'), tx, true));
-    const upcomingBookings = release === '3.5.0'
+    const upcomingBookings = ['3.3.0', '3.5.0'].includes(release)
       ? window.parent.YouAppPrototypeWallet?.upcomingBookings?.() || []
       : [];
     if (upcomingBookings.length) {

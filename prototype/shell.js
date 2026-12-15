@@ -140,6 +140,7 @@
   const openFeedSearch = document.getElementById('openFeedSearch');
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
   const feedSearchScenarios = document.getElementById('feedSearchScenarios');
+  const localsChatScenarios = document.getElementById('localsChatScenarios');
   const openUpcomingBookings = document.getElementById('openUpcomingBookings');
   const upcomingBookingScenarios = document.getElementById('upcomingBookingScenarios');
   openUpcomingBookings?.addEventListener('click', () => {
@@ -343,6 +344,11 @@
       const visible = active === 'a30' && st.screen === 'feedSearch';
       if (!visible && feedSearchScenarios.contains(document.activeElement)) openFeedSearch.focus();
       feedSearchScenarios.hidden = !visible;
+    }
+    if (localsChatScenarios) {
+      const visible = active === 'a30' && ['chats','chat','bchat','gpick','gform','ginfo','people','peopleScanned','peopleFollowList'].includes(st.screen);
+      if (!visible && localsChatScenarios.contains(document.activeElement)) document.getElementById('openLocalsChat')?.focus();
+      localsChatScenarios.hidden = !visible;
     }
     if (upcomingBookingScenarios) {
       const visible = active === 'w2' && st.screen === 'home';

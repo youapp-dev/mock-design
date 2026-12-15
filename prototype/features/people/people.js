@@ -28,12 +28,12 @@
     D.people.dates.followed ??= seedDates(demoFollowers, [31, 30, 29, 28, 24, 22, 18]);
     return D.people;
   };
-  const liked = () => prototypeVersion === '3.5.0' && window.__serviceFollowedHosts
+  const liked = () => discoverFeedEnabled && window.__serviceFollowedHosts
     ? window.__serviceFollowedHosts()
     : Object.keys(HOSTS).filter(k => D.likes['u-' + k]);
   const isHostUser = () => scen.host === 'yes';
   const followingHosts = () => {
-    if (prototypeVersion !== '3.5.0') return liked();
+    if (!discoverFeedEnabled) return liked();
     if (S.pplFollowingScenario === 'empty') return [];
     if (S.pplFollowingScenario === 'five') return demoFollowing.slice(0, 5);
     if (S.pplFollowingScenario === 'has') return [...demoFollowing];
@@ -48,7 +48,7 @@
   const followSortOptions = {date:'Date followed · Newest first', name:'Name A–Z'};
   const peopleScenarios = {pplLiked:'liked', pplMine:'mine', pplScannedMe:'me'};
   const visiblePeople = (key, list) => {
-    if (key === 'pplLiked' && prototypeVersion === '3.5.0') return list;
+    if (key === 'pplLiked' && discoverFeedEnabled) return list;
     return scen[key] === 'empty' ? [] : list;
   };
 
@@ -63,7 +63,7 @@
   const scanList = direction => direction === 'me' ? visiblePeople('pplScannedMe', store().scannedMe) : visiblePeople('pplMine', store().iScanned);
   const scanLabels = {mine:'I scanned', me:'Scanned me'};
   const scanSortOptions = {newest:'Date: newest', oldest:'Date: oldest', name:'Name: A–Z', reverse:'Name: Z–A'};
-  const likedSortOptions = prototypeVersion === '3.5.0'
+  const likedSortOptions = discoverFeedEnabled
     ? {date:'Date followed · Newest first', name:'Name A–Z'}
     : {date:'Date liked · Newest first', name:'Name A–Z'};
   const scanOrder = () => S.pplScanSort?.[S.pplSub] || 'newest';
@@ -158,11 +158,11 @@
   }
 
   V.people = () => { store(); const tab = S.pplTab || 'liked';
-    const likedHosts = prototypeVersion === '3.5.0' ? followingHosts() : visiblePeople('pplLiked', liked());
-    const followTab = prototypeVersion === '3.5.0' ? `${likedHosts.length} Follows` : `${likedHosts.length} Liked Hosts`;
+    const likedHosts = discoverFeedEnabled ? followingHosts() : visiblePeople('pplLiked', liked());
+    const followTab = discoverFeedEnabled ? `${likedHosts.length} Follows` : `${likedHosts.length} Liked Hosts`;
     const tabs = `<div class="pp-tabs" role="tablist" aria-label="People">${[['scan', 'Scan QR'], ['scanned', 'Scanned'], ['liked', followTab]].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-act="pplTab" data-k="${k}">${t}</button>`).join('')}</div>`;
     let body;
-    if (tab === 'scan' && prototypeVersion === '3.5.0') body = profileScanner();
+    if (tab === 'scan' && localsChatEnabled) body = profileScanner();
     else if (tab === 'scan') body = `<div class="pp-scan"><button class="pp-vf" data-act="pplScan" aria-label="Scan a profile QR (tap to simulate)"><span class="pp-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pp-vft">${S.pplReading ? '<span class="spin" aria-hidden="true"></span>Reading QR…' : 'Point at a YouApp profile QR'}</span></button>
         <div class="scanbar"><span class="roundbtn pp-ghost" aria-hidden="true"></span>${btn(`${ic('qr')}My QR`, 'pplMyQr')}<button class="roundbtn" data-act="pplUpload" aria-label="Upload a photo of a QR">${ic('image')}</button></div>
         <p class="t-caption subtle pp-note">Scan a YouApp profile QR to see the person and start a chat. Tap the camera to simulate a scan.</p></div>`;
@@ -171,7 +171,7 @@
       const me = scanList('me');
       body = mine.length || me.length ? scanPreview('mine', mine) + scanPreview('me', me) : scansEmpty();
     }
-    else if (prototypeVersion === '3.5.0') {
+    else if (discoverFeedEnabled) {
       const noFollowers = !followList('followed').length;
       const noFollowing = !followList('following').length;
       body = isHostUser() && noFollowers && noFollowing
@@ -236,7 +236,7 @@
 
   const setScenario = window.__set;
   window.__set = (key, value) => {
-    if (key === 'pplScanLayout' && prototypeVersion === '3.5.0') {
+    if (key === 'pplScanLayout' && localsChatEnabled) {
       S.pplScanLayout = value === 'c' ? 'c' : 'b';
       S.pplTab = 'scan';
       S.session = 'user';
@@ -246,7 +246,7 @@
       else { S.hist = ['chats']; go('people', {replace:true}); }
       return;
     }
-    if (prototypeVersion === '3.5.0' && ['pplLiked', 'pplFollowed'].includes(key)) {
+    if (discoverFeedEnabled && ['pplLiked', 'pplFollowed'].includes(key)) {
       if (key === 'pplLiked') S.pplFollowingScenario = value;
       else S.pplFollowedScenario = value;
       S.pplTab = 'liked';
@@ -467,7 +467,7 @@
       <div class="pp-qr">${profileQr(ME_QR)}<span class="pp-qrme">${img('avatar', '', 'av32')}<span><b>${esc(me.name)}</b><small>${esc(me.handle)}</small></span></span></div>
       <div style="margin-top:14px">${btn(`${ic('share')}Share my profile`, 'pplQrShare')}</div></div>`; };
 
-  const followLabel = prototypeVersion === '3.5.0' ? 'Follows' : 'Liked Hosts';
+  const followLabel = discoverFeedEnabled ? 'Follows' : 'Liked Hosts';
   META.people = {name:`People (Scan QR, Scanned, ${followLabel})`, group:'Chat', figma:`Live app › Scan QR / Scanned / ${followLabel} (27 Nov, restyled)`,
     rules:[`Opens from the heart in the Locals header, on ${followLabel}.`, 'Scan QR: tap the camera or upload a photo; the person is added to Who I scanned and their profile opens. My QR shows your profile QR.',
       'Scanned: Who I scanned and Who scanned you. Following: hosts followed by the signed-in user; host accounts also see their followers under Followers.',
