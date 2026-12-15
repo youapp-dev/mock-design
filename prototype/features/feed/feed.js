@@ -550,6 +550,51 @@
   ];
   const searchRetryButton = '<button class="btn btn-secondary btn-sm" data-act="feedSearchRetry">Retry</button>';
   const searchName = item => item.name || item.title;
+  const usesHostSearch = () => prototypeVersion === '3.4.0' && S.feedSearch.tab !== 0;
+  const hostSearchTitle = tab => tab === 1 ? 'Search Service Locals' : 'Search Activity Host';
+  const searchPlaceholder = tab => usesHostSearch() ? `Search by host or ${tab === 1 ? 'service' : 'activity'}` : 'Search ' + searchTabs[tab].label.toLowerCase();
+
+  function hostSearchResults(query, tab) {
+    const isService = tab === 1;
+    const country = userCountry();
+    const groups = new Map();
+    const catalog = [...searchTabs[tab].items()].sort((a,b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+    for (const listing of catalog) {
+      const host = HOSTS[listing.host];
+      if (!host || ![listing.title, host.name, host.handle].some(value => value?.toLowerCase().includes(query))) continue;
+      const listingCountry = isService ? host.country : listing.country;
+      const key = `${listingCountry}-${listing.host}`;
+      if (groups.has(key)) continue;
+      const otherActivities = isService ? [] : catalog.filter(item => item.host === listing.host && item.country === listing.country && item.id !== listing.id);
+      groups.set(key, {key, country:listingCountry, host, id:listing.host, listings:[listing,...otherActivities]});
+    }
+    if (!groups.size) return stateBlock('search',`No ${isService ? 'service' : 'activity'} hosts found`, `Try another host name, username, or ${isService ? 'service' : 'activity'}.`);
+    const hosts = [...groups.values()];
+    const expanded = S.feedSearch.expandedHosts || {};
+    const activityRow = activity => `<button type="button" class="feed-activity-listing" data-act="openExp" data-id="${esc(activity.id)}">
+      ${feedPhoto(activity.img)}<span><strong>${esc(activity.title)}</strong><small>${activity.full ? 'Fully booked' : 'Free · owner approves'}</small></span></button>`;
+    const hostCard = ({key, country, host, id, listings}) => `<article class="feed-activity-host${isService ? ' feed-service-host' : ''}">
+      <button type="button" class="feed-activity-host-profile" ${isService ? `data-act="openSvc" data-id="${esc(listings[0].id)}"` : `data-act="openProfile" data-h="${esc(id)}"`}>
+        ${img(host.av,'')}<span><strong>${esc(host.name)} ${identityBadges(host.host, '')}</strong><small>${esc(host.handle)}</small></span>
+        <small class="feed-activity-country">${esc(COUNTRY[country] || country)}</small>
+      </button>
+      ${isService ? '' : `<div class="feed-activity-list">${(expanded[key] ? listings : listings.slice(0,1)).map(activityRow).join('')}</div>`}
+      ${listings.length > 1 ? `<button type="button" class="feed-activity-toggle" data-act="feedSearchHostListings" data-k="${esc(key)}" aria-expanded="${Boolean(expanded[key])}">${expanded[key] ? 'Show less' : 'See all ' + listings.length + ' experiences'}</button>` : ''}
+    </article>`;
+    const section = (key, title, items, note = '') => {
+      const all = S.feedSearch.expandedRegion === key;
+      const limit = isService ? 5 : 3;
+      return `<section class="feed-activity-host-section"><div class="feed-activity-section-head">
+        <h2>${esc(title)} (${items.length})</h2>
+        ${items.length > limit ? `<button type="button" class="link" data-act="feedSearchHostRegion" data-k="${key}" aria-expanded="${all}">${all ? 'Show less' : 'See All'}</button>` : ''}
+        </div>${note ? `<p>${note}</p>` : ''}
+        <div class="feed-activity-host-results">${(all ? items : items.slice(0,limit)).map(hostCard).join('')}</div></section>`;
+    };
+    const local = hosts.filter(host => host.country === country);
+    const worldwide = hosts.filter(host => host.country !== country);
+    return section('local', 'Hosts in ' + (COUNTRY[country] || country), local) +
+      (worldwide.length ? section('world', 'More Hosts Worldwide', worldwide, 'Booking is currently available only for hosts in your own country.') : '');
+  }
 
   function defaultSearchResults(source, tab) {
     const limit = 5;
@@ -580,6 +625,7 @@
       searchRetryButton);
     if (mode === 'error') return stateBlock('warn','Search didn&rsquo;t load','Try searching again.',searchRetryButton);
     if (mode === 'loading') return stateBlock('search','Searching&hellip;','');
+    if (usesHostSearch()) return hostSearchResults(q, tab);
     if (!q) {
       const {heading, results} = defaultSearchResults(source, tab);
       return renderSearchCards(source, results, heading);
@@ -622,8 +668,12 @@
 
   window.__feedSearchPreview = (tab, mode) => {
     if (S.screen !== 'feedSearch' || !searchTabs[tab]) return;
-    const query = mode === 'start' ? '' : mode === 'empty' ? 'zzz' : searchTabs[tab].sample;
-    const session = S.feedSearch = {...S.feedSearch, tab, query, mode, offset:0};
+    const country = userCountry();
+    const worldwide = mode === 'worldwide';
+    const local = mode === 'local-hosts';
+    const hostSample = (worldwide || local) && searchTabs[tab].items().find(item => ((tab === 1 ? HOSTS[item.host]?.country : item.country) !== country) === worldwide);
+    const query = hostSample?.title || (mode === 'start' ? '' : mode === 'empty' ? 'zzz' : searchTabs[tab].sample);
+    const session = S.feedSearch = {...S.feedSearch, tab, query, mode, offset:0, expandedHosts:{}, expandedRegion:null};
     render();
     if (mode === 'loading') setTimeout(() => {
       if (S.feedSearch === session && session.mode === 'loading') {
@@ -634,14 +684,15 @@
   };
   V.feedSearch = () => {
     const {tab,query,offset} = S.feedSearch;
-    const placeholder = 'Search ' + searchTabs[tab].label.toLowerCase();
+    const placeholder = searchPlaceholder(tab);
     if (offset) queueMicrotask(() => {
       const list = document.getElementById('feedMatches');
       if (list) list.scrollTop = offset;
     });
-    return `<div class="screen feed-search">${statusBar()}
+    return `<div class="screen feed-search${usesHostSearch() ? ' has-activity-hosts' : ''}">${statusBar()}
       <header class="feed-search-head">
         <button class="iconbtn" data-act="feedSearchBack" aria-label="Back">${ic('back')}</button>
+        ${prototypeVersion === '3.4.0' ? `<h1 class="feed-activity-search-title">${hostSearchTitle(tab)}</h1>` : ''}
         <div class="feed-search-field">${ic('search')}
           <input type="search" id="feedQuery" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(query)}" autocomplete="off">
           <button class="iconbtn" data-act="feedSearchClear" aria-label="Clear search" ${query ? '' : 'hidden'}>${ic('xcircle')}</button>
@@ -658,7 +709,12 @@
     const list = document.getElementById('feedMatches');
     const {tab} = S.feedSearch;
     S.feedSearch.offset = 0;
-    field.placeholder = 'Search ' + searchTabs[tab].label.toLowerCase();
+    S.feedSearch.expandedHosts = {};
+    S.feedSearch.expandedRegion = null;
+    field.closest('.feed-search').classList.toggle('has-activity-hosts', usesHostSearch());
+    const title = document.querySelector('.feed-activity-search-title');
+    if (title) title.textContent = hostSearchTitle(tab);
+    field.placeholder = searchPlaceholder(tab);
     field.setAttribute('aria-label',field.placeholder);
     document.querySelector('[data-act="feedSearchClear"]').hidden = !field.value;
     list.setAttribute('aria-labelledby','feedTab'+tab);
@@ -689,6 +745,23 @@
     }
     A.feedSearchRetry();
   };
+  function toggleActivityHostResults(button, update) {
+    update();
+    const {act,k} = button.dataset;
+    const results = document.getElementById('feedMatches');
+    const offset = results.scrollTop;
+    results.innerHTML = searchResults();
+    results.scrollTop = offset;
+    results.querySelector(`[data-act="${act}"][data-k="${k}"]`)?.focus({preventScroll:true});
+  }
+  A.feedSearchHostListings = button => toggleActivityHostResults(button, () => {
+    const expanded = S.feedSearch.expandedHosts ||= {};
+    expanded[button.dataset.k] = !expanded[button.dataset.k];
+  });
+  A.feedSearchHostRegion = button => toggleActivityHostResults(button, () => {
+    const key = button.dataset.k;
+    S.feedSearch.expandedRegion = S.feedSearch.expandedRegion === key ? null : key;
+  });
   document.addEventListener('keydown', event => {
     if (!event.target.matches?.('[data-act="feedSearchTab"]')) return;
     const step = {ArrowLeft:-1, ArrowRight:1}[event.key];
@@ -700,7 +773,7 @@
     A.feedSearchTab(next);
   });
   document.addEventListener('click', event => {
-    if (S.screen !== 'feedSearch' || !event.target.closest('#feedMatches .card, #feedMatches .mx-rm')) return;
+    if (S.screen !== 'feedSearch' || !event.target.closest('#feedMatches :is(.card,.mx-rm,.feed-activity-listing,.feed-activity-host-profile)')) return;
     S.feedSearch.offset = document.getElementById('feedMatches').scrollTop;
   }, true);
 

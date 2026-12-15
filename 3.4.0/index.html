@@ -196,6 +196,8 @@ button{font:inherit; color:inherit; cursor:pointer}
           <li><strong>Discover.</strong> The bookmark moved from the post header to the action row below the photo. Book Now sits beside the listing title. Search opens from the header icon. The Let’s explore tile and the Merchants menu shortcut were removed.</li>
           <li><strong>Other profiles.</strong> The Feed tab uses the host’s Discover posts. Scrolling down replaces the cover with a compact header showing the name, Chat, and a three-dot menu above the pinned Profile, Feed, and Media tabs.</li>
           <li><strong>Chat connection.</strong> The chat header can show Online, Reconnecting…, or No internet connection. Preview all three under Locals scenarios while a conversation is open.</li>
+          <li><strong>Activities search.</strong> Results show host cards with experience previews, grouped by your country and worldwide.</li>
+          <li><strong>Services search.</strong> Search Service Locals lists hosts by country. If your country has no matches, its count shows (0) and worldwide matches appear below.</li>
         </ul>
       </details>
       <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
@@ -299,6 +301,8 @@ button{font:inherit; color:inherit; cursor:pointer}
         </div></fieldset>
         <fieldset><legend>Services</legend><div class="jumps">
           <button type="button" data-search-tab="1" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="1" data-search-state="local-hosts">Local Hosts</button>
+          <button type="button" data-search-tab="1" data-search-state="worldwide">No Local Hosts</button>
           <button type="button" data-search-tab="1" data-search-state="results">Matching Results</button>
           <button type="button" data-search-tab="1" data-search-state="empty">No Matches</button>
           <button type="button" data-search-tab="1" data-search-state="loading">Slow Search</button>
@@ -307,6 +311,8 @@ button{font:inherit; color:inherit; cursor:pointer}
         </div></fieldset>
         <fieldset><legend>Activities</legend><div class="jumps">
           <button type="button" data-search-tab="2" data-search-state="start">Default List</button>
+          <button type="button" data-search-tab="2" data-search-state="local-hosts">Local Hosts</button>
+          <button type="button" data-search-tab="2" data-search-state="worldwide">No Local Hosts</button>
           <button type="button" data-search-tab="2" data-search-state="results">Matching Results</button>
           <button type="button" data-search-tab="2" data-search-state="empty">No Matches</button>
           <button type="button" data-search-tab="2" data-search-state="loading">Slow Search</button>

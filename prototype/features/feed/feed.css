@@ -24,6 +24,32 @@
 .feed-search-card-grid .card { width:100%; align-self:start; cursor:pointer; }
 .feed-search-card-grid .cimg { width:100%; aspect-ratio:1; }
 .feed-search-card-grid .csub { flex-wrap:wrap; }
+.feed-activity-search-title { display:none; }
+.has-activity-hosts .feed-search-head { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:4px 8px; padding:0 16px 8px; }
+.has-activity-hosts .feed-activity-search-title { display:block; margin:0; font-size:19px; text-align:center; color:var(--a-ink); }
+.has-activity-hosts .feed-search-field { grid-column:1/-1; border-radius:999px; background:var(--a-white); }
+.feed-activity-host-section { margin:16px 0 20px; }
+.feed-activity-section-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:28px; }
+.feed-activity-section-head h2 { margin:0; color:var(--a-indigo); font-size:16px; }
+.feed-activity-section-head button { min-height:44px; flex:none; }
+.feed-activity-host-section > p { margin:2px 0 8px; color:var(--a-ink-2); font-size:12px; line-height:1.45; }
+.feed-activity-host-results { display:grid; gap:8px; margin-top:7px; }
+.feed-activity-host { padding:13px 14px 6px; border:1px solid var(--a-line); border-radius:16px; }
+.feed-activity-host :is(.feed-activity-host-profile,.feed-activity-listing,.feed-activity-toggle) { border:0; background:transparent; color:var(--a-ink); font:inherit; cursor:pointer; text-align:start; }
+.feed-activity-host-profile { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:start; gap:8px; width:100%; padding:0; min-height:44px; }
+.feed-activity-host-profile > img { width:44px; height:44px; object-fit:cover; border-radius:50%; }
+.feed-activity-host-profile strong { font-size:13px; overflow-wrap:anywhere; }
+.feed-activity-host-profile small,.feed-activity-listing small { display:block; color:var(--a-ink-2); font-size:12px; line-height:1.4; }
+.feed-activity-country { max-width:86px; text-align:end; }
+.feed-activity-list { display:grid; gap:8px; margin:8px 0 6px 52px; }
+.feed-activity-listing { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:start; gap:8px; padding:0; }
+.feed-activity-listing img { width:76px; aspect-ratio:1; object-fit:cover; border-radius:12px; }
+.feed-activity-listing strong { display:block; font-size:13px; line-height:1.3; font-weight:600; }
+.feed-activity-host .feed-activity-toggle { width:100%; min-height:44px; margin-top:4px; padding:0; border-top:1px solid var(--a-line); color:var(--a-indigo); font-size:12px; text-align:end; }
+.feed-activity-host-section button:focus-visible { outline:2px solid var(--a-indigo); outline-offset:2px; }
+.feed-service-host { padding:0; border:0; }
+.feed-service-host .feed-activity-host-profile { grid-template-columns:48px minmax(0,1fr) auto; align-items:center; min-height:56px; }
+.feed-service-host .feed-activity-host-profile > img { width:48px; height:48px; }
 #feedMatches :is(.mx-rm,.card):focus-visible { outline:2px solid var(--a-indigo); outline-offset:-2px; }
 
 .service-feed-header.appbar { display:grid; position:relative; z-index:5; grid-template-columns:44px minmax(0,1fr) auto; gap:8px; min-height:56px; padding-inline:12px; }
