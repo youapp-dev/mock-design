@@ -9,10 +9,9 @@
   const featureTrip = releaseParams.get('scenario') === 'feature-trip';
   const releaseVersion = releaseParams.get('version');
 
+  document.getElementById('prototypeVersions').outerHTML = renderPrototypeVersionLinks(true);
+
   if (redesignHome) {
-    const links = document.querySelector('.version-links');
-    links.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    links.querySelector('[href$="scenario=redesign-home"]').setAttribute('aria-current', 'page');
     const src = new URL(F.a30.dataset.src, document.baseURI);
     src.searchParams.set('scenario', 'redesign-home');
     F.a30.dataset.src = src.href;
@@ -396,7 +395,7 @@
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
     document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
-    const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
+    const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewMarket:w.ewMarket||'eligible', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     cur.pplLiked = a.pplLiked || 'live';
     cur.pplScanLayout = a.pplScanLayout || 'b';
     cur.pplFollowed = a.pplFollowed || 'has';

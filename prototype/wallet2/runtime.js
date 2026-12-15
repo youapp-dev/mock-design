@@ -79,7 +79,8 @@ const fiatWalletReceives = () => window.__receivePreview?.assets('fiat') || [];
 const fiatWalletActive = () => scen.ew === 'on' || fiatWalletReceives().length > 0;
 const fiatWalletBalance = () => (scen.ewBalance === 'funded' ? 125.50 : S.ewBal || 0) +
   fiatWalletReceives().reduce((total, tx) => total + tx.units, 0) +
-  (S.walletTopUps || []).reduce((total, tx) => total + (tx.wallet === 'fiat' ? tx.value : 0), 0);
+  (S.walletTopUps || []).reduce((total, tx) => total + (tx.wallet === 'fiat' ? tx.value : 0), 0) -
+  (S.fiatSpentCents || 0) / 100;
 const isFiatWalletScreen = screen => /^(?:bills?|mreload|ewallet|bill[A-Z]\w*|ew[A-Z]\w*)$/.test(screen);
 const kycOk = () => scen.kyc === 'passed';
 const walletCashBaseCents = () => {

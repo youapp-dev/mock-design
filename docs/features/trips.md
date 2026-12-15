@@ -4,7 +4,7 @@ Source: the "YouApp Trips tab" design board (31 screens). Prototype code: [`prot
 
 ## Version decision
 
-3.2.0 is the default prototype. Its bottom **Locals** tab opens messages, and Discover has no top-right Inbox shortcut. The Discover **Locals** browse tab remains available.
+The 3.2.0 artifact shows the original Locals navigation. Its bottom **Locals** tab opens messages, and Discover has no top-right Inbox shortcut. The Discover **Locals** browse tab remains available.
 
 Leadership deferred Trips from 3.3.0. Its bottom **Locals** tab opens messages and uses the same navigation as 3.2.0. The **Locals → Group** entry is available from the scenario panel, and old Trips links fall back to Discover.
 

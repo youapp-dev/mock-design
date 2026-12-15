@@ -554,7 +554,7 @@
     rail.setAttribute('aria-label', 'Wallets');
     if (fiatWalletEnabled) {
       const fiatActive = fiatWalletActive();
-      const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) : 'Activate';
+      const fiatStatus = fiatActive ? ringgit(fiatWalletBalance()) + ' · MYR' : 'Activate';
       const fiatChip = `<button type="button" class="wc wr-fiat-chip${fiatActive ? '' : ' is-inactive'}" data-act="ewGate">
         ${walletBadge(fiatWallet)}<span><b>${fiatWallet.name}</b><span class="wr-fiat-status">${fiatStatus}</span></span></button>`;
       setHTML(frame, '.wcs', `<div class="wc all on" aria-current="true"><span><b>All</b>${ringgit(allTotal)}</span></div>${fiatActive ? fiatChip : ''}
@@ -705,7 +705,7 @@
   function walletHistoryItems(wallet) {
     const isFiat = wallet === fiatWallet;
     const fiatRows = isFiat ? (S.ewTx || []).map(tx => ({
-      id:tx.receiptId, merchant:tx.t, date:receiptDate(new Date(tx.at)), value:tx.v, status:'Completed',
+      id:tx.receiptId || tx.id, merchant:tx.t, date:receiptDate(new Date(tx.at)), value:tx.v, status:'Completed',
       icon:tx.v > 0 ? 'xsDown' : 'receipt', at:new Date(tx.at), kind:tx.kind || (tx.v > 0 ? 'receive' : 'pay'), currency:'MYR',
     })) : [];
     const walletRows = transactions().filter(tx => tx.wallet === wallet.id);
@@ -1063,7 +1063,7 @@
         </button>
         ${wallet.ext ? '<button type="button" class="wr-ext-disconnect" data-act="walletDetailSheet" data-s="wDisc">Disconnect wallet</button>' : ''}
       </section>`}
-      ${walletAssets(wallet)}
+      ${isFiat ? '' : walletAssets(wallet)}
       ${walletHistory(wallet)}
       ${isFiat ? note('Bills and reloads use your Fiat Wallet balance first, then convert MYRT 1:1.', 't-caption subtle') : ''}
     </div>`);
@@ -2076,6 +2076,7 @@
       myMoneyPreview = {id, original, originalScen, session:S};
       S.balHide = id === 'hidden';
       S.ewBal = 0;
+      S.fiatSpentCents = 0;
       if (id === 'zero') {
         for (const [token, value] of Object.entries(W_ALL.ya.tok)) changeAssetBalance(token, -value);
       }

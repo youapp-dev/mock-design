@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Explore YouApp's interactive mobile flows and product scenarios.">
 <meta name="twitter:image" content="https://youapp-dev.github.io/mock-design/youapp-design-prototype-preview.png">
 <meta name="twitter:image:alt" content="YouApp Design Prototype on a purple background with a mobile YouWallet screen.">
-<link rel="stylesheet" href="prototype/version-links.css?v=redesign-home">
+<link rel="stylesheet" href="prototype/version-links.css?v=current-version-row">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -173,22 +173,12 @@ button{font:inherit; color:inherit; cursor:pointer}
       <p></p>
     </section></div>
 
-    <div class="grp"><h2>Version</h2>
-      <nav class="version-links" aria-label="Prototype version">
-        <a href="3.2.0/?scenario=redesign-home">Redesign Home</a>
-        <a href="3.2.0/">3.2.0</a>
-        <a href="3.3.0/">3.3.0</a>
-        <a href="3.4.0/" aria-current="page">3.4.0</a>
-        <a href="3.5.0/">3.5.0</a>
-        <a href="feature-trip/">Feature Trip</a>
-        <a href="admin-panel/">Admin Panel</a>
-      </nav>
-    </div>
+    <div id="prototypeVersions"></div>
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
-      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button></div>
+      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button></div>
       <details class="feature-scenarios release-notes">
         <summary>What changed in 3.4.0</summary>
         <ul>
@@ -201,7 +191,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         </ul>
       </details>
       <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
-      <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
+      <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
       <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
         <h3 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h3>
         <fieldset><legend>Bookings on YouPage</legend><div class="jumps">
@@ -469,7 +459,8 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp" id="fiatWalletScenarios" aria-labelledby="fiatWalletScenariosTitle" hidden>
       <h2 id="fiatWalletScenariosTitle">Fiat Wallet scenarios</h2>
       <div class="ctl"><span>Fiat Wallet balance</span><div class="seg" role="group" aria-label="Fiat Wallet balance" style="grid-template-columns:repeat(2,1fr)"><button data-s="ewBalance" data-v="default">Default</button><button data-s="ewBalance" data-v="funded">RM125.50</button></div></div>
-      <div class="ctl"><span>Fiat Wallet</span><div class="seg" role="group" aria-label="Fiat Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="ew" data-v="off">Not activated</button><button data-s="ew" data-v="on">Active</button><button data-s="ew" data-v="fail">Fails next</button></div></div>
+      <div class="ctl"><span>Fiat Wallet</span><div class="seg" role="group" aria-label="Fiat Wallet" style="grid-template-columns:repeat(2,1fr)"><button data-s="ew" data-v="off">Not activated</button><button data-s="ew" data-v="on">Active</button><button data-s="ew" data-v="fail">Fails next</button><button data-s="ew" data-v="pending">Paid opening pending</button><button data-s="ew" data-v="reversed">Paid opening reversed</button></div></div>
+      <div class="ctl"><span>Market eligibility</span><div class="seg" role="group" aria-label="Market eligibility" style="grid-template-columns:repeat(2,1fr)"><button data-s="ewMarket" data-v="eligible">Eligible Malaysia account</button><button data-s="ewMarket" data-v="unavailable">Unavailable market</button></div></div>
       <div class="ctl"><span>Prior successful MYRT activity</span><div class="seg" role="group" aria-label="Prior successful MYRT activity" style="grid-template-columns:repeat(3,1fr)"><button data-s="ewMyrtActivity" data-v="none">None</button><button data-s="ewMyrtActivity" data-v="threshold">RM100</button><button data-s="ewMyrtActivity" data-v="eligible">RM100.01</button></div></div>
       <div class="ctl"><span>MYRT balance</span><div class="seg" role="group" aria-label="MYRT balance" style="grid-template-columns:repeat(3,1fr)"><button data-s="bal" data-v="enough">RM50 or more</button><button data-s="bal" data-v="low">RM12.40</button><button data-s="bal" data-v="zero">RM0.00</button></div></div>
     </section>
@@ -562,7 +553,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/shell.js?v=chat-connection-340"></script>
+<script src="prototype/version-links.js?v=current-version-row"></script>
+<script src="prototype/shell.js?v=fiat-moon-referral-merge"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js"></script>
 </body>

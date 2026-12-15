@@ -107,7 +107,7 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
         break;
       case 'ewDone': return result('purchase', 'Fiat Wallet activated', {description:'RM50.00 opening fee paid.', useOriginalActions:true});
       case 'ewFail': return failed('purchase', 'Fiat Wallet activation failed', {
-        description:'If the opening fee was taken, it will be returned to your wallet.',
+        description:'No opening fee was charged. You can try again.',
         actions:[action('Try again', 'ewRetry'), action('Back', 'ewFinish')],
       });
       case 'xsDone': return result('transfer', 'Money sent!', {

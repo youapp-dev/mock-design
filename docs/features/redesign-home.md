@@ -24,7 +24,7 @@ The current Discover screen puts Hosts and Activities inside Locals, where a ban
 
 ## Product definition
 
-Users should be able to go directly to Hosts, Activities, or Merchants and understand what search will find. Open Redesign Home from **Version**, before **3.2.0**, or use the [scenario entry](../../3.2.0/?scenario=redesign-home). The scenario follows Image 2's D1 and D2 reference and uses the existing Trips and Inbox flows. The standalone 3.2.0 and 3.3.0 entries retain their respective navigation.
+Users should be able to go directly to Hosts, Activities, or Merchants and understand what search will find. Open Redesign Home from **Version ? Next**, or use the [scenario entry](../../3.2.0/?scenario=redesign-home). The scenario follows Image 2's D1 and D2 reference and uses the existing Trips and Inbox flows. The standalone 3.2.0 and 3.3.0 entries retain their respective navigation.
 
 - Open on Merchants. At the top, the avatar, Discover title, and Inbox sit above the three icon tabs. Inbox shows an unread badge for signed-in users. Selecting the active tab leaves scroll position alone. Back restores the active tab and its scroll position.
 - The header folds over the first 77 px of scroll. When fully folded, one row under the status bar shows the avatar, the tappable active tab name, and Inbox. Tapping the name opens the three choices. Search scrolls with the content, and the 64 px Discover, Scan, and Trips bar stays visible. A partial fold settles to the closer endpoint after scrolling pauses and touch ends, bounded by the available scroll.
