@@ -8,7 +8,8 @@ const discoverFeedEnabled = uses330Baseline || prototypeVersion === '3.5.0';
 const localsChatEnabled = discoverFeedEnabled;
 const fiatWalletEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(prototypeVersion);
 const redesignHome = prototypeParams.get('scenario') === 'redesign-home' && prototypeVersion === '3.2.0';
-const tripsEnabled = redesignHome || featureTrip || prototypeVersion === '3.5.0';
+const tripsTabEnabled = prototypeParams.get('tripsTab') === '1';
+const tripsEnabled = tripsTabEnabled || redesignHome || featureTrip || prototypeVersion === '3.5.0';
 const ic = (k, cls='') => `<span class="ico ${cls}" aria-hidden="true">${SVG[k]||''}</span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -224,10 +225,12 @@ V.gender = () => `<div class="screen onb">${statusBar()}${onbTop(100,'skipGender
   </div>
   <div style="padding:16px 16px 34px; background:#fff">${btn('Continue','genderNext')}</div></div>`;
 
-const bottomNav = active => `<nav class="bnav" aria-label="Main">
+const bottomNav = active => `<nav class="bnav${tripsTabEnabled ? ' bnav-five' : ''}" aria-label="Main">
   <button data-act="nav" data-to="discover" ${active==='discover'?'aria-current="page"':''}>${ic('compass')}Discover</button>
+  ${tripsTabEnabled ? `<button data-act="feedSearch" data-k="nav" ${active==='search'?'aria-current="page"':''}>${ic('search')}Search</button>` : ''}
   <button class="scanbtn" data-act="nav" data-to="scan" ${active==='scan'?'aria-current="page"':''}><span class="fab">${ic('scan')}</span><span class="lbl">Scan</span></button>
-  <button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(localsChatEnabled ? 'chat' : 'group')}Locals</button></nav>`;
+  ${tripsTabEnabled ? `<button data-act="nav" data-to="trips" ${active==='trips'?'aria-current="page"':''}>${ic('globe')}Trips</button>` : ''}
+  <button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(localsChatEnabled ? 'chat' : 'group')}${tripsTabEnabled ? 'Chat' : 'Locals'}</button></nav>`;
 
 const SEG = {locals:{search:'Search locals', title:'Explore by passion'}, activities:{search:'Search activities', title:'Activities in Malaysia'}, merchants:{search:'Search merchants', title:'Where locals eat, play and unwind'}};
 V.discover = () => { const guest = S.session==='guest'; const feed = S.htab==='feed'; return `<div class="screen">${statusBar()}

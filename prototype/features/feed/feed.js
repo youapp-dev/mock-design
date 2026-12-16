@@ -283,7 +283,40 @@
     }
     return feed.posts.get(id);
   }
-  const findPost = id => posts.find(post => post.listing.id === id);
+  const searchExplorePosts = tripsTabEnabled ? [
+    ...posts,
+    ...[
+      {service:'s-pb2', category:'pickleball', location:'Kuala Lumpur'},
+      {merchant:'px-noodle', category:'local-flavours', location:'Bangsar, Kuala Lumpur'},
+      {experience:'e-pet', category:'local-culture', location:'Kuala Lumpur'},
+      {service:'s-pb3', category:'pickleball', location:'Kuala Lumpur'},
+      {merchant:'px-dimsum', category:'local-flavours', location:'Bangsar Baru, Kuala Lumpur'},
+      {experience:'e-kl', category:'local-culture', location:'Kuala Lumpur'},
+      {service:'s-sc1', category:'pickleball', location:'Kuala Lumpur'},
+      {merchant:'px-bread', category:'local-flavours', location:'Bangsar, Kuala Lumpur'},
+      {service:'s-cd1', category:'local-flavours', location:'Kuala Lumpur'},
+      {merchant:'px-boba', category:'local-flavours', location:'Bangsar, Kuala Lumpur'},
+      {experience:'e-boro', category:'local-culture', location:'Yogyakarta'},
+      {service:'s-sc2', category:'pickleball', location:'Kuala Lumpur'},
+      {experience:'e-jkt', category:'local-culture', location:'Jakarta'},
+    ].map(post => ({...post, listing:post.merchant ? MX.feedPlace(post.merchant)
+      : post.service ? svcById(post.service) : expById(post.experience)})),
+  ] : posts;
+  const findPost = id => searchExplorePosts.find(post => post.listing.id === id);
+
+  function exploreRecommendations(post) {
+    const relatedIds = new Set([...(guideRecommendations[post.listing.id] || []), ...(post.related || [])]);
+    const city = post.location.split(',').at(-1).trim();
+    const ranked = searchExplorePosts.filter(candidate => candidate !== post).map(candidate => ({
+      candidate,
+      score: relatedIds.has(candidate.listing.id) ? 3
+        : candidate.category === post.category ? 2
+        : candidate.merchant && candidate.location.endsWith(city) ? 1 : 0,
+    })).filter(entry => entry.score).sort((a,b) => b.score - a.score);
+    const nearbyMerchants = ranked.filter(({candidate,score}) => candidate.merchant && score === 1).slice(0,2);
+    return [...ranked.filter(entry => entry.score > 1).slice(0, 6 - nearbyMerchants.length), ...nearbyMerchants]
+      .map(entry => entry.candidate);
+  }
   let loadingTimer;
   const match = (name, value) => document.querySelector(`.service-feed [data-act="${name}"][data-k="${value}"]`);
   const redraw = (selector, offset = 0) => {
@@ -304,7 +337,7 @@
     const actions = view() === 'feed'
       ? ['openHset','feedCreateService','feedCreateExperience']
       : ['openHset','actManage','menuManageExp'];
-    if (view() === 'feed' && prototypeVersion !== '3.4.0') actions.push('feedMerchants');
+    if (view() === 'feed' && !tripsTabEnabled) actions.push('feedMerchants');
     if (view() !== 'feed' && !isHost()) actions.unshift('applyHost');
     return actions.map(action => {
       const [icon,label] = hostShortcuts[action];
@@ -319,7 +352,7 @@
       <h1>Around you</h1>
     </header>`;
     const viewSwitch = active === 'feed' ? '' : `<button type="button" data-act="serviceFeedSwitchView">${viewIcon('feed')}<span>Feed</span></button>`;
-    const headerSearch = active === 'feed' && (uses330Baseline || prototypeVersion === '3.5.0');
+    const headerSearch = !tripsTabEnabled && active === 'feed' && (uses330Baseline || prototypeVersion === '3.5.0');
     return `<header class="appbar service-feed-header${headerSearch ? ' service-feed-header-with-search' : ''}">
       <button type="button" class="avatar service-feed-profile" data-act="youpage" aria-label="YouProfile">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
@@ -407,7 +440,7 @@
             ${bookable ? `<button type="button" class="${bookingClass}" data-act="serviceFeedBook" data-k="${id}">${ic('cal')}${bookingLabel}</button>` : ''}
           </div>
           <p class="service-feed-byline">${esc(host.name)} &middot; ${esc(location)}</p>
-          <p class="service-feed-caption"><strong>${esc(host.name)}</strong> ${esc(caption)}</p>
+          ${caption ? `<p class="service-feed-caption"><strong>${esc(host.name)}</strong> ${esc(caption)}</p>` : ''}
           ${post.merchant ? `<div class="service-feed-note-body">
             <strong>${merchantHours(listing)}</strong>
           </div>` : available ? '' : '<p>Currently unavailable</p>'}
@@ -666,6 +699,17 @@
   }
 
   function openFeedSearch(entry) {
+    if (tripsTabEnabled && entry === 'nav' && S.screen !== 'feedSearch') {
+      if (S.screen !== 'feedSearchExplore') {
+        keepFeedPosition();
+        go('feedSearchExplore');
+      }
+      return;
+    }
+    if (S.screen === 'feedSearch') {
+      document.getElementById('feedQuery')?.focus();
+      return;
+    }
     keepFeedPosition();
     const railOffset = document.querySelector('.service-feed-categories')?.scrollLeft || 0;
     S.feedSearch = {tab:0, query:'', mode:'', offset:0, railOffset, entry};
@@ -673,13 +717,59 @@
     document.getElementById('feedQuery')?.focus();
   }
   A.feedSearch = el => openFeedSearch(el.dataset.k);
+  V.feedSearchExplore = () => `<div class="screen feed-search-explore">${statusBar()}
+    <header class="feed-search-head feed-search-explore-head">
+      <button type="button" class="iconbtn feed-search-profile" data-act="youpage" aria-label="Open YouPage">
+        ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
+      </button>
+      <button type="button" class="feed-search-field" data-act="feedSearch" data-k="explore">
+        ${ic('search')}<span>Search merchants, services, activities</span>
+      </button>
+      <button type="button" class="iconbtn" data-act="feedSearchSaved" aria-label="Saved posts">${postIcon('save')}</button>
+    </header>
+    <main class="scroll" aria-label="Explore posts">
+      <div class="feed-search-explore-grid">
+        ${searchExplorePosts.map(post => {
+          const listing = post.listing;
+          const title = listing.title || listing.name;
+          const host = HOSTS[listing.host];
+          const likes = (engagement[listing.id]?.likes || 0) + Number(postState(listing.id).liked);
+          return `<article class="feed-search-explore-card">
+            <button type="button" data-act="serviceFeedOpenSharedPost" data-k="${esc(listing.id)}">
+              ${feedPhoto(listing.img)}
+              <span class="feed-search-explore-copy"><strong>${esc(title)}</strong></span>
+            </button>
+              <span class="feed-search-explore-meta">
+                <span>${host ? img(host.av) : ''}${esc(host?.name || listing.type || 'Merchant')}</span>
+                <button type="button" data-act="serviceFeedLike" data-k="${esc(listing.id)}"
+                  aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${postState(listing.id).liked}">
+                  ${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span>
+                </button>
+              </span>
+          </article>`;
+        }).join('')}
+      </div>
+    </main>
+    ${bottomNav('search')}
+  </div>`;
+  A.feedSearchSaved = () => isGuest() ? A.loginGuestSheet() : go('feedSearchSaved');
+  V.feedSearchSaved = () => {
+    const saved = [...savedPosts().ids].reverse().map(findPost).filter(Boolean);
+    return `<div class="screen service-feed">${statusBar()}${topBar('Saved')}
+      <main class="scroll" id="mainScroll">${saved.length ? saved.map(post => postCard(post)).join('')
+        : '<div class="service-feed-message"><h2>No saved items yet</h2><p>Save a service, activity, or place to find it here later.</p></div>'}</main>
+      ${bottomNav('search')}
+    </div>`;
+  };
   A.feedSearchBack = () => {
     const {railOffset, entry} = S.feedSearch;
     back();
     const rail = document.querySelector('.service-feed-categories');
     if (rail) rail.scrollLeft = railOffset;
     const trigger = entry === 'menu' ? '.service-feed-host-actions summary'
-      : entry === 'header' ? '.service-feed-header-search' : '.service-feed-categories [data-act="feedSearch"]';
+      : entry === 'header' ? '.service-feed-header-search'
+      : entry === 'explore' ? '.feed-search-explore-head [data-act="feedSearch"]'
+      : entry === 'nav' ? '.bnav [data-act="feedSearch"]' : '.service-feed-categories [data-act="feedSearch"]';
     document.querySelector(trigger)?.focus({preventScroll:true});
   };
 
@@ -707,7 +797,7 @@
       if (list) list.scrollTop = offset;
     });
     return `<div class="screen feed-search${usesHostSearch() ? ' has-activity-hosts' : ''}">${statusBar()}
-      <header class="feed-search-head">
+      <header class="feed-search-head${tripsTabEnabled ? ' feed-search-head-compact' : ''}">
         <button class="iconbtn" data-act="feedSearchBack" aria-label="Back">${ic('back')}</button>
         <div class="feed-search-field">${ic('search')}
           <input type="search" id="feedQuery" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(query)}" autocomplete="off">
@@ -718,6 +808,7 @@
         ${searchTabs.map(({label},i) => `<button role="tab" id="feedTab${i}" data-act="feedSearchTab" data-i="${i}" aria-controls="feedMatches" aria-selected="${i===tab}" tabindex="${i===tab ? 0 : -1}">${label}</button>`).join('')}
       </div>
       <main class="scroll" id="feedMatches" role="tabpanel" aria-labelledby="feedTab${tab}" aria-live="polite">${searchResults()}</main>
+      ${tripsTabEnabled ? bottomNav('search') : ''}
     </div>`;
   };
   function refreshFeedSearch() {
@@ -837,7 +928,7 @@
       const lines = twoLineCaptions[id];
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
-    }).join('')}${prototypeVersion === '3.4.0' ? '' : `<button type="button" data-act="feedSearch" data-k="bubble" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button>`}</div>
+    }).join('')}${tripsTabEnabled ? '' : `<button type="button" data-act="feedSearch" data-k="bubble" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button>`}</div>
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }
@@ -1086,6 +1177,10 @@
     if (ids.has(id)) ids.delete(id);
     else ids.add(id);
     try { localStorage.setItem(key,JSON.stringify([...ids])); } catch {}
+    if (S.screen === 'feedSearchSaved') {
+      render();
+      return;
+    }
     if (S.screen === 'discover' && current().audience === 'saved') {
       const offset = document.querySelector('#mainScroll').scrollTop;
       render();
@@ -1095,11 +1190,16 @@
   V.serviceFeedDetail = () => {
     const post = findPost(S.feedDetailId);
     if (!post) return V.discover();
+    const related = tripsTabEnabled && S.hist.includes('feedSearchExplore') ? exploreRecommendations(post) : [];
     return `<div class="screen service-feed service-feed-detail">${statusBar()}${topBar('Post')}
-      <main class="scroll" id="mainScroll">${postCard(post,true)}</main></div>`;
+      <main class="scroll" id="mainScroll">${postCard(post,true)}
+        ${related.length ? `<section class="feed-explore-related" aria-label="Related posts">
+          <h2>Related posts</h2>${related.map(candidate => postCard(candidate)).join('')}
+        </section>` : ''}
+      </main></div>`;
   };
   A.serviceFeedComment = button => {
-    if (S.screen === 'serviceFeedDetail') {
+    if (S.screen === 'serviceFeedDetail' && button.dataset.k === S.feedDetailId) {
       if (isGuest()) return A.loginGuestSheet();
       const input = document.querySelector('.service-feed-detail .service-feed-composer input[name="comment"]');
       input?.focus({preventScroll:true});

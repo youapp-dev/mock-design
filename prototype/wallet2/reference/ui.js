@@ -321,15 +321,6 @@
     click(row, 'a', 'walletReferencePlan', {key:'svip'});
   }
 
-  function walletProfile() {
-    try {
-      const app = window.parent.document.getElementById('a30')?.contentWindow;
-      const profile = app?.__walletProfile?.();
-      if (profile) return profile;
-    } catch (error) { /* Use the demo account when opened outside the full flow. */ }
-    return RF_ME;
-  }
-
   function renderProfile(card, profile) {
     $(card, 'img').src = FG.elsa;
     const name = document.createElement('span');
@@ -365,11 +356,11 @@
     const state = expired ? 'expired' : vipSoon() ? 'soon' : null;
     if (!state || S.sheet || S.dismissedVipReminder === state) return '';
     return `<aside class="wr-vip-notice" aria-label="VIP membership reminder">
-      <button type="button" class="wr-vip-notice-main" data-act="${expired ? 'tierInfo' : 'walletVipPlans'}" data-reminder="${state}"${expired ? ' aria-haspopup="dialog"' : ''}>
+      <button type="button" class="wr-vip-notice-main" data-act="walletVipPlans" data-reminder="${state}">
         <span class="wr-vip-notice-icon" aria-hidden="true">${ic(expired ? 'crown' : 'clock')}</span>
         <span class="wr-vip-notice-copy">
           <strong>${expired ? 'Your VIP has expired' : 'VIP ends in 3 days'}</strong>
-          <span>${expired ? 'Resubscribe to VIP' : 'Renew VIP'}</span>
+          <span>Renew VIP</span>
         </span>
       </button>
       <button type="button" class="wr-vip-dismiss" aria-label="Dismiss VIP reminder" data-act="walletVipDismiss" data-reminder="${state}">${expired ? 'Dismiss' : ic('close')}</button>
@@ -1304,12 +1295,14 @@
       const icon = $(frame, '.mer2 > svg');
       if (icon) icon.outerHTML = ic('qr');
     }
-    const value = Number(S.pay.amt) || 0;
-    const {fee, reb, total} = spFees(value);
+    const value = scanRinggitAmount(S.pay);
+    const fx = merchant.fx;
+    const {fee, reb, total} = spFees(value, value ? fx?.gas : 0);
     const funding = convertEnabled && value ? A.walletPaymentFunding({wallet:source.wallet.id, key:source.key}, total) : null;
     const low = convertEnabled && value ? !funding : total > source.rm + 1e-8 || sourceUnits(total, source.rate) > source.units + 1e-8;
     const invalid = !value || value > T().per || S.busy;
     const onYouAppRinggit = !external && !converted;
+    const compactPayment = release === '3.4.0' && !merchant.fixed;
     const summary = $(frame, '.sum');
     const sourceChip = $(summary, '.pf2');
     sourceChip.firstElementChild.outerHTML = flag(source.key);
@@ -1319,9 +1312,18 @@
     if (S.busy) sourceChip.setAttribute('aria-disabled', 'true');
     const sums = $$(summary, ':scope > div');
     const tier = T();
-    setHTML(frame, '.bigamt', `<span>RM</span>${esc(S.pay.amt || '0.00')}${merchant.fixed ? '' : '<i></i>'}`);
-    set(sums[1], 'span', recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
-    set(sums[1], 'b', RM(value));
+    setHTML(frame, '.bigamt', `<span>${fx?.currency || 'RM'}</span>${esc(fx?.amount != null ? format(fx.amount) : S.pay.amt || '0.00')}${merchant.fixed ? '' : '<i></i>'}`);
+    if (release === '3.4.0' && !merchant.fixed) {
+      $(frame, '.bigamt').insertAdjacentHTML('afterend', `<div class="wr-pay-presets" role="group" aria-label="Suggested amounts">
+        ${[50, 100, 120, 240].map(preset => `<button type="button" data-act="amtChip" data-v="${preset}" aria-label="Enter ${fx?.currency || 'RM'} ${preset}" aria-pressed="${Number(S.pay.amt) === preset}" ${S.busy ? 'disabled' : ''}>${preset}</button>`).join('')}
+      </div>`);
+    }
+    set(sums[1], 'span', fx || recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
+    set(sums[1], 'b', fx ? `${fx.currency} ${format(fx.amount ?? Number(S.pay.amt || 0))}` : RM(value));
+    if (fx) {
+      $(frame, '.bigamt').insertAdjacentHTML('afterend', `<div class="wr-scan-fx">1 ${fx.currency} = RM${fx.rate.toFixed(4)} · Demo rate</div>`);
+      sums[2].insertAdjacentHTML('beforebegin', `<div><span>Converted amount</span><b>${RM(value)}</b></div><div><span>Gas fee</span><b>${RM(value ? fx.gas : 0)}</b></div>`);
+    }
     set(sums[2], 'b', RM(fee));
     set(sums[2], 'em', `${tier.name} plan · ${tier.fee}%${tier.floor ? `, min ${RM(tier.floor)}` : ''}`);
     if (reb) $(summary, '.tot').insertAdjacentHTML('beforebegin', `<div><span>Fee rebate</span><b>−${RM(reb)}</b></div>`);
@@ -1331,7 +1333,7 @@
       const fx = $(summary, '.cv span');
       fx.insertAdjacentHTML('beforeend', `<em>${moneyIn(source.key, 1)} ≈ ${RM(source.rate)} · Demo rate</em>`);
       set(summary, '.cv b', moneyIn(source.key, sourceUnits(total, source.rate)));
-    } else if (tier.key !== 'svip' && value) {
+    } else if (tier.key !== 'svip' && value && !(compactPayment && low)) {
       set(summary, '.hint', `With SVIP, the fee here is ${RM(feeFor(value, TIERS.svip))} ›`);
       click(summary, '.hint', 'walletReferencePlan', {key:'svip'});
     } else $(summary, '.hint')?.remove();
@@ -1341,12 +1343,17 @@
     bind(button, 'walletPaymentGo');
     if (invalid || (low && !onYouAppRinggit)) button.setAttribute('aria-disabled', 'true');
     if (value > tier.per) button.insertAdjacentHTML('beforebegin', note(`Your ${tier.name} limit is ${RM(tier.per)} per payment.`));
-    else if (low && value) button.insertAdjacentHTML('beforebegin', note(convertEnabled && !external
+    else if (low && value) button.insertAdjacentHTML('beforebegin', note(compactPayment
+      ? (onYouAppRinggit && total > source.rm ? `Top up ${RM(total - source.rm)} to pay.` : 'Choose a currency with enough balance.')
+      : convertEnabled && !external
       ? `This balance cannot cover the payment. ${paymentShortfall() ? `Add ${RM(paymentShortfall())} to your Ringgit balance to pay from it.` : 'Your Ringgit balance can cover the full payment.'}`
       : onYouAppRinggit ? `Top up ${RM(total - source.rm)} to cover the payment.` : 'Choose a currency with enough balance.'));
     if (merchant.kind === 'personal') button.insertAdjacentHTML('beforebegin', note('Check the recipient’s name before paying.'));
     if (merchant.fixed) $(frame, '.keys').remove();
-    else bindKeypad(frame, 'kp', 'kpDel');
+    else {
+      if (compactPayment) frame.classList.add('wr-pay-with-keypad');
+      bindKeypad(frame, 'kp', 'kpDel');
+    }
     if (convertEnabled && value && !invalid) {
       if (paymentExpired()) {
         button.removeAttribute('aria-disabled');
@@ -1503,7 +1510,7 @@
       back();
     },
     walletPaymentGo: () => {
-      if (S.busy || !(Number(S.pay.amt) > 0) || Number(S.pay.amt) > T().per) return;
+      if (S.busy || !(Number(S.pay.amt) > 0) || scanRinggitAmount(S.pay) > T().per) return;
       if (convertEnabled && paymentExpired()) { render(); return; }
       const source = sourceInfo();
       const total = spTotal();
@@ -1542,7 +1549,7 @@
     const tx = walletScanRecord();
     if (!tx || tx.status !== 'Completed') return original.done();
     const frame = reference('celeb');
-    setHTML(frame, '.camt', `<span>RM</span>${format(tx.amount)}`);
+    setHTML(frame, '.camt', `<span>${tx.fx?.currency || 'RM'}</span>${format(tx.fx?.amount ?? tx.amount)}`);
     set(frame, '.cto', `to ${tx.merchant}`);
     click(frame, '.cbtn', 'walletScanReceipt');
     return screen(frame);
@@ -1563,13 +1570,16 @@
     const tier = Object.values(TIERS).find(plan => plan.name === tx.tier);
     const feeHint = tier ? `${tx.tier} plan · ${tier.fee}%${tier.floor ? `, min ${RM(tier.floor)}` : ''}` : tx.tier;
     return transactionReceipt({
-      status:paid ? 'Paid' : tx.status, tone:receiptTone(tx.status), currency:'RM',
-      amount:format(tx.amount), subtitle:`to ${tx.merchant} · DuitNow QR`,
+      status:paid ? 'Paid' : tx.status, tone:receiptTone(tx.status), currency:tx.fx?.currency || 'RM',
+      amount:format(tx.fx?.amount ?? tx.amount), subtitle:`to ${tx.merchant} · ${tx.paymentNetwork || 'DuitNow'} QR`,
       back:paid ? 'walletScanClose' : 'back',
       notice:pending ? 'Your payment is still processing. Check its status before paying again.'
         : paid ? '' : 'The payment did not go through. The payment amount and fee were not debited.',
       payment:[
-        [paid ? 'Recipient gets' : 'Requested amount', RM(tx.amount)],
+        [paid ? 'Recipient gets' : 'Requested amount', tx.fx ? `${tx.fx.currency} ${format(tx.fx.amount)}` : RM(tx.amount)],
+        tx.fx && ['Exchange rate', `1 ${tx.fx.currency} = RM${tx.fx.rate.toFixed(4)}`],
+        tx.fx && ['Converted amount', RM(tx.amount)],
+        tx.fx && ['Gas fee', RM(tx.fx.gas)],
         {label:'Payment fee', value:RM(tx.fee), hint:feeHint},
         tx.rebate && ['Fee rebate', `−${RM(tx.rebate)}`],
         funding?.app && ['Network fee', `Paid in ${funding.app}`],
@@ -2747,7 +2757,11 @@
     const frame = reference('settingslong');
     backButton(frame);
     renderProfile($(frame, '.spf'), walletProfile());
-    $(frame, '.spf .pl').remove();
+    const plan = $(frame, '.spf .pl');
+    const hideFreeBadge = new URLSearchParams(location.search).get('release') === '3.5.0' && T().key === 'free';
+    if (!hideFreeBadge && release === '3.4.0' && plan?.lastChild?.nodeType === Node.TEXT_NODE) {
+      plan.lastChild.textContent = ` ${T().name}`;
+    } else plan?.remove();
     click(frame, '.spf', 'editProfile');
     const groups = $$(frame, '.sg');
     const group = index => $$(groups[index], '.sr');
@@ -2797,7 +2811,7 @@
       free:'Standard fees and rewards.',
       vip:`Active until ${vipEndTxt()}.`,
       svip:shActive() ? 'Access through Elite.' : 'Lifetime membership.',
-      expired:'You’re on the Free plan.',
+      expired:release === '3.4.0' ? 'Renew to enjoy VIP benefits again' : 'You’re on the Free plan.',
     }[membership];
     $(frame, '.spf').insertAdjacentHTML('afterend', `<section aria-labelledby="wr-settings-membership">
         <h2 class="sl" id="wr-settings-membership">Membership</h2>

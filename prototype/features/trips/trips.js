@@ -193,21 +193,20 @@
   /* ---------- Trips header ---------- */
   const inboxBtn = () => { const u = inboxUnread();
     return `<button class="tp-inbox" data-act="tpInbox" aria-label="Inbox${u?`, ${u} unread`:''}">${ti('inbox')}${u?`<i>${u > 99 ? '99+' : u}</i>`:''}</button>`; };
-  const head = () => { const u = inboxUnread();
-    return `<div class="appbar tp-appbar"><button class="avatar" data-act="youpage" aria-label="Open YouPage"><img src="${IMG.avatar}" alt=""></button>
+  const head = () => `<div class="appbar tp-appbar"><button class="avatar" data-act="youpage" aria-label="Open YouPage"><img src="${IMG.avatar}" alt=""></button>
       <div class="htabs" role="tablist" aria-label="Trips or Leaderboard"><button role="tab" aria-selected="${T.tab==='trips'}" data-act="tpTab" data-k="trips">Trips</button><button role="tab" aria-selected="${T.tab==='board'}" data-act="tpTab" data-k="board">Leaderboard</button></div>
-      <button class="tp-inbox" data-act="tpInbox" aria-label="Inbox${u?`, ${u} unread`:''}">${ti('inbox')}${u?`<i>${u > 99 ? '99+' : u}</i>`:''}</button></div>`; };
+      ${tripsTabEnabled ? '<span aria-hidden="true"></span>' : inboxBtn()}</div>`;
 
   /* ---------- Trips list ---------- */
   V.trips = () => {
-    if (T.tab === 'board') return `<div class="screen tp-screen">${statusBar()}${head()}<div class="scroll"><div class="phase-note">${ic('info')}<div><b>Leaderboard arrives in Phase 5.</b><br>Cities and miles against friends, Malaysia or everyone, with your row always shown.</div></div></div>${bottomNav('locals')}</div>`;
+    if (T.tab === 'board') return `<div class="screen tp-screen">${statusBar()}${head()}<div class="scroll"><div class="phase-note">${ic('info')}<div><b>Leaderboard arrives in Phase 5.</b><br>Cities and miles against friends, Malaysia or everyone, with your row always shown.</div></div></div>${bottomNav(tripsTabEnabled ? 'trips' : 'locals')}</div>`;
     const sx = stats(), up = upcoming(), ps = past();
     const statCard = `<section class="tp-stats" aria-label="Your travels">${art('globe','tp-globe')}<div class="tp-stx"><small>Your travels</small>
       <div class="tp-nums"><span><b>${nf(sx.cities)}</b><em>${sx.cities === 1 ? 'city' : 'cities'}</em></span><span><b>${nf(sx.countries)}</b><em>${sx.countries === 1 ? 'country' : 'countries'}</em></span><span><b>${nf(sx.miles)}</b><em>miles</em></span></div>
       ${sx.cities ? `<span class="tp-rank">${ti('trophy')}#${window.TP && TP.myRank ? TP.myRank() : 12} among your friends</span>` : `<span class="tp-rank muted">Your first trip starts the count</span>`}</div></section>`;
     const addBtn = `<button class="tp-add" data-act="tpNew">${ti('plus')}Add a trip</button>`;
     if (!up.length && !ps.length) return `<div class="screen tp-screen">${statusBar()}${head()}<div class="scroll tp-pad">${statCard}
-      <div class="tp-empty">${art('suitcase','tp-emp-art')}<b>Where to next?</b><p>Add a trip to count your cities and miles, and keep the places and photos together.</p><button class="btn btn-primary tp-cta" data-act="tpNew">${ti('plus')}Add a trip</button></div></div>${bottomNav('locals')}</div>`;
+      <div class="tp-empty">${art('suitcase','tp-emp-art')}<b>Where to next?</b><p>Add a trip to count your cities and miles, and keep the places and photos together.</p><button class="btn btn-primary tp-cta" data-act="tpNew">${ti('plus')}Add a trip</button></div></div>${bottomNav(tripsTabEnabled ? 'trips' : 'locals')}</div>`;
     const upCard = t => { const away = awayStops(t);
       return `<button class="tp-card tp-up" data-act="tpOpen" data-id="${t.id}">${routeMap(t, 326, 120)}<span class="tp-cb"><b>${esc(t.name)}</b>
         <small>${esc(away.map(s => CITY[s.city].n).join(' → '))} · ${t.end ? fRange(away[0] ? away[0].date : t.start, t.end) : `From ${fDay(t.start)}`}</small>
@@ -223,7 +222,7 @@
       ${up.length ? `<h2 class="tp-h2">Coming up</h2>${up.map(upCard).join('')}` : ''}
       ${ps.length ? `<div class="tp-h2row"><h2 class="tp-h2">Past trips</h2>${ps.length > 2 ? `<button class="tp-link" data-act="tpAll">${T.all ? 'Show less' : `See all ${ps.length}`}</button>` : ''}</div>
         ${shownPast.map((t, i) => i < 2 ? pastCard(t) : pastRow(t)).join('')}` : ''}
-    </div>${bottomNav('locals')}</div>`;
+    </div>${bottomNav(tripsTabEnabled ? 'trips' : 'locals')}</div>`;
   };
 
   /* ---------- Add a trip: 4 steps (where, how, who, name) ---------- */
@@ -296,7 +295,8 @@
   /* ---------- actions ---------- */
   const goTrips = () => { S.hist = ['discover']; go('trips', {replace:true}); };
   Object.assign(A, {
-    nav: (orig => el => { if (el.dataset.to === 'locals' && !isGuest()) {
+    nav: (orig => el => { if (el.dataset.to === (tripsTabEnabled ? 'trips' : 'locals')) {
+      if (isGuest()) { if (tripsTabEnabled) openSheet('loginGuest'); else orig(el); return; }
       if (kyc() !== 'approved') { S.gateFrom = 'locals'; S.hist = ['discover']; go('gate', {replace:true}); return; }
       goTrips(); return; } orig(el); })(A.nav),
     gateLater: (orig => () => { if (S.gateFrom === 'locals') { SESS6.localsLater = true; goTrips(); return; } orig(); })(A.gateLater),
@@ -360,16 +360,16 @@
     return h.replace(/(<span class="t-headline">)Locals(<\/span>)/, '$1Trips$2').replace(/<h1>[^<]*<\/h1><p>[^<]*<\/p>/, '<h1>Keep every trip in one place</h1><p>Sign in to add your trips, count your cities and miles, and see who you’re travelling with.</p>'); };
 
   /* entry points for the control panel */
-  appEntryRoutes.trips = (open, c) => open(prototypeVersion === '3.5.0' ? 'trips' : 'locals', c);
+  appEntryRoutes.trips = (open, c) => open(tripsTabEnabled || prototypeVersion === '3.5.0' ? 'trips' : 'locals', c);
   appEntryRoutes.inbox = (open, c) => { open('locals', c); if (S.screen === 'trips') go('chats'); };
 
   /* Inbox: the old chat list, opened from Trips, with a back button and the Liked people heart */
   const _rTp = render;
   render = function(){ _rTp.apply(this, arguments); const ph = document.getElementById('phone'); if (!ph) return;
-    if (prototypeVersion !== '3.5.0') ph.querySelectorAll('.bnav [data-to="locals"]').forEach(b => { b.innerHTML = `${ti('globe','tp-navi')}Trips`; });
+    if (!tripsTabEnabled && prototypeVersion !== '3.5.0') ph.querySelectorAll('.bnav [data-to="locals"]').forEach(b => { b.innerHTML = `${ti('globe','tp-navi')}Trips`; });
     /* Discover: the More options menu is replaced by the same Inbox button as Trips */
-    if (S.screen === 'discover') ph.querySelectorAll('.appbar [data-act="menu"]').forEach(b => { b.outerHTML = inboxBtn(); });
-    if (S.screen === 'chats') { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
+    if (!tripsTabEnabled && S.screen === 'discover') ph.querySelectorAll('.appbar [data-act="menu"]').forEach(b => { b.outerHTML = inboxBtn(); });
+    if (S.screen === 'chats' && (!tripsTabEnabled || S.hist.at(-1) === 'trips')) { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
       if (bar && !bar.dataset.tpInbox) { bar.dataset.tpInbox = '1'; bar.classList.add('tp-inboxbar');
         /* heart (Liked people) stays on the right: opens People (1 Dec) */
         bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">${prototypeVersion === '3.5.0' ? 'Locals' : 'Inbox'}</span><button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`; } }

@@ -184,6 +184,7 @@
   font: 700 13px/1.3 Inter, sans-serif;
 }
 .wallet-reference button.wr-vip-dismiss {
+  color: #5f596c;
   display: grid;
   place-items: center;
   min-width: 44px;
@@ -1349,3 +1350,70 @@
 .wr-receive-transaction h2 { margin: 8px 0; font-size: 28px; }
 .wr-receive-transaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-top: 24px; padding: 16px; border-radius: 16px; background: var(--lav); text-align: left; }
 .wr-receive-transaction dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.wr-scan-fx {
+  align-self: center;
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f0eafa;
+  color: #3c167f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wallet-reference .wr-pay-presets {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 12px;
+}
+.wallet-reference .wr-pay-presets button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--lav2, #e8ddf7);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--deep, #391879);
+  font: 600 13px Inter, sans-serif;
+}
+.wallet-reference .wr-pay-presets button[aria-pressed="true"] {
+  background: var(--grad);
+  color: #fff;
+}
+.wallet-reference [data-reference].wr-pay-with-keypad {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+.wr-pay-with-keypad .mer2 { margin-top: 0; gap: 1px; }
+.wr-pay-with-keypad .mer2 svg:first-child { width: 18px; height: 18px; margin-bottom: 0; }
+.wr-pay-with-keypad .bigamt.xl { font-size: clamp(36px, 12cqi, 50px); margin-top: 8px; }
+.wr-pay-with-keypad .bigamt.xl span { font-size: 19px; margin-top: 7px; }
+.wr-pay-with-keypad .bigamt.xl i { height: .85em; }
+.wr-pay-with-keypad .wr-scan-fx { margin: 3px auto 2px; padding-block: 4px; }
+.wr-pay-with-keypad .wr-pay-presets { margin: 3px 12px; }
+.wr-pay-with-keypad .sum.s2 { margin-top: 4px; padding-block: 2px 4px; }
+.wr-pay-with-keypad .sum > div { padding-block: 4px; }
+.wr-pay-with-keypad .sum .hint { margin-block: 2px; }
+.wr-pay-with-keypad .wr-note { margin: 4px 16px; padding: 5px 8px; font-size: 12px; }
+.wr-pay-with-keypad .paybtn { flex: 0 0 44px; height: 44px; margin-top: 6px; }
+.wallet-reference [data-reference].wr-pay-with-keypad .keys {
+  flex: 0 0 auto;
+  height: auto;
+  grid-template-rows: repeat(4, minmax(44px, auto));
+  gap: 4px;
+  padding: 4px 8px 8px;
+}
+.wr-pay-with-keypad .keys div { font-size: 21px; }
+
+@media (max-height: 760px) {
+  .wr-pay-with-keypad .sb, .wr-pay-with-keypad .top { height: 36px; min-height: 36px; }
+  .wr-pay-with-keypad .mer2 svg:first-child { display: none; }
+  .wr-pay-with-keypad .bigamt.xl { margin-block: 4px 2px; }
+  .wr-pay-with-keypad .wr-scan-fx { margin-block: 1px; }
+  .wr-pay-with-keypad .sum > div { padding-block: 2px; }
+  .wr-pay-with-keypad .sum .hint { padding-block: 3px; margin-block: 0; }
+  .wallet-reference [data-reference].wr-pay-with-keypad .keys { padding-bottom: 4px; }
+}

@@ -77,7 +77,7 @@
 
   const _V = V.trips;
   V.trips = () => { if (T().tab !== 'board') return _V();
-    return `<div class="screen tp-screen">${statusBar()}${P.head()}<div class="scroll tp-pad tp-lbpad">${board()}</div>${bottomNav('locals')}</div>`; };
+    return `<div class="screen tp-screen">${statusBar()}${P.head()}<div class="scroll tp-pad tp-lbpad">${board()}</div>${bottomNav(tripsTabEnabled ? 'trips' : 'locals')}</div>`; };
 
   /* share sheet */
   P.openShare = () => { T().sheet = 'share'; render(); };

@@ -218,8 +218,19 @@
   render();
 })();
 
+function walletScanRecords() {
+  const payments = S.scanPayments || [];
+  if (!crossBorderScanEnabled) return payments;
+  const merchant = MERCH.singapore;
+  const fee = feeFor(merchant.fixed, TIERS.free);
+  const sample = {id:'scan-demo-sgd', merchant:merchant.name, merchantId:merchant.id, amount:merchant.fixed, fee,
+    totalCents:Math.round((merchant.fixed + fee + singaporeQr.gas) * 100), fx:singaporeQr, paymentNetwork:merchant.paymentNetwork,
+    paidAt:new Date('2026-12-14T05:00:00Z'), status:'Completed', tier:TIERS.free.name};
+  return [...payments, sample];
+}
+
 function walletScanRecord() {
-  return (S.scanPayments || []).find(tx => tx.id === S.txId);
+  return walletScanRecords().find(tx => tx.id === S.txId);
 }
 
 function walletRecordedReceipts() {
@@ -243,8 +254,8 @@ META.walletRecordedReceipt = {name:'Receipt', ph:1, rules:['Shows the original p
 function walletScanHistory() {
   const month = date => date.toLocaleDateString('en-MY', {month:'short', year:'numeric'});
   const formatDate = tx => tx.paidAt.toLocaleString('en-MY', {dateStyle:'medium', timeStyle:'short'});
-  const payments = (S.scanPayments || []).map(tx => ({id:tx.id, m:month(tx.paidAt), at:tx.paidAt,
-    t:tx.merchant, d:formatDate(tx), st:tx.status, v:-tx.totalCents / 100, ic:'store', kind:'pay'}));
+  const payments = walletScanRecords().map(tx => ({id:tx.id, m:month(tx.paidAt), at:tx.paidAt,
+    t:tx.fx ? `${tx.merchant} · ${tx.fx.currency} ${tx.fx.amount.toFixed(2)}` : tx.merchant, d:formatDate(tx), st:tx.status, v:-tx.totalCents / 100, ic:'store', kind:'pay'}));
   const topUps = (S.walletTopUps || []).map(tx => ({id:tx.id, m:month(tx.at), at:tx.at,
     t:`Top up · ${tx.method}`, d:formatDate({paidAt:tx.at}), st:'Completed', v:tx.value, ic:'plus', kind:'top', currency:tx.key, wallet:tx.wallet}));
   let redPackets = [];

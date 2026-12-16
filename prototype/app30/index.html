@@ -1482,6 +1482,9 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .bnav{flex:none; height:88px; border-top:1px solid var(--a-line); background:#fff; display:grid; grid-template-columns:1fr 1fr 1fr; position:relative; padding-bottom:18px}
 .bnav button{border:0; background:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:14px; color:var(--a-ink-3); font-weight:500}
 .bnav button .ico{width:30px; height:30px}
+.bnav.bnav-five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bnav-five button{font-size:12px}
+.bnav-five button:not(.scanbtn) .ico{width:24px;height:24px}
 .bnav button[aria-current="page"]{color:var(--a-indigo); font-weight:600}
 .bnav .scanbtn{position:relative}
 .bnav .scanbtn .fab{position:absolute; top:-22px; left:50%; transform:translateX(-50%); width:56px; height:56px; border-radius:16px; background:var(--a-grad); color:#fff; display:grid; place-items:center}

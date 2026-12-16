@@ -53,7 +53,11 @@ const merchantRecipientLabel = merchant => {
     ? '@' + merchant.username
     : 'DuitNow merchant · YouApp partner';
 };
+const crossBorderScanEnabled = prototypeVersion === '3.4.0';
+const singaporeQr = {currency:'SGD', amount:50, rate:3.1954, gas:0.01};
 const MERCH = {
+  singaporeOpen:{id:'singaporeOpen', name:'Sandbox CFC Hawker', kind:'merchant', paymentNetwork:'PayNow', fx:{...singaporeQr, amount:null}},
+  singapore:{id:'singapore', name:'Sandbox CFC Hawker', kind:'merchant', paymentNetwork:'PayNow', fixed:Math.round(singaporeQr.amount * singaporeQr.rate * 100) / 100, fx:singaporeQr},
   kopi:{id:'kopi', name:'Kopitiam Lee', username:'kopitiamlee', sub:'Merchant DuitNow QR · Petaling Jaya', kind:'merchant', youAppPartner:true, cbRate:5, img:'mer1'},
   mydin:{id:'mydin', name:'Mydin Mart', username:'mydinmart', sub:'Merchant DuitNow QR · fixed amount', kind:'merchant', fixed:45.90, img:'mer2'},
   ali:{id:'ali', name:'Ali Rahman', sub:'Personal DuitNow QR', kind:'personal', img:'avLucas'},
