@@ -6,6 +6,7 @@ const renderPrototypeVersionLinks = (() => {
     ['3.2.0', '3.2.0/'],
     ['3.3.0 (App Store Adjustment)', '3.3.0/'],
     ['3.4.0', '3.4.0/'],
+    ['3.4.0 (Animation)', '3.4.0/?scenario=animation'],
     ['3.5.0', '3.5.0/'],
     ['Feature Trip', 'feature-trip/'],
     ['Admin Panel', 'admin-panel/'],
@@ -13,7 +14,7 @@ const renderPrototypeVersionLinks = (() => {
 
   const groups = {Old: [], Current: [], Next: []};
   for (const [label, path] of versions) {
-    const version = /^(\d+\.\d+\.\d+)\/$/.exec(path)?.[1];
+    const version = /^(\d+\.\d+\.\d+)\/(?:\?scenario=animation)?$/.exec(path)?.[1];
     const group = currentVersions.includes(version) ? 'Current'
       : version && version.localeCompare(currentVersions[0], 'en', {numeric: true}) < 0 ? 'Old'
       : 'Next';
@@ -29,7 +30,7 @@ const renderPrototypeVersionLinks = (() => {
     const link = release =>
       `<a href="${shell ? release.path : release.url.pathname + release.url.search}"${shell ? '' : ' target="_top"'}${isSelected(release) ? ' aria-current="page"' : ''}>${release.label}</a>`;
 
-    return `<div class="${shell ? 'grp' : 'pgroup'}"><h2>Version</h2>
+    return `<div class="${shell ? 'grp' : 'pgroup'} version-picker"><h2>Version</h2>
       <nav class="version-links" aria-label="Prototype version">
         ${Object.entries(groups).map(([group, releases]) => group === 'Current'
           ? `<div class="version-current" role="group" aria-label="Current"><span aria-hidden="true">Current</span>${releases.map(link).join('')}</div>`

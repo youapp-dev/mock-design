@@ -8,8 +8,18 @@
   const releaseParams = new URL(F.a30.dataset.src, document.baseURI).searchParams;
   const featureTrip = releaseParams.get('scenario') === 'feature-trip';
   const releaseVersion = releaseParams.get('version');
+  const animationRelease = releaseVersion === '3.4.0' && params.get('scenario') === 'animation';
 
   document.getElementById('prototypeVersions').outerHTML = renderPrototypeVersionLinks(true);
+  if (animationRelease) {
+    document.documentElement.classList.add('animation-release');
+    document.getElementById('animationCoverage').hidden = false;
+    for (const frame of Object.values(F)) {
+      const src = new URL(frame.dataset.src, document.baseURI);
+      src.searchParams.set('motion', 'on');
+      frame.dataset.src = src.href;
+    }
+  }
 
   if (redesignHome) {
     const src = new URL(F.a30.dataset.src, document.baseURI);
@@ -40,6 +50,8 @@
     },
   };
   function show(k){
+    closeAnimationPreview();
+    const changed = active !== k;
     if (active === 'w2' && k !== 'w2') {
       win('w2').__swapPreview?.clear();
       win('w2').__myMoneyPreview?.clear();
@@ -48,6 +60,10 @@
     active = k;
     F.a30.classList.toggle('on', k==='a30');
     F.w2.classList.toggle('on', k==='w2');
+    if (animationRelease && changed) {
+      F[k].getAnimations().forEach(animation => animation.cancel());
+      F[k].animate([{opacity:.72}, {opacity:1}], {duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 200});
+    }
     status();
   }
   if (launchApp30) { F.a30.classList.add('on'); F.w2.classList.remove('on'); }
@@ -142,8 +158,58 @@
     closeP();
     document.getElementById('fab').focus();
   }
+  const animationPreview = document.getElementById('animationPreview');
+  const animationScenarios = document.getElementById('animationScenarios');
+  const animationReduce = document.getElementById('animationReduce');
+  const openAnimation = document.getElementById('openAnimation');
+  let animationScenario = 'fade';
+  function markAnimationScenario() {
+    animationScenarios.querySelectorAll('[data-motion]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.motion === animationScenario));
+    });
+  }
+  function syncAnimationPreview() {
+    animationPreview.contentWindow.showMotionScenario?.(animationScenario, animationReduce.checked);
+    markAnimationScenario();
+  }
+  function closeAnimationPreview() {
+    if (!animationPreview) return;
+    animationPreview.classList.remove('on');
+    animationScenarios.hidden = true;
+  }
+  if (animationPreview) {
+    animationPreview.addEventListener('load', syncAnimationPreview);
+    openAnimation.addEventListener('click', () => {
+      if (!animationPreview.hasAttribute('src')) animationPreview.src = animationPreview.dataset.previewSrc;
+      animationPreview.classList.add('on');
+      animationScenarios.hidden = false;
+      syncAnimationPreview();
+      closeFeatureDrawer();
+    });
+    animationScenarios.addEventListener('click', event => {
+      const button = event.target.closest('[data-motion]');
+      if (!button) return;
+      animationScenario = button.dataset.motion;
+      syncAnimationPreview();
+      closeFeatureDrawer();
+    });
+    animationReduce.addEventListener('change', syncAnimationPreview);
+    window.selectPrototypeAnimation = scenario => {
+      animationScenario = scenario;
+      markAnimationScenario();
+    };
+    window.closePrototypeAnimation = () => {
+      closeAnimationPreview();
+      (matchMedia('(max-width: 760px)').matches ? document.getElementById('fab') : openAnimation).focus();
+    };
+  }
   const openServiceFeed = document.getElementById('openServiceFeed');
   const openFeedSearch = document.getElementById('openFeedSearch');
+  const openNotifications = document.getElementById('openNotifications');
+  const notificationScenarios = document.getElementById('notificationScenarios');
+  const notificationButtons = [...(notificationScenarios?.querySelectorAll('[data-notifications-preview]') || [])];
+  const notificationFeature = document.getElementById('notificationFeature');
+  const notificationOutcome = document.getElementById('notificationOutcome');
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
   const feedSearchScenarios = document.getElementById('feedSearchScenarios');
   const localsChatScenarios = document.getElementById('localsChatScenarios');
@@ -162,6 +228,80 @@
     win('a30').__serviceFeedPreview(mode);
     status();
     closeFeatureDrawer();
+  }
+  function previewNotifications(id) {
+    if (!ready('a30') || !ready('w2') || !win('a30').YouAppNotifications) return;
+    jump('discover');
+    win('a30').YouAppNotifications.demo(id);
+    status();
+    closeFeatureDrawer();
+  }
+  openNotifications?.addEventListener('click', () => previewNotifications());
+  function selectNotificationScenario(mode) {
+    const notifications = win('a30').YouAppNotifications;
+    if (active !== 'a30' || !notifications?.active()) return;
+    notifications.preview(mode, notificationFeature.value, notificationOutcome.value);
+    status();
+    closeFeatureDrawer();
+  }
+  notificationButtons.forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.notificationsPreview === 'catalog') {
+      notificationFeature.value = 'all';
+      notificationOutcome.value = 'all';
+    }
+    selectNotificationScenario(button.dataset.notificationsPreview);
+  }));
+  for (const select of [notificationFeature, notificationOutcome]) {
+    select?.addEventListener('change', () => selectNotificationScenario('catalog'));
+  }
+  if (animationRelease) {
+    const tap = (renderer, selector) => F[renderer].contentDocument.querySelector('#phone ' + selector)?.click();
+    const feed = selector => {
+      previewServiceFeed('ready');
+      if (selector) tap('a30', selector);
+    };
+    const wallet = screen => {
+      jump('home');
+      win('w2').__open(screen);
+    };
+    const examples = {
+      feed: () => feed(),
+      inbox: () => jump('inbox'),
+      chat: () => jump('products'),
+      business: () => wallet('business'),
+      listing: () => feed('[data-act="serviceFeedListing"]'),
+      history: () => wallet('scanHistory'),
+      photo: () => feed('[data-act="serviceFeedOpenPhoto"]'),
+      share: () => feed('[data-act="serviceFeedShare"]'),
+      scan: () => {
+        jump('scan');
+        tap('w2', '[data-s="scanSim"]');
+      },
+      bills: () => jump('bills'),
+      welcome: () => jump('welcome'),
+      wallet: () => jump('home'),
+      fieldNote: () => {
+        feed();
+        F.a30.contentDocument.querySelector('#phone .service-feed-note summary')?.scrollIntoView({block:'center'});
+      },
+      send: () => wallet('xsTo'),
+      sendNote: () => {
+        wallet('xsTo');
+        tap('w2', '[data-act="xsPick"]:not(:disabled)');
+      },
+      merchant: () => feed('[data-act="serviceFeedMerchant"]'),
+      swap: () => openSwap.click(),
+    };
+    document.getElementById('animationCoverage').addEventListener('click', event => {
+      const button = event.target.closest('[data-motion-entry]');
+      if (!button || !ready('a30') || !ready('w2')) return;
+      examples[button.dataset.motionEntry]?.();
+      status();
+      if (matchMedia('(max-width: 760px)').matches) {
+        closeP();
+        F[active].focus();
+      }
+    });
   }
   openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
   openFeedSearch?.addEventListener('click', () => previewServiceFeed('search-entry'));
@@ -340,6 +480,7 @@
       actions['moon-referral'] = demos['3.4.0']['moon-referral'];
       actions['referral-admin'] = demos['3.4.0']['referral-admin'];
     }
+    if (openNotifications) actions.notifications = () => previewNotifications(params.get('notification'));
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
     status();
@@ -382,6 +523,23 @@
       const visible = active === 'a30' && st.screen === 'feedSearch';
       if (!visible && feedSearchScenarios.contains(document.activeElement)) openFeedSearch.focus();
       feedSearchScenarios.hidden = !visible;
+    }
+    if (notificationScenarios) {
+      const notifications = win('a30').YouAppNotifications;
+      const visible = active === 'a30' && Boolean(notifications?.active());
+      if (!visible && notificationScenarios.contains(document.activeElement)) openNotifications.focus();
+      notificationScenarios.hidden = !visible;
+      if (visible) {
+        const {families, statuses} = notifications.filters();
+        if (notificationFeature.options.length === 1) {
+          families.forEach(([key, label]) => notificationFeature.add(new Option(label, key)));
+          statuses.forEach(([key, label]) => notificationOutcome.add(new Option(label, key)));
+        }
+        const {mode, family, outcome} = notifications.scenario();
+        notificationFeature.value = family;
+        notificationOutcome.value = outcome;
+        notificationButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.notificationsPreview === mode)));
+      }
     }
     if (localsChatScenarios) {
       const visible = active === 'a30' && ['chats','chat','bchat','gpick','gform','ginfo','people','peopleScanned','peopleFollowList'].includes(st.screen);
@@ -441,7 +599,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
-      if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios || upcomingBookingScenarios) status();
+      if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios || upcomingBookingScenarios || notificationScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
     loaded.add(key);

@@ -50,6 +50,16 @@ button{font:inherit; color:inherit; cursor:pointer}
 .screenbox{position:relative; width:100%; height:100%; border-radius:47px; overflow:clip; background:#fff}
 .screenbox iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; visibility:hidden; pointer-events:none}
 .screenbox iframe.on{visibility:visible; pointer-events:auto}
+.screenbox:has(#animationPreview.on) > iframe:not(#animationPreview){visibility:hidden; pointer-events:none}
+.animation-release #panel > .version-picker ~ :not(#animationCoverage){display:none}
+#animationCoverage .motion-pattern{padding:12px 0;border-bottom:1px solid var(--rule)}
+#animationCoverage h3{margin:0 0 4px;font-size:14px;line-height:1.35}
+#animationCoverage .motion-pattern p{margin:0;color:var(--text-2);font-size:13px;line-height:1.5}
+#animationCoverage .motion-pattern h4{margin:8px 0 2px;font-size:12px;line-height:1.35}
+#animationCoverage .motion-pattern ul{margin:0;padding-inline-start:18px;color:var(--text-2);font-size:13px;line-height:1.5}
+#animationCoverage [data-motion-entry]{min-height:44px;padding:6px 0;text-align:left;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+#animationCoverage [data-motion-entry]:hover{color:var(--accent)}
+#animationCoverage [data-motion-entry]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .loading{position:absolute; inset:0; display:grid; place-items:center; color:#8a8791; background:#fff; z-index:2; font-size:13px}
 .panel{width:300px; flex:none; max-height:calc(100dvh - 48px); overflow:auto; background:var(--surface); border:1px solid var(--rule); border-radius:18px; padding:18px}
 .panel h1{font-size:17px; line-height:24px; margin:0 0 2px}
@@ -75,6 +85,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
+#notificationScenarios fieldset{margin-bottom:8px}
+#notificationScenarios select{width:100%; min-width:0; min-height:36px; padding:6px; font:inherit; color:var(--text); background:var(--surface, #fff); border:1px solid var(--rule); border-radius:6px}
 .release-notes summary{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:8px 10px; border:1px solid var(--rule); border-radius:10px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; list-style:none}
 .release-notes summary::-webkit-details-marker{display:none}
 .release-notes summary::after{content:""; flex:none; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg)}
@@ -157,6 +169,7 @@ button{font:inherit; color:inherit; cursor:pointer}
     <div class="loading" id="loading">Loading YouApp…</div>
     <iframe id="a30" class="on" data-src="prototype/app30/index.html?version=3.4.0" title="YouApp 3.0 screens" allow="web-share"></iframe>
     <iframe id="w2" data-src="prototype/wallet2/index.html?version=3.4.0" title="Wallet 2.0 screens"></iframe>
+    <iframe id="animationPreview" data-preview-src="prototype/features/animation/index.html" title="YouApp animation preview"></iframe>
     <div class="wv-ov" id="wvOv" role="dialog" aria-modal="true" aria-labelledby="wvTitle">
       <div class="wv-bar"><button class="wv-x" id="wvX" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="wv-t"><b id="wvTitle">Elite application</b></div></div>
@@ -174,16 +187,110 @@ button{font:inherit; color:inherit; cursor:pointer}
     </section></div>
 
     <div id="prototypeVersions"></div>
+    <section id="animationCoverage" class="grp" hidden aria-labelledby="animationCoverageTitle">
+      <h2 id="animationCoverageTitle">Animation coverage</h2>
+      <section class="motion-pattern" aria-labelledby="motion-tab">
+        <h3 id="motion-tab">Tab fade</h3>
+        <p>The incoming view fades in when you switch tabs or categories.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="feed">Discover &rarr; Feed categories</button></li><li><button type="button" data-motion-entry="inbox">Locals &rarr; Inbox tabs</button></li><li><button type="button" data-motion-entry="business">YouPage &rarr; Business tabs</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-page">
+        <h3 id="motion-page">Page push and pop</h3>
+        <p>Details enter from the right. Back brings the previous page in from the left. App and Wallet handoffs use a fade.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="chat">Locals &rarr; YouApp Products chat</button></li><li><button type="button" data-motion-entry="listing">Discover &rarr; Service detail</button></li><li><button type="button" data-motion-entry="history">Wallet &rarr; Transaction history</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-photo">
+        <h3 id="motion-photo">Photo expand</h3>
+        <p>The Feed photo expands into the fullscreen viewer. Back returns toward the thumbnail when it is visible.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="photo">Discover &rarr; Fullscreen photo</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-sheet">
+        <h3 id="motion-sheet">Sheet rise</h3>
+        <p>Bottom sheets rise into view and lower when dismissed on the same screen. Centered dialogs fade.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="share">Discover &rarr; Share sheet</button></li><li><button type="button" data-motion-entry="scan">Scan &amp; Pay &rarr; QR options</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-spring">
+        <h3 id="motion-spring">Spring feedback</h3>
+        <p>The selected control or success badge scales up briefly, then settles.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="feed">Discover &rarr; Like and Save</button></li><li><button type="button" data-motion-entry="bills">Wallet &rarr; Pay Bill</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-press">
+        <h3 id="motion-press">Press feedback</h3>
+        <p>Enabled controls darken while pressed and return to their original appearance on release.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="welcome">Welcome &rarr; Start Exploring</button></li><li><button type="button" data-motion-entry="wallet">Wallet &rarr; YouPage actions</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-inline">
+        <h3 id="motion-inline">Inline expand</h3>
+        <p>Extra content expands or collapses in place in browsers that support the transition.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="fieldNote">Discover &rarr; Field note</button></li><li><button type="button" data-motion-entry="sendNote">Wallet &rarr; Send note</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-reveal">
+        <h3 id="motion-reveal">Content reveal</h3>
+        <p>Results fade in when the loading state clears.</p>
+        <h4>Try it in</h4>
+        <ul><li><button type="button" data-motion-entry="merchant">Discover &rarr; Merchant details</button></li><li><button type="button" data-motion-entry="send">Wallet &rarr; Search recipients</button></li><li><button type="button" data-motion-entry="swap">Wallet &rarr; Swap quote</button></li></ul>
+      </section>
+      <section class="motion-pattern" aria-labelledby="motion-notice">
+        <h3 id="motion-notice">Banner and toast</h3>
+        <p>Connection updates and confirmations appear in place while the current screen stays available.</p>
+        <h4>Where it appears</h4>
+        <ul><li><button type="button" data-motion-entry="chat">Locals &rarr; Conversation header</button></li><li><button type="button" data-motion-entry="share">Discover &rarr; Copy link in Share</button></li></ul>
+      </section>
+      <p><a href="docs/features/animation-3.4.0.md">Implementation and QA reference</a></p>
+    </section>
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
-      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button></div>
+      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
+      <section class="feature-scenarios" id="notificationScenarios" aria-labelledby="notificationScenariosTitle" hidden>
+        <h3 id="notificationScenariosTitle">Notifications scenarios</h3>
+        <fieldset>
+          <legend>Catalog</legend>
+          <div class="jumps">
+            <label for="notificationFeature">Feature</label><select id="notificationFeature"><option value="all">All features</option></select>
+            <label for="notificationOutcome">Outcome</label><select id="notificationOutcome"><option value="all">All outcomes</option></select>
+          </div>
+        </fieldset>
+        <div class="jumps">
+          <button type="button" data-notifications-preview="ready" aria-pressed="false">Recent Updates</button>
+          <button type="button" data-notifications-preview="catalog" aria-pressed="false">All Event Examples</button>
+          <button type="button" data-notifications-preview="expired" aria-pressed="false">Expired Booking Reminder</button>
+          <button type="button" data-notifications-preview="unavailable" aria-pressed="false">Group Access Removed</button>
+          <button type="button" data-notifications-preview="empty" aria-pressed="false">Empty</button>
+          <button type="button" data-notifications-preview="loading" aria-pressed="false">Loading</button>
+          <button type="button" data-notifications-preview="offline" aria-pressed="false">Offline and Retry</button>
+          <button type="button" data-notifications-preview="error" aria-pressed="false">Error and Retry</button>
+        </div>
+      </section>
+      <section class="feature-scenarios" id="animationScenarios" aria-labelledby="animationScenariosTitle" hidden>
+        <h3 id="animationScenariosTitle">Animation scenarios</h3>
+        <div class="jumps">
+          <button type="button" data-motion="fade">Tab fade</button>
+          <button type="button" data-motion="push">Page push and pop</button>
+          <button type="button" data-motion="expand">Photo expand</button>
+          <button type="button" data-motion="rise">Sheet rise</button>
+          <button type="button" data-motion="spring">Spring feedback</button>
+          <button type="button" data-motion="press">Press feedback</button>
+          <button type="button" data-motion="inline">Inline expand</button>
+          <button type="button" data-motion="reveal">Content reveal</button>
+          <button type="button" data-motion="notice">Banner and toast</button>
+        </div>
+        <label><input type="checkbox" id="animationReduce"> Reduce Motion</label>
+      </section>
       <details class="feature-scenarios release-notes">
         <summary>What changed in 3.4.0</summary>
         <ul>
           <li><strong>Moon Referral.</strong> New signups using MOON or MOONEXE can receive a one-time 8.88 MYRT welcome Red Packet after wallet activation.</li>
           <li><strong>Discover.</strong> The bookmark moved from the post header to the action row below the photo. Book Now sits beside the listing title. Search opens from the header icon, the Let’s explore tile, or the Merchants menu shortcut.</li>
+          <li><strong>Notifications.</strong> Open updates from the bell in Locals. Explore feature and outcome examples in the scenario panel.</li>
           <li><strong>Other profiles.</strong> The Feed tab uses the host’s Discover posts. Scrolling down replaces the cover with a compact header showing the name, Chat, and a three-dot menu above the pinned Profile, Feed, and Media tabs.</li>
           <li><strong>Chat connection.</strong> The chat header can show Online, Reconnecting…, or No internet connection. Preview all three under Locals scenarios while a conversation is open.</li>
           <li><strong>Activities search.</strong> Results show host cards with experience previews, grouped by your country and worldwide.</li>
@@ -547,14 +654,14 @@ button{font:inherit; color:inherit; cursor:pointer}
 <button class="fab" id="fab" aria-label="Open prototype controls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/></svg></button>
 <div class="scrim" id="scrim"></div>
 <script src="prototype/features/red-packet/rates.js"></script>
-<script src="prototype/routes.js"></script>
+<script src="prototype/routes.js?v=locals-notifications"></script>
 <script src="prototype/forms-webview.js"></script>
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/version-links.js?v=app-store-current"></script>
-<script src="prototype/shell.js?v=fiat-moon-referral-merge"></script>
+<script src="prototype/version-links.js?v=animation-current"></script>
+<script src="prototype/shell.js?v=locals-notifications"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js"></script>
 </body>

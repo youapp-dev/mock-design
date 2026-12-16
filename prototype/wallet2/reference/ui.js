@@ -2799,6 +2799,10 @@
       bind(row, 'walletPreference', {key});
     }
     bind(permissions, 'walletSettingInfo', {key:'permissions'});
+    if (prototypeVersion === '3.4.0' && window.parent !== window && window.parent.__bridge) {
+      permissions.insertAdjacentHTML('beforebegin', `<div class="sr"><span class="si"><img src="../../design-system/assets/Icons/bell.svg" width="20" height="20" alt=""></span><div><b>Notification Settings</b></div>${ic('chev')}</div>`);
+      bind(permissions.previousElementSibling, 'openNotificationSettings', {}, 'Notification Settings');
+    }
     const [help, report, blocked, terms] = group(4);
     for (const [key, row] of Object.entries({help, report, blocked, terms})) bind(row, 'walletSettingInfo', {key});
     const membership = hasExpiredVip() ? 'expired' : T().key;
@@ -2860,6 +2864,7 @@
   };
 
   Object.assign(A, {
+    openNotificationSettings: () => window.parent.__bridge('w2', 'notificationSettings'),
     walletSettingInfo: el => { S.walletSetting = el.dataset.key; openWalletSheet('walletSettingInfo'); },
     walletPreference: el => { S.walletSetting = el.dataset.key; openWalletSheet('walletPreference'); },
     walletSheetClose: () => { S.sheet = null; retainScroll(); },

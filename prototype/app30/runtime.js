@@ -75,6 +75,7 @@ function openSheet(k){ S.sheet = k; S.sheetAnim = true; render(); }
 function closeSheet(){ S.sheet = null; S.email=''; S.emailErr=''; S.loading=''; render(); }
 function toast(text, kind='info', ms=2600){
   S.toast = {text, kind}; renderToast();
+  window.YouAppMotion?.notice(document.getElementById('toast'));
   clearTimeout(timers.toast); timers.toast = setTimeout(()=>{ S.toast=null; renderToast(); }, ms);
 }
 function restart(){ clearTimers(); S = freshState(); if (scen.force==='on') { S.screen='force'; } render(); onEnter(S.screen); }
@@ -318,6 +319,7 @@ function renderToast(){
 let renderedDiscoverState;
 function render(){
   const ph = document.getElementById('phone');
+  window.YouAppMotion?.beforeRender(ph, S.screen, S.sheet || S.dialog);
   const feedReport = S.feedReportTarget;
   const feedReportScroll = feedReport && ph.querySelector('.service-feed #mainScroll')?.scrollTop;
   if (redesignHome && renderedDiscoverState === S) {
@@ -372,6 +374,7 @@ function render(){
   }
   S.sheetAnim = false;
   renderToast(); renderPanel();
+  window.YouAppMotion?.afterRender(ph, S.screen, S.sheet || S.dialog, S.hist.length);
   if (S.sheet==='dob') requestAnimationFrame(centerWheels);
   if (S.screen==='otp') { const i=document.getElementById('otpInput'); if (i && matchMedia('(hover:hover)').matches) i.focus({preventScroll:true}); }
 }
@@ -1279,7 +1282,15 @@ Object.assign(A, {
   }),
   searchStub: () => A.openSearch({dataset:{k:S.seg}}),
 });
-function refreshSearch(){ const b = document.getElementById('searchBody'); if (b) b.innerHTML = searchBody(); else render(); renderPanel(); }
+function refreshSearch(){
+  const body = document.getElementById('searchBody');
+  if (body) {
+    const html = searchBody();
+    if (window.YouAppMotion) window.YouAppMotion.replaceResults(body, html);
+    else body.innerHTML = html;
+  } else render();
+  renderPanel();
+}
 
 /* live inputs for search, caption, comment */
 document.addEventListener('input', e => {
@@ -3887,7 +3898,7 @@ const copy6 = (txt, msg) => { try { navigator.clipboard.writeText(txt).catch(()=
 /* ---------- Locals: chat list ---------- */
 V.chats = () => { const c = C6(); const tab = S.ctab||'message'; const q = (S.cq||'').trim().toLowerCase(); const st = S.localsEmpty === 'all' && tab === 'message' ? 'empty' : scen.content;
   const head = `<div class="screen">${statusBar()}
-  <div class="topbar">${localsChatEnabled ? `<button class="iconbtn" data-act="localsInboxBack" aria-label="Back">${ic('back')}</button>` : `<button class="iconbtn av-btn" data-act="youpage" aria-label="Open YouPage">${img('avatar','You','av32')}</button>`}<span class="t-headline" style="flex:1; text-align:center">Locals</span><button class="iconbtn" style="margin:0 -8px 0 0; color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button></div>
+  <div class="topbar${window.YouAppNotifications ? ' locals-notifications-header' : ''}">${localsChatEnabled ? `<button class="iconbtn" data-act="localsInboxBack" aria-label="Back">${ic('back')}</button>` : `<button class="iconbtn av-btn" data-act="youpage" aria-label="Open YouPage">${img('avatar','You','av32')}</button>`}<span class="t-headline" style="flex:1; text-align:center">Locals</span>${window.YouAppNotifications?.bell() || ''}<button class="iconbtn" style="margin:0 -8px 0 0; color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button></div>
   <div class="pad16"><label class="search" style="margin:0; width:100%">${ic('search')}<input id="cq" data-model="cq" value="${esc(S.cq||'')}" placeholder="Search" style="border:0; outline:0; flex:1; font:inherit; font-size:16px; background:none; min-width:0"></label>
   <div class="ctabs" role="tablist">${[['message','msg','Message'],['service','person','Service'],['experience','cal','Experience']].map(([k,i,t])=>`<button role="tab" aria-selected="${tab===k}" data-act="ctab" data-k="${k}">${ic(i)}${t}</button>`).join('')}</div></div>`;
   let body = '';
@@ -3895,7 +3906,7 @@ V.chats = () => { const c = C6(); const tab = S.ctab||'message'; const q = (S.cq
   else if (st==='error') body = errorBlock();
   else if (tab==='message') {
     const list = st==='empty' ? [] : c.convs.filter(x=>!q || x.name.toLowerCase().includes(q));
-    const annRow = (scen.ann!=='none' && st!=='empty' && !q) ? `<button class="clrow" data-act="openAnn"><span class="annav">${ic('megaphone')}</span><span class="cm"><b>Announcement &amp; Notification</b><small>${esc(ANNS[0].title)}</small></span><span class="cr">${c.annUnread?`<i class="ucount">${c.annUnread}</i>`:''}</span></button>` : '';
+    const annRow = (!window.YouAppNotifications && scen.ann!=='none' && st!=='empty' && !q) ? `<button class="clrow" data-act="openAnn"><span class="annav">${ic('megaphone')}</span><span class="cm"><b>Announcement &amp; Notification</b><small>${esc(ANNS[0].title)}</small></span><span class="cr">${c.annUnread?`<i class="ucount">${c.annUnread}</i>`:''}</span></button>` : '';
     body = `<div class="pad16">${annRow}${list.length?`<p class="kicker3">Locals</p>`:''}${list.map(x=>{ const last = [...x.msgs].reverse().find(m=>!m.sys) || x.msgs[x.msgs.length-1]; const bl = c.blocked.some(b=>b.name===x.name);
       return `<button class="clrow" data-act="openConv" data-id="${x.id}">${img(x.av,x.name,'av44')}<span class="cm"><b>${esc(x.name)} ${identityBadges(x.host, vbadge() + (x.host ? hbadge() : ''))}</b><small>${bl?'<em>Blocked</em>':x.draft?`<em class="dr">Draft:</em> ${esc(x.draft)}`:preview(last)}</small></span><span class="cr"><small>${x.at||'Today'}</small>${x.unread?`<i class="ucount">${x.unread}</i>`:''}</span></button>`; }).join('')}
       ${!list.length ? (q ? stateBlock('search','No chats found',`No chats match “${esc(S.cq)}”.`) : stateBlock('msg','No chats yet','Say hi to a local from their profile, or book a service to start chatting.', `<button class="btn btn-primary btn-sm" data-act="nav" data-to="discover">Find locals</button>`)) : ''}</div>`;
@@ -4751,7 +4762,7 @@ V.settings = () => { const c = C6(); const p = c.prof; const act = wActive() && 
     ${wallet}
     ${sg7('Security', `${sr7('link','Connected account', connSub,'openConn', conns?'<span class="vchip7">Verified</span>':'')}${act?sr7('lock','Security question', w.secQ?'3.1.0 · Set':'3.1.0 · Not set','openSecq'):''}`)}
     ${sg7('Privacy', `${tg7('eyeloc','Show me in locals nearby','nearby')}${tg7('msg','Let anyone message me','anyone')}${tg7('bars','Show my recent activities','recent')}${sr7('ublock','Blocked users','','openBlocked',`<span>${c.blocked.length}</span>`)}`)}
-    ${sg7('Preference', `${sr7('globe','Language','','openLang',`<span>${esc(c.lang)}</span>`)}${sr7('grid','Permission','','openPerm')}${sr7('home','Home city','','openHomeCity',`<span>${esc(p.city.city?p.city.city+', '+p.city.country:'Not set')}</span>`)}${host?sr7('pin','Service location','','openSvcLoc',`<span>${esc(c.svcLoc)}</span>`):''}`)}
+    ${sg7('Preference', `${sr7('globe','Language','','openLang',`<span>${esc(c.lang)}</span>`)}${window.YouAppNotifications?.settingsRow() || ''}${sr7('grid','Permission','','openPerm')}${sr7('home','Home city','','openHomeCity',`<span>${esc(p.city.city?p.city.city+', '+p.city.country:'Not set')}</span>`)}${host?sr7('pin','Service location','','openSvcLoc',`<span>${esc(c.svcLoc)}</span>`):''}`)}
     ${sg7('Support', `${sr7('help','Help center','','openHelp')}${sr7('alert','Report a problem','','openReport')}${sr7('doc','Terms, privacy and licences','YouApp Malaysia Sdn. Bhd.','openTerms')}`)}
     ${sg7('Account Access', `<button class="srow7 out7" data-act="askLogout"><span class="otile7">${ic('logout')}</span><span class="st7"><b>Log out</b></span></button>${payOff()?`<button class="srow7 out7" data-act="delStart"><span class="otile7">${ic('trash')}</span><span class="st7"><b>Delete Account</b></span></button>`:''}`)}
     <p class="ver7">Version 3.0 · Powered by MYRT</p></div></div>`; };
@@ -5744,8 +5755,11 @@ if (!tripsEnabled) {
       const status = document.querySelector('#phone .topbar .cstatus');
       if (status) {
         const name = status.closest('.hostedby')?.querySelector('b')?.textContent;
-        status.textContent = chatStatus(name);
+        const nextLabel = chatStatus(name);
+        const changed = status.textContent !== nextLabel;
+        status.textContent = nextLabel;
         status.classList.toggle('off', v !== 'online');
+        if (changed) window.YouAppMotion?.notice(status);
       }
       return;
     }

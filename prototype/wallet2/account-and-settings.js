@@ -892,11 +892,13 @@ function syncCar(){ const c = document.getElementById('planCar'); if (!c) return
   let t; c.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const w = c.children[1].offsetLeft - c.children[0].offsetLeft; const k = PLAN_ORDER[Math.min(2, Math.max(0, Math.round(c.scrollLeft / w)))]; if (k!==S.sub.sel) { S.sub.sel = k; render(); } }, 140); }, {passive:true}); }
 function render(){
   const ph = document.getElementById('phone');
+  window.YouAppMotion?.beforeRender(ph, S.screen, S.sheet);
   const v = V[S.screen] || V.home;
   let html = v();
   if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+scen.tier:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':''}>${SHEETS[S.sheet]()}</div>`;
   ph.innerHTML = html + '<div class="home-ind"></div>';
   renderToast(); renderPanel(); syncCar();
+  window.YouAppMotion?.afterRender(ph, S.screen, S.sheet, S.hist.length);
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation | YouApp</title>
+<link rel="stylesheet" href="../../../design-system/tokens.css">
+<link rel="stylesheet" href="preview.css">
+<body>
+  <header><button id="exit" type="button" aria-label="Back to prototype"><img src="../../../design-system/assets/Icons/arrow-left.svg" alt=""></button><h1>Animation</h1></header>
+  <main>
+    <label for="scenario">Scenario</label>
+    <select id="scenario">
+      <option value="fade">Tab fade</option><option value="push">Page push and pop</option>
+      <option value="expand">Photo expand</option><option value="rise">Sheet rise</option>
+      <option value="spring">Spring feedback</option>
+      <option value="press">Press feedback</option><option value="inline">Inline expand</option>
+      <option value="reveal">Content reveal</option><option value="notice">Banner and toast</option>
+    </select>
+    <div class="demo" id="demo" aria-labelledby="demoTitle"></div>
+  </main>
+  <dialog id="overlay" aria-label="Animation example"></dialog>
+  <script src="preview.js"></script>
+</body>
+</html>
