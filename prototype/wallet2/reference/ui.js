@@ -365,11 +365,11 @@
     const state = expired ? 'expired' : vipSoon() ? 'soon' : null;
     if (!state || S.sheet || S.dismissedVipReminder === state) return '';
     return `<aside class="wr-vip-notice" aria-label="VIP membership reminder">
-      <button type="button" class="wr-vip-notice-main" data-act="${expired ? 'tierInfo' : 'walletVipPlans'}" data-reminder="${state}"${expired ? ' aria-haspopup="dialog"' : ''}>
+      <button type="button" class="wr-vip-notice-main" data-act="walletVipPlans" data-reminder="${state}">
         <span class="wr-vip-notice-icon" aria-hidden="true">${ic(expired ? 'crown' : 'clock')}</span>
         <span class="wr-vip-notice-copy">
           <strong>${expired ? 'Your VIP has expired' : 'VIP ends in 3 days'}</strong>
-          <span>${expired ? 'Resubscribe to VIP' : 'Renew VIP'}</span>
+          <span>Renew VIP</span>
         </span>
       </button>
       <button type="button" class="wr-vip-dismiss" aria-label="Dismiss VIP reminder" data-act="walletVipDismiss" data-reminder="${state}">${expired ? 'Dismiss' : ic('close')}</button>
@@ -2766,33 +2766,11 @@
     const frame = reference('settingslong');
     backButton(frame);
     renderProfile($(frame, '.spf'), walletProfile());
-    $(frame, '.spf .pl').remove();
+    const plan = $(frame, '.spf .pl');
+    if (release === '3.4.0' && plan?.lastChild?.nodeType === Node.TEXT_NODE) {
+      plan.lastChild.textContent = ` ${T().name}`;
+    } else plan?.remove();
     click(frame, '.spf', 'editProfile');
-    if (release === '3.4.0') {
-      const profile = $(frame, '.spf');
-      const card = document.createElement('div');
-      card.className = 'wr-settings-profile-card';
-      profile.before(card);
-      card.append(profile);
-      const expired = T().key === 'free' && scen.vipEnd === 'expired';
-      const status = T().key === 'vip' ? `Ends ${vipEndTxt()}` : T().key === 'svip' ? 'Lifetime' : '';
-      if (expired) {
-        plan.remove();
-        card.insertAdjacentHTML('beforeend', `<div class="wr-settings-plan">
-          <span class="wr-plan-expired">${ic('crown')} VIP expired</span>
-          <button type="button" class="wr-plan-resubscribe" data-act="walletVipPlans"><span>Resubscribe</span></button>
-        </div>`);
-      } else {
-        const membership = document.createElement('button');
-        membership.type = 'button';
-        membership.className = 'wr-settings-plan wr-settings-plan-details';
-        membership.setAttribute('aria-haspopup', 'dialog');
-        bind(membership, 'tierInfo');
-        card.append(membership);
-        membership.append(plan);
-        if (status) membership.append(status);
-      }
-    }
     const groups = $$(frame, '.sg');
     const group = index => $$(groups[index], '.sr');
     const [history, connection, address, withdraw, travel] = group(0);
@@ -2837,7 +2815,7 @@
       free:'Standard fees and rewards.',
       vip:`Active until ${vipEndTxt()}.`,
       svip:shActive() ? 'Access through Elite.' : 'Lifetime membership.',
-      expired:'You’re on the Free plan.',
+      expired:release === '3.4.0' ? 'Renew to enjoy VIP benefits again' : 'You’re on the Free plan.',
     }[membership];
     $(frame, '.spf').insertAdjacentHTML('afterend', `<section aria-labelledby="wr-settings-membership">
         <h2 class="sl" id="wr-settings-membership">Membership</h2>

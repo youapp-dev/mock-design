@@ -245,7 +245,7 @@ Local Windows Chrome checks passed for 3.2.0 at 320 px and 3.3.0 at 375 px. Cove
 App Review reported that the reviewer could not access the subscription purchase flow and requested a demo account with an expired subscription. The YouPage design gives former VIP members a place to see their status and resubscribe.
 
 - **State and placement.** An approved member on Free with an expired VIP subscription sees an illustrated card immediately above Invite Friends. Free members without expired VIP history and active VIP or SVIP members do not see it.
-- **Resubscribe.** Tap the expiry notice to open **Free Tier Benefits**, which explains the move to Free and the benefits of VIP. **Dismiss** hides the notice for the session. **Resubscribe to VIP** in the benefits dialog opens the existing plan picker on VIP. Successful checkout restores VIP and removes the card.
+- **Resubscribe.** Tap the expiry notice to open **Free Tier Benefits**, which explains the move to Free and the benefits of VIP. **Dismiss** hides the notice for the session. **Renew VIP** in the benefits dialog opens the existing plan picker on VIP. Successful checkout restores VIP and removes the card.
 - **Preview.** In prototype controls, select **VIP end date → Expired**, then open **YouPage**. The scenario sets the account to Free.
 - **QA.** Chrome passed in shell 3.2.0 at a 1440 px browser viewport and 3.3.0 at 375 px. Checks covered visibility by state, placement, card width, entry to VIP, cancelling the period picker, and successful simulated monthly checkout. Native subscription behavior and demo-account access remain unverified.
 
@@ -272,7 +272,7 @@ Active VIP members see an illustrated renewal reminder above Invite Friends thre
 | Free without VIP history | Existing Free plan treatment | Existing plan discovery |
 | Active VIP with more than three days left | Existing VIP treatment | Renewal remains available from plan details |
 | Active VIP in the final three days | Illustrated reminder above Invite Friends. Show the actual end date and use a day count that updates through the last day | **Renew VIP** opens VIP plan selection. A successful renewal extends from the existing end date |
-| Former VIP, now on Free | Illustrated expiry card in the same position. Explain the current tier and the benefits of returning | **Resubscribe to VIP** opens VIP plan selection. Successful purchase starts a new VIP period |
+| Former VIP, now on Free | Illustrated expiry card in the same position. Explain the current tier and the benefits of returning | **Renew VIP** opens VIP plan selection. Successful purchase starts a new VIP period |
 | Active paid SVIP | Existing SVIP treatment. Show permanent membership in plan details | Lifetime purchase has no renewal date |
 | Active Elite-granted SVIP | Existing SVIP treatment while the grant is effective | Elite status is managed through the existing Elite flow |
 | Elite grant revoked | Existing Elite cancellation notice and **Contact Admin**. YouPage reflects the resulting effective tier | If a paid tier is still valid, retain it, subject to PRD question Q11. Show a VIP reminder only if restored VIP is within the three-day window. Confirm the expiry-card eligibility for previously paid VIP that expired during the grant |
@@ -312,4 +312,4 @@ Prototype QA passed in headless Windows Chrome at 1440 × 1024. Checked the scan
 
 Choose **PayNow QR · Enter amount** to try an open-amount SGD payment. The Pay screen offers 50, 100, 120 and 240 in the recipient currency and a numeric keypad for custom amounts. The MYR conversion, fee and total update with the amount. Fixed QR codes keep their locked amount.
 
-In **YouPage → Settings**, the profile card shows the current plan, the VIP end date, or the SVIP lifetime status. An expired VIP has a gray status chip and a primary Resubscribe button that opens VIP plans. Windows Chrome prototype checks covered fixed and editable SGD, the amount presets, keypad entry, expired VIP, and the Discover search tile.
+In **YouPage → Settings**, the profile card shows the current plan. A separate Membership section shows the plan status and a Renew button for expired VIP. Windows Chrome prototype checks covered fixed and editable SGD, the amount presets, keypad entry, expired VIP, and the Discover search tile.

@@ -206,7 +206,7 @@ const hsTag = (t, cls='') => `<span class="hs-tag ${cls}">${t}</span>`;
 
 const hsTabs = () => `<div class="topbar hs-top"><button class="iconbtn" data-act="nav" data-to="discover" aria-label="Back">${ic('back')}</button>
   <div class="tabs" role="tablist" aria-label="YouPage"><button role="tab" aria-selected="false" data-act="youTab">You</button><button class="on" role="tab" aria-selected="true" data-act="hostTab">${bizLabel()}</button></div>
-  <button class="iconbtn" data-act="nav" data-to="hostSet" aria-label="Host settings">${ic('gear')}</button></div>`;
+  <button class="iconbtn" data-act="nav" data-to="${prototypeVersion === '3.4.0' ? 'settings' : 'hostSet'}" aria-label="${prototypeVersion === '3.4.0' ? 'Settings' : 'Host settings'}">${ic('gear')}</button></div>`;
 
 const HS_UP = [
   {img:'jack', t:'Tennis with Jackson Neo', k:'Service', d:'Mon 8 Sep · 7 PM', p:'RM45/hour', st:['Paid','ok']},
@@ -645,7 +645,7 @@ SHEETS.tierInfo = () => { const t = T(); const nx = t.key!=='svip' ? TIERS[NEXT[
     ['card','Per payment', x=>tmRM(x.per)], ['cal','Monthly limit', x=>tmRM(x.mon)], ['userplus','Referral rewards', x=>x.ref+'%']];
   const sub = t.key==='vip' ? `Your current plan · ends ${vipEndTxt()}` : t.key==='svip' ? 'Your current plan · Permanent' : 'Your current plan';
   const expired = t.key === 'free' && scen.vipEnd === 'expired';
-  const cta = expired ? btn('Resubscribe to VIP', 'walletVipPlans')
+  const cta = expired ? btn('Renew VIP', 'walletVipPlans')
     : t.key==='svip' ? btn('Close','closeSheet',{kind:'btn-secondary'})
     : vipSoon() ? btn('Renew VIP','walletVipPlans') + `<button class="tm-link" data-act="upgrade">Upgrade to SVIP instead</button>`
     : `<p class="tm-price">${nx.name} ${nx.key==='vip'?'from RM10 a month':'is '+SVIP_RM()+' once, no renewals'}</p>`+btn(`Upgrade to ${nx.name}`,'upgrade') + `<button class="tm-link" data-act="upgrade">Compare all plans</button>`;
