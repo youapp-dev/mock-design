@@ -44,6 +44,13 @@
 }
 
 .version-links .version-current {
+  display: grid;
+  gap: 4px;
+}
+
+.version-current > span {
+  padding: 8px 10px 2px;
+  font-size: 13px;
   font-weight: 600;
 }
 

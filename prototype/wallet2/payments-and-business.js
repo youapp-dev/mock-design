@@ -604,7 +604,11 @@ Object.assign(META, {
 
 /* ---------- You page balance card + tier modal (v2) ---------- */
 const vipSoon = () => scen.tier==='vip' && scen.vipEnd==='soon';
-const vipEndTxt = () => vipSoon() ? '29 Oct 2026' : '20 Nov 2026';
+const vipEndTxt = () => {
+  const date = new Date();
+  date.setDate(date.getDate() + (vipSoon() ? 3 : 30));
+  return new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric'}).format(date);
+};
 const vipDates = (renew, per, n=1) => { const mo = per==='m' ? Math.max(1, n||1) : 12;
   const st = !renew ? new Date(2026,9,26) : vipSoon() ? new Date(2026,9,29) : new Date(2026,10,20);
   const f = d => d.toLocaleDateString('en-GB',{day:'numeric', month:'short', year:'numeric'}).replace('Sept','Sep');

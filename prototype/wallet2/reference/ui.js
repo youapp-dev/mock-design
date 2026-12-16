@@ -358,8 +358,10 @@
       </button>`;
   }
 
+  const hasExpiredVip = () => T().key === 'free' && scen.vipEnd === 'expired';
+
   function vipNotice() {
-    const expired = T().key === 'free' && scen.vipEnd === 'expired';
+    const expired = hasExpiredVip();
     const state = expired ? 'expired' : vipSoon() ? 'soon' : null;
     if (!state || S.sheet || S.dismissedVipReminder === state) return '';
     return `<aside class="wr-vip-notice" aria-label="VIP membership reminder">
@@ -2764,8 +2766,7 @@
     const frame = reference('settingslong');
     backButton(frame);
     renderProfile($(frame, '.spf'), walletProfile());
-    const plan = $(frame, '.spf .pl');
-    plan.lastChild.textContent = ` ${T().name} plan`;
+    $(frame, '.spf .pl').remove();
     click(frame, '.spf', 'editProfile');
     if (release === '3.4.0') {
       const profile = $(frame, '.spf');
@@ -2830,6 +2831,28 @@
     bind(permissions, 'walletSettingInfo', {key:'permissions'});
     const [help, report, blocked, terms] = group(4);
     for (const [key, row] of Object.entries({help, report, blocked, terms})) bind(row, 'walletSettingInfo', {key});
+    const membership = hasExpiredVip() ? 'expired' : T().key;
+    const membershipTitle = {free:'Free plan', vip:'VIP active', svip:'SVIP active', expired:'VIP expired'}[membership];
+    const membershipDescription = {
+      free:'Standard fees and rewards.',
+      vip:`Active until ${vipEndTxt()}.`,
+      svip:shActive() ? 'Access through Elite.' : 'Lifetime membership.',
+      expired:'You’re on the Free plan.',
+    }[membership];
+    $(frame, '.spf').insertAdjacentHTML('afterend', `<section aria-labelledby="wr-settings-membership">
+        <h2 class="sl" id="wr-settings-membership">Membership</h2>
+        <div class="sg sr wr-settings-membership" data-membership="${membership}">
+          <span class="si" aria-hidden="true">${ic('crown')}</span>
+          <div>
+            <h3 id="wr-settings-vip-status">${membershipTitle}</h3>
+            <p>${membershipDescription}</p>
+          </div>
+          ${membership === 'expired'
+            ? '<button type="button" class="sc" data-act="walletVipPlans" aria-describedby="wr-settings-vip-status">Renew</button>'
+            : `<span class="wr-settings-membership-chevron" aria-hidden="true">${ic('chev')}</span>
+              <button type="button" class="wr-settings-benefits" data-act="tierInfo" aria-haspopup="dialog" aria-label="View ${T().name} benefits"></button>`}
+        </div>
+      </section>`);
     click(frame, '.lo', 'walletSettingInfo', {key:'logout'});
     return screen(frame);
   };

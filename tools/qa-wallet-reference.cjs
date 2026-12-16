@@ -100,6 +100,14 @@ let ws;
   const act = (action, extra = '') => click(`[data-act="${action}"]${extra}`);
   const appAct = (action, extra = '') => click(`[data-act="${action}"]${extra}`, 'app');
   const jump = route => click(`[data-j="${route}"]`, 'shell');
+  const openScenario = async id => {
+    const control = `document.getElementById(${JSON.stringify(id)})`;
+    if (await evaluate(`!!${control}?.closest('[hidden]')`)) {
+      await evaluate(`${control}.click()`);
+    } else {
+      await click(`#${id}`, 'shell');
+    }
+  };
   const selectVersion = async path => {
     const link = `a[href="${path}"]`;
     const closedGroup = `.version-links details:not([open]):has(${link}) > summary`;
@@ -604,7 +612,7 @@ let ws;
     const dismiss = () => click('[data-dismiss]', 'shell');
     const count = () => wallet('window.__receivePreview.history().length');
     await navigate('3.3.0');
-    await click('#openReceive', 'shell');
+    await openScenario('openReceive');
     await state('wallets');
     await scenario('pending');
     await absent();
@@ -674,7 +682,7 @@ let ws;
     await dismiss();
     await navigate('3.3.0');
     await absent();
-    await click('#openReceive', 'shell');
+    await openScenario('openReceive');
     await jump('scan');
     await click('[aria-label="Scan a sample DuitNow QR"]');
     await act('scanAs', '[data-k="duit"]');
@@ -690,7 +698,7 @@ let ws;
     await jump('discover');
     await notice('You received money');
     await dismiss();
-    await click('#openReceive', 'shell');
+    await openScenario('openReceive');
     await state('wallets');
     const selectReceiveWallet = provider => evaluate(`document.querySelector("#receiveScenarios select").value = ${JSON.stringify(provider)}`);
     for (const [provider, label] of [['mm', 'MetaMask'], ['okx', 'OKX Wallet'], ['cb', 'Coinbase Wallet'],
@@ -739,7 +747,7 @@ let ws;
     await state('wallets');
     await cdp('Emulation.clearDeviceMetricsOverride');
     await navigate('3.4.0');
-    await click('#openReceive', 'shell');
+    await openScenario('openReceive');
     await state('wallets');
     assert.deepEqual(await evaluate('[...document.querySelectorAll("#receiveScenarios select option")].map(option => option.value)'), ['ya', 'mm', 'okx']);
     assert.equal(await evaluate('!!document.querySelector("[data-receive=notice-error]")'), false);
@@ -867,15 +875,15 @@ let ws;
       await until(() => evaluate(`location.pathname.endsWith('/${version}/') && !!document.getElementById('nowName') && !document.getElementById('loading')`), version);
     };
     const setting = (key, value) => click(`[data-s="${key}"][data-v="${value}"]`, 'shell');
-    const feature = () => click('#openFiatWallet', 'shell');
+    const feature = () => openScenario('openFiatWallet');
     await navigate('3.2.0');
     assert.equal(await evaluate('!!document.querySelector("#openFiatWallet, [data-j=bills], [data-j=mreload], [data-j=ewallet]")'), false);
     await jump('home');
     assert.equal(await wallet('!!document.querySelector("[data-act=qaBills], [data-act=qaReload]")'), false);
     await selectVersion('3.3.0/');
     await until(() => evaluate('!!document.getElementById("openFiatWallet") && !document.getElementById("loading")'), '3.3.0');
-    const features = () => evaluate('[...document.querySelectorAll("section[aria-labelledby=featuresTitle] button")].map(button => button.textContent.trim())');
-    assert.deepEqual((await features()).slice(0, 4), ['SWAP', 'Fiat Wallet', 'My money', 'Receive']);
+    const features = () => evaluate('[...document.querySelectorAll("section[aria-labelledby=featuresTitle] button")].filter(button => !button.closest("[hidden]")).map(button => button.textContent.trim())');
+    assert.deepEqual(await features(), ['Expired VIP']);
     assert.equal(await evaluate('document.getElementById("fiatWalletScenarios").hidden'), true);
     await feature();
     await state('wallets');
@@ -1215,7 +1223,7 @@ let ws;
     assert.equal(await wallet('document.querySelector(".tot2 small").textContent'), 'Total balance');
     await cdp('Emulation.clearDeviceMetricsOverride');
     await setting('ewBalance', 'default');
-    await click('#openSwap', 'shell');
+    await openScenario('openSwap');
     await state('walletConvert');
     await jump('home');
     await act('walletReferenceTopUp');
@@ -1328,7 +1336,7 @@ let ws;
     ])`);
     await cdp('Emulation.setDeviceMetricsOverride', {width:390, height:844, deviceScaleFactor:1, mobile:true});
     await cdp('Page.navigate', {url:address});
-    await ready('3.4.0');
+    await ready('3.3.0');
     await appState('welcome');
     await click('#fab', 'shell');
     await until(() => evaluate('getComputedStyle(document.getElementById("panel")).transform === "none"'), 'mobile scenario panel');
@@ -1339,12 +1347,13 @@ let ws;
     })()`), 'Version groups fit in the mobile scenario panel');
     await cdp('Emulation.clearDeviceMetricsOverride');
     await cdp('Page.navigate', {url:address + '?app=app30&jump=discover#versions'});
-    await ready('3.4.0');
+    await ready('3.3.0');
     await appState('discover');
     assert.equal(await evaluate('location.search + location.hash'), '?app=app30&jump=discover#versions');
-    assert.equal(await evaluate('document.querySelector(".version-links > a[aria-current=page]").textContent'), 'Current - 3.4.0');
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(".version-current a")].map(link => [link.textContent, link.hasAttribute("aria-current")])'),
+      [['3.3.0 (App Store Adjustment)', true], ['3.4.0', false]]);
     assert.deepEqual(await versionGroups(), [
-      ['Old', false, ['3.2.0', '3.3.0']],
+      ['Old', false, ['3.2.0']],
       ['Next', false, ['Redesign Home', '3.5.0', 'Feature Trip', 'Admin Panel']],
     ]);
     const summaries = '.version-links details:nth-child';
@@ -1378,11 +1387,12 @@ let ws;
     await cdp('Page.navigate', {url:address + '3.3.0/?app=app30&jump=tripAdd'});
     await ready('3.3.0');
     await appState('discover');
-    await click('#openSwap', 'shell');
+    await openScenario('openSwap');
     await state('walletConvert');
 
     await selectVersion('3.4.0/');
     await ready('3.4.0');
+    assert.equal(await evaluate('document.querySelector(".version-current [aria-current=page]").textContent'), '3.4.0');
     await jump('discover');
     await appState('discover');
     assert.ok(await app('!!document.querySelector(".service-feed-post")'));
@@ -1403,7 +1413,7 @@ let ws;
     await appState('trips');
     await jump('tpBoard');
     assert.match(await app('document.getElementById("phone").innerText'), /Leaderboard/);
-    await click('#openSwap', 'shell');
+    await openScenario('openSwap');
     await state('walletConvert');
     await click('[data-swap-preview=success]', 'shell');
     await state('walletConvertReceipt');
@@ -1412,10 +1422,113 @@ let ws;
     console.log('PASS 3.2.0 and 3.3.0 Locals, 3.4.0 Discover, Feature Trip and Inbox, and SWAP in 3.3.0 and Feature Trip.');
     return;
   }
+  if (process.argv.includes('--vip-settings')) {
+    await cdp('Page.navigate', {url:address + '3.3.0/'});
+    await until(() => evaluate('!!document.querySelector("[data-j=home]") && !document.getElementById("loading")'), '3.3.0 YouPage');
+    await jump('home');
+    await state('home');
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[aria-labelledby=featuresTitle] button')]
+      .filter(button => !button.closest('[hidden]')).map(button => button.textContent.trim())`), ['Expired VIP']);
+    const openSettings = async () => {
+      await click('[aria-label="Settings"]');
+      await state('settings');
+    };
+    const membership = () => wallet('document.querySelector(".wr-settings-membership").dataset.membership');
+    const showsResubscribe = () => wallet('!!document.querySelector(".wr-settings-membership [data-act=walletVipPlans]")');
+    const scenarioVisible = () => evaluate('!document.getElementById("expiredVipScenarios").hidden');
+    const openMobileScenarios = async () => {
+      await click('#fab', 'shell');
+      await until(() => evaluate('getComputedStyle(document.getElementById("panel")).transform === "none"'), 'open mobile scenario panel');
+    };
+    await click('[data-s="tier"][data-v="free"]', 'shell');
+    await click('[data-s="vipEnd"][data-v="far"]', 'shell');
+    await openSettings();
+    assert.equal(await membership(), 'free');
+    assert.equal(await showsResubscribe(), false);
+    assert.equal(await scenarioVisible(), false);
+    await click('[data-s="tier"][data-v="svip"]', 'shell');
+    assert.equal(await membership(), 'svip');
+    assert.equal(await showsResubscribe(), false);
+    await act('back');
+    await state('home');
+    await click('[data-s="vipEnd"][data-v="expired"]', 'shell');
+    await act('walletVipDismiss');
+    await openSettings();
+    assert.equal(await membership(), 'expired');
+    await act('back');
+    await state('home');
+    await click('[data-s="vipEnd"][data-v="far"]', 'shell');
+    await cdp('Emulation.setDeviceMetricsOverride', {width:375, height:844, deviceScaleFactor:1, mobile:true});
+    await openMobileScenarios();
+    await click('#openExpiredVip', 'shell');
+    await state('settings');
+    assert.equal(await evaluate('document.getElementById("panel").classList.contains("open")'), false);
+    assert.equal(await membership(), 'expired');
+    assert.equal(await scenarioVisible(), true);
+    for (const tier of ['free', 'vip', 'svip', 'expired']) {
+      await openMobileScenarios();
+      await click(`[data-membership-preview="${tier}"]`, 'shell');
+      assert.equal(await membership(), tier);
+      assert.equal(await evaluate('document.querySelector("#expiredVipScenarios [aria-pressed=true]").dataset.membershipPreview'), tier);
+      const description = await wallet('document.querySelector(".wr-settings-membership p").textContent');
+      assert.match(description, {
+        free:/Standard fees and rewards/,
+        vip:/Active until \d{1,2} [A-Za-z]+ \d{4}/,
+        svip:/Lifetime membership/,
+        expired:/Free plan/,
+      }[tier]);
+      assert.equal(await wallet('!!document.querySelector(".spf .pl")'), false);
+      if (tier !== 'expired') {
+        await click('.wr-settings-benefits');
+        assert.equal(await wallet('S.sheet'), 'tierInfo');
+        assert.match(await wallet('document.querySelector(".tm-hd h2").textContent'), new RegExp(tier, 'i'));
+        await act('closeSheet', '.tm-x');
+      }
+    }
+    await until(() => wallet('innerWidth === 375'), 'Settings at 375px');
+    assert.ok(await wallet(`(() => {
+      const card = document.querySelector('.wr-settings-membership');
+      const rect = card.getBoundingClientRect();
+      const button = card.querySelector('button');
+      const copy = [...card.querySelectorAll('h3, p')];
+      const address = document.querySelector('[aria-label="Copy wallet address"]').closest('.sr');
+      const actionRect = button.getBoundingClientRect();
+      return copy[0].textContent === 'VIP expired' &&
+        getComputedStyle(card.querySelector('.si')).backgroundColor === 'rgb(255, 241, 201)' &&
+        /Free plan/.test(copy[1].textContent) && getComputedStyle(button, '::after').height === '44px' &&
+        Math.abs(rect.height - address.getBoundingClientRect().height) <= 1 &&
+        Math.abs(actionRect.top + actionRect.height / 2 - rect.top - rect.height / 2) <= 1 &&
+        copy.every(line => line.getBoundingClientRect().height <= parseFloat(getComputedStyle(line).lineHeight) + 1) &&
+        rect.left === 16 && rect.right === innerWidth - 16 && rect.height >= 44 &&
+        document.querySelector('.spf').nextElementSibling.contains(card);
+    })()`));
+    await screenshot('vip-expired-settings-375.png');
+    await click('.wr-settings-membership button');
+    await state('subscribe');
+    assert.equal(await scenarioVisible(), false);
+    assert.equal(await wallet('S.sub.sel'), 'vip');
+    await act('back');
+    await state('settings');
+    assert.equal(await membership(), 'expired');
+    await click('.wr-settings-membership button');
+    await act('walletVipCheckout');
+    await state('checkout');
+    await act('ckPay');
+    await state('ckResult');
+    await act('ckDone');
+    await state('home');
+    await openSettings();
+    assert.equal(await membership(), 'vip');
+    assert.equal(await showsResubscribe(), false);
+    await screenshot('vip-active-settings-375.png');
+    assert.deepEqual(errors, []);
+    console.log('PASS expired VIP Settings placement, direct subscription, cancellation, renewal and non-expired visibility.', temp);
+    return;
+  }
   if (process.argv.includes('--my-money')) {
     const ready = () => until(() => evaluate('!!document.getElementById("openMyMoney") && !document.getElementById("loading")'), 'shell');
     const panelHidden = () => evaluate('document.getElementById("myMoneyScenarios").hidden');
-    const open = () => click('#openMyMoney', 'shell');
+    const open = () => openScenario('openMyMoney');
     const select = id => click(`[data-money-preview="${id}"]`, 'shell');
     const body = () => wallet('document.getElementById("phone").innerText');
     const preview = async (id, content) => {
@@ -1770,7 +1883,7 @@ let ws;
     await cdp('Page.navigate', {url:address + '3.3.0/'});
     const ready = () => until(() => evaluate('!!document.getElementById("openSwap") && !document.getElementById("loading")'), 'shell');
     const hidden = () => evaluate('document.getElementById("swapScenarios").hidden');
-    const open = () => click('#openSwap', 'shell');
+    const open = () => openScenario('openSwap');
     const select = id => click(`[data-swap-preview="${id}"]`, 'shell');
     const body = () => wallet('document.getElementById("phone").innerText');
     const preview = async (id, check) => {

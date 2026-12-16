@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Explore YouApp's interactive mobile flows and product scenarios.">
 <meta name="twitter:image" content="https://youapp-dev.github.io/mock-design/youapp-design-prototype-preview.png">
 <meta name="twitter:image:alt" content="YouApp Design Prototype on a purple background with a mobile YouWallet screen.">
-<link rel="stylesheet" href="prototype/version-links.css?v=current-version-row">
+<link rel="stylesheet" href="prototype/version-links.css?v=app-store-current">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -166,8 +166,20 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
-      <p><a href="timeline/">Tech Timeline</a></p>
-      <div class="jumps"><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
+      <div class="jumps"><button type="button" id="openExpiredVip">Expired VIP</button></div>
+      <section class="feature-scenarios" id="expiredVipScenarios" aria-labelledby="expiredVipScenariosTitle" hidden>
+        <h3 id="expiredVipScenariosTitle">Expired VIP scenarios</h3>
+        <div class="jumps" role="group" aria-labelledby="expiredVipScenariosTitle">
+          <button type="button" data-membership-preview="expired" aria-pressed="false">Expired</button>
+          <button type="button" data-membership-preview="free" aria-pressed="false">Free</button>
+          <button type="button" data-membership-preview="vip" aria-pressed="false">VIP active</button>
+          <button type="button" data-membership-preview="svip" aria-pressed="false">SVIP active</button>
+        </div>
+      </section>
+    </section>
+    <!-- Keep existing deep-link targets available for the 3.3.0 artifact. -->
+    <div class="feature-controls">
+      <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
       <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
         <h3 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h3>
         <fieldset><legend>Bookings on YouPage</legend><div class="jumps">
@@ -277,7 +289,7 @@ button{font:inherit; color:inherit; cursor:pointer}
           <button type="button" data-search-tab="2" data-search-state="error">Error and Retry</button>
         </div></fieldset>
       </section>
-    </section>
+    </div>
     <section class="grp feature-controls" id="receiveScenarios" aria-labelledby="receiveScenariosTitle" hidden>
       <h2 id="receiveScenariosTitle">Receive scenarios</h2>
       <label>Receiving wallet
@@ -400,7 +412,7 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>Wallet</span><div class="seg" role="group" aria-label="Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="wallet" data-v="off">Not active</button><button data-s="wallet" data-v="active">Active</button><button data-s="wallet" data-v="reconnect">Reconnect</button></div></div>
       <div class="ctl"><span>Host</span><div class="seg" role="group" aria-label="Host" style="grid-template-columns:repeat(3,1fr)"><button data-s="host" data-v="no">No</button><button data-s="host" data-v="pending">In review</button><button data-s="host" data-v="yes">Approved</button></div></div>
       <div class="ctl"><span>Tier</span><div class="seg" role="group" aria-label="Tier" style="grid-template-columns:repeat(3,1fr)"><button data-s="tier" data-v="free">Free</button><button data-s="tier" data-v="vip">VIP</button><button data-s="tier" data-v="svip">SVIP</button></div></div>
-      <div class="ctl"><span>VIP end date</span><div class="seg" role="group" aria-label="VIP end date" style="grid-template-columns:repeat(3,1fr)"><button data-s="vipEnd" data-v="far">20 Nov</button><button data-s="vipEnd" data-v="soon">In 3 days</button><button data-s="vipEnd" data-v="expired">Expired</button></div></div>
+      <div class="ctl"><span>VIP end date</span><div class="seg" role="group" aria-label="VIP end date" style="grid-template-columns:repeat(3,1fr)"><button data-s="vipEnd" data-v="far">In 30 days</button><button data-s="vipEnd" data-v="soon">In 3 days</button><button data-s="vipEnd" data-v="expired">Expired</button></div></div>
       <div class="ctl"><span>Referrer</span><div class="seg" role="group" aria-label="Referrer" style="grid-template-columns:repeat(2,1fr)"><button data-s="ref" data-v="scarlette">Scarlette</button><button data-s="ref" data-v="none">Not referred yet</button></div></div>
       <div class="ctl"><span>First payment</span><div class="seg" role="group" aria-label="First payment" style="grid-template-columns:repeat(2,1fr)"><button data-s="paid" data-v="no">Not yet</button><button data-s="paid" data-v="yes">Done</button></div></div>
       <div class="ctl"><span>Fee phase</span><div class="seg" role="group" aria-label="Fee phase" style="grid-template-columns:repeat(2,1fr)"><button data-s="fph" data-v="1">Phase 1</button><button data-s="fph" data-v="2">Phase 2</button></div></div>
@@ -459,8 +471,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
-<script src="prototype/version-links.js?v=current-version-row"></script>
-<script src="prototype/shell.js?v=release-groups"></script>
+<script src="prototype/version-links.js?v=app-store-current"></script>
+<script src="prototype/shell.js?v=expired-vip-scenarios"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 </body>
 </html>
