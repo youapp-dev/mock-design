@@ -1303,6 +1303,7 @@
     const invalid = !value || value > T().per || S.busy;
     const onYouAppRinggit = !external && !converted;
     const compactPayment = release === '3.4.0' && !merchant.fixed;
+    if (release === '3.4.0' && merchant.fixed) frame.classList.add('wr-pay-fixed');
     const summary = $(frame, '.sum');
     const sourceChip = $(summary, '.pf2');
     sourceChip.firstElementChild.outerHTML = flag(source.key);
@@ -1326,8 +1327,10 @@
     }
     set(sums[1], 'b', fx ? `${fx.currency} ${format(fx.amount ?? Number(S.pay.amt || 0))}` : RM(value));
     if (fx) {
-      $(frame, '.bigamt').insertAdjacentHTML('afterend', `<div class="wr-scan-fx">Exchange rate · 1 ${fx.currency} = RM${fx.rate.toFixed(4)}</div>`);
-      sums[2].insertAdjacentHTML('beforebegin', `<div><span>Converted amount</span><b>${RM(value)}</b></div><div><span>Gas fee</span><b>${RM(value ? fx.gas : 0)}</b></div>`);
+      sums[2].insertAdjacentHTML('beforebegin', `<div class="wr-scan-fx"><span>Exchange rates</span><b>1 ${fx.currency} = RM${fx.rate.toFixed(4)}</b></div>
+        <div><span>Gas fee</span><b>${RM(value ? fx.gas : 0)}</b></div>`);
+      set(sums[2], 'span', 'Payment fee');
+      sums[2].after(sums[1]);
     }
     set(sums[2], 'b', RM(fee));
     set(sums[2], 'em', `${tier.name} plan · ${tier.fee}%${tier.floor ? `, min ${RM(tier.floor)}` : ''}`);
