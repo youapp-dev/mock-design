@@ -729,11 +729,25 @@
     </header>
     <main class="scroll" aria-label="Explore posts">
       <div class="feed-search-explore-grid">
-        ${searchExplorePosts.map(post => `<button type="button"
-          data-act="serviceFeedOpenSharedPost" data-k="${esc(post.listing.id)}"
-          aria-label="Open post: ${esc(post.listing.title || post.listing.name || post.listing.t || post.caption)}">
-          ${feedPhoto(post.listing.img)}
-        </button>`).join('')}
+        ${searchExplorePosts.map(post => {
+          const listing = post.listing;
+          const title = listing.title || listing.name;
+          const host = HOSTS[listing.host];
+          const likes = (engagement[listing.id]?.likes || 0) + Number(postState(listing.id).liked);
+          return `<article class="feed-search-explore-card">
+            <button type="button" data-act="serviceFeedOpenSharedPost" data-k="${esc(listing.id)}">
+              ${feedPhoto(listing.img)}
+              <span class="feed-search-explore-copy"><strong>${esc(title)}</strong></span>
+            </button>
+              <span class="feed-search-explore-meta">
+                <span>${host ? img(host.av) : ''}${esc(host?.name || listing.type || 'Merchant')}</span>
+                <button type="button" data-act="serviceFeedLike" data-k="${esc(listing.id)}"
+                  aria-label="${countLabel('Like',likes,'like')}" aria-pressed="${postState(listing.id).liked}">
+                  ${postIcon('like')}<span class="service-feed-count" aria-hidden="true">${countFormat.format(likes)}</span>
+                </button>
+              </span>
+          </article>`;
+        }).join('')}
       </div>
     </main>
     ${bottomNav('search')}
