@@ -1370,12 +1370,13 @@
   margin: 8px 12px;
 }
 .wallet-reference .wr-pay-presets button {
-  min-width: 48px;
+  min-width: 56px;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--lav2, #e8ddf7);
+  border: 2px solid transparent;
   border-radius: 999px;
-  background: #fff;
+  background: linear-gradient(#f1ebfa, #f1ebfa) padding-box,
+    var(--grad, linear-gradient(100deg, #9a6bbf, #3d1c96)) border-box;
   color: var(--deep, #391879);
   font: 600 13px Inter, sans-serif;
 }
