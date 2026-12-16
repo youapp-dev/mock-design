@@ -471,3 +471,66 @@
 
 .feed-following-list .search { margin:10px 0; width:100%; }
 .feed-following-list .search input { flex:1; min-width:0; border:0; background:transparent; font:inherit; }
+
+.feed-search-explore-head {
+  padding: 8px 16px 12px;
+}
+.feed-search-explore-head .feed-search-field,
+.feed-search-head-compact .feed-search-field {
+  min-height: 44px;
+  padding: 0 14px;
+}
+.feed-search-head-compact .feed-search-field input {
+  font-size: 14px;
+}
+.feed-search-explore-head .feed-search-field {
+  color: var(--a-ink-3);
+  text-align: left;
+}
+.feed-search-explore-head > .iconbtn {
+  flex: 0 0 44px;
+  height: 44px;
+  margin: 0;
+}
+.feed-search-profile img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.feed-search-explore-head .feed-search-field > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-search-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 0 8px 24px;
+}
+.feed-search-explore-grid button {
+  display: block;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  background: var(--a-gray-100);
+}
+.feed-search-explore-grid button:focus-visible {
+  outline: 2px solid var(--a-indigo);
+  outline-offset: -3px;
+}
+.feed-search-explore-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-explore-related > h2 {
+  margin: 16px;
+  color: var(--a-ink);
+  font: 700 18px Inter, sans-serif;
+}
