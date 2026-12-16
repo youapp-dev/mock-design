@@ -1321,7 +1321,7 @@
     set(sums[1], 'span', fx || recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
     set(sums[1], 'b', fx ? `${fx.currency} ${format(fx.amount ?? Number(S.pay.amt || 0))}` : RM(value));
     if (fx) {
-      $(frame, '.bigamt').insertAdjacentHTML('afterend', `<div class="wr-scan-fx">1 ${fx.currency} = RM${fx.rate.toFixed(4)} · Demo rate</div>`);
+      $(frame, '.bigamt').insertAdjacentHTML('afterend', `<div class="wr-scan-fx">Exchange rate · 1 ${fx.currency} = RM${fx.rate.toFixed(4)}</div>`);
       sums[2].insertAdjacentHTML('beforebegin', `<div><span>Converted amount</span><b>${RM(value)}</b></div><div><span>Gas fee</span><b>${RM(value ? fx.gas : 0)}</b></div>`);
     }
     set(sums[2], 'b', RM(fee));
