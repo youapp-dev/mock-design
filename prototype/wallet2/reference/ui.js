@@ -321,15 +321,6 @@
     click(row, 'a', 'walletReferencePlan', {key:'svip'});
   }
 
-  function walletProfile() {
-    try {
-      const app = window.parent.document.getElementById('a30')?.contentWindow;
-      const profile = app?.__walletProfile?.();
-      if (profile) return profile;
-    } catch (error) { /* Use the demo account when opened outside the full flow. */ }
-    return RF_ME;
-  }
-
   function renderProfile(card, profile) {
     $(card, 'img').src = FG.elsa;
     const name = document.createElement('span');
