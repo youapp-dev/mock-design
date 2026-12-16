@@ -252,7 +252,8 @@ function xsSearch(value) {
     const {html, status} = xsRecipientResults(draft);
     const results = document.getElementById('xsRecipientResults');
     results.setAttribute('aria-busy', String(draft.searching));
-    results.innerHTML = html;
+    if (window.YouAppMotion) window.YouAppMotion.replaceResults(results, html);
+    else results.innerHTML = html;
     const announcement = document.getElementById('xsRecipientStatus');
     if (announcement.textContent !== status) announcement.textContent = status;
   };

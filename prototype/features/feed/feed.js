@@ -641,7 +641,7 @@
     if (mode === 'offline' || (q && scen.network === 'offline')) return stateBlock('warn','You&rsquo;re offline','Check your connection and try again.',
       searchRetryButton);
     if (mode === 'error') return stateBlock('warn','Search didn&rsquo;t load','Try searching again.',searchRetryButton);
-    if (mode === 'loading') return stateBlock('search','Searching&hellip;','');
+    if (mode === 'loading') return `<div data-motion-loading>${stateBlock('search','Searching&hellip;','')}</div>`;
     if (usesHostSearch()) return hostSearchResults(q, tab);
     if (!q) {
       const {heading, results} = defaultSearchResults(source, tab);
@@ -732,7 +732,9 @@
     field.setAttribute('aria-label',field.placeholder);
     document.querySelector('[data-act="feedSearchClear"]').hidden = !field.value;
     list.setAttribute('aria-labelledby','feedTab'+tab);
-    list.innerHTML = searchResults();
+    const results = searchResults();
+    if (window.YouAppMotion) window.YouAppMotion.replaceResults(list, results, document.activeElement?.matches('[data-act="feedSearchTab"]'));
+    else list.innerHTML = results;
     list.scrollTop = 0;
   }
   document.addEventListener('input', event => {

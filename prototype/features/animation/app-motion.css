@@ -1,0 +1,30 @@
+.app-motion #phone :is(.sheet, .dialog, .scrim, .toast).anim,
+.app-motion #phone .toast {
+  animation: none;
+}
+
+.app-motion #phone :is(button, a[href], summary, [role="button"]):not(:disabled):not([aria-disabled="true"]):active {
+  filter: brightness(.91);
+}
+
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  .app-motion #phone :is(.service-feed-note, .xs-transfer-note) {
+    interpolate-size: allow-keywords;
+  }
+
+  .app-motion #phone :is(.service-feed-note, .xs-transfer-note)::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 200ms ease, content-visibility 200ms allow-discrete;
+  }
+
+  .app-motion #phone :is(.service-feed-note, .xs-transfer-note)[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-motion #phone :is(.service-feed-note, .xs-transfer-note)::details-content {
+    transition: none;
+  }
+}

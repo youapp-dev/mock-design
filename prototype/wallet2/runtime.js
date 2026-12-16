@@ -186,6 +186,7 @@ function toast(text, kind='info'){
   clearTimeout(tt);
   S.toast = {text, kind};
   renderToast();
+  window.YouAppMotion?.notice(document.querySelector('#phone .toast'));
   tt = setTimeout(dismissToast, 2600);
 }
 function renderToast(){
