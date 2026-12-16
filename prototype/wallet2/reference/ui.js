@@ -1318,8 +1318,9 @@
         ${[50, 100, 120, 240].map(preset => `<button type="button" data-act="amtChip" data-v="${preset}" aria-label="Enter ${fx?.currency || 'RM'} ${preset}" aria-pressed="${Number(S.pay.amt) === preset}" ${S.busy ? 'disabled' : ''}>${preset}</button>`).join('')}
       </div>`);
     }
-    set(sums[1], 'span', fx || recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
-    if (release === '3.4.0') {
+    const emphasizePaymentSummary = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
+    set(sums[1], 'span', emphasizePaymentSummary || fx || recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
+    if (emphasizePaymentSummary) {
       summary.classList.add('wr-pay-summary');
       sums[1].classList.add('wr-pay-recipient');
     }
