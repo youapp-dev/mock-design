@@ -41,6 +41,7 @@
     hostProgress: () => win('a30').__hostProgress?.(),
     hostListings: () => win('a30').__createServiceListings?.() ?? [],
     upcomingBookings: () => win('a30').__youPageUpcomingBookings?.() ?? [],
+    bookingBalance: () => win('a30').__bookingBalance?.() ?? 0,
     baseCents: () => win('w2').__apBal?.(),
     connectedNames: () => win('w2').__apConnectedNames?.() ?? [],
     redPacketDelta: () => win('a30').__apWalletDelta?.() ?? 0,

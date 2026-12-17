@@ -380,16 +380,17 @@
     }
     click(frame, '.tabs div:nth-child(2)', 'hostTab');
     const balance = $(frame, '.bal');
-    set(balance, '.lbl0', 'YouWallet Balance');
+    const mainWallet = wMain();
+    set(balance, '.lbl0', mainWallet?.id === 'ya' || !mainWallet ? 'YouWallet Balance' : `${moneyWalletName(mainWallet)} Balance`);
     statusTier(balance);
-    set(balance, '.amt b', amount(allBalance()));
+    set(balance, '.amt b', amount(mainWallet ? wRM(mainWallet) : 0));
     const eye = $(balance, '.amt > svg');
     const toggle = document.createElement('span');
     eye.before(toggle);
     toggle.append(eye);
     if (S.balHide) toggle.innerHTML = ic('eyeoff');
     bind(toggle, 'balEye', {}, S.balHide ? 'Show balances' : 'Hide balances');
-    const money = currencies(wList());
+    const money = currencies(mainWallet ? [mainWallet] : []);
     setHTML(balance, '.st', money.slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join(''));
     set(balance, '.stl', `${money.length} ${money.length === 1 ? 'currency' : 'currencies'}`);
     click(balance, '.wr-currency-stack', 'walletMoneyOpen', {}, 'See all currencies');
@@ -397,18 +398,8 @@
     carousel.className = 'wr-balance-carousel';
     carousel.setAttribute('role', 'group');
     carousel.setAttribute('aria-label', 'Wallet balances');
-    const booking = balance.cloneNode(true);
-    booking.classList.add('wr-booking');
-    set(booking, '.lbl0', 'Booking Balance');
-    set(booking, '.amt b', amount(0));
-    $(booking, '.tier').remove();
-    set(booking, '.stl', 'MYRT');
-    $(booking, '.st').remove();
-    set(booking, '.wr-currency-stack a', 'Details ›');
-    click(booking, '.wr-currency-stack', 'walletBooking', {}, 'Open Booking Balance');
-    click(booking, '.amt [role="button"]', 'walletBookingBalanceEye');
     balance.before(carousel);
-    carousel.append(balance, booking);
+    carousel.append(balance);
     nav(frame, '.scanbtn', 'scan');
     renderHomeActions(frame);
     const refs = referralState();
@@ -561,7 +552,8 @@
     $(frame, '.wsec a')?.remove();
     $(frame, '.conn')?.remove();
     $(rail, '.wcs').insertAdjacentHTML('beforeend',
-      `<button type="button" class="wc wr-connect-wallet" data-act="nav" data-to="walletConnect">${ic('plus')}<b>Connect other wallet</b></button>`);
+      `<button type="button" class="wc" data-act="nav" data-to="walletBooking">${ic('cal')}<span><b>Booking Balance</b>${S.balHide ? '••••' : ringgit(bookingBalance())}</span></button>
+      <button type="button" class="wc wr-connect-wallet" data-act="nav" data-to="walletConnect">${ic('plus')}<b>Connect other wallet</b></button>`);
     const list = $(frame, '.lst');
     list.innerHTML = `<div class="grp">${single ? 'In YouApp Wallet' : 'Currencies'} · ${groups.length}</div>${groups.map(currencyRow).join('') || note('No balance in this wallet yet.', 'wr-empty')}`;
     $$(list, '.cr').forEach((el, index) => bind(el, 'walletCurrencyOpen', {key:groups[index].key}));
@@ -1162,11 +1154,6 @@
       const wasPressed = el.getAttribute('aria-pressed') === 'true';
       clearMoneyBreakdown();
       if (!wasPressed) el.setAttribute('aria-pressed', 'true');
-    },
-    walletBookingBalanceEye: () => {
-      A.balEye();
-      const carousel = document.querySelector('.wr-balance-carousel');
-      if (carousel) carousel.scrollLeft = carousel.scrollWidth;
     },
     walletMoneyFilter: el => {
       const {id} = el.dataset;

@@ -1372,6 +1372,7 @@ const _freshData2 = freshData;
 freshData = function(){ const d = _freshData2(); d.bookings = []; d.bookBal = null; d.txnSeq = 123775; return d; };
 D.bookings = D.bookings || []; D.txnSeq = D.txnSeq || 123775;
 const bookBal = () => { if (D.bookBal===null || D.bookBal===undefined) D.bookBal = scen.balance==='low' ? 20 : 5430; return D.bookBal; };
+window.__bookingBalance = bookBal;
 const money = n => n.toLocaleString('en-MY',{minimumFractionDigits:2, maximumFractionDigits:2});
 const activeBk = kind => D.bookings.filter(b => (!kind || b.kind===kind) && (b.status==='pending' || b.status==='accepted'));
 const bkById = id => D.bookings.find(b=>b.id===id);
