@@ -1,5 +1,6 @@
 (() => {
-  if (prototypeVersion !== '3.4.0') return;
+  const [major, minor] = prototypeVersion.split('.').map(Number);
+  if (!(major > 3 || (major === 3 && minor >= 4))) return;
 
   const {categories, statuses, rows, families} = notificationCatalog;
   const byId = new Map(rows.map(row => [row.id, row]));
@@ -57,18 +58,27 @@
 
   function rowMarkup(row, model) {
     const unread = !model.read.has(row.id);
-    return `<li><button type="button" class="notifications-row" data-act="notificationsItem" data-id="${row.id}">
-      <span class="notifications-type">${ic(row.family.icon)}</span>
-      <span class="notifications-copy"><strong>${esc(row.title)}</strong>
-        <span>${esc(row.message)}</span>
-        <small>${esc(categories[row.family.category])} · ${esc(dateOf(row))}</small>
+    const date = dateOf(row);
+    return `<li><button type="button" class="notifications-row${unread ? ' is-unread' : ''}" data-act="notificationsItem" data-id="${row.id}">
+      <span class="notifications-type">${ic(row.family.icon)}
+        ${unread ? '<span class="notifications-dot"><span class="notifications-sr">Unread</span></span>' : ''}
       </span>
-      ${unread ? '<span class="notifications-dot"><span class="notifications-sr">Unread</span></span>' : ''}
+      <span class="notifications-copy">
+        <span class="notifications-heading"><strong>${esc(row.title)}</strong>
+          <small><span aria-hidden="true">${esc(date.replace(/ \d{4}$/, ''))}</span><span class="notifications-sr">${esc(date)}</span></small>
+        </span>
+        <span>${esc(row.message)}</span>
+        <small>${esc(categories[row.family.category])}</small>
+      </span>
     </button></li>`;
   }
 
   function renderRows(model) {
-    const items = entries(model);
+    let items = entries(model);
+    if (model.unreadOnly && items.length) {
+      items = items.filter(row => !model.read.has(row.id));
+      if (!items.length) return stateBlock('bell', 'No unread notifications', 'Select All to see earlier updates.');
+    }
     if (!items.length) {
       return stateBlock('bell', model.mode === 'catalog' ? 'No matching updates' : 'No notifications yet',
         model.mode === 'catalog' ? 'Choose another feature or outcome in the scenario panel.' : 'Your updates will appear here.');
@@ -78,13 +88,16 @@
 
   function restoreInboxPosition() {
     if (!S.notificationsReturn) return;
-    const {offset, item} = S.notificationsReturn;
+    const {offset, item, index} = S.notificationsReturn;
     S.notificationsReturn = null;
     queueMicrotask(() => {
       const scroll = document.querySelector('.notifications-inbox');
       if (!scroll) return;
       scroll.scrollTop = offset;
+      const rows = scroll.querySelectorAll('.notifications-row');
       const target = item ? scroll.querySelector('[data-id="' + item + '"]')
+        ?? rows[Math.min(index, rows.length - 1)]
+        ?? document.querySelector('.notifications-filters [aria-pressed="true"]')
         : document.querySelector('.notifications-header [data-act="notificationSettingsOpen"]');
       target?.focus({preventScroll:true});
     });
@@ -106,13 +119,19 @@
       body = renderRows(model);
     }
     restoreInboxPosition();
-    return `<div class="screen notifications-screen">${statusBar()}${header('Notifications', settings, 'notificationsBack')}
+    const filters = loading || mode === 'offline' || mode === 'error' ? '' : `
+      <div class="notifications-filters" role="group" aria-label="Filter notifications">
+        <button type="button" data-act="notificationsFilter" data-filter="all" aria-pressed="${!model.unreadOnly}">All</button>
+        <button type="button" data-act="notificationsFilter" data-filter="unread" aria-pressed="${!!model.unreadOnly}">Unread</button>
+      </div>`;
+    return `<div class="screen notifications-screen">${statusBar()}${header('Notifications', settings, 'notificationsBack')}${filters}
       <main class="scroll notifications-inbox" aria-label="Notification list" aria-busy="${loading}">${body}</main>
     </div>`;
   };
 
   function rememberInbox(item) {
-    S.notificationsReturn = {item, offset:document.querySelector('.notifications-inbox')?.scrollTop || 0};
+    const index = [...document.querySelectorAll('.notifications-row')].findIndex(row => row.dataset.id === item);
+    S.notificationsReturn = {item, index, offset:document.querySelector('.notifications-inbox')?.scrollTop || 0};
   }
 
   const walletLink = (screen, label) => ({screen, label, wallet:true});
@@ -324,6 +343,7 @@
 
   Object.assign(A, {
     notificationsOpen: guard(() => {
+      inbox().unreadOnly = false;
       S.notificationsLocalsOffset = document.querySelector('#phone .scroll')?.scrollTop || 0;
       go('notifications');
       focusTitle();
@@ -336,6 +356,15 @@
         if (scroll) scroll.scrollTop = S.notificationsLocalsOffset || 0;
         document.querySelector('[data-act="notificationsOpen"]')?.focus({preventScroll:true});
       });
+    },
+    notificationsFilter: el => {
+      const model = inbox();
+      if (el.getAttribute('aria-pressed') === 'true') return;
+      model.unreadOnly = el.dataset.filter === 'unread';
+      for (const button of el.parentElement.children) button.setAttribute('aria-pressed', String(button === el));
+      const list = document.querySelector('.notifications-inbox');
+      list.innerHTML = renderRows(model);
+      list.scrollTop = 0;
     },
     notificationsItem: el => openItem(el.dataset.id),
     notificationContinue: () => openNext(byId.get(S.notificationRecord)),
@@ -371,7 +400,7 @@
     Object.assign(inbox(), {
       mode, family:familiesByKey.has(family) ? family : 'all',
       outcome:Object.hasOwn(statuses, outcome) ? outcome : 'all',
-      reviewMerchant: mode === 'catalog', read:initialRead(),
+      reviewMerchant: mode === 'catalog', read:initialRead(), unreadOnly:false,
     });
     S.notificationsReturn = null;
     const index = S.hist.lastIndexOf('notifications');
