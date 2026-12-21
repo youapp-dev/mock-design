@@ -190,11 +190,12 @@ const mEmpty = (cls='') => `<div class="hs-emp ${cls}"><span class="hs-empi">${i
 const hsState = m => !mOn(m) ? ['paused','Paused'] : hsPct(m)<20 ? ['low','Low'] : ['ok','Healthy'];
 const hsThumb = (m, cls='') => m.img ? `<img class="hs-th ${cls}" src="${HS_IMG[m.img]}" alt="">` : `<span class="hs-th ini ${cls}">${m.ini}</span>`;
 const hsMid = m => `<b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small>`;
-const savedHostRows = () => (window.parent.YouAppPrototypeWallet?.hostListings?.() || []).map(item => {
+const savedHostRows = (compact = false) => (window.parent.YouAppPrototypeWallet?.hostListings?.() || []).map(item => {
   const status = {live:['Live','ok'],review:['In review','pend'],rejected:['Rejected','ref']}[item.status] || [item.status,''];
   const activity = item.kind === 'activity';
+  const type = activity ? 'Activity' : 'Service';
   const price = activity && !item.price ? 'Free' : `RM${item.price} / ${activity ? 'person' : 'hour'}`;
-  return `<button class="hs-ev" data-act="hsSavedService" data-kind="${item.kind}" data-id="${esc(item.id)}"><span class="hs-imw"><img src="${item.image}" alt="">${hsTag(status[0],'lb '+status[1])}</span><span class="hs-evb"><b>${esc(item.title)}</b><span class="hs-tags">${hsTag(activity ? 'Activity' : 'Service')}</span><em>${price}</em></span></button>`;
+  return `<button class="hs-ev" data-act="hsSavedService" data-kind="${item.kind}" data-id="${esc(item.id)}"><span class="hs-imw"><img src="${item.image}" alt="">${hsTag(status[0],'lb '+status[1])}</span><span class="hs-evb"><b>${esc(item.title)}</b>${compact ? `<span class="hs-photo-type">${type}</span>` : `<span class="hs-tags">${hsTag(type)}</span>`}<em>${price}</em></span></button>`;
 }).join('');
 A.hsSavedService = button => {
   const route = button.dataset.kind === 'activity' ? 'hostActivityListing' : 'serviceListing';
@@ -219,7 +220,7 @@ const HS_LS = [
   {img:'pick', t:'Pickleball fun match', k:'Service', l:['Pickleball Coach','Kuala Lumpur• 1.2 km'], p:'RM45/hour', st:['In review','rev']},
 ];
 
-const hostListingRows = () => `${savedHostRows()}${HS_LS.map((u,i)=>`<button class="hs-ev" data-act="lsOpen" data-i="${i}"><span class="hs-imw"><img src="${HS_IMG[u.img]}" alt="">${hsTag(u.st[0],'lb '+u.st[1])}</span><span class="hs-evb"><b>${u.t}</b><span class="hs-tags">${hsTag(u.k)}</span>${u.l.map(x=>`<small>${x}</small>`).join('')}<em>${u.p}</em></span></button>`).join('')}`;
+const hostListingRows = (compact = false) => `${savedHostRows(compact)}${HS_LS.map((u,i)=>`<button class="hs-ev" data-act="lsOpen" data-i="${i}"><span class="hs-imw"><img src="${HS_IMG[u.img]}" alt="">${hsTag(u.st[0],'lb '+u.st[1])}</span><span class="hs-evb"><b>${u.t}</b>${compact ? `<span class="hs-photo-type">${u.k}</span>` : `<span class="hs-tags">${hsTag(u.k)}</span>`}${u.l.map(x=>`<small>${x}</small>`).join('')}<em>${u.p}</em></span></button>`).join('')}`;
 A.hsAllListings = () => go('hostListings');
 V.hostListings = () => `<div class="screen hs">${statusBar()}${topBar('My Listing')}<div class="scroll hs-pad hs-col">${hostListingRows()}</div></div>`;
 
@@ -232,28 +233,47 @@ function walletProfile() {
   return RF_ME;
 }
 
+const businessRoles = [['host','Host'],['elite','Elite'],['merchant','Merchant']];
+const usesHostOverview = prototypeVersion === '3.4.0' && new URLSearchParams(location.search).get('scenario') !== 'feature-trip';
 V.business = () => { const sh = shActive(); const hide = S.hsHide; const ms = hsList();
   const profile = prototypeVersion === '3.4.0' ? walletProfile() : {name:'Catherine Lee', handle:'@catcan'};
-  const crownOnly = prototypeVersion === '3.4.0' && new URLSearchParams(location.search).get('scenario') !== 'feature-trip';
+  const crownOnly = usesHostOverview;
+  const hostOverview = crownOnly;
+  const seeAllTile = (action, label) => hostOverview
+    ? `<button type="button" class="hs-rail-see-all" data-act="${action}" aria-label="See all ${label}">
+        <span class="hs-rail-arrow">${ic('chev')}</span><b>See All</b>
+      </button>` : '';
+  const bookingRow = (booking, index) => `<button class="hs-ev" data-act="bkOpen" data-i="${index}">
+    ${hostOverview ? `<span class="hs-imw"><img src="${HS_IMG[booking.img]}" alt="">${hsTag(booking.st[0],'lb '+booking.st[1])}</span>` : `<img src="${HS_IMG[booking.img]}" alt="">`}
+    <span class="hs-evb"><b>${booking.t}</b>
+      ${hostOverview ? `<span class="hs-photo-type">${booking.k}</span><time class="hs-photo-schedule">${booking.d}</time>`
+        : `<span class="hs-tags">${hsTag(booking.k)}${hsTag(booking.d,'dt')}</span><small>Subang Jaya · 1.2 km</small><em>${booking.p}</em>`}
+    </span>${hostOverview ? '' : hsTag(booking.st[0],'st '+booking.st[1])}</button>`;
   const merch = (!sh || !ms.length) ? '' : `<section class="hs-sec">${hsSec('Registered Merchant', ms.length?'hsAll':'')}
     ${ms.length ? `<div class="hs-strip">${ms.map(m=>`<button class="hs-mc" data-act="hsOpen" data-id="${m.id}">${hsThumb(m)}<span class="hs-mid"><b>${m.name}</b>${mOn(m)?`<small>${m.rate}% cashback rate</small>`:`<small class="hs-off">Cashback paused</small>`}<small>Registered in ${m.reg}</small></span></button>`).join('')}</div>`
       : `<div class="hs-pad">${mEmpty()}</div>`}</section>`;
-  return `<div class="screen bz hs">${statusBar()}${hsTabs()}
+  return `<div class="screen bz hs${hostOverview ? ' hs-overview' : ''}">${statusBar()}${hsTabs()}
   <div class="scroll" style="padding-bottom:28px">
     <div class="hs-pad hs-me"><img class="hs-av" src="${prototypeVersion === '3.4.0' ? FG.elsa : HS_IMG.cat}" alt=""><span class="hs-nm"><b>${esc(profile.name)} ${crownOnly ? '' : `<span class="hs-bdg">${ic('verify')}</span>`}${prototypeVersion === '3.5.0' ? '' : `<span class="hs-bdg" role="img" aria-label="Host">${ic('crown')}</span>`}</b><small>${esc(profile.handle)}</small></span>${sh?`<button class="hs-sh" data-act="nav" data-to="superhost" aria-label="Open Elite page">Elite <span>${ic('crown')}</span></button>`:''}</div>
     <div class="hs-pad">
-      <section class="hs-earn"><span class="hs-leaf">${WALLET_BRAND_MARK}</span><i class="hs-orb"></i>
+      ${hostOverview ? `<section class="hs-earn hs-overview-earn">
+        <span class="hs-leaf" aria-hidden="true">${WALLET_BRAND_MARK}</span><i class="hs-orb" aria-hidden="true"></i>
+        <div class="hs-overview-identity"><img class="hs-av" src="${FG.elsa}" alt=""><b>${esc(profile.name)}</b><span class="hs-bdg" role="img" aria-label="Host">${ic('crown')}</span>
+          <button class="hs-eye" data-act="hsEye" aria-label="${hide ? 'Show' : 'Hide'} earnings">${ic(hide ? 'eyeoff' : 'eye')}</button></div>
+        <span>Host earnings</span><div class="hs-overview-amount"><small>RM</small><b>${hide ? '••••' : '0.00'}</b></div>
+        <div class="hs-overview-stats">12 sessions · 4.9 ★ · 86 guests</div>
+      </section>` : `<section class="hs-earn"><span class="hs-leaf">${WALLET_BRAND_MARK}</span><i class="hs-orb"></i>
         <div class="hs-er"><span>Host earnings</span><button class="hs-eye" data-act="hsEye" aria-label="${hide?'Show':'Hide'} earnings">${ic(hide?'eyeoff':'eye')}</button></div>
         <small>RM</small><b>${hide?'••••':'0.00'}</b>
-        <em>12 sessions · 4.9 ★ from 86 guests</em></section>
+        <em>12 sessions · 4.9 ★ from 86 guests</em></section>`}
       <div class="hs-qa">
         <button data-act="createSvcW">${ic('plus')}<b>Create Service</b></button>
         <button data-act="plansSheet">${ic('cal')}<b>Plans</b></button>
         <button data-act="availability">${ic('sliders')}<b>Availability</b></button>
         </div>
     </div>
-    <section class="hs-sec">${hsSec('Upcoming','hsSoon')}<div class="hs-pad hs-col">${HS_UP.map((u,i)=>`<button class="hs-ev" data-act="bkOpen" data-i="${i}"><img src="${HS_IMG[u.img]}" alt=""><span class="hs-evb"><b>${u.t}</b><span class="hs-tags">${hsTag(u.k)}${hsTag(u.d,'dt')}</span><small>Subang Jaya • 1.2 km</small><em>${u.p}</em></span>${hsTag(u.st[0],'st '+u.st[1])}</button>`).join('')}</div></section>
-    <section class="hs-sec">${hsSec('My Listing','hsAllListings')}<div class="hs-pad hs-col">${hostListingRows()}</div></section>
+    <section class="hs-sec${hostOverview ? ' hs-photo-section hs-overview-upcoming' : ''}">${hsSec('Upcoming',hostOverview ? 'hsAllBookings' : 'hsSoon')}<div class="hs-pad hs-col">${HS_UP.map(bookingRow).join('')}${seeAllTile('hsAllBookings','upcoming bookings')}</div></section>
+    <section class="hs-sec${hostOverview ? ' hs-photo-section hs-overview-listings' : ''}">${hsSec('My Listing','hsAllListings')}<div class="hs-pad hs-col">${hostListingRows(hostOverview)}${seeAllTile('hsAllListings','listings')}</div></section>
     <section class="hs-sec">${hsSec('Recent Review','hsSoon')}<div class="hs-strip">${[0,1].map(()=>`<div class="hs-rv"><div class="hs-rvh"><img src="${HS_IMG.fad}" alt=""><span><b>Fadil Jaidi</b><small>@theweekend</small></span><span class="hs-rate">${ic('starf')}4.0</span></div><a>Landscape photography</a><p>I can be a fun conversation partner. I can sing and am not shy about performing at karaoke. Although I don’t drink alcohol, I can still liven up the atmosphere, but I still can’t drink the alcohol.</p><small>23 August 2026</small></div>`).join('')}</div></section>
   </div></div>`; };
 
@@ -298,7 +318,7 @@ const earningsHostIntro = progress => {
 };
 { const _hostV = V.business;
   V.business = () => { const role = S.bizRole || 'host';
-    const seg = `<div class="hs-pad bz-rseg"><div class="seg" role="tablist" aria-label="Business role">${[['host','Host'],['elite','Elite'],['merchant','Merchant']].map(([k,l])=>`<button role="tab" aria-selected="${role===k}" data-act="bizRole" data-k="${k}">${l}</button>`).join('')}</div></div>`;
+    const seg = `<div class="hs-pad bz-rseg"><div class="seg" role="tablist" aria-label="Business role">${businessRoles.map(([k,l])=>`<button role="tab" aria-selected="${role===k}" data-act="bizRole" data-k="${k}">${l}</button>`).join('')}</div></div>`;
     if (role==='host' && isHostRole()) { const h = _hostV(); const i = h.indexOf('<div class="scroll"'); return h.slice(0,i) + seg + h.slice(i); }
     let body, foot = '', cls = '';
     if (role==='host') { body = bzHostBecome(); foot = btn('Become a Host','nav',{data:'data-to="becomeHost"'}); }
@@ -308,7 +328,17 @@ const earningsHostIntro = progress => {
       else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
     return `<div class="screen bz hs ${cls}">${statusBar()}${hsTabs()}${seg}<div class="scroll" style="padding-bottom:${foot?110:28}px">${body}</div>${foot?`<div class="w2foot">${foot}</div>`:''}</div>`; };
 }
-A.bizRole = el => { S.bizRole = el.dataset.k; render(); document.querySelector('#phone .scroll')?.scrollTo(0,0); };
+A.bizRole = el => {
+  S.bizRole = el.dataset.k;
+  render();
+  document.querySelector('#phone .scroll')?.scrollTo(0,0);
+};
+A.hsAllBookings = () => go('hsUpcoming');
+V.hsUpcoming = () => `<div class="screen hs">${statusBar()}${topBar('Upcoming')}
+  <div class="scroll hs-pad hs-col">${HS_UP.map((booking,index) => `<button class="hs-ev" data-act="bkOpen" data-i="${index}">
+    <img src="${HS_IMG[booking.img]}" alt=""><span class="hs-evb"><b>${booking.t}</b>
+      <span class="hs-tags">${hsTag(booking.k)}${hsTag(booking.d,'dt')}</span>
+    </span>${hsTag(booking.st[0],'st '+booking.st[1])}</button>`).join('')}</div></div>`;
 A.contactAdmin = el => toast(`Opening a chat with the YouApp admin team about becoming ${el.dataset.k==='Elite'?'an Elite':'a Merchant'}.`);
 /* ---------- Business tab: role switcher (Host / Merchant) for users who are both ---------- */
 const isHostRole = () => { try { const v = localStorage.getItem('ya-proto-scen'); return v ? JSON.parse(v).host === 'yes' : true; } catch(e) { return true; } };

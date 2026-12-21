@@ -1303,6 +1303,7 @@
     const invalid = !value || value > T().per || S.busy;
     const onYouAppRinggit = !external && !converted;
     const compactPayment = release === '3.4.0' && !merchant.fixed;
+    if (release === '3.4.0' && merchant.fixed) frame.classList.add('wr-pay-fixed');
     const summary = $(frame, '.sum');
     const sourceChip = $(summary, '.pf2');
     sourceChip.firstElementChild.outerHTML = flag(source.key);
@@ -1318,11 +1319,18 @@
         ${[50, 100, 120, 240].map(preset => `<button type="button" data-act="amtChip" data-v="${preset}" aria-label="Enter ${fx?.currency || 'RM'} ${preset}" aria-pressed="${Number(S.pay.amt) === preset}" ${S.busy ? 'disabled' : ''}>${preset}</button>`).join('')}
       </div>`);
     }
-    set(sums[1], 'span', fx || recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
+    const emphasizePaymentSummary = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
+    set(sums[1], 'span', emphasizePaymentSummary || fx || recipientTypeLabelsEnabled || merchant.kind === 'personal' ? 'Recipient gets' : 'Shop gets');
+    if (emphasizePaymentSummary) {
+      summary.classList.add('wr-pay-summary');
+      sums[1].classList.add('wr-pay-recipient');
+    }
     set(sums[1], 'b', fx ? `${fx.currency} ${format(fx.amount ?? Number(S.pay.amt || 0))}` : RM(value));
     if (fx) {
-      $(frame, '.bigamt').insertAdjacentHTML('afterend', `<div class="wr-scan-fx">1 ${fx.currency} = RM${fx.rate.toFixed(4)} · Demo rate</div>`);
-      sums[2].insertAdjacentHTML('beforebegin', `<div><span>Converted amount</span><b>${RM(value)}</b></div><div><span>Gas fee</span><b>${RM(value ? fx.gas : 0)}</b></div>`);
+      sums[2].insertAdjacentHTML('beforebegin', `<div class="wr-scan-fx"><span>Exchange rates</span><b>1 ${fx.currency} = RM${fx.rate.toFixed(4)}</b></div>
+        <div><span>Gas fee</span><b>${RM(value ? fx.gas : 0)}</b></div>`);
+      set(sums[2], 'span', 'Payment fee');
+      sums[2].after(sums[1]);
     }
     set(sums[2], 'b', RM(fee));
     set(sums[2], 'em', `${tier.name} plan · ${tier.fee}%${tier.floor ? `, min ${RM(tier.floor)}` : ''}`);
@@ -1388,14 +1396,10 @@
 
   V.confirm = () => S.pay?.id && kycOk() && wMain() ? screen(paymentFrame()) : original.confirm();
 
-  V.walletPaymentSource = () => {
+  function paymentSourceFrame() {
     const wallet = wList().find(entry => entry.id === S.moneyPayWallet) || sourceInfo().wallet;
     const isExternal = wallet.ext;
     const frame = reference(isExternal ? 'coinsmm' : 'coins');
-    frame.classList.add('wr-sheet-screen');
-    $(frame, '.dim').replaceChildren(...paymentFrame().childNodes);
-    $(frame, '.dim').inert = true;
-    click(frame, '.shade', 'back', {}, 'Close payment source picker');
     const sheet = $(frame, '.sheet');
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-label', 'Pay with');
@@ -1434,8 +1438,19 @@
         bind(cta, 'walletPaymentSelect', {id:wallet.id, key:groups[0].key});
       } else cta.remove();
     }
+    return frame;
+  }
+
+  V.walletPaymentSource = () => {
+    const frame = paymentSourceFrame();
+    frame.classList.add('wr-sheet-screen');
+    $(frame, '.dim').replaceChildren(...paymentFrame().childNodes);
+    $(frame, '.dim').inert = true;
+    click(frame, '.shade', 'back', {}, 'Close payment source picker');
     return screen(frame);
   };
+
+  SHEETS.walletPaymentSource = () => `<div class="wallet-reference wr-payment-source-content">${walletReferenceSymbols}${$(paymentSourceFrame(), '.sheet').innerHTML}</div>`;
 
   V.walletApprove = () => {
     const quote = S.walletQuote;
@@ -1501,13 +1516,24 @@
       }
       return remaining ? null : {wallet:wallet.id, name:wallet.name, app:wallet.ext ? wallet.app : '', key:source.key, units, rate, parts};
     },
-    walletPaymentPick: () => { S.moneyPayWallet = sourceInfo().wallet.id; go('walletPaymentSource'); },
-    walletPaymentWallet: el => { S.moneyPayWallet = el.dataset.id; retainScroll('.wr-picker-wallets'); },
+    walletPaymentPick: () => {
+      S.moneyPayWallet = sourceInfo().wallet.id;
+      if (release === '3.4.0') { S.sheet = 'walletPaymentSource'; render(); }
+      else go('walletPaymentSource');
+    },
+    walletPaymentWallet: el => {
+      S.moneyPayWallet = el.dataset.id;
+      if (S.sheet !== 'walletPaymentSource') { retainScroll('.wr-picker-wallets'); return; }
+      const left = el.closest('.wr-picker-wallets')?.scrollLeft || 0;
+      render();
+      document.querySelector('.wr-payment-source-content .wr-picker-wallets').scrollLeft = left;
+    },
     walletPaymentSelect: el => {
       const {id, key} = el.dataset;
       S.pay.source = id === 'ya' && key === 'MYR' ? null : {wallet:id, key};
       S.payYa = id === 'ya' && key === 'MYR';
-      back();
+      if (S.sheet === 'walletPaymentSource') A.closeSheet();
+      else back();
     },
     walletPaymentGo: () => {
       if (S.busy || !(Number(S.pay.amt) > 0) || scanRinggitAmount(S.pay) > T().per) return;
@@ -2412,7 +2438,7 @@
       S.walletTopUp = null;
       const key = el?.dataset.key;
       if (Object.hasOwn(topUpAssets, key)) topUp().currency = key;
-      if (convertEnabled && S.screen === 'walletPaymentSource') topUp().payment = S.pay;
+      if (convertEnabled && (S.screen === 'walletPaymentSource' || S.sheet === 'walletPaymentSource')) topUp().payment = S.pay;
       go('walletTopUp');
     },
     walletTopUpCurrency: el => selectTopUpOption(el, 'currency'),
