@@ -2784,8 +2784,8 @@
     backButton(frame);
     renderProfile($(frame, '.spf'), walletProfile());
     const plan = $(frame, '.spf .pl');
-    const hideFreeBadge = new URLSearchParams(location.search).get('release') === '3.5.0' && T().key === 'free';
-    if (!hideFreeBadge && release === '3.4.0' && plan?.lastChild?.nodeType === Node.TEXT_NODE) {
+    const hideProfileBadge = new URLSearchParams(location.search).get('release') === '3.5.0' && ['free', 'svip'].includes(T().key);
+    if (!hideProfileBadge && release === '3.4.0' && plan?.lastChild?.nodeType === Node.TEXT_NODE) {
       plan.lastChild.textContent = ` ${T().name}`;
     } else plan?.remove();
     click(frame, '.spf', 'editProfile');
