@@ -1,0 +1,238 @@
+(() => {
+  if (prototypeVersion !== '3.4.0') return;
+  const rules = window.ReferralVipRules;
+  const key = 'youapp-referral-vip-340';
+  const app = () => window.parent.document.getElementById('a30')?.contentWindow;
+  const date = at => new Date(at).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+  let demo;
+  let saved;
+  const moon = () => window.__moonReferral?.vipContext();
+  const fixture = () => demo || moon()?.preview;
+  const actor = () => demo?.actor || moon()?.id || 'demo-settings';
+  const read = () => JSON.parse(localStorage.getItem(key) || 'null') || rules.empty();
+  let live = read();
+  const book = () => {
+    const preview = fixture();
+    return preview ? (preview.vipBook ??= rules.empty()) : live;
+  };
+  const member = () => book().members[actor()];
+  const relation = () => book().links[actor()];
+  const until = () => member()?.until || 0;
+  // A fresh Moon preview is a different account from the shell's saved persona.
+  const baseTier = () => !demo && moon()?.preview ? 'free' : shActive() ? 'svip' : scen.tier;
+  const isSvip = () => baseTier() === 'svip';
+  function verified() {
+    if (demo) return demo.verified;
+    const preview = moon()?.preview;
+    if (preview) return preview.verified ?? (preview.wallet !== 'off');
+    const identity = app()?.__state?.().kyc;
+    return identity ? identity === 'approved' : kycOk();
+  }
+
+  function identityChanged(approved) {
+    const preview = fixture();
+    if (preview) preview.verified = approved;
+    if (approved) identityApproved();
+  }
+
+  function change(operation) {
+    if (!fixture()) live = read();
+    const changed = operation(book(), actor());
+    if (changed && !fixture()) localStorage.setItem(key, JSON.stringify(live));
+    return changed;
+  }
+  function approve(book, id) {
+    if (!book.links[id] || book.links[id].grants) return false;
+    const user = book.members[id] ??= {};
+    user.svip = isSvip();
+    if (baseTier() === 'vip' && !user.until) {
+      user.until = Date.now() + (scen.vipEnd === 'soon' ? 3 : 30) * 86400000;
+    }
+    return rules.approve(book, id);
+  }
+  function linked(owner, code, approved = verified()) {
+    if (!owner) return false;
+    return change((data, id) => {
+      if (!rules.link(data, id, owner.id, owner.name, code)) return false;
+      if (approved) approve(data, id);
+      return true;
+    });
+  }
+  function identityApproved() {
+    if (!relation()) return false;
+    const preview = fixture();
+    if (preview) preview.verified = true;
+    const changed = change(approve);
+    if (changed) {
+      S.dismissedVipReminder = null;
+      if (window.frameElement?.classList.contains('on')) render();
+    }
+    return changed;
+  }
+  function statusCard(title, text, granted = false) {
+    return `<section class="ref-vip${granted ? ' granted' : ''}">
+      <div class="ref-vip-icon" aria-hidden="true">${ic('crown')}</div>
+      <div><strong>${title}</strong><p>${text}</p></div></section>`;
+  }
+  function offer() {
+    return statusCard('1 free month of VIP each', 'You and your referrer get VIP automatically when you verify your identity.');
+  }
+  function codeEntry(value, moonOnly) {
+    const code = value.trim().toUpperCase();
+    const owner = window.__moonReferral?.match(code) ||
+      (!moonOnly && Object.hasOwn(RF_CODES, code) && referrerByCode(code));
+    const name = owner ? esc(owner.name) : 'your friend';
+    const benefit = isSvip()
+      ? statusCard('Give 1 free month of VIP', verified()
+        ? `Your permanent SVIP stays the same. When you confirm, ${name} gets a free month.`
+        : `Your permanent SVIP stays the same. Once you verify your identity, ${name} gets a free month.`)
+      : statusCard('1 free month of VIP each', verified()
+        ? `You and ${name} get VIP as soon as you confirm the code.`
+        : `You and ${name} get VIP automatically once you verify your identity.`);
+    const match = owner ? `<div class="rc-owner" role="status">
+      ${img(owner.avatar)}<div class="rf-col"><b>${name}</b><small>@${esc(owner.username)}</small></div>
+      <span class="rc-match">${ic('check')}Valid code</span></div>` : '';
+    const label = owner ? `Use ${name}’s code` : 'Check code';
+    const note = owner ? `<div class="rc-note" id="rcNote">${ic('lock')}You can’t switch codes after confirming.</div>` : '';
+    return {
+      intro:'<div><h1 class="t-title">Who invited you?</h1><p class="t-body muted">Add a code before your first payment.</p></div>',
+      match, benefit,
+      footer:note + btn(label, code ? 'rfLink' : 'noop', {
+        disabled:!code, data:owner ? 'aria-describedby="rcNote"' : '',
+      }),
+    };
+  }
+  A.clearReferralCode = () => {
+    S.rfCode = S.rfErr = '';
+    render();
+    document.getElementById('rcIn')?.focus();
+  };
+  function status(by) {
+    const entry = relation();
+    const name = esc(entry?.name || by.n);
+    if (!entry) return statusCard('Give VIP, get VIP', 'Invite a friend. You each get a free month when they verify their identity.');
+    if (!entry.grants) return statusCard('VIP pending verification', isSvip()
+      ? `Once you verify your identity, ${name} gets a free month. Your permanent SVIP stays the same.`
+      : `Verify your identity and you’ll both get 1 free month of VIP automatically.`);
+    const skipped = entry.grants[actor()] === 'svip';
+    const otherSkipped = entry.grants[entry.inviter] === 'svip';
+    if (skipped) return statusCard('Your SVIP stays active', otherSkipped
+      ? 'You both have permanent SVIP, so no extra VIP time was added.'
+      : `${name} received 1 free month of VIP. You already have permanent SVIP.`, true);
+    return statusCard('1 free month of VIP added',
+      `${otherSkipped ? name + ' already has SVIP.' : name + ' got a month too.'} Your VIP ${until() > Date.now() ? 'ends' : 'ended'} on ${date(until())}.`, true);
+  }
+  function invite() {
+    const months = member()?.months || 0;
+    const headline = isSvip() ? 'Give 1 month of VIP' : 'Give VIP, get VIP';
+    const detail = isSvip()
+      ? 'Each friend who verifies gets 1 free month of VIP. Your SVIP is already permanent.'
+      : 'You each get 1 free month of VIP when your friend verifies their identity. Invite more friends to add more months.';
+    const pending = relation() && !relation().grants;
+    const progress = pending
+      ? `<div class="ref-vip-progress">${ic('clock')} Your referral is pending ID verification</div>`
+      : months && !isSvip()
+        ? `<div class="ref-vip-progress">${ic('crown')} ${months} free month${months === 1 ? '' : 's'} earned · ${until() > Date.now() ? 'Until' : 'Ended'} ${date(until())}</div>` : '';
+    return {headline, detail, progress};
+  }
+
+  function benefitsLink() {
+    const count = rules.includedMonths(member());
+    if (!count) return '';
+    const label = `Includes ${count} free month${count === 1 ? '' : 's'} from referrals`;
+    return `<button type="button" class="tm-referral" data-act="nav" data-to="invite" aria-label="${label}. View Invite friends">
+      <span class="tm-referral-pill">${ic('gift')}<span>${label}</span>${ic('chev')}</span></button>`;
+  }
+
+  function clear() {
+    if (!demo) return;
+    scen = saved.scen;
+    scenarioPreview = saved.scenarioPreview;
+    S = saved.state;
+    saved = demo = null;
+  }
+  function scenario(name) {
+    if (name === 'approve' || name === 'retry') {
+      if (!fixture() || !relation()) return;
+      const changed = identityApproved();
+      window.__open('refCode', {});
+      if (!changed) toast('Already processed. No extra VIP time was added.');
+      return;
+    }
+    clear();
+    window.__moonReferral?.clearPreview();
+    saved = {scen, state:S, scenarioPreview};
+    scenarioPreview = true;
+    demo = {actor:'demo-friend', verified:!['signup','pending'].includes(name)};
+    S = fresh();
+    S.su = {email:'', code:'', from:'', err:''};
+    scen = {...scen, tier:name === 'svip' ? 'svip' : 'free', sh:'none', vipEnd:'far', ref:'none',
+      kyc:demo.verified ? 'passed' : 'none', paid:'no'};
+    if (name === 'signup') return window.__open('obRef', {});
+    if (name === 'benefits') {
+      book().members[actor()] = {until:Date.now() + 3 * 86400000, months:3};
+      window.__open('home', {});
+      return A.tierInfo();
+    }
+    if (name === 'stack') {
+      const data = book();
+      data.members[actor()] = {until:Date.now() + 30 * 86400000};
+      for (const friend of RF_F.filter(f => f.v)) {
+        rules.link(data, friend.h, actor(), RF_ME.name, RF_ME.code);
+        rules.approve(data, friend.h);
+      }
+      return window.__open('invite', {});
+    }
+    if (name === 'code') {
+      S.rfCode = 'SCAR88';
+      window.__open('settings', {});
+      go('refCode');
+      return;
+    }
+    linked(referrerById('scarlette'), 'SCAR88');
+    scen.ref = 'scarlette';
+    window.__open('refCode', {});
+  }
+  window.__vipReferral = {
+    linked, identityApproved, identityChanged, verified, offer, codeEntry, status, invite, benefitsLink, until, scenario, clear,
+    inviteCard() {
+      const {headline, detail, progress} = invite();
+      return statusCard(headline, detail) + progress;
+    },
+    isDemo:() => !!demo,
+    attribution() {
+      const entry = relation();
+      if (!entry) return null;
+      return {n:entry.name, c:entry.code, avatar:referrerById(entry.inviter)?.avatar};
+    },
+    reviewAction:() => fixture() && relation() ? (relation().grants ? 'retry' : 'approve') : null,
+    signup(owner, code) {
+      if (!fixture() && !relation()) {
+        scen.tier = 'free';
+        scen.sh = 'none';
+        scen.paid = 'no';
+        scen.vipEnd = 'far';
+        saveScen();
+      }
+      linked(owner, code, false);
+    },
+    tier() {
+      if (isSvip()) return 'svip';
+      return until() ? (until() > Date.now() ? 'vip' : 'free') : baseTier();
+    },
+    purchased(end) {
+      change((data, id) => {
+        const user = data.members[id] ??= {};
+        rules.setExpiry(user, end);
+        return true;
+      });
+    },
+    reset() { clear(); localStorage.removeItem(key); live = rules.empty(); },
+  };
+  window.addEventListener('storage', e => {
+    if (e.key === key) {
+      live = read();
+      if (!fixture() && window.frameElement?.classList.contains('on')) render();
+    }
+  });
+})();

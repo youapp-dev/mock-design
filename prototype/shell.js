@@ -56,6 +56,7 @@
       win('w2').__swapPreview?.clear();
       win('w2').__myMoneyPreview?.clear();
       win('w2').__moonReferral?.clearPreview();
+      if (!win('w2').__moonReferral?.vipContext().preview) win('w2').__vipReferral?.clear();
     }
     active = k;
     F.a30.classList.toggle('on', k==='a30');
@@ -75,6 +76,7 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name) {
+    win('w2').__vipReferral?.clear();
     win('w2').__moonReferral?.clearPreview();
     win('w2').__swapPreview?.clear();
     win('w2').__myMoneyPreview?.clear();
@@ -111,6 +113,9 @@
     if (k==='kyc' || k==='wallet' || k==='host') {
       win('a30').__set(k, v);
       const a = ctxOf('a30');
+      if (k === 'kyc' || (k === 'wallet' && v !== 'off')) {
+        win('w2').__vipReferral?.identityChanged(a.kyc === 'approved');
+      }
       win('w2').__set('kyc', a.kyc==='approved' && a.wallet==='active' ? 'passed' : a.kyc==='rejected' ? 'rejected' : 'none');
       if (k === 'wallet' && v === 'reconnect') {
         if (active !== 'a30' || a.screen !== 'activate') win('a30').__open('activate', {reconnectPreview:true});
@@ -151,6 +156,7 @@
   const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
   const openMoonReferral = document.getElementById('openMoonReferral');
+  const vipScenarios = document.getElementById('referralVipScenarios');
   const moonReferralScenarios = document.getElementById('moonReferralScenarios');
   const swapButtons = [...(swapScenarios?.querySelectorAll('[data-swap-preview]') || [])];
   function closeFeatureDrawer() {
@@ -315,6 +321,15 @@
       closeFeatureDrawer();
     });
   });
+  vipScenarios?.addEventListener('click', event => {
+    const name = event.target.closest('[data-vip-ref]')?.dataset.vipRef;
+    if (!name || !ready('w2')) return;
+    show('w2');
+    win('w2').__vipReferral.scenario(name);
+    status();
+    closeFeatureDrawer();
+  });
+  if (vipScenarios) document.getElementById('resetAll').addEventListener('click', () => win('w2').__vipReferral?.reset());
   openMoonReferral?.addEventListener('click', () => {
     const moonReferral = win('w2').__moonReferral;
     if (!ready('a30') || !moonReferral) return;
@@ -326,6 +341,7 @@
   moonReferralScenarios?.querySelectorAll('[data-moon-preview]').forEach(button => {
     button.addEventListener('click', () => {
       if (active !== 'w2') show('w2');
+      win('w2').__vipReferral?.clear();
       win('w2').__moonReferral.scenario(button.dataset.moonPreview);
       closeFeatureDrawer();
     });
@@ -570,6 +586,13 @@
       swapScenarios.hidden = !visible;
       const preview = visible && win('w2').__swapPreview?.selected();
       swapButtons.forEach(button => button.setAttribute('aria-pressed', String(preview === button.dataset.swapPreview)));
+    }
+    if (vipScenarios) {
+      const vip = win('w2').__vipReferral;
+      vipScenarios.hidden = active !== 'w2' || !['obRef','invite','refCode','settings','home','rewards'].includes(st.screen);
+      for (const action of ['approve','retry']) {
+        vipScenarios.querySelector('[data-vip-ref=' + action + ']').hidden = vip?.reviewAction() !== action;
+      }
     }
     if (moonReferralScenarios) {
       const visible = active === 'w2' ? !!win('w2').__moonReferral?.featuresActive()

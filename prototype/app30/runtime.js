@@ -1793,7 +1793,11 @@ function backToGate(){ const i = S.hist.lastIndexOf('gate'); if (i<0) { S.hist=[
 function leaveGateTo(to){ const i = S.hist.lastIndexOf('gate'); if (i>=0) S.hist = S.hist.slice(0,i); go(to,{replace:true}); }
 function kycApproved(silent){
   scen.kyc = 'approved'; saveScen();
-  if (!silent) push('Identity Approved', 'Your badge verification has been approved. Enjoy verified benefits on YouApp.');
+  const rewards = wallet2Frame()?.__vipReferral;
+  const vipAdded = rewards?.identityApproved() && rewards.tier() === 'vip';
+  if (!silent) push('Identity Approved', vipAdded
+    ? 'Your identity is verified. We added 1 free month of VIP to your account.'
+    : 'Your badge verification has been approved. Enjoy verified benefits on YouApp.');
   const from = S.gateFrom;
   if (from==='reserve' && S.bk) { leaveGateTo('pay'); return; }
   if (from==='post') { D.editing=null; D.draft={text:'',media:[],loc:''}; leaveGateTo('compose'); return; }

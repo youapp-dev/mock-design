@@ -15,6 +15,7 @@ The manual [Tech Timeline](../../timeline/) entry contains seven features, 14 us
 | --- | --- |
 | Trips, Leaderboard & Inbox | Features → Trips. Verify Trips, Plans, Leaderboard, and Inbox entry and return. [Trips decisions](trips.md) |
 | Crypto Receive Notice | Features → Receive. Verify YouApp Wallet, MetaMask, and OKX notices, lifecycle recovery, and duplicate handling. [Receive spec](crypto-receive-notice.md) |
+| Give VIP, Get VIP | Features → Give VIP, Get VIP. Check signup and Settings codes, pending and approved KYC, repeat approval, three stacked months, individual SVIP skips and the separate MoonExe packet. [Referral VIP spec](referral-vip-3.4.0.md) |
 | Moon Referral & Welcome Red Packet | Features → Moon Referral. Verify signup and Settings linking, MoonExe chat replies containing Hi, reservation before wallet activation, the seven-day deadline from signup, and the one-time 8.88 MYRT claim. [Moon Referral spec](moon-referral-3.4.0.md) |
 | Merchant Referral Admin | Merchant Referral Admin scenario panel. Verify merchant funding, pool isolation, and distribution reconciliation. [Moon Referral spec](moon-referral-3.4.0.md) |
 | SWAP | YouPage → Swap. Verify quote, approval, receipt, and the Scan to Pay shortfall path. [Wallet decisions](wallet-19nov.md) |

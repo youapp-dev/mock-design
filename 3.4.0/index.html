@@ -84,6 +84,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls fieldset{min-width:0; border:0; padding:0; margin:0 0 10px}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
+.feature-scenarios button[hidden]{display:none}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
 #notificationScenarios fieldset{margin-bottom:8px}
 #notificationScenarios select{width:100%; min-width:0; min-height:36px; padding:6px; font:inherit; color:var(--text); background:var(--surface, #fff); border:1px solid var(--rule); border-radius:6px}
@@ -167,8 +168,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 <div class="stage">
   <div class="device"><div class="screenbox">
     <div class="loading" id="loading">Loading YouApp…</div>
-    <iframe id="a30" class="on" data-src="prototype/app30/index.html?version=3.4.0&amp;ui=moon-chat" title="YouApp 3.0 screens" allow="web-share"></iframe>
-    <iframe id="w2" data-src="prototype/wallet2/index.html?version=3.4.0&amp;ui=moon-chat" title="Wallet 2.0 screens"></iframe>
+    <iframe id="a30" class="on" data-src="prototype/app30/index.html?version=3.4.0&amp;ui=referral-vip" title="YouApp 3.0 screens" allow="web-share"></iframe>
+    <iframe id="w2" data-src="prototype/wallet2/index.html?version=3.4.0&amp;ui=referral-vip" title="Wallet 2.0 screens"></iframe>
     <iframe id="animationPreview" data-preview-src="prototype/features/animation/index.html" title="YouApp animation preview"></iframe>
     <div class="wv-ov" id="wvOv" role="dialog" aria-modal="true" aria-labelledby="wvTitle">
       <div class="wv-bar"><button class="wv-x" id="wvX" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -250,7 +251,21 @@ button{font:inherit; color:inherit; cursor:pointer}
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
       <p><a href="3.4.0/?app=app30&amp;jump=discover&amp;post=s-pb1">Feed · Book Now opens Schedule</a>. Tap <strong>Book Now</strong> on Pickleball Fundamentals Clinic to open the Schedule page directly.</p>
-      <div class="jumps"><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
+      <div class="jumps"><button type="button" data-j="invite">Give VIP, Get VIP</button><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
+      <section class="feature-scenarios" id="referralVipScenarios" aria-labelledby="vipReferralTitle" hidden>
+        <h3 id="vipReferralTitle">Referral VIP scenarios</h3>
+        <div class="jumps">
+          <button type="button" data-vip-ref="signup">Signup · SCAR88</button>
+          <button type="button" data-vip-ref="code">Settings · Add code</button>
+          <button type="button" data-vip-ref="pending">KYC pending</button>
+          <button type="button" data-vip-ref="approve" hidden>Approve KYC</button>
+          <button type="button" data-vip-ref="retry" hidden>Repeat approval</button>
+          <button type="button" data-vip-ref="approved">KYC approved</button>
+          <button type="button" data-vip-ref="stack">3 verified friends</button>
+          <button type="button" data-vip-ref="benefits">VIP benefits</button>
+          <button type="button" data-vip-ref="svip">SVIP member</button>
+        </div>
+      </section>
       <section class="feature-scenarios" id="notificationScenarios" aria-labelledby="notificationScenariosTitle" hidden>
         <h3 id="notificationScenariosTitle">Notifications scenarios</h3>
         <fieldset>
@@ -289,6 +304,7 @@ button{font:inherit; color:inherit; cursor:pointer}
       <details class="feature-scenarios release-notes">
         <summary>What changed in 3.4.0</summary>
         <ul>
+          <li><strong>Give VIP, Get VIP.</strong> You and your friend each get one free month of VIP automatically when your friend verifies their identity. Each verified friend adds another month. Permanent SVIP stays unchanged.</li>
           <li><strong>Moon Referral.</strong> Link MoonExe at signup or in Settings, reply “Hi” in chat and open your 8.88 MYRT red packet within seven days of creating your account.</li>
           <li><strong>Discover.</strong> The bookmark moved from the post header to the action row below the photo. Book Now sits beside the listing title. Search opens from the header icon, the Let’s explore tile, or the Merchants menu shortcut.</li>
           <li><strong>Notifications.</strong> Open updates from the bell in Locals. Explore feature and outcome examples in the scenario panel.</li>
@@ -659,14 +675,14 @@ button{font:inherit; color:inherit; cursor:pointer}
 <button class="fab" id="fab" aria-label="Open prototype controls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/></svg></button>
 <div class="scrim" id="scrim"></div>
 <script src="prototype/features/red-packet/rates.js"></script>
-<script src="prototype/routes.js?v=locals-notifications"></script>
+<script src="prototype/routes.js?v=referral-vip"></script>
 <script src="prototype/forms-webview.js"></script>
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=animation-current"></script>
-<script src="prototype/shell.js?v=locals-notifications"></script>
+<script src="prototype/shell.js?v=referral-vip"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-chat"></script>
 </body>

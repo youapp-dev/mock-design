@@ -6,6 +6,8 @@ Decision owner **Client for campaign rules. Product, Finance, and Engineering fo
 
 ## Campaign decisions and flow
 
+MoonExe referrals also qualify for [Give VIP, Get VIP](referral-vip-3.4.0.md). The referred user's KYC approval triggers the separate VIP award for each eligible account. Sending Hi and opening a packet only affect the welcome red packet.
+
 The [MoonExe welcome angpao PRD](https://claude.ai/artifact/PEzLV2wGTwTdZGnhpnuY6M) is the primary reference for the reward flow. On 22 December 2026 the requester confirmed the chat flow, reply rule, unavailable copy and deadline below. These decisions supersede the earlier signup-only restriction and automatic delivery on wallet activation. The first-Home campaign modal is a separate prototype enhancement requested for new signups.
 
 1. Link the eligible account to @moonexe at signup, by invite, or through Settings → Referral code while the account has no referrer and has not made its first payment. MOON and MOONEXE resolve to the same merchant. Adding a referral later never resets account age.

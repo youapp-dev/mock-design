@@ -7,7 +7,7 @@ const confetti = `<i class="cf c1"></i><i class="cf c2"></i><i class="cf c3"></i
 const cele = () => `<div class="cele" aria-hidden="true">${confetti}<span class="cele-ring"><span class="cele-art">${WALLET_BRAND_MARK}</span><span class="cele-badge ok">${badgeIc('ok')}</span></span></div>`;
 const docIllo = k => `<div class="cele doc" aria-hidden="true"><span class="cele-ring"><span class="cele-art">${DOC}</span><span class="cele-badge ${k}">${badgeIc(k)}</span></span></div>`;
 
-V.subscribe = () => { const s = S.sub; const cur = scen.tier;
+V.subscribe = () => { const s = S.sub; const cur = T().key;
   if (!s.sel) s.sel = cur==='free'?'vip':'svip';
   const sel = s.sel; const base = TIERS[cur];
   const was = b => b ? `<small>was ${b}</small>` : '';
@@ -79,7 +79,9 @@ function ckFinish(){
   c.result = scen.payRes;
   if (c.result === 'ok') {
     const info = ckInfo();
-    const validUntil = c.plan === 'vip' ? vipDates(c.renew, c.period, ckN()).end : null;
+    const period = c.plan === 'vip' ? vipDates(c.renew, c.period, ckN()) : null;
+    const validUntil = period?.end || null;
+    if (period) window.__vipReferral?.purchased(period.timestamp);
     c.receipt = recordWalletReceipt('sub', {
       subtitle:info.title, amount:info.amt, icon:'crown',
       payment:[['Plan', info.title], ['Duration', info.sub],
@@ -132,7 +134,7 @@ V.checkout = () => { const c = S.ck; const i = ckInfo(); const sv = c.plan==='sv
 
 V.ckResult = () => { const c = S.ck; const ok = c.result==='ok'; const t = TIERS[c.plan];
   if (!ok) return `<div class="screen">${statusBar()}${topBar(t.name+' Upgrade')}
-    <div class="scroll"><div class="success"><span class="big err">${ic('xcircle')}</span><b class="t-headline">Payment failed</b><span class="t-body muted">${c.method==='wallet'?'We couldn\'t take the payment from your wallet.':'Your bank declined the payment.'} You weren't charged. You're still on ${TIERS[scen.tier].name}.</span></div></div>
+    <div class="scroll"><div class="success"><span class="big err">${ic('xcircle')}</span><b class="t-headline">Payment failed</b><span class="t-body muted">${c.method==='wallet'?'We couldn\'t take the payment from your wallet.':'Your bank declined the payment.'} You weren't charged. You're still on ${T().name}.</span></div></div>
     <div class="w2foot">${btn('Try Again','ckRetry')}${btn('Back to YouPage','ckDone',{kind:'btn-tertiary'})}</div></div>`;
   return renderWalletRecordedReceipt(c.receipt, btn('Done', 'ckDone')
     + btn('Share This Moment', 'shareMoment', {kind:'btn-tertiary'}));
@@ -491,10 +493,11 @@ const walletCashback = () => Math.round((S.scanPayments || []).reduce((sum, tx) 
 const rfEarned = () => (scen.refs === 'none' ? 0 : rfL1()) + (shActive()||shPast() ? 120 : 0) + mcVis().reduce((s,r)=>s+mcAmt(r),0) + pzSum() + walletCashback();
 const rfBal = () => Math.max(0, rfEarned() - (S.rfWd||[]).reduce((a,w)=>a+w.v,0));
 const rfTierTags = () => `${shActive()?'<span class="rf-tag sh">'+ic('starf')+'Elite</span>':''}<span class="rf-tag">${T().name==='Free'?'Free tier':T().name}</span>`;
-const rfRefBy = () => window.__moonReferral?.linked() || (scen.ref==='none' ? null : scen.ref==='scarlette' ? {n:'Scarlette', c:'SCAR88'} : {n:S.rfLinked||scen.refName||'Juan', c:S.rfLinkedCode||scen.refCode||'JU4N7'});
+const rfRefBy = () => window.__moonReferral?.linked() || window.__vipReferral?.attribution() ||
+  (scen.ref==='none' ? null : scen.ref==='scarlette' ? {n:'Scarlette', c:'SCAR88'} : {n:S.rfLinked||scen.refName||'Juan', c:S.rfLinkedCode||scen.refCode||'JU4N7'});
 
 V.invite = () => { const by = rfRefBy(); const ok = kycOk(); const bal = rfBal(); const tab = S.rfTab || 'friends';
-  const shCard = shPast() ? `<section class="rf-sh ended"><div class="rf-row"><span class="rf-shic">${ic('starf')}</span><span class="rf-col"><b>Elite ended</b><small>${SH_END}</small></span></div><p class="rf-note">${ic('info')}You're back on your earlier tier, ${TIERS[scen.tier].name} (${T().ref}%). Past rewards stay. Free SVIP is never given twice.${T().key!=='svip'?' Get SVIP again for 0.4%.':''}</p></section>` : shActive() ? (() => `<section class="rf-sh"><div class="rf-row"><span class="rf-shic">${ic('starf')}</span><span class="rf-col"><b>Stay ${elName()}</b><small>${elDue().lab}</small></span></div>
+  const shCard = shPast() ? `<section class="rf-sh ended"><div class="rf-row"><span class="rf-shic">${ic('starf')}</span><span class="rf-col"><b>Elite ended</b><small>${SH_END}</small></span></div><p class="rf-note">${ic('info')}You're back on your earlier tier, ${T().name} (${T().ref}%). Past rewards stay. Free SVIP is never given twice.${T().key!=='svip'?' Get SVIP again for 0.4%.':''}</p></section>` : shActive() ? (() => `<section class="rf-sh"><div class="rf-row"><span class="rf-shic">${ic('starf')}</span><span class="rf-col"><b>Stay ${elName()}</b><small>${elDue().lab}</small></span></div>
       ${elBars().map(b=>`<div class="rf-bar"><div class="rf-row"><span>${b.l}</span><b>${RMs(b.cur)} / ${RMs(b.tgt)}</b></div>${pbar(b.pc, b.ok?'ok':b.next?'':'warn')}</div>`).join('')}
       <p class="rf-note">${elOn()?ic('check'):ic('alert')}${elStatus()}</p></section>`)() : '';
   const lastOf = n => (RF_H.find(r=>r.n===n)||{}).d;
@@ -509,6 +512,7 @@ V.invite = () => { const by = rfRefBy(); const ok = kycOk(); const bal = rfBal()
   <div class="scroll" style="padding-bottom:24px">
     <div class="rf-hero"><span class="rf-spark"></span>${img(RF_ME.av,RF_ME.name)}<span class="rf-col"><b>${RF_ME.name}${ic('verify')}</b><small>${RF_ME.handle}</small>${shActive()?`<small>Elite since ${SH_SINCE}</small>`:''}<span class="rf-tags">${rfTierTags()}</span></span><img class="rf-gift" src="${FG.gift}" alt=""></div>
     <div class="pad16 stack" style="gap:12px; margin-top:16px; position:relative">
+      ${window.__vipReferral?.inviteCard() || ''}
       <section class="rf-qr"><img class="fg-qr" src="${FG.qr}" alt="Your referral QR code" style="width:200px; height:200px"><small class="rf-codel">Referral Code</small><button class="rf-mycode rf-cpy" data-act="copy" data-v="${RF_ME.code}" aria-label="Copy referral code ${RF_ME.code}">${RF_ME.code}${ic('copy')}</button>
         <button class="fg-field" data-act="copy" data-v="youapp.ai/elsaa/${RF_ME.code}">${ic('link')}<span>youapp.ai/elsaa/${RF_ME.code}</span>${ic('copy')}</button>
         <div class="fg-acts"><button class="fg-btn fgs" data-act="toast" data-msg="QR saved to your photos.">${ic('qr')}Share QR</button><button class="fg-btn fgp" data-act="toast" data-msg="Opens the share sheet with your link.">${ic('share')}Share link</button></div></section>
@@ -561,10 +565,10 @@ SHEETS.invLink = () => `<div class="grab"></div><div class="stack inv-sh">
     <div class="hint">${ic('lock')}<span>You can link one referrer, before your first payment. It can’t be changed later.</span></div>
     ${btn('Link '+INV.n,'invLinkGo')}${btn('Not now','invLater',{kind:'btn-tertiary'})}</div>`;
 Object.assign(A, {
-  invOpen: () => { if (scen.ref!=='none') { toast(`Opens ${INV.n}’s profile. You already have a referrer.`); return; }
+  invOpen: () => { if (rfRefBy()) { toast(`Opens ${INV.n}’s profile. You already have a referrer.`); return; }
     if (scen.paid==='yes') { toast(`Opens ${INV.n}’s profile. Referrers can only be linked before your first payment.`); return; }
     S.sheet = 'invLink'; render(); },
-  invLinkGo: () => { scen.ref = 'scarlette'; saveScen(); S.sheet = null; render(); toast(`${INV.n} is now your referrer.`); },
+  invLinkGo: () => { scen.ref = 'scarlette'; window.__vipReferral?.linked(referrerById('scarlette'), INV.code); saveScen(); S.sheet = null; render(); toast(`${INV.n} is now your referrer.`); },
   invLater: () => { S.sheet = null; render(); toast(`Opens ${INV.n}’s profile.`); },
 });
 
@@ -574,19 +578,26 @@ V.refCode = () => {
   const by = enterMoonCode ? null : rfRefBy();
   const paid = !enterMoonCode && scen.paid==='yes';
   const c = S.rfCode||''; const e = S.rfErr;
-  const body = by ? `<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div><section class="rc-card">${img(by.avatar || 's2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
+  const entry = !by && !paid && window.__vipReferral?.codeEntry(c, enterMoonCode);
+  const linkedIntro = window.__vipReferral ? '<h1 class="t-title" style="margin:0">Your referral benefits</h1>'
+    : '<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div>';
+  const body = by ? `${linkedIntro}<section class="rc-card">${img(by.avatar || 's2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
+      ${window.__vipReferral?.status(by) || ''}
       ${window.__moonReferral?.settingsRecord() || ''}
       <div class="hint">${ic('lock')}<span>Linked to your account. It can’t be changed.</span></div>`
     : paid ? `<div class="rc-empty"><span class="rc-ic">${ic('lock')}</span><b>Referral codes are closed</b><p>A referral code can only be added before your first payment. Your account has no referrer.</p></div>`
-    : `<div><h1 class="t-title" style="margin:0 0 6px">Add a referral code</h1><p class="t-body muted" style="margin:0">Enter the code a friend shared with you. You can add one before your first payment.</p></div>
-      <div class="field ${e?'err':''}"><label for="rcIn">Referral code</label><input id="rcIn" class="input" data-in="rfCode" value="${esc(c)}" placeholder="Enter referral code" autocapitalize="characters" autocomplete="off">
-        ${e?`<span class="err-text">${esc(e)}</span>`:''}<template data-demo-input>Use SCAR88 or JU4N7 to link a referrer. Enter AC3N9 or CATH3 to test an error.</template></div>
-      <div class="hint">${ic('lock')}<span>Once linked, your referrer can’t be changed.</span></div>`;
-  return `<div class="screen">${statusBar()}${topBar('Referral code')}<div class="scroll"><div class="pad16 stack" style="gap:16px; padding-top:8px">${body}</div></div>
-    ${by||paid ? '' : `<div class="w2foot">${btn('Link referrer', c.trim()?'rfLink':'noop', {disabled:!c.trim()})}</div>`}</div>`; };
+    : `${entry?.intro || '<div><h1 class="t-title" style="margin:0 0 6px">Add a referral code</h1><p class="t-body muted" style="margin:0">Enter the code a friend shared with you. You can add one before your first payment.</p></div>'}
+      <div class="field ${e?'err':''}"><label for="rcIn">Referral code</label>
+        <div class="rc-input"><input id="rcIn" class="input" data-in="rfCode" value="${esc(c)}" placeholder="Enter referral code" autocapitalize="characters" autocomplete="off" spellcheck="false" ${e?'aria-invalid="true" aria-describedby="rcError"':''}>
+          ${entry && c ? `<button class="rc-clear" data-act="clearReferralCode" aria-label="Clear referral code">${ic('xcircle')}</button>` : ''}</div>
+        ${e?`<span id="rcError" class="err-text" role="alert">${esc(e)}</span>`:''}
+        ${entry?.match || ''}<template data-demo-input>${enterMoonCode ? 'Use MOON or MOONEXE to preview Moon’s code.' : 'Use SCAR88 or JU4N7 to preview a friend’s code. Enter AC3N9 or CATH3 to test an error.'}</template></div>
+      ${entry?.benefit || `<div class="hint">${ic('lock')}<span>Once linked, your referrer can’t be changed.</span></div>`}`;
+  return `<div class="screen${entry?' rc-entry':''}">${statusBar()}${topBar('Referral code')}<div class="scroll"><div class="pad16 stack" style="gap:16px; padding-top:8px">${body}</div></div>
+    ${by||paid ? '' : `<div class="w2foot">${entry?.footer || btn('Link referrer', c.trim()?'rfLink':'noop', {disabled:!c.trim()})}</div>`}</div>`; };
 Object.assign(META, { refCode:{name:'Referral code (Settings)', ph:1, rules:[
   'Opens from Settings › Wallet › Referral code. Settings opens from the gear at the top right of the You and Host pages.',
-  'No referrer and no payment yet: enter a code, then Link referrer. Errors: own code, someone you referred, unknown code. On success the page shows Referred by.',
+  'Before the first payment, enter a code and confirm its owner. Errors include your own code, someone you referred and unknown codes. On success the page shows Referred by.',
   'Referrer linked: read-only card with name and code. It can’t be changed.',
   'No referrer and already paid: locked, “A referral code can only be added before your first payment.”']} });
 

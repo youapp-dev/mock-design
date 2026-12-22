@@ -208,7 +208,7 @@
 
   Object.assign(A, {
     moonActivate() {
-      if (preview) { preview.wallet = 'active'; render(); return; }
+      if (preview) { api.activatePreview(); render(); return; }
       if (activeWallet()) { render(); return; }
       activationAccount = account();
       A.kycStart();
@@ -232,6 +232,10 @@
   const linkReferrer = A.rfLink;
   A.rfLink = () => {
     if (match(S.rfCode || '')) {
+      if (window.__vipReferral?.isDemo() && !preview) {
+        preview = {ledger:seeded(8880), wallet:kycOk() ? 'active' : 'off'};
+        preview.ledger.created = {[demoUser]:Date.now() - 2 * 86400000};
+      }
       if (!actor()) sessionStorage.setItem(accountKey, 'demo-settings');
       const id = actor();
       const code = S.rfCode;
@@ -246,6 +250,7 @@
       }).then(() => {
         if (id !== actor()) return;
         if (preview) preview.settingsEntry = false;
+        window.__vipReferral?.linked(merchant, code);
         S.rfErr = '';
         render();
         app()?.__syncMoonChat?.();
@@ -259,6 +264,7 @@
   };
 
   const api = window.__moonReferral = {
+    vipContext: () => ({id:actor(), preview}),
     match,
     referrer: id => id === merchant.id ? merchant : null,
     captureInvite(value) {
@@ -308,6 +314,7 @@
     activatePreview() {
       if (!preview) return false;
       preview.wallet = 'active';
+      window.__vipReferral?.identityApproved();
       return true;
     },
     youPageState: () => current() ? walletState() : null,
@@ -316,6 +323,10 @@
       if (!preview && email) { sessionStorage.setItem(accountKey, email); importLegacy(email); }
     },
     complete(o, referrer) {
+      if (window.__vipReferral?.isDemo()) {
+        if (referrer !== merchant) return false;
+        preview = {ledger:seeded(8880), wallet:'off'};
+      }
       const code = o.refLink ? o.refCode : o.refQuery;
       clearInvite();
       this.identify();
@@ -342,8 +353,9 @@
         app()?.__set('kyc', 'none');
         app()?.__set('wallet', 'off');
       }
-      update(ledger => createReferral(ledger, id, code, true)).then(() => {
+      update(ledger => createReferral(ledger, id, code, true)).then(created => {
         if (actor() !== id) return;
+        if (created) window.__vipReferral?.signup(merchant, code);
         app()?.__syncMoonChat?.();
         window.__open('home', {});
       });
@@ -351,10 +363,12 @@
     },
     showWelcome,
     linked() {
+      if (!preview && window.__vipReferral?.isDemo()) return null;
       const user = current();
       return user ? {n:'@' + user.group, c:user.code, avatar:user.group === merchant.id ? merchant.avatar : 'avatar'} : null;
     },
     settingsRecord() {
+      if (!preview && window.__vipReferral?.isDemo()) return '';
       const entry = current()?.packet;
       if (!entry?.txHash) return chatNotice();
       const date = new Date(entry.openedAt).toLocaleDateString('en-MY', {day:'numeric', month:'short', year:'numeric'});
@@ -434,6 +448,7 @@
         const ledger = preview.ledger;
         ledger.created = {[demoUser]:Date.now()};
         createReferral(ledger, demoUser, 'MOONEXE', false);
+        window.__vipReferral?.linked(merchant, 'MOONEXE');
         const user = ledger.users[demoUser];
         if (name === 'ended') ledger.merchants.moonexe.active = false;
         if (name === 'expired') user.createdAt = user.linkedAt = Date.now() - week - 1000;

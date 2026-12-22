@@ -76,7 +76,7 @@ const saveScen = () => {
 const fresh = () => ({screen:'home', hist:[], sheet:null, toast:null, rtab:'all', pay:null, su:{email:'elsa.japasal@gmail.com', code:'SCAR88', err:'', from:'link'}, otp:'', otpErr:false,
   sub:{plan:'m', sel:null, promo:'', promoOk:null}, files:[], income:'', wd:'', am:{name:'Kopitiam Lee', qr:false, rate:'5', float:'500', sent:false, err:''}, merchOn:false, busy:false, hostOn:true});
 let S = fresh();
-const T = () => TIERS[scen.tier];
+const T = () => TIERS[window.__vipReferral?.tier() || scen.tier];
 const P = () => +scen.phase;
 const fiatWalletEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(new URLSearchParams(location.search).get('version') || '3.4.0');
 const fiatWalletReceives = () => window.__receivePreview?.assets('fiat') || [];
@@ -278,7 +278,7 @@ V.home = () => { const t = T(); const k = scen.kyc;
   const by = rfRefBy();
   const refSec = `<h2 class="sec pad16" style="margin-bottom:10px">Referral</h2>
     <div class="pad16"><section class="yr-card" data-act="nav" data-to="invite" role="button" tabindex="0" aria-label="Open Refer a Friend">
-      <div class="yr-top"><span class="yr-ic">${ic('userplus')}</span><span class="rf-col"><b>Invite friends, get rewarded</b><small>Get ${t.ref}% of every payment your friends make</small></span>${ic('chev')}</div>
+      <div class="yr-top"><span class="yr-ic">${ic('userplus')}</span><span class="rf-col"><b>${window.__vipReferral?.invite().headline || 'Invite friends, get rewarded'}</b><small>Get ${t.ref}% of every payment your friends make</small></span>${ic('chev')}</div>
       <div class="yr-stats"><div><b>${REF_ALL}</b><small>Joined</small></div><div><b>${REF_VER}</b><small>Verified</small></div><div><b>${P()>=2&&ok?RM(rewardsTotal()):'RM0.00'}</b><small>Rewards</small></div></div>
     </section></div>`;
   return `<div class="screen">${statusBar()}
