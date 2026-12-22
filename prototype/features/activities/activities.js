@@ -520,6 +520,8 @@ try { render(); } catch(e) {}
     .replace(/\bexperiences\b/g, 'activities').replace(/\bexperience\b/g, 'activity');
   const _r = render;
   render = function(){ _r.apply(this, arguments); const ph = document.getElementById('phone'); if (!ph) return;
+    // The host profile and its user-entered text use "experience" literally.
+    if (ph.firstElementChild?.classList.contains('ha')) return;
     const T = titles();
     const w = document.createTreeWalker(ph, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { const v = n.nodeValue; if (!/xperience/.test(v) || KEEP.test(v) || T.has(v.trim())) continue;
