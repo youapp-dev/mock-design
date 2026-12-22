@@ -208,7 +208,7 @@
       "kind": "task",
       "local": true,
       "parent": "local:release-3.4.0:feature-3:story-1",
-      "title": "Show the signup-only rule and linked campaign in Settings",
+      "title": "Allow eligible users to link MoonExe in Settings and open the welcome chat",
       "track": "FE",
       "status": "To Do"
     },
@@ -233,7 +233,7 @@
       "kind": "task",
       "local": true,
       "parent": "local:release-3.4.0:feature-3:story-2",
-      "title": "Show wallet activation, reconnect, delivered packet, and empty pool states on YouPage",
+      "title": "Open MoonExe chat from the welcome notification and reuse the packet, activation and reconnect flows",
       "track": "FE",
       "status": "To Do"
     },
@@ -251,7 +251,7 @@
       "kind": "task",
       "local": true,
       "parent": "local:release-3.4.0:feature-3:story-2",
-      "title": "Verify single reward eligibility, funding availability, and exactly-once settlement",
+      "title": "On a Hi reply, reserve one reward plus 2× gas, settle once or release seven days after account creation",
       "track": "BE",
       "status": "To Do"
     },

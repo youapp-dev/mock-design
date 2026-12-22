@@ -899,6 +899,7 @@ function render(){
   ph.innerHTML = html + '<div class="home-ind"></div>';
   renderToast(); renderPanel(); syncCar();
   window.YouAppMotion?.afterRender(ph, S.screen, S.sheet, S.hist.length);
+  if (S.screen === 'home') window.__moonReferral?.showWelcome?.();
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;

@@ -162,6 +162,91 @@
 .rp20-scene-stage.is-ready > .rp20-closed { animation:rp20Wobble 3.2s ease-in-out infinite; transform-origin:50% 95%; }
 .rp20-progress time { display:block; margin:5px 0 0; font-size:12px; }
 .rp20-progress { padding:0 16px 18px; }
+.rp20-receive.rp20-moon {
+  overflow:clip;
+  --rp-accent:#304ddb;
+  --rp-ink:#162456;
+  --rp-sheet:#f4f6ff;
+  --rp-preview:#e4eaff;
+  --rp-primary:linear-gradient(135deg,#4164ef,#263ab2);
+  background:
+    radial-gradient(ellipse at 84% 15%,#4564da58,transparent 48%),
+    radial-gradient(ellipse at 8% 67%,#6348bd50,transparent 43%),
+    linear-gradient(165deg,#11265b,#241653 76%);
+}
+.rp20-moon::before,
+.rp20-moon::after {
+  content:""; pointer-events:none; position:absolute; z-index:-1;
+}
+.rp20-moon::before {
+  inset:0;
+  background:
+    radial-gradient(circle at 10% 19%,#ffdc82 0 2px,transparent 3px),
+    radial-gradient(circle at 90% 24%,#c0cfff 0 2px,transparent 3px),
+    radial-gradient(circle at 14% 38%,#b0c0ff8c 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 92% 42%,#ffdc82 0 2px,transparent 3px),
+    radial-gradient(circle at 7% 58%,#bac9ff 0 3px,transparent 4px),
+    radial-gradient(circle at 87% 66%,#c0cfff 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 16% 71%,#ffdc82 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 94% 74%,#a7b6ff88 0 1px,transparent 2px);
+}
+.rp20-moon::after {
+  top:19%; right:-19%; width:61%; height:42%;
+  border:1px solid #9eb3ff46; border-radius:50%; transform:rotate(31deg);
+  box-shadow:0 0 0 12px #92a8ff13,0 0 0 24px #92a8ff0a;
+}
+.rp20-moon-brands {
+  display:flex; flex:none; align-items:center; justify-content:center; gap:12px;
+  min-height:40px; padding-inline:16px;
+}
+.rp20-moon-brands img { width:72px; height:auto; }
+.rp20-moon-brands img:last-child { width:64px; }
+.rp20-moon .rp20-sender { margin-top:10px; }
+.rp20-moon .rp20-sender p { color:#ffdc82; }
+.rp20-moon .rp20-scene-stage,
+.rp20-moon.is-claimed .rp20-scene-stage {
+  width:min(60%,230px); margin:26px auto 22px;
+}
+.rp20-moon.is-claimed .rp20-scene-stage { width:min(42%,150px); margin-bottom:-14px; }
+.rp20-moon-envelope {
+  position:absolute; inset:0; overflow:hidden; border-radius:22px;
+  background:radial-gradient(circle at 12px 12px,#becaff48 1.5px,transparent 2px) 0 0 / 32px 32px,
+    linear-gradient(145deg,#3855d1,#1e2d91);
+  border:1px solid #8399ec;
+  box-shadow:0 14px 28px #080e3059;
+}
+.rp20-moon-flap {
+  position:absolute; inset:0 -5% auto; height:48%;
+  display:flex; align-items:flex-start; justify-content:center; padding-top:18px;
+  background:linear-gradient(140deg,#6583f7,#304cdc);
+  border-bottom:3px solid #ffdc82; border-radius:0 0 50% 50% / 0 0 23% 23%;
+  transform-origin:top;
+}
+.rp20-moon-flap img { width:32%; height:auto; }
+.rp20-moon .is-opening .rp20-moon-flap { animation:rp20MoonUnfold .48s ease-in both; }
+.rp20-moon .is-celebrating .rp20-moon-envelope { animation:rp20Reveal .58s cubic-bezier(.2,1.3,.4,1) both; }
+.rp20-moon .is-open .rp20-moon-flap,
+.rp20-moon .is-celebrating .rp20-moon-flap { transform:scaleY(.18); }
+@keyframes rp20MoonUnfold { to { transform:scaleY(.18); } }
+.rp20-moon .rp20-open { top:44%; color:#241653; }
+.rp20-moon .rp20-open[data-act="moonWalletStart"] { font-size:clamp(13px,4vw,16px); }
+.rp20-moon-campaign { position:relative; flex:none; margin-top:auto; isolation:isolate; }
+.rp20-moon-landscape {
+  display:block; width:100%; height:clamp(125px,22dvh,180px);
+  object-fit:cover; object-position:right 45%;
+}
+.rp20-moon-campaign::after {
+  content:""; position:absolute; inset:0; background:linear-gradient(90deg,#17133ee6,transparent 76%);
+}
+.rp20-moon-campaign p {
+  position:absolute; z-index:1; inset:16px auto auto 16px; margin:0; color:#fff;
+  font:800 clamp(16px,4.6vw,20px)/1.15 Inter,sans-serif;
+}
+.rp20-moon-campaign strong { color:#ffdc82; }
+.rp20-moon .rp20-state { flex:none; }
+.rp20-moon .rp20-result { flex:none; padding-bottom:24px; }
+.rp20-moon .rp20-result.is-new { animation:rp20MoonResult .35s ease-out both; }
+@keyframes rp20MoonResult { from { opacity:0; } }
 .rp20-receive.is-claimed .rp20-scene-stage { margin-top:clamp(100px,30vw,117px); margin-bottom:-19px; width:min(48%,184px); }
 .rp20-scene-stage.is-celebrating .rp20-opened { animation:rp20Reveal .58s cubic-bezier(.2,1.3,.4,1) both; }
 .rp20-burst { position:absolute; inset:0; z-index:1; pointer-events:none; --burst-distance:1; }
