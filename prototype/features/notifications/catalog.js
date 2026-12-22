@@ -189,12 +189,19 @@ const notificationCatalog = (() => {
       subject:'Rewards and Referral', target:'reward', events:[
         ['referral','success','Referral linked','Your referral was attributed.'],
         ['qualifying','pending','Referral reward pending','Your friend still has to complete the qualifying steps.'],
-        ['available','action','Referral reward available','Open the reward to see its claim details.'],
+        ['available','success','Referral commission credited','Your payment commission is now in Rewards.'],
         ['cashback','success','Cashback credited','Your cashback is now in Rewards.'],
         ['failed','failed','Reward credit failed','View the recorded settlement status.'],
         ['expired','expired','Reward expired','The claim window has ended.'],
         ['moon','action','Moon welcome Red Packet ready','Open your 8.88 MYRT welcome packet.','moon'],
         ['moon-pool','update','Moon welcome reward unavailable','The campaign pool has no funds available.','moon'],
+      ]},
+    {key:'referral-vip', category:'rewards', label:'Give VIP, Get VIP', icon:'star',
+      subject:'Referral VIP', target:'membership', events:[
+        ['pending','action','Your VIP is waiting','Verify your identity now to claim your free month of VIP and enjoy all the perks.','verification'],
+        ['received','success','You got 1 free month of VIP','You used a referral code. Your VIP benefits are active.'],
+        ['earned','success','You earned 1 free month of VIP','A friend joined through your invite. Your VIP benefits are active.','inviteFriends'],
+        ['extended','success','Your VIP was extended','We added 1 free month to your VIP membership through a referral.'],
       ]},
     {key:'membership', category:'rewards', label:'VIP, SVIP, and Elite', icon:'star',
       subject:'YouApp Membership', target:'membership', events:[

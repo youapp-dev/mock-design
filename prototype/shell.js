@@ -49,14 +49,16 @@
       if (active === 'w2') win('w2').__refresh?.();
     },
   };
-  function show(k){
+  function show(k, keepReferral = false){
     closeAnimationPreview();
     const changed = active !== k;
     if (active === 'w2' && k !== 'w2') {
       win('w2').__swapPreview?.clear();
       win('w2').__myMoneyPreview?.clear();
-      win('w2').__moonReferral?.clearPreview();
-      if (!win('w2').__moonReferral?.vipContext().preview) win('w2').__vipReferral?.clear();
+      if (!keepReferral) {
+        win('w2').__moonReferral?.clearPreview();
+        if (!win('w2').__moonReferral?.vipContext().preview) win('w2').__vipReferral?.clear();
+      }
     }
     active = k;
     F.a30.classList.toggle('on', k==='a30');
@@ -70,12 +72,13 @@
   if (launchApp30) { F.a30.classList.add('on'); F.w2.classList.remove('on'); }
   window.__bridge = function(from, screen, ctx){
     const to = from==='a30' ? 'w2' : 'a30';
-    show(to);
+    show(to, screen === '__back' && win('a30').YouAppNotifications?.active());
     if (screen==='__back') { try { win(to).__refresh(); } catch(e){} return; }
     setTimeout(() => { if (ready(to)) win(to).__open(screen, ctx||{}); status(); }, 0);
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name) {
+    window.__dismissVipPush?.();
     win('w2').__vipReferral?.clear();
     win('w2').__moonReferral?.clearPreview();
     win('w2').__swapPreview?.clear();
@@ -157,6 +160,49 @@
   const swapScenarios = document.getElementById('swapScenarios');
   const openMoonReferral = document.getElementById('openMoonReferral');
   const vipScenarios = document.getElementById('referralVipScenarios');
+  const vipNoticeCase = document.getElementById('vipNoticeCase');
+  const vipNoticeHelp = document.getElementById('vipNoticeHelp');
+  const vipNoticeCases = [
+    ['Invited friend', [
+      ['pending', 'KYC pending', 'One reminder opens identity verification.'],
+      ['approved', 'VIP received', 'The free month is active. Tap to see referral benefits.'],
+      ['extended', 'VIP extended', 'The extra month extends the existing VIP end date.'],
+    ]],
+    ['Referrer', [
+      ['earned', 'VIP earned', 'A verified friend earned you one free month. Tap to open Invite friends.'],
+      ['stack', '3 months stacked', 'Three inbox entries. Only the latest extension appears as a push.'],
+    ]],
+    ['MoonExe', [
+      ['moon-pending', 'MoonExe · KYC pending', 'Verify to get VIP. The welcome packet stays separate.'],
+      ['moon-approved', 'MoonExe · VIP received', 'VIP is active before the welcome packet is opened.'],
+    ]],
+    ['No push expected', [
+      ['muted', 'Push turned off', 'Inbox only. This preview keeps your settings unchanged.'],
+      ['duplicate', 'Repeat approval', 'The original award stays in the inbox. No extra month is added.'],
+      ['waiting', 'Friend not verified', 'No update for the referrer until the friend verifies.'],
+      ['svip', 'Invited friend has SVIP', 'No update for the invited friend. The referrer still earns VIP.'],
+      ['svip-owner', 'Referrer has SVIP', 'No update for the referrer. The invited friend still gets VIP.'],
+      ['svip-both', 'Both have SVIP', 'Neither account gets an award or a notification.'],
+    ]],
+  ];
+  function resetNoticeChoice() {
+    vipNoticeHelp.textContent = vipNoticeCase.selectedOptions[0].dataset.help;
+    vipScenarios.querySelectorAll('[data-vip-channel]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  }
+  if (vipNoticeCase) {
+    for (const [label, cases] of vipNoticeCases) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const [key, title, help] of cases) {
+        const option = new Option(title, key);
+        option.dataset.help = help;
+        group.append(option);
+      }
+      vipNoticeCase.append(group);
+    }
+    vipNoticeCase.addEventListener('change', resetNoticeChoice);
+    resetNoticeChoice();
+  }
   const moonReferralScenarios = document.getElementById('moonReferralScenarios');
   const swapButtons = [...(swapScenarios?.querySelectorAll('[data-swap-preview]') || [])];
   function closeFeatureDrawer() {
@@ -216,6 +262,45 @@
   const notificationButtons = [...(notificationScenarios?.querySelectorAll('[data-notifications-preview]') || [])];
   const notificationFeature = document.getElementById('notificationFeature');
   const notificationOutcome = document.getElementById('notificationOutcome');
+  let vipPushTimer;
+  window.__dismissVipPush = () => {
+    clearTimeout(vipPushTimer);
+    document.querySelector('.vip-push')?.remove();
+  };
+  window.__vipPush = id => {
+    window.__dismissVipPush();
+    const notifications = win('a30').YouAppNotifications;
+    if (!notifications) return;
+    notifications.refreshVip();
+    function present() {
+      const row = notifications.vipPush(id);
+      if (!row) return;
+      // Leave the partner welcome and its chat alert unobstructed.
+      if (active === 'w2' && F.w2.contentDocument.querySelector('.moon-welcome[open], .moon-chat-notice.is-push')) {
+        vipPushTimer = setTimeout(present, 400);
+        return;
+      }
+      const banner = document.createElement('aside');
+      banner.className = 'vip-push';
+      banner.setAttribute('aria-label', 'YouApp notification');
+      banner.innerHTML = `<button type="button" class="vip-push-open">
+        <img alt="" src="design-system/assets/Logos/youapp-app-icon-rounded.svg">
+        <span aria-live="polite"><small>YouApp · now</small><strong></strong><span></span></span>
+        </button><button type="button" aria-label="Dismiss notification" class="vip-push-close">×</button>`;
+      banner.querySelector('strong').textContent = row.title;
+      banner.querySelector('span > span').textContent = row.message;
+      banner.querySelector('.vip-push-close').onclick = window.__dismissVipPush;
+      banner.querySelector('.vip-push-open').onclick = () => {
+        window.__dismissVipPush();
+        if (!notifications.vipPush(id)) return;
+        if (row.kind === 'pending') show('a30', true);
+        notifications.vipOpen(id);
+      };
+      document.querySelector('.screenbox').append(banner);
+      vipPushTimer = setTimeout(window.__dismissVipPush, 8000);
+    }
+    vipPushTimer = setTimeout(present, 350);
+  };
   const serviceFeedScenarios = document.getElementById('serviceFeedScenarios');
   const feedSearchScenarios = document.getElementById('feedSearchScenarios');
   const localsChatScenarios = document.getElementById('localsChatScenarios');
@@ -237,8 +322,14 @@
   }
   function previewNotifications(id) {
     if (!ready('a30') || !ready('w2') || !win('a30').YouAppNotifications) return;
-    jump('discover');
-    win('a30').YouAppNotifications.demo(id);
+    window.__dismissVipPush();
+    if (!id && win('w2').__vipReferral?.isPreview()) {
+      show('a30', true);
+      win('a30').YouAppNotifications.vipInbox();
+    } else {
+      jump('discover');
+      win('a30').YouAppNotifications.demo(id);
+    }
     status();
     closeFeatureDrawer();
   }
@@ -322,10 +413,35 @@
     });
   });
   vipScenarios?.addEventListener('click', event => {
+    const channel = event.target.closest('[data-vip-channel]')?.dataset.vipChannel;
     const name = event.target.closest('[data-vip-ref]')?.dataset.vipRef;
-    if (!name || !ready('w2')) return;
+    if ((!name && !channel) || !ready('w2') || !ready('a30')) return;
+    if (name === 'inbox') return previewNotifications();
+    window.__dismissVipPush();
     show('w2');
-    win('w2').__vipReferral.scenario(name);
+    const vip = win('w2').__vipReferral;
+    if (channel) {
+      const selected = vipNoticeCase.value;
+      vip.scenario(selected, {silent:channel === 'inbox'});
+      resetNoticeChoice();
+      vipScenarios.querySelector('[data-vip-channel=' + channel + ']').setAttribute('aria-pressed', 'true');
+      if (channel === 'inbox') return previewNotifications();
+      const muted = !win('a30').YouAppNotifications.vipPushEnabled();
+      if (muted || selected === 'duplicate' || !vip.notices().length) {
+        if (muted && selected !== 'muted' && selected !== 'duplicate' && vip.notices().length) {
+          vipNoticeHelp.textContent = 'Push is off. Enable Rewards and Membership in Notification Settings to see the banner.';
+        } else {
+          vipNoticeHelp.textContent = 'No push sent. ' + vipNoticeHelp.textContent;
+        }
+        status();
+        return;
+      }
+    } else {
+      vip.scenario(name);
+      const key = name === 'approve' ? 'approved' : name === 'retry' ? 'duplicate' : name;
+      if (vipNoticeCase.querySelector('[value="' + key + '"]')) vipNoticeCase.value = key;
+      resetNoticeChoice();
+    }
     status();
     closeFeatureDrawer();
   });
@@ -340,6 +456,7 @@
   });
   moonReferralScenarios?.querySelectorAll('[data-moon-preview]').forEach(button => {
     button.addEventListener('click', () => {
+      window.__dismissVipPush();
       if (active !== 'w2') show('w2');
       win('w2').__vipReferral?.clear();
       win('w2').__moonReferral.scenario(button.dataset.moonPreview);
@@ -589,10 +706,12 @@
     }
     if (vipScenarios) {
       const vip = win('w2').__vipReferral;
-      vipScenarios.hidden = active !== 'w2' || !['obRef','invite','refCode','settings','home','rewards'].includes(st.screen);
+      const reviewing = active === 'a30' && vip?.isPreview() && ['notifications','notificationSettings','gate'].includes(st.screen);
+      vipScenarios.hidden = !reviewing && (active !== 'w2' || !['obRef','invite','refCode','settings','home','rewards'].includes(st.screen));
       for (const action of ['approve','retry']) {
         vipScenarios.querySelector('[data-vip-ref=' + action + ']').hidden = vip?.reviewAction() !== action;
       }
+      vipScenarios.querySelector('[data-vip-ref=inbox]').hidden = !vip?.notices().length;
     }
     if (moonReferralScenarios) {
       const visible = active === 'w2' ? !!win('w2').__moonReferral?.featuresActive()

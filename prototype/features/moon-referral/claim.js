@@ -411,7 +411,8 @@
       this.clearPreview();
       const linkScenarios = ['link-valid','link-install','link-conflict','link-repeat','code-first','link-lost','link-invalid'];
       const onboarding = ['moon', 'moonexe', 'invalid', ...linkScenarios].includes(name);
-      const wallet = name === 'reconnect' ? 'reconnect' : onboarding || name === 'inactive' ? 'off' : 'active';
+      const vipNotice = name === 'moon-pending' || name === 'moon-approved';
+      const wallet = name === 'reconnect' ? 'reconnect' : onboarding || name === 'inactive' || name === 'moon-pending' ? 'off' : 'active';
       preview = {ledger:seeded(name === 'pool-empty' ? 0 : 8880), wallet};
       if (onboarding) {
         S.ob = null;
@@ -448,17 +449,17 @@
         const ledger = preview.ledger;
         ledger.created = {[demoUser]:Date.now()};
         createReferral(ledger, demoUser, 'MOONEXE', false);
-        window.__vipReferral?.linked(merchant, 'MOONEXE');
+        window.__vipReferral?.linked(merchant, 'MOONEXE', undefined, {silent:true});
         const user = ledger.users[demoUser];
         if (name === 'ended') ledger.merchants.moonexe.active = false;
         if (name === 'expired') user.createdAt = user.linkedAt = Date.now() - week - 1000;
         if (name === 'last-day') user.createdAt = Date.now() - 6 * 86400000;
-        if (!['chat','last-day'].includes(name)) recordReply(ledger, user, 'Hi 👋', user.createdAt);
+        if (!vipNotice && !['chat','last-day'].includes(name)) recordReply(ledger, user, 'Hi 👋', user.createdAt);
         if (['success', 'received', 'receipt', 'settings-linked', 'link-already-claimed'].includes(name)) {
           settle(user.packet, wMain()?.id || 'ya', demoHash());
         }
       }
-      if (['settings-code','settings-linked','link-already-claimed'].includes(name)) {
+      if (vipNotice || ['settings-code','settings-linked','link-already-claimed'].includes(name)) {
         preview.settingsEntry = name === 'settings-code';
         S.rfCode = preview.settingsEntry ? 'MOON' : '';
         S.rfErr = '';

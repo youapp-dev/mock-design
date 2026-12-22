@@ -1,10 +1,40 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {empty, link, approve, addMonths, setExpiry, includedMonths} = require('../prototype/features/referral-vip/rules.js');
+const {empty, link, approve, addMonths, setExpiry, includedMonths, notices} = require('../prototype/features/referral-vip/rules.js');
 
 const time = (year, month, day) => new Date(year, month - 1, day, 14, 30).getTime();
 const now = time(2026, 12, 22);
 const nextMonth = time(2027, 1, 22);
+
+test('only the invited friend gets a reminder, then both get their own award once', () => {
+  const book = empty();
+  link(book, 'guest', 'host', 'Scarlette', 'SCAR88', now - 1);
+  assert.deepEqual(notices(book, 'guest').map(n => n.kind), ['pending']);
+  assert.deepEqual(notices(book, 'host'), []);
+  approve(book, 'guest', now);
+  const received = notices(book, 'guest');
+  const earned = notices(book, 'host');
+  assert.deepEqual(received.map(n => n.kind), ['received']);
+  assert.deepEqual(earned.map(n => n.kind), ['earned']);
+  assert.equal(earned[0].expiry, nextMonth);
+  assert.notEqual(received[0].id, earned[0].id);
+  assert.deepEqual(notices(book, 'someone-else'), []);
+  approve(book, 'guest', nextMonth);
+  assert.deepEqual(notices(book, 'guest'), received);
+  assert.deepEqual(notices(book, 'host'), earned);
+});
+
+test('each stacked award has its own expiry and an independent read key', () => {
+  const book = empty();
+  for (const friend of ['a','b']) {
+    link(book, friend, 'host');
+    approve(book, friend, now);
+  }
+  const updates = notices(book, 'host');
+  assert.deepEqual(updates.map(n => n.extended), [true, false]);
+  assert.deepEqual(updates.map(n => n.expiry), [addMonths(nextMonth), nextMonth]);
+  assert.notEqual(updates[0].id, updates[1].id);
+});
 
 test('linking is pending until the referred friend is approved', () => {
   const book = empty();
@@ -89,6 +119,7 @@ for (const members of [['friend'], ['moonexe'], ['friend', 'moonexe']]) {
     assert.equal(approve(book, 'friend', now), true);
     for (const id of ['friend','moonexe']) {
       const skip = members.includes(id);
+      assert.equal(notices(book, id).length, skip ? 0 : 1);
       assert.deepEqual(book.members[id], skip ? {svip:true} : {until:nextMonth, months:1});
       assert.equal(book.links.friend.grants[id], skip ? 'svip' : nextMonth);
     }

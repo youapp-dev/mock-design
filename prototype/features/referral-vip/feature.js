@@ -21,6 +21,13 @@
   // A fresh Moon preview is a different account from the shell's saved persona.
   const baseTier = () => !demo && moon()?.preview ? 'free' : shActive() ? 'svip' : scen.tier;
   const isSvip = () => baseTier() === 'svip';
+  function notices() {
+    return rules.notices(book(), actor()).filter(event => event.kind !== 'pending' || !isSvip());
+  }
+  function notifyLatest() {
+    const event = notices()[0];
+    if (event) window.parent.__vipPush?.(event.id);
+  }
   function verified() {
     if (demo) return demo.verified;
     const preview = moon()?.preview;
@@ -50,13 +57,15 @@
     }
     return rules.approve(book, id);
   }
-  function linked(owner, code, approved = verified()) {
+  function linked(owner, code, approved = verified(), {silent = false} = {}) {
     if (!owner) return false;
-    return change((data, id) => {
+    const added = change((data, id) => {
       if (!rules.link(data, id, owner.id, owner.name, code)) return false;
       if (approved) approve(data, id);
       return true;
     });
+    if (added && !silent && !isSvip()) notifyLatest();
+    return added;
   }
   function identityApproved() {
     if (!relation()) return false;
@@ -65,6 +74,7 @@
     const changed = change(approve);
     if (changed) {
       S.dismissedVipReminder = null;
+      if (!isSvip()) notifyLatest();
       if (window.frameElement?.classList.contains('on')) render();
     }
     return changed;
@@ -151,7 +161,7 @@
     S = saved.state;
     saved = demo = null;
   }
-  function scenario(name) {
+  function scenario(name, {silent = false} = {}) {
     if (name === 'approve' || name === 'retry') {
       if (!fixture() || !relation()) return;
       const changed = identityApproved();
@@ -161,12 +171,17 @@
     }
     clear();
     window.__moonReferral?.clearPreview();
+    if (name === 'moon-pending' || name === 'moon-approved') {
+      window.__moonReferral.scenario(name);
+      if (!silent) notifyLatest();
+      return;
+    }
     saved = {scen, state:S, scenarioPreview};
     scenarioPreview = true;
-    demo = {actor:'demo-friend', verified:!['signup','pending'].includes(name)};
+    demo = {actor:'demo-friend', verified:!['signup','pending'].includes(name), muted:name === 'muted'};
     S = fresh();
     S.su = {email:'', code:'', from:'', err:''};
-    scen = {...scen, tier:name === 'svip' ? 'svip' : 'free', sh:'none', vipEnd:'far', ref:'none',
+    scen = {...scen, tier:['svip','svip-owner','svip-both'].includes(name) ? 'svip' : 'free', sh:'none', vipEnd:'far', ref:'none',
       kyc:demo.verified ? 'passed' : 'none', paid:'no'};
     if (name === 'signup') return window.__open('obRef', {});
     if (name === 'benefits') {
@@ -174,13 +189,16 @@
       window.__open('home', {});
       return A.tierInfo();
     }
-    if (name === 'stack') {
+    if (['stack','earned','waiting','svip-owner'].includes(name)) {
       const data = book();
-      data.members[actor()] = {until:Date.now() + 30 * 86400000};
-      for (const friend of RF_F.filter(f => f.v)) {
+      if (name === 'stack') data.members[actor()] = {until:Date.now() + 30 * 86400000};
+      if (name === 'svip-owner') data.members[actor()] = {svip:true};
+      const friends = RF_F.filter(f => Boolean(f.v) === (name !== 'waiting'));
+      for (const friend of friends.slice(0, name === 'stack' ? 3 : 1)) {
         rules.link(data, friend.h, actor(), RF_ME.name, RF_ME.code);
-        rules.approve(data, friend.h);
+        if (friend.v) rules.approve(data, friend.h);
       }
+      if (!silent) notifyLatest();
       return window.__open('invite', {});
     }
     if (name === 'code') {
@@ -189,11 +207,15 @@
       go('refCode');
       return;
     }
-    linked(referrerById('scarlette'), 'SCAR88');
+    if (name === 'extended') book().members[actor()] = {until:Date.now() + 30 * 86400000};
+    if (name === 'svip-both') book().members.scarlette = {svip:true};
+    linked(referrerById('scarlette'), 'SCAR88', verified(), {silent:silent || name === 'duplicate'});
+    if (name === 'duplicate') identityApproved();
     scen.ref = 'scarlette';
     window.__open('refCode', {});
   }
   window.__vipReferral = {
+    notices, isPreview:() => !!fixture(), previewMuted:() => !!demo?.muted,
     linked, identityApproved, identityChanged, verified, offer, codeEntry, status, invite, benefitsLink, until, scenario, clear,
     inviteCard() {
       const {headline, detail, progress} = invite();
@@ -231,7 +253,9 @@
   };
   window.addEventListener('storage', e => {
     if (e.key === key) {
+      const previous = notices()[0]?.id;
       live = read();
+      if (!fixture() && previous !== notices()[0]?.id) notifyLatest();
       if (!fixture() && window.frameElement?.classList.contains('on')) render();
     }
   });
