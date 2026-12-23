@@ -93,7 +93,8 @@
   }
   function codeEntry(value, moonOnly) {
     const code = value.trim().toUpperCase();
-    const owner = window.__moonReferral?.match(code) ||
+    const scanned = window.__invites?.settingsOwner(code);
+    const owner = scanned || window.__moonReferral?.match(code) ||
       (!moonOnly && Object.hasOwn(RF_CODES, code) && referrerByCode(code));
     const name = owner ? esc(owner.name) : 'your friend';
     const decoration = compactCode ? {icon:'gift'} : {};
@@ -107,10 +108,12 @@
     const match = owner ? `<div class="rc-owner" role="status">
       ${img(owner.avatar)}<div class="rf-col"><b>${name}</b><small>@${esc(owner.username)}</small></div>
       <span class="rc-match">${ic('check')}Valid code</span></div>` : '';
-    const label = owner ? `Use ${name}’s code` : 'Check code';
+    const label = scanned ? 'Confirm referral' : owner ? `Use ${name}’s code` : 'Check code';
     const note = owner ? `<div class="rc-note" id="rcNote">${ic('lock')}${compactCode?'You can’t change your referrer after linking.':'You can’t switch codes after confirming.'}</div>` : '';
     return {
-      intro:'<div><h1 class="t-title">Who invited you?</h1><p class="t-body muted">Add a code before your first payment.</p></div>',
+      intro:scanned
+        ? '<div><h1 class="t-title">Confirm your referrer</h1><p class="t-body muted">We filled in the code from your invitation.</p></div>'
+        : '<div><h1 class="t-title">Who invited you?</h1><p class="t-body muted">Add a code before your first payment.</p></div>',
       match, benefit,
       footer:note + btn(label, code ? 'rfLink' : 'noop', {
         disabled:!code, data:owner ? 'aria-describedby="rcNote"' : '',
@@ -187,11 +190,12 @@
     }
     saved = {scen, state:S, scenarioPreview};
     scenarioPreview = true;
-    demo = {actor:'demo-friend', verified:!['signup','pending'].includes(name), muted:name === 'muted'};
+    demo = {actor:'demo-friend', verified:!['signup','pending','invitation'].includes(name), muted:name === 'muted'};
     S = fresh();
     S.su = {email:'', code:'', from:'', err:''};
     scen = {...scen, tier:['svip','svip-owner','svip-both'].includes(name) ? 'svip' : 'free', sh:'none', vipEnd:'far', ref:'none',
       kyc:demo.verified ? 'passed' : 'none', paid:'no'};
+    if (name === 'invitation' || name === 'invitation-verified') return;
     if (name === 'signup') return window.__open('obRef', {});
     if (name === 'benefits') {
       book().members[actor()] = {until:Date.now() + 3 * 86400000, months:3};

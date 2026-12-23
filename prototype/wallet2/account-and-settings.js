@@ -146,6 +146,7 @@ const otpTick = () => { clearInterval(otpTimer); otpTimer = setInterval(() => { 
 const obFinish = () => { const o = obInit(); const referrer=referrerById(o.ref);
   const linked=referrerEligible(referrer) && ['selected','locked','ok'].includes(o.refSt);
   const vipDemo = window.__vipReferral?.isDemo();
+  if (window.__invites?.complete(o, linked ? referrer : null)) return;
   if (window.__moonReferral?.complete(o, linked ? referrer : null)) return;
   scen.kyc='none'; scen.ref=linked?referrer.id:'none';
   scen.refName=linked?referrer.name:''; scen.refUsername=linked?'@'+referrer.username:'';
@@ -168,7 +169,7 @@ Object.assign(A, {
     setTimeout(() => { const i=document.getElementById('suEmail'); if (i) { i.focus(); i.select(); } }, 60); },
   otk: el => { if ((S.otp||'').length>=6 && !S.otpErr) return; if (S.otpErr) { S.otp=''; S.otpErr=false; } S.otp=(S.otp||'')+el.dataset.k; render();
     if (S.otp.length===6) setTimeout(() => { if (S.otp==='123456') { S.ob=null; go('obName',{replace:true}); }
-      else if (S.otp==='111111') { scen.kyc='passed'; saveScen(); S.hist=['discover']; S.screen='home'; render(); toast('Welcome back, Elsa.'); }
+      else if (S.otp==='111111') { if (window.__invites?.returning()) return; scen.kyc='passed'; saveScen(); S.hist=['discover']; S.screen='home'; render(); toast('Welcome back, Elsa.'); }
       else { S.otpErr=true; render(); } }, 300); },
   otkDel: () => { S.otp=(S.otp||'').slice(0,-1); S.otpErr=false; render(); },
   otpResend: () => { S.otp=''; S.otpErr=false; S.otpT=25; S.otpSent=true; render(); otpTick(); },

@@ -52,6 +52,7 @@
   };
   function show(k, keepReferral = false){
     closeAnimationPreview();
+    if (k !== 'a30') win('a30').__inviteDestination?.close();
     const changed = active !== k;
     if (active === 'w2' && k !== 'w2') {
       win('w2').__swapPreview?.clear();
@@ -72,6 +73,12 @@
   }
   if (launchApp30) { F.a30.classList.add('on'); F.w2.classList.remove('on'); }
   window.__bridge = function(from, screen, ctx){
+    if (screen === 'inviteDestination' && win('a30').__inviteDestination) {
+      show('a30', true);
+      win('a30').__inviteDestination.open(ctx);
+      status();
+      return;
+    }
     const to = from==='a30' ? 'w2' : 'a30';
     show(to, screen === '__back' && win('a30').YouAppNotifications?.active());
     if (screen==='__back') { try { win(to).__refresh(); } catch(e){} return; }
@@ -80,6 +87,8 @@
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name) {
     window.__dismissVipPush?.();
+    win('a30').__inviteDestination?.close();
+    win('w2').__invites?.leave();
     win('w2').__vipReferral?.clear();
     win('w2').__moonReferral?.clearPreview();
     win('w2').__swapPreview?.clear();
@@ -160,6 +169,34 @@
   const fiatWalletScenarios = document.getElementById('fiatWalletScenarios');
   const swapScenarios = document.getElementById('swapScenarios');
   const openMoonReferral = document.getElementById('openMoonReferral');
+  const invitationPanel = document.getElementById('seamlessScenarios');
+  function initInvitations() {
+    const invites = win('w2').__invites;
+    if (!invitationPanel || !invites) return;
+    const open = () => {
+      jump('invite');
+      invites.showQr();
+      closeP();
+    };
+    document.getElementById('openSeamless').onclick = open;
+    document.getElementById('resetAll').addEventListener('click', () => invites.reset());
+    for (const [id, choices] of Object.entries(invites.scenarios)) {
+      for (const [key, label] of Object.entries(choices)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.dataset.invitation = key;
+        button.onclick = () => {
+          window.__dismissVipPush?.();
+          show('w2');
+          invites.scenario(key);
+          status();
+          closeP();
+        };
+        document.getElementById(id).append(button);
+      }
+    }
+  }
   const vipScenarios = document.getElementById('referralVipScenarios');
   const vipNoticeCase = document.getElementById('vipNoticeCase');
   const vipNoticeHelp = document.getElementById('vipNoticeHelp');
@@ -277,7 +314,8 @@
       const row = notifications.vipPush(id);
       if (!row) return;
       // Leave the partner welcome and its chat alert unobstructed.
-      if (active === 'w2' && F.w2.contentDocument.querySelector('.moon-welcome[open], .moon-chat-notice.is-push')) {
+      if (F.a30.contentDocument.querySelector('.sr-welcome[open]') ||
+          (active === 'w2' && F.w2.contentDocument.querySelector('.moon-welcome[open], .moon-chat-notice.is-push'))) {
         vipPushTimer = setTimeout(present, 400);
         return;
       }
@@ -418,6 +456,7 @@
     const name = event.target.closest('[data-vip-ref]')?.dataset.vipRef;
     if ((!name && !channel) || !ready('w2') || !ready('a30')) return;
     if (name === 'inbox') return previewNotifications();
+    win('w2').__invites?.leave();
     window.__dismissVipPush();
     show('w2');
     const vip = win('w2').__vipReferral;
@@ -457,6 +496,7 @@
   });
   moonReferralScenarios?.querySelectorAll('[data-moon-preview]').forEach(button => {
     button.addEventListener('click', () => {
+      win('w2').__invites?.leave();
       window.__dismissVipPush();
       if (active !== 'w2') show('w2');
       win('w2').__vipReferral?.clear();
@@ -636,6 +676,12 @@
   }
 
   function status(){
+    if (invitationPanel) {
+      const invites = win('w2').__invites;
+      invitationPanel.hidden = !invites?.visible(active, ctxOf(active).screen);
+      if (!invitationPanel.hidden) invitationPanel.querySelectorAll('#inviteOwners button').forEach(b =>
+        b.setAttribute('aria-pressed', String(invites.owner() === b.dataset.invitation)));
+    }
     checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
@@ -720,7 +766,7 @@
       if (!visible && moonReferralScenarios.contains(document.activeElement)) openMoonReferral.focus();
       moonReferralScenarios.hidden = !visible;
     }
-    document.querySelector('.stage').classList.toggle('has-preview-dock', active==='w2' || st.screen==='apform' || st.screen==='activate');
+    document.querySelector('.stage').classList.toggle('has-preview-dock', active==='w2' || st.screen==='apform' || st.screen==='activate' || Boolean(invitationPanel && !invitationPanel.hidden));
     document.getElementById('nowTag').textContent = active==='a30' ? '3.0' : 'Wallet 2.0';
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
     document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
@@ -748,13 +794,17 @@
     loaded.add(key);
     if (started || loaded.size !== Object.keys(F).length) return;
     started = true;
+    initInvitations();
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();
     if (openMoonReferral && params.has('ref')) {
       jump('signup');
-      win('w2').__moonReferral?.captureInvite(params.get('ref'));
+      if (invitationPanel) win('w2').__invites.receive(params.get('ref'), params.get('to'));
+      else win('w2').__moonReferral?.captureInvite(params.get('ref'));
       status();
+    } else if (invitationPanel && launchJump === 'seamless-referral') {
+      document.getElementById('openSeamless').click();
     } else if (!(params.has('demo') && launchReleaseDemo(params.get('demo'))) && launchJump) {
       jump(launchJump);
       if (launchJump === 'discover' && serviceFeedScenarios && params.has('post')) {
