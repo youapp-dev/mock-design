@@ -1,0 +1,75 @@
+/* The QR always has a four-module white margin, including the saved PNG. */
+.si-copy,.si-links button,.si-alt,.si-enlarge{background:transparent;border:0;padding:0;cursor:pointer}
+.si-qr button:not(:disabled):active,.si-mini button:active{opacity:.75}
+.si-message+.si-message{display:none}
+.si-qr,.si-install,.si-review,.si-signup,.si-options{color:#201353}
+.si-qr,.si-install{background:linear-gradient(165deg,#fff 10%,#f4efff 55%,#fdf7fa)}
+.si-wrap{padding:14px 20px 28px;max-width:430px;margin:auto;text-align:center}
+.si-ticket,.si-mini{background:white;border-radius:25px;box-shadow:0 8px 32px #3a176610,0 1px 4px #3712660b;overflow:hidden;border:1px solid #eee8fa}
+.si-ticket{padding:0 0 16px;margin-top:28px;overflow:visible}
+.si-ticket .si-avatar,.si-form .si-avatar{position:relative;width:68px;height:68px;object-fit:cover;border-radius:50%;border:4px solid white;box-shadow:0 3px 14px #30185322;background:#fff;margin:-34px auto 8px;display:block}
+.si-ticket h1{font-size:21px;letter-spacing:-.5px;margin:0;line-height:27px}
+.si-ticket p,.si-options p{font-size:14px;line-height:20px;color:#706982;margin:3px 0 0}
+.si-code{display:block;width:min(66vw,31vh,268px);margin:0 auto;height:auto}
+.si-copy,.si-links button,.si-alt{color:#5125a5;min-height:44px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.si-copy{font-size:16px;letter-spacing:1.2px;background:#f5f0ff;padding:0 18px;border-radius:24px}
+.si-copy .ico,.si-enlarge .ico{width:17px;height:17px}
+.si-perk,.si-benefit,.si-note{display:flex;align-items:center;gap:12px;text-align:left;font:400 14px/20px Inter,sans-serif;color:#53416f}
+.si-perk{border-top:1px dashed #dcd1ed;padding:14px 0 0;margin:16px 20px 0}
+.si-perk .ico,.si-benefit .ico{color:#6331b3;width:24px;height:24px;flex:none}
+.si-perk b,.si-benefit b{color:#30186b}
+.si-choice{display:flex;gap:12px;align-items:center;width:100%;padding:11px 14px;border-radius:17px;text-align:left;color:#211742;background:#fff;border:1px solid #ebe4f7;margin-top:12px;opacity:1}
+.si-choice:disabled{opacity:1;color:#211742}
+.si-choice img{width:42px;height:42px;object-fit:cover;border-radius:11px}
+.si-choice span:not(.ico){display:grid;gap:3px;min-width:0;flex:1}
+.si-choice b{font-size:14px;line-height:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si-choice small{color:#746985;font-size:12px}
+.si-choice[aria-pressed=true]{background:#f6f2ff;border-color:#7244c4;color:#502095}
+.si-options{padding:10px 2px 12px}
+.si-options h2{font-size:22px;margin:0 0 5px}
+.si-actions{display:flex;gap:10px;margin-top:18px}
+.si-actions button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dac9f4;background:#fff;color:#461998;border-radius:28px;min-height:50px;flex:1;font-size:15px;font-weight:650}
+.si-actions button:last-child{background:linear-gradient(110deg,#9667b8,#38168e);color:white;border:none}
+.si-actions .ico{height:20px;width:20px}
+.si-links{display:flex;justify-content:space-around;margin-top:5px}
+.si-mini{margin:14px 16px;padding:14px 14px 16px;text-align:center}
+.si-enlarge{display:flex;flex-direction:column;width:100%;align-items:center;gap:0}
+.si-mini .si-code{width:186px}
+.si-enlarge>span{display:flex;align-items:center;gap:4px;color:#48218f;font-size:15px;font-weight:650;margin-bottom:12px}
+.si-mini .si-actions{margin-top:14px}
+.si-heading{display:flex;justify-content:center;padding:7px 0 15px}
+.si-mark{display:block;width:128px;height:30px;object-fit:contain;margin:0 auto}
+.si-cover{position:relative;height:clamp(140px,23vh,218px);background:#f4edff;overflow:hidden}
+.si-cover img{width:100%;height:100%;object-fit:cover}
+.si-cover.home img{object-fit:contain}
+.si-cover.profile img{object-position:50% 32%}
+.si-form{background:white;position:relative;display:flex;flex-direction:column;padding:0 22px 28px;margin-top:-22px;border-radius:25px 25px 0 0}
+.si-form .si-avatar{width:64px;height:64px;margin:-32px auto 7px}
+.si-form h1,.si-install h1{font:700 27px/33px Inter,sans-serif;text-align:center;letter-spacing:-.8px;margin:0}
+.si-form .si-by{font:400 15px/22px Inter,sans-serif;color:#716980;text-align:center;margin:4px 0 0}
+.si-by strong{color:#4d2694;font-weight:600}
+.si-benefit{border-radius:16px;background:linear-gradient(115deg,#f1ebff,#fff1f6);padding:12px 15px;margin:17px 0}
+.si-form label{font-size:14px;font-weight:600;margin-bottom:7px}
+.si-form .gs-in{width:100%;height:48px}
+.si-form .btn{margin-top:13px;height:50px;min-height:50px}
+.si-form .gs-or{margin:12px 0}
+.si-form .gs-soc+.gs-soc{margin-top:10px}
+.si-form .gs-terms{margin-top:14px}
+.si-confirm{border-radius:20px;background:white;border:1px solid #e9dff9;margin:20px 0 14px;overflow:hidden}
+.si-confirm .si-cover{height:clamp(120px,20vh,180px)}
+.si-confirm>div:last-child{display:flex;align-items:center;gap:12px;padding:14px}
+.si-confirm>div:last-child img{width:48px;height:48px;object-fit:cover;border-radius:50%}
+.si-confirm>div:last-child span:not(.ico){display:grid;gap:3px;flex:1}
+.si-confirm b{font-size:17px}
+.si-confirm small{font-size:13px;letter-spacing:.6px;color:#716780}
+.si-confirm .ico{color:white;background:#218864;padding:4px;border-radius:50%;width:25px;height:25px}
+.si-review .ob-p{margin-top:6px}
+.si-note,.si-message{font-size:13px;color:#716581;margin:14px 0;line-height:19px}
+.si-note .ico{width:17px;height:17px;flex:none}
+.si-message{background:#fff4e7;color:#7d4514;padding:12px 15px;margin:0 0 18px;border-radius:14px}
+.si-install .si-wrap{display:flex;flex-direction:column;align-items:center}
+.si-install .si-cover{margin:28px 0 23px;width:100%;border-radius:22px;height:clamp(170px,30vh,284px)}
+.si-install p{color:#655b76;font-size:15px;line-height:22px;margin:10px 0 18px}
+.si-install .btn{margin:22px 0 5px;width:100%}
+.si-install small{font-size:12px;color:#776c88;margin-top:15px}
+@media(max-height:740px){.si-qr .si-wrap{padding-top:4px}.si-code{width:min(64vw,29vh)}.si-ticket .si-avatar{width:56px;height:56px;margin-top:-28px}.si-form .si-benefit{margin:12px 0}.si-signup .si-cover{height:143px}.si-signup .si-heading{padding:5px 0 10px}}

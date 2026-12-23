@@ -1,0 +1,26 @@
+.sr-welcome{width:min(352px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 82px);margin:auto;padding:0;border:0;border-radius:26px;background:#fff;color:#201353;box-shadow:0 18px 60px #15093038;overflow:auto;scrollbar-width:none}
+.sr-welcome::backdrop{background:rgba(22,12,45,.57)}
+.sr-welcome:focus{outline:none}
+.sr-welcome button:focus-visible{outline:3px solid #7843bf;outline-offset:2px}
+.sr-welcome form{margin:0}
+.sr-picture{position:relative;height:clamp(136px,24vh,206px);background:#f4edff;isolation:isolate}
+.sr-picture>img:first-child{width:100%;height:100%;object-fit:cover}
+.sr-picture.home>img:first-child{object-fit:contain;padding:12px 0 4px}
+.sr-picture.profile>img:first-child{object-position:50% 32%}
+.sr-picture:after{content:"";position:absolute;inset:0;background:linear-gradient(#14083285,transparent 50%)}
+.sr-picture.home:after,.sr-picture.home .sr-logo{display:none}
+.sr-logo{position:absolute;z-index:1;width:110px;height:26px;object-fit:contain;top:17px;left:19px}
+.sr-close{position:absolute;z-index:1;right:6px;top:6px;display:grid;place-items:center;color:white;border:6px solid transparent;background:#17112c80;background-clip:padding-box;border-radius:50%;height:44px;width:44px;padding:0}
+.sr-body{padding:18px 20px 20px;text-align:left}
+.sr-inviter,.sr-benefit{display:flex;align-items:center;gap:8px;color:#55349b;font:600 13px/18px Inter,sans-serif}
+.sr-inviter img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.sr-body h1{font:700 clamp(23px,6.6vw,27px)/1.15 Inter,sans-serif;letter-spacing:-.8px;margin:12px 0 7px;text-wrap:balance}
+.sr-body p{color:#625c73;font:400 14px/21px Inter,sans-serif;margin:0}
+.sr-benefit{margin:15px 0 18px;border-radius:14px;background:#f6f2ff;color:#4c3b71;font-weight:400;padding:11px 13px;gap:11px}
+.sr-benefit svg{width:23px;flex:none;color:#6237b1}
+.sr-primary{border:0;background:linear-gradient(110deg,#9667b8,#38168e);border-radius:28px;color:white;width:100%;min-height:50px;font:700 16px Inter,sans-serif}
+.sr-welcome button:active{opacity:.8}
+.sr-notice .sr-body{padding:24px}
+.sr-notice .sr-primary{margin-top:22px}
+.sr-link-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;color:#5730a0;background:#f0e9ff}
+@media(prefers-reduced-motion:no-preference){.sr-welcome[open]{animation:sr-arrive .24s ease-out}@keyframes sr-arrive{from{opacity:0;transform:translateY(12px) scale(.98)}}}

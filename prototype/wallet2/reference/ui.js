@@ -12,7 +12,7 @@
   const format = n => n.toLocaleString('en-MY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const amount = n => S.balHide ? '••••' : format(n);
   const ringgit = n => S.balHide ? '••••' : RM(n);
-  const assetLink = `https://youapp.ai/elsaa/${RF_ME.code}`;
+  const inviteLink = () => window.__invites?.personalLink() || `https://youapp.ai/elsaa/${RF_ME.code}`;
 
   function reference(name) {
     if (!templates.has(name)) {
@@ -434,7 +434,7 @@
     $(frame, '.invc .b2').lastChild.textContent = ' Referral QR';
     $(frame, '.invc .b1 svg').setAttribute('stroke', 'currentColor');
     click(frame, '.invc .b2', 'walletReferenceReferralQr');
-    click(frame, '.invc .b1', 'walletReferenceShare', {value:assetLink, title:'Invite friends to YouApp'});
+    click(frame, '.invc .b1', 'walletReferenceShare', {value:inviteLink(), title:'Invite friends to YouApp'});
     referralUpsell($(frame, '.adrow'));
     click(frame, '.sec a', 'walletScanHistory');
     const tx = transactions().find(row => row.kind === 'pay');
@@ -2644,9 +2644,9 @@
   };
 
   function referralButtons(frame) {
-    click(frame, '.code .cpy', 'copy', {v:assetLink}, 'Copy invite link');
+    click(frame, '.code .cpy', 'copy', {v:inviteLink()}, 'Copy invite link');
     click(frame, '.rbot .b2', 'walletReferenceReferralQr');
-    click(frame, '.rbot .b1, .rbt .w', 'walletReferenceShare', {value:assetLink, title:'Invite friends to YouApp'});
+    click(frame, '.rbot .b1, .rbt .w', 'walletReferenceShare', {value:inviteLink(), title:'Invite friends to YouApp'});
   }
 
   V.rewards = () => {
@@ -2664,7 +2664,7 @@
     if (frame.dataset.reference === 'rew0') {
       set(frame, '.rh em', `${T().ref}%`);
       set(frame, '.eg b', `${RM(10000 * T().ref / 100)} a month`);
-      set(frame, '.code b', assetLink.replace('https://', ''));
+      set(frame, '.code b', inviteLink().replace('https://', ''));
       referralButtons(frame);
     } else {
       set(frame, '.inv b', referral.paying ? `${referral.paying} ${referral.paying === 1 ? 'friend earns' : 'friends earn'} you rewards` : 'Earn when friends pay');
@@ -2766,6 +2766,7 @@
       window.parent.__bridge('w2', 'plans', {kind});
     },
     walletReferenceReferralQr: () => {
+      if (window.__invites) return window.__invites.showQr();
       if (S.screen !== 'invite') go('invite');
       requestAnimationFrame(() => document.querySelector('.wallet-reference .rfq2, .rf-qr')?.scrollIntoView({block:'center'}));
     },
@@ -2912,6 +2913,7 @@
       A.walletSheetClose();
     },
     walletLogOut: () => {
+      window.__invites?.reset();
       S.sheet = null;
       if (window.parent !== window && window.parent.__bridge) window.parent.__bridge('w2', 'restart');
       else go('splash');

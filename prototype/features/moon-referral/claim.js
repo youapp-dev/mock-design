@@ -35,10 +35,12 @@
   const walletState = () => preview ? preview.wallet : app()?.__state?.().wallet || (kycOk() ? 'active' : 'off');
   const activeWallet = () => walletState() === 'active' && !!wMain();
   const match = query => merchant.codes.includes(String(query).trim().replace(/^@/, '').toUpperCase()) ? merchant : null;
-  const invite = () => preview ? preview.invite : sessionStorage.getItem(inviteKey);
-  const notice = () => preview ? preview.notice : inviteMessage;
+  // Scenario selections live with the temporary wallet, separate from a real URL opened in this tab.
+  const draft = () => preview || (window.__vipReferral?.isDemo() ? (S.invitationDraft ??= {}) : null);
+  const invite = () => draft() ? draft().invite : sessionStorage.getItem(inviteKey);
+  const notice = () => draft() ? draft().notice : inviteMessage;
   function clearInvite() {
-    if (preview) { preview.invite = null; preview.notice = ''; }
+    if (draft()) { draft().invite = null; draft().notice = ''; }
     else { sessionStorage.removeItem(inviteKey); inviteMessage = ''; }
   }
   const moonCode = o => match(o.refLink ? o.refCode : o.refQuery);
@@ -264,6 +266,7 @@
   };
 
   const api = window.__moonReferral = {
+    invite, clearInvite,
     vipContext: () => ({id:actor(), preview}),
     match,
     referrer: id => id === merchant.id ? merchant : null,
@@ -275,15 +278,15 @@
       if (firstReferrer) {
         if (firstReferrer !== referrer?.id) {
           const message = 'Your first referral selection is kept.';
-          if (preview) preview.notice = message;
+          if (draft()) draft().notice = message;
           else inviteMessage = message;
         }
         return;
       }
       if (referrerEligible(referrer)) {
-        if (preview) preview.invite = code;
+        if (draft()) draft().invite = code;
         else sessionStorage.setItem(inviteKey, code);
-      } else if (preview) preview.notice = 'This referral link could not be applied. Enter a code or skip this step.';
+      } else if (draft()) draft().notice = 'This referral link could not be applied. Enter a code or skip this step.';
       else inviteMessage = 'This referral link could not be applied. Enter a code or skip this step.';
     },
     applyInvite(o) {

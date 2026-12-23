@@ -4,6 +4,7 @@
    Each person is a card that opens their profile, with a Chat button that opens the chat. */
 (() => {
   const ME_QR = 'youapp-profile-elsa';
+  const invitations = () => wallet2Frame()?.__invites;
   const demoFollowing = ['nugi', 'aisyah', 'ismail', 'lucas', 'maulana', 'maulida', 'ismaul'];
   const demoFollowers = ['emma', 'maulguy', 'maulida', 'ismaul', 'nugi', 'lucas', 'maulana'];
   const seedDates = (ids, days) => Object.fromEntries(ids.map((id, index) => [id, Date.UTC(2026, 10, days[index])]));
@@ -346,7 +347,17 @@
       S.pplFlash = !S.pplFlash;
       document.querySelector('[data-act="pplFlash"]')?.setAttribute('aria-pressed', String(S.pplFlash));
     },
-    pplQrShare: () => { S.sheet = null; render(); toast('Opens the share sheet with your profile link.'); },
+    pplQrShare: async () => {
+      const url = invitations()?.personalLink();
+      if (!url) { S.sheet = null; render(); toast('Opens the share sheet with your profile link.'); return; }
+      try {
+        if (navigator.share) return await navigator.share({url,title:'Join me on YouApp'});
+        await navigator.clipboard.writeText(url);
+        toast('Profile link copied');
+      } catch (error) {
+        if (error.name !== 'AbortError') window.prompt('Copy profile link', url);
+      }
+    },
   });
 
   const css = document.createElement('style');
@@ -464,7 +475,7 @@
     const me = HOSTS.elsa;
     return `<div class="scrim ${S.sheetAnim ? 'anim' : ''}" data-act="closeSheet2"></div><div class="sheet ${S.sheetAnim ? 'anim' : ''}" role="dialog" aria-label="My QR"><div class="grab" aria-hidden="true"></div>
       <b class="t-headline" style="display:block; text-align:center">My QR</b><p class="t-body muted" style="margin:4px 0 14px; text-align:center">People scan this to see your profile and chat with you.</p>
-      <div class="pp-qr">${profileQr(ME_QR)}<span class="pp-qrme">${img('avatar', '', 'av32')}<span><b>${esc(me.name)}</b><small>${esc(me.handle)}</small></span></span></div>
+      <div class="pp-qr">${invitations() ? `<img src="${invitations().personalQr()}" width="202" height="202" alt="Your profile referral QR">` : profileQr(ME_QR)}<span class="pp-qrme">${img('avatar', '', 'av32')}<span><b>${esc(me.name)}</b><small>${esc(me.handle)}</small></span></span></div>
       <div style="margin-top:14px">${btn(`${ic('share')}Share my profile`, 'pplQrShare')}</div></div>`; };
 
   const followLabel = discoverFeedEnabled ? 'Follows' : 'Liked Hosts';
