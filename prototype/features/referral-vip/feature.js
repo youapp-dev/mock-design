@@ -1,5 +1,7 @@
 (() => {
   if (prototypeVersion !== '3.4.0') return;
+  const params = new URLSearchParams(location.search);
+  const compactCode = (params.get('release') || prototypeVersion) === '3.4.0' && params.get('scenario') !== 'feature-trip';
   const rules = window.ReferralVipRules;
   const key = 'youapp-referral-vip-340';
   const app = () => window.parent.document.getElementById('a30')?.contentWindow;
@@ -19,7 +21,7 @@
   const relation = () => book().links[actor()];
   const until = () => member()?.until || 0;
   // A fresh Moon preview is a different account from the shell's saved persona.
-  const baseTier = () => !demo && moon()?.preview ? 'free' : shActive() ? 'svip' : scen.tier;
+  const baseTier = () => !S.vipTierPreview && !demo && moon()?.preview ? 'free' : shActive() ? 'svip' : scen.tier;
   const isSvip = () => baseTier() === 'svip';
   function notices() {
     return rules.notices(book(), actor()).filter(event => event.kind !== 'pending' || !isSvip());
@@ -64,6 +66,7 @@
       if (approved) approve(data, id);
       return true;
     });
+    if (added && approved) S.vipTierPreview = false;
     if (added && !silent && !isSvip()) notifyLatest();
     return added;
   }
@@ -73,16 +76,17 @@
     if (preview) preview.verified = true;
     const changed = change(approve);
     if (changed) {
+      S.vipTierPreview = false;
       S.dismissedVipReminder = null;
       if (!isSvip()) notifyLatest();
       if (window.frameElement?.classList.contains('on')) render();
     }
     return changed;
   }
-  function statusCard(title, text, granted = false) {
+  function statusCard(title, text, granted = false, {icon='crown', expiry=''} = {}) {
     return `<section class="ref-vip${granted ? ' granted' : ''}">
-      <div class="ref-vip-icon" aria-hidden="true">${ic('crown')}</div>
-      <div><strong>${title}</strong><p>${text}</p></div></section>`;
+      <div class="ref-vip-icon" aria-hidden="true">${ic(icon)}</div>
+      <div><strong>${title}</strong><p>${text}</p>${expiry?`<b class="rc-expiry">${expiry}</b>`:''}</div></section>`;
   }
   function offer() {
     return statusCard('1 free month of VIP each', 'You and your referrer get VIP automatically when you verify your identity.');
@@ -92,18 +96,19 @@
     const owner = window.__moonReferral?.match(code) ||
       (!moonOnly && Object.hasOwn(RF_CODES, code) && referrerByCode(code));
     const name = owner ? esc(owner.name) : 'your friend';
+    const decoration = compactCode ? {icon:'gift'} : {};
     const benefit = isSvip()
       ? statusCard('Give 1 free month of VIP', verified()
         ? `Your permanent SVIP stays the same. When you confirm, ${name} gets a free month.`
-        : `Your permanent SVIP stays the same. Once you verify your identity, ${name} gets a free month.`)
+        : `Your permanent SVIP stays the same. Once you verify your identity, ${name} gets a free month.`, false, decoration)
       : statusCard('1 free month of VIP each', verified()
         ? `You and ${name} get VIP as soon as you confirm the code.`
-        : `You and ${name} get VIP automatically once you verify your identity.`);
+        : `You and ${name} get VIP automatically once you verify your identity.`, false, decoration);
     const match = owner ? `<div class="rc-owner" role="status">
       ${img(owner.avatar)}<div class="rf-col"><b>${name}</b><small>@${esc(owner.username)}</small></div>
       <span class="rc-match">${ic('check')}Valid code</span></div>` : '';
     const label = owner ? `Use ${name}’s code` : 'Check code';
-    const note = owner ? `<div class="rc-note" id="rcNote">${ic('lock')}You can’t switch codes after confirming.</div>` : '';
+    const note = owner ? `<div class="rc-note" id="rcNote">${ic('lock')}${compactCode?'You can’t change your referrer after linking.':'You can’t switch codes after confirming.'}</div>` : '';
     return {
       intro:'<div><h1 class="t-title">Who invited you?</h1><p class="t-body muted">Add a code before your first payment.</p></div>',
       match, benefit,
@@ -120,15 +125,18 @@
   function status(by) {
     const entry = relation();
     const name = esc(entry?.name || by.n);
-    if (!entry) return statusCard('Give VIP, get VIP', 'Invite a friend. You each get a free month when they verify their identity.');
+    if (!entry) return statusCard('Give VIP, get VIP', 'Invite a friend. You each get a free month when they verify their identity.', false, compactCode?{icon:'gift'}:{});
     if (!entry.grants) return statusCard('VIP pending verification', isSvip()
       ? `Once you verify your identity, ${name} gets a free month. Your permanent SVIP stays the same.`
-      : `Verify your identity and you’ll both get 1 free month of VIP automatically.`);
+      : `Verify your identity and you’ll both get 1 free month of VIP automatically.`, false, compactCode?{icon:'gift'}:{});
     const skipped = entry.grants[actor()] === 'svip';
     const otherSkipped = entry.grants[entry.inviter] === 'svip';
     if (skipped) return statusCard('Your SVIP stays active', otherSkipped
       ? 'You both have permanent SVIP, so no extra VIP time was added.'
-      : `${name} received 1 free month of VIP. You already have permanent SVIP.`, true);
+      : `${name} received 1 free month of VIP. You already have permanent SVIP.`, true, compactCode?{icon:'check'}:{});
+    if (compactCode) return statusCard('1 free month of VIP added',
+      otherSkipped ? `${name} already has SVIP.` : `You and ${name} received one month of VIP.`, true,
+      {icon:'check',expiry:`${until() > Date.now() ? 'Ends' : 'Ended'} ${date(until())}`});
     return statusCard('1 free month of VIP added',
       `${otherSkipped ? name + ' already has SVIP.' : name + ' got a month too.'} Your VIP ${until() > Date.now() ? 'ends' : 'ended'} on ${date(until())}.`, true);
   }
@@ -147,6 +155,7 @@
   }
 
   function benefitsLink() {
+    if (S.vipTierPreview) return '';
     const count = rules.includedMonths(member());
     if (!count) return '';
     const label = `Includes ${count} free month${count === 1 ? '' : 's'} from referrals`;
@@ -215,8 +224,10 @@
     window.__open('refCode', {});
   }
   window.__vipReferral = {
-    notices, isPreview:() => !!fixture(), previewMuted:() => !!demo?.muted,
-    linked, identityApproved, identityChanged, verified, offer, codeEntry, status, invite, benefitsLink, until, scenario, clear,
+    notices, compactCode, isPreview:() => !!fixture(), previewMuted:() => !!demo?.muted,
+    linked, identityApproved, identityChanged, verified, offer, codeEntry, status, invite, benefitsLink, scenario, clear,
+    until:() => S.vipTierPreview ? 0 : until(),
+    selectScenarioTier() { S.vipTierPreview = true; },
     inviteCard() {
       const {headline, detail, progress} = invite();
       return statusCard(headline, detail) + progress;
@@ -229,6 +240,7 @@
     },
     reviewAction:() => fixture() && relation() ? (relation().grants ? 'retry' : 'approve') : null,
     signup(owner, code) {
+      S.vipTierPreview = false;
       if (!fixture() && !relation()) {
         scen.tier = 'free';
         scen.sh = 'none';
@@ -240,9 +252,11 @@
     },
     tier() {
       if (isSvip()) return 'svip';
+      if (S.vipTierPreview) return baseTier();
       return until() ? (until() > Date.now() ? 'vip' : 'free') : baseTier();
     },
     purchased(end) {
+      S.vipTierPreview = false;
       change((data, id) => {
         const user = data.members[id] ??= {};
         rules.setExpiry(user, end);

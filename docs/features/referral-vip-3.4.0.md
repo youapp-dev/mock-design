@@ -21,11 +21,15 @@ On 22 December 2026 Douglas requested a visible two-sided referral benefit for t
 
 Open [3.4.0 → Features → Give VIP, Get VIP](../../3.4.0/?app=app30&jump=invite) or use You → Invite friends. The offer sits above the share code and QR. Earned months and expiry are separate from payment earnings. Settings → Referral code shows the benefit, a pending verification state, or the completed outcome. Settings → Membership shows the resulting tier and expiry.
 
+The selected unified Invite friends design in 3.4.0 combines the VIP offer, referral QR, code, copy action, Share QR and Share link in one lavender card. The referral summary below presents total earnings and the commission rate above the joined, verified and paying counts. The SVIP plan link and referred-friend filters remain available. The 3.4.0 Animation variant uses the same standard Invite friends layout.
+
 Open VIP Benefits from the YouPage tier badge or Settings → Membership. Directly below the expiry, display a gift icon and “Includes 1 free month from referrals” or “Includes 3 free months from referrals”. Use the actual number of months credited to the current uninterrupted VIP period. An on-time renewal preserves this count. A new period after expiry starts at zero until another award arrives. Hide the link for Free, SVIP and VIP without qualifying months. Tapping it closes the modal and opens Invite friends. Back returns to the source page. The expiry already includes these months.
 
 During [signup](../../3.4.0/?app=app30&jump=signup), search by username or code. Change the selection or skip before confirmation. Existing locked invite links stay locked. After confirmation, Back preserves the attribution. In [Settings](../../3.4.0/?app=app30&jump=settings), correct an invalid code in place. Block self-referrals, referrals to a direct invitee, changes after linking and new links after the first payment. Returning to a linked record is read-only.
 
 In Settings, “Who invited you?” asks for the code. Keep “Check code” disabled while empty. Resolve a recognized code inline and show the owner’s photo, display name, username and “Valid code”. Place the permanence reminder above the named confirmation button, for example “Use Scarlette’s code”. Clearing or editing the code removes the previous match immediately. Checking a code never links an account. Confirm only the owner shown and revalidate eligibility on submission. Explain when VIP starts based on the invited user's verification status.
+
+The selected compact Referral code design in 3.4.0 groups the recognized owner in a bordered card, explains the VIP benefit in a soft lavender card, and keeps the permanence reminder near the primary confirmation. After linking and award, the green benefit card shows the awarded month and expiry on separate lines. The 3.4.0 Animation variant uses the same layout.
 
 Use the same flow on iOS and Android. Keep the primary action above the safe area, allow content to scroll on short phones and preserve the selection when returning from verification. On return or resume, refresh membership and referral status from the server. If status cannot be retrieved, keep the last confirmed state and retry the read. Never issue an award from a client retry.
 
@@ -70,6 +74,8 @@ For suppressed cases the panel explains why no banner appeared. If Rewards and M
 
 The prototype uses a browser-local referral ledger and simulated identities. The feature scenarios use temporary data. Opening another scenario replaces the fixture. Use the feature entry again to return to the regular account. Existing sample friends and previously linked sample accounts do not imply historical awards.
 
+The Quick scenario tier controls can preview Free, VIP or SVIP even when an earned referral month is present. Selecting Free or VIP while Elite is active exits the Elite scenario and resets its level. Selecting Elite Active still grants the SVIP scenario. The manual tier and expiry preview does not modify the referral ledger. A new referral award, VIP purchase or referral scenario restores the applicable membership presentation.
+
 Production should reconcile successful link creation and KYC approval in either order. Use stable account and referral IDs, check eligibility on the server, and store one outcome per referral and recipient. Serialize updates to each membership so concurrent approvals and paid renewals preserve all remaining time. Return the referrer, verification status, recipient outcome, earned-month count and effective expiry. Replayed events must return the existing result. Reconcile interrupted writes before reporting success. Keep packet and commission processing independent.
 
 ## Acceptance criteria and QA
@@ -97,6 +103,9 @@ Tested 22 December 2026 on Windows in the Orca embedded browser, local 3.4.0 wor
 | VIP-17 | Re-enable push. Try stacked months, repeat approval, SVIP and a new MoonExe link. | Latest banner opens Invite friends. Locals bell shows three records. No duplicate or skipped-recipient push. Moon chat appears before VIP. | Windows, Orca Chromium | Pass |
 | VIP-18 | Test device permissions, locked-screen delivery, signed-out routing and delivery retries. | Confirm authenticated routing and exactly-once event processing. | APNs, FCM, iOS and Android | Untested |
 | VIP-19 | Run Open inbox and Preview push for every condition in the table. Tap each banner and the first referral row where present. | All 13 inbox counts match. Seven scenarios show a push and six suppress it. The nine scenarios with inbox records and all seven banners reach their intended destinations. | Windows, Orca Chromium, local 3.4.0 | Pass |
+| VIP-20 | Select Elite Active, Elite 2, Free, Elite Active, VIP, SVIP and Free in Quick scenario. Also select VIP date scenarios and change tiers after previewing Friend verified. | The selected tier matches the quick scenario, lower tiers exit active Elite, and the referral records remain intact. Reopening Friend verified restores the award preview. | Windows, headless Chrome, 3.4.0 and 3.5.0 | Pass |
+| VIP-21 | Open Settings · Add code. Clear the code, enter an invalid code, enter SCAR88, confirm, and preview pending KYC. | The compact owner and benefit cards fit the viewport; validation, linking, awarded expiry and pending status work. The 3.5.0 layout retains its earlier presentation. | Windows, headless Chrome, 320 and 390 CSS px | Pass |
+| VIP-22 | Open Invite friends as VIP. Copy the code, use Share QR and Share link, open earnings, filter friends, open SVIP plans, change tier, and preview three earned months. | The unified card fits at both widths; existing action destinations and dynamic rewards are preserved. The 3.5.0 layout retains its earlier presentation. Share and clipboard were simulated in the browser. | Windows, headless Chrome, 320 and 390 CSS px | Pass |
 
 ## Decisions and open questions
 

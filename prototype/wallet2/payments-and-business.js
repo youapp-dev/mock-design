@@ -1143,16 +1143,19 @@ Object.assign(A, {
     const {k, v} = el.dataset;
     scen[k] = v;
     if (k === 'vipEnd' || k === 'tier') S.dismissedVipReminder = null;
-    if (k === 'vipEnd' && (v === 'soon' || v === 'expired')) {
+    const vipDatePreview = k === 'vipEnd' && (v === 'soon' || v === 'expired');
+    if (vipDatePreview) {
       scen.tier = v === 'expired' ? 'free' : 'vip';
-      if (scen.sh === 'active') {
-        scen.sh = 'none';
-        scen.lvl = '0';
-      }
+    }
+    // A manual lower-tier scenario must exit the Elite entitlement that forces SVIP.
+    if ((vipDatePreview || (k === 'tier' && window.__vipReferral)) && scen.tier !== 'svip' && scen.sh === 'active') {
+      scen.sh = 'none';
+      scen.lvl = '0';
     }
     if (k === 'sh' && v === 'active') scen.tier = 'svip';
     if (k === 'sh' && v === 'revoked') scen.tier = 'free';
     if (scen.tier !== 'free' && scen.vipEnd === 'expired') scen.vipEnd = 'far';
+    if (k === 'tier' || k === 'vipEnd' || (k === 'sh' && v === 'revoked')) window.__vipReferral?.selectScenarioTier();
     saveScen();
     render();
   },

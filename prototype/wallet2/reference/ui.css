@@ -103,6 +103,58 @@
 .wallet-reference .wr-currency-stack .st svg, .wallet-reference .stk i svg { width: 26px; height: 26px; }
 .wallet-reference .cr > svg:first-child { width: 36px; height: 36px; }
 .wallet-reference .qrw2 img { display: block; width: 150px; height: 150px; }
+
+/* 3.4.0 Invite friends — unified invitation card. */
+.wallet-reference .wr-invite-unified .wr-invite-card {
+  margin: 6px 16px 0;
+  padding: 16px;
+  border: 1px solid #e3d8f5;
+  border-radius: 20px;
+  background: #f5f0fd;
+}
+.wallet-reference .wr-invite-unified .rfh,
+.wallet-reference .wr-invite-unified .rfq2 { margin: 0; padding: 0; background: transparent; text-align: left; color: var(--deep); border-radius: 0; }
+.wallet-reference .wr-invite-unified .wr-invite-title { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.wallet-reference .wr-invite-unified .wr-invite-title i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: #e7dcfb; color: var(--deep); }
+.wallet-reference .wr-invite-unified .wr-invite-title .ico { display: flex; width: 22px; height: 22px; margin: 0; color: inherit; }
+.wallet-reference .wr-invite-unified .wr-invite-title b { font-size: 20px; line-height: 1.25; margin: 0; }
+.wallet-reference .wr-invite-unified .rfh > span { font-size: 13px; line-height: 1.45; margin: 0; }
+.wallet-reference .wr-invite-unified .wr-invite-code-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; padding: 10px; border-radius: 13px; background: white; }
+.wallet-reference .wr-invite-unified .qrw2 { margin: 0; padding: 0; flex: none; border-radius: 0; }
+.wallet-reference .wr-invite-unified .qrw2 img { width: 112px; height: 112px; }
+.wallet-reference .wr-invite-unified .wr-invite-code { flex: 1; min-width: 0; }
+.wallet-reference .wr-invite-unified .wr-invite-code > small { font: 500 12px/1.4 Inter, sans-serif; color: var(--mut); }
+.wallet-reference .wr-invite-unified .cdp { display: flex; align-items: center; gap: 6px; margin-top: 4px !important; font: 800 21px/1.25 Inter, sans-serif; letter-spacing: 1.2px; color: var(--deep); }
+.wallet-reference .wr-invite-unified .cpb { flex: none; width: 38px; height: 38px; background: var(--lav); color: var(--deep); }
+.wallet-reference .wr-invite-unified .cpb .ico,.wallet-reference .wr-invite-unified .rbt .ico { width: 18px; height: 18px; color: inherit; }
+.wallet-reference .wr-invite-unified .rbt { margin: 0; gap: 8px; }
+.wallet-reference .wr-invite-unified .rbt > div { flex: 1; min-width: 0; height: 46px; font-size: 13px; }
+.wallet-reference .wr-invite-unified .rbt .g { background: white; border: 1px solid #e0d5f3; color: var(--deep); }
+.wallet-reference .wr-invite-unified .rbt .w { background: var(--grad); color: white; }
+.wallet-reference .wr-invite-unified .wr-invite-tracking { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 21px 16px 8px; }
+.wallet-reference .wr-invite-unified .wr-invite-tracking b { font: 700 16px Inter, sans-serif; color: var(--ink); }
+.wallet-reference .wr-invite-unified .wr-invite-tracking button { display: flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--deep); font: 600 12px Inter, sans-serif; }
+.wallet-reference .wr-invite-unified .wr-invite-tracking button .ico { width: 14px; height: 14px; }
+.wallet-reference .wr-invite-unified .rfs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.wallet-reference .wr-invite-unified .rfs > div:not(.earn) { grid-row: 2; padding: 12px 0; border-top: 1px solid var(--line); }
+.wallet-reference .wr-invite-unified .rfs > div:not(.earn) b { font-size: 19px; }
+.wallet-reference .wr-invite-unified .rfs .earn { grid-row: 1; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; text-align: left; border: 0; padding: 4px 0 14px; gap: 5px 8px; }
+.wallet-reference .wr-invite-unified .rfs .earn small { grid-area: 1 / 1; color: var(--mut); font: 500 12px Inter, sans-serif; }
+.wallet-reference .wr-invite-unified .rfs .earn b { grid-area: 2 / 1; color: var(--mintdk); font: 800 27px/1.2 Inter, sans-serif; letter-spacing: -.5px; }
+.wallet-reference .wr-invite-unified .wr-invite-rate-pill { grid-area: 2 / 2; background: #f4f0fb; color: var(--mut); border-radius: 999px; white-space: nowrap; padding: 5px 8px; font: 500 11px Inter, sans-serif; }
+.wallet-reference .wr-invite-unified .ref-vip-rate { margin: 10px 16px 12px; font-size: 12px; }
+.wallet-reference .wr-invite-unified .adrow { margin: 0 16px 8px; padding: 11px 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; gap: 9px; }
+.wallet-reference .wr-invite-unified .adrow .sq.ad { background: transparent; width: 25px; height: 32px; }
+.wallet-reference .wr-invite-unified .adrow b { color: var(--deep); font-size: 13px; }
+.wallet-reference .wr-invite-unified .adrow small { color: var(--mut); font-size: 12px; }
+@media (max-width: 360px) {
+  .wallet-reference .wr-invite-unified .wr-invite-card { padding: 12px; }
+  .wallet-reference .wr-invite-unified .wr-invite-code-row { gap: 10px; padding: 8px; }
+  .wallet-reference .wr-invite-unified .qrw2 img { width: 96px; height: 96px; }
+  .wallet-reference .wr-invite-unified .cdp { font-size: 19px; letter-spacing: .6px; }
+  .wallet-reference .wr-invite-unified .cpb { width: 34px; height: 34px; }
+  .wallet-reference .wr-invite-unified .rfs .earn b { font-size: 24px; }
+}
 .wallet-reference .wr-balance-carousel { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 .wallet-reference .wr-balance-carousel > .bal { scroll-snap-align: center; }
 .wallet-reference .wr-booking { background: linear-gradient(135deg, #c05c9e, #712e85 60%, #442187); }

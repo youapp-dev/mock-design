@@ -579,6 +579,7 @@ V.refCode = () => {
   const paid = !enterMoonCode && scen.paid==='yes';
   const c = S.rfCode||''; const e = S.rfErr;
   const entry = !by && !paid && window.__vipReferral?.codeEntry(c, enterMoonCode);
+  const compact = window.__vipReferral?.compactCode;
   const linkedIntro = window.__vipReferral ? '<h1 class="t-title" style="margin:0">Your referral benefits</h1>'
     : '<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div>';
   const body = by ? `${linkedIntro}<section class="rc-card">${img(by.avatar || 's2',by.n)}<span class="rf-col"><small>Referred by</small><b>${esc(by.n)}</b></span><span class="inv-code">${ic('link')}${esc(by.c)}</span></section>
@@ -593,7 +594,7 @@ V.refCode = () => {
         ${e?`<span id="rcError" class="err-text" role="alert">${esc(e)}</span>`:''}
         ${entry?.match || ''}<template data-demo-input>${enterMoonCode ? 'Use MOON or MOONEXE to preview Moon’s code.' : 'Use SCAR88 or JU4N7 to preview a friend’s code. Enter AC3N9 or CATH3 to test an error.'}</template></div>
       ${entry?.benefit || `<div class="hint">${ic('lock')}<span>Once linked, your referrer can’t be changed.</span></div>`}`;
-  return `<div class="screen${entry?' rc-entry':''}">${statusBar()}${topBar('Referral code')}<div class="scroll"><div class="pad16 stack" style="gap:16px; padding-top:8px">${body}</div></div>
+  return `<div class="screen${entry?' rc-entry':''}${compact?' rc-compact':''}">${statusBar()}${topBar('Referral code')}<div class="scroll"><div class="pad16 stack" style="gap:16px; padding-top:8px">${body}</div></div>
     ${by||paid ? '' : `<div class="w2foot">${entry?.footer || btn('Link referrer', c.trim()?'rfLink':'noop', {disabled:!c.trim()})}</div>`}</div>`; };
 Object.assign(META, { refCode:{name:'Referral code (Settings)', ph:1, rules:[
   'Opens from Settings › Wallet › Referral code. Settings opens from the gear at the top right of the You and Host pages.',

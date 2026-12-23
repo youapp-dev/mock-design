@@ -3,6 +3,7 @@
   const original = {...V};
   const release = new URLSearchParams(location.search).get('version');
   const featureTrip = new URLSearchParams(location.search).get('scenario') === 'feature-trip';
+  const unifiedInviteEnabled = release === '3.4.0' && !featureTrip && (new URLSearchParams(location.search).get('release') || release) === '3.4.0';
   const uses330Baseline = release === '3.3.0' || (release === '3.4.0' && !featureTrip);
   const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
@@ -2636,6 +2637,53 @@
     click(frame, '.rbot .b1, .rbt .w', 'walletReferenceShare', {value:assetLink, title:'Invite friends to YouApp'});
   }
 
+  function unifiedInviteCard(frame) {
+    frame.classList.add('wr-invite-unified');
+    const offer = $(frame, '.rfh');
+    const qr = $(frame, '.rfq2');
+    const heading = $(offer, 'b');
+    $(offer, 'img')?.remove();
+    const title = document.createElement('div');
+    title.className = 'wr-invite-title';
+    title.innerHTML = `<i>${ic('gift')}</i>`;
+    heading.before(title);
+    title.append(heading);
+    if (T().key !== 'svip') set(offer, ':scope > span', 'Get 1 free month of VIP each when your friend verifies. More verified friends, more months.');
+
+    const card = document.createElement('section');
+    card.className = 'wr-invite-card';
+    offer.before(card);
+    card.append(offer, qr);
+    const code = $(qr, '.cdp');
+    setHTML(code, '.cpb', ic('copy'));
+    setHTML(qr, '.rbt .g', `${ic('qr')} Share QR`);
+    setHTML(qr, '.rbt .w', `${ic('share')} Share link`);
+    const codePanel = document.createElement('div');
+    codePanel.className = 'wr-invite-code';
+    codePanel.innerHTML = '<small>Your referral code</small>';
+    const qrRow = document.createElement('div');
+    qrRow.className = 'wr-invite-code-row';
+    const qrImage = $(qr, '.qrw2');
+    qrImage.before(qrRow);
+    codePanel.append(code);
+    qrRow.append(qrImage, codePanel);
+
+    const stats = $(frame, '.rfs');
+    stats.insertAdjacentHTML('beforebegin', `<div class="wr-invite-tracking"><b>Your referrals</b><button type="button" data-act="rewards">View earnings ${ic('chev')}</button></div>`);
+    const earned = $(stats, '.earn');
+    set(earned, 'small', 'Total earned');
+    earned.setAttribute('aria-label', `View earnings, ${$(earned, 'b').textContent}`);
+    earned.insertAdjacentHTML('beforeend', `<span class="wr-invite-rate-pill">${T().ref}% per payment</span>`);
+    set(frame, '.ref-vip-rate', 'Friends pay nothing extra.');
+    const upsell = $(frame, '.adrow');
+    if (upsell) {
+      set(upsell, 'div b', 'Earn more with SVIP');
+      set(upsell, 'div small', `${TIERS.svip.ref}% instead of ${T().ref}%`);
+      $(frame, '.sec').before(upsell);
+    }
+    set(frame, '.sec b', 'Referred friends');
+  }
+
   V.rewards = () => {
     if (!kycOk() || shActive() || shPast()) return original.rewards();
     const referral = referralState();
@@ -2737,6 +2785,7 @@
     }
     if (!shown.length) rows[0].insertAdjacentHTML('beforebegin', note('No friends in this category yet.', 'wr-empty'));
     rows.forEach(row => row.remove());
+    if (unifiedInviteEnabled && vip) unifiedInviteCard(frame);
     return screen(frame);
   };
 
