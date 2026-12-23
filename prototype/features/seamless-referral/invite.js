@@ -125,9 +125,11 @@
       </div>
       ${place.kind === 'home' && !editable ? '' : `<button class="si-choice" data-act="${editable?'inviteChoose':'noop'}" ${editable?'':'disabled'}>
         <img src="${place.photo}" alt=""><span><small>After signup</small><b>${place.kind==='home'?'YouApp Home':esc(place.title)}</b></span>${editable?ic('chev'):''}</button>`}
-      ${actions}
-      <div class="si-links"><button data-act="inviteSave">Save image</button><button data-act="invitePreview">Preview invite</button></div>
-      </div></div></div>`;
+      </div></div>
+      <div class="si-qr-footer">
+        <button class="si-share-primary" data-act="inviteShareLink">${ic('share')} Share link</button>
+        <div class="si-share-secondary"><button data-act="inviteShareQr">${ic('qr')} Share QR</button><button data-act="inviteSave">${ic('download')} Save image</button></div>
+      </div></div>`;
   };
   SHEETS.invitationDestinations = () => `<div class="grab"></div><div class="si-options"><h2>After signup</h2>
     <p>Choose where this invite opens. You’ll still get the referral.</p>
@@ -167,7 +169,6 @@
       catch (error) { if (error.name === 'AbortError') return; }
       copy(url, 'Invite link copied');
     },
-    invitePreview: () => scenario('scan'),
   });
 
   function forget() {

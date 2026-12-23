@@ -12,7 +12,7 @@ On 4 and 22 December 2026 Douglas asked how QR and copied codes could simplify r
 
 - Open [3.4.0 → Features → Seamless Referral](../../3.4.0/?app=app30&jump=seamless-referral), or use You → Referral QR or [Invite friends](../../3.4.0/?app=app30&jump=invite) → View referral QR. People → My QR also shares the personal invitation. Payment QR behavior stays separate.
 - Share QR and Share link encode the same URL. Save image downloads a PNG. Copy code copies the short code. A code on its own identifies the referrer and uses their default destination. The URL also preserves a specific destination chosen before sharing.
-- Use **Preview invite** to play the recipient in the same browser. The scenario panel switches sender personas. Opening a generated URL in a fresh session starts the actual browser signup flow. A localhost URL works only where that server is accessible.
+- Referral QR places Share link as the primary bottom action, with Share QR and Save image side by side beneath it. Use **Scan · installed** in the scenario panel to play the recipient in the same browser and switch sender personas. Opening a generated URL in a fresh session starts the actual browser signup flow. A localhost URL works only where that server is accessible.
 - Keep the first valid pending invitation during signup. Back and OTP edits preserve it. A second link cannot override it. A confirmed referral is permanent. A different destination never transfers referral credit. Scanning alone does not award VIP, book a service, follow a host or enroll the visitor in a loyalty program.
 - Apply [Give VIP, Get VIP](referral-vip-3.4.0.md) to the recorded inviter and friend. Award once after the friend passes KYC, including immediate settlement for an already verified friend. Preserve stacking, independent SVIP skips and [notification rules](notifications-3.4.0.md). Defer the VIP banner while the welcome or referral notice is visible.
 
@@ -49,7 +49,7 @@ Run `node tools/preview-server.cjs` and `python tools/qa-seamless-referral.py` w
 | ID | Setup and interaction | Expected result | Browser QA on 23 Dec 2026 |
 | --- | --- | --- | --- |
 | SR-01 | You → Referral QR, Invite friends → View referral QR, Save image, seven sender choices | QR decodes to the selected owner and destination. Saving returns a PNG. | Passed in Chrome 159 |
-| SR-02 | Scan · installed, Preview invite, Referral applied, Resume signup, Welcome preview | Signup retains the inviter. Complete signup once and close the welcome. Check Back. | Passed for seven senders, including Moon |
+| SR-02 | Scan · installed, Referral applied, Resume signup, Welcome preview | Signup retains the inviter. Complete signup once and close the welcome. Check Back. | Passed for seven senders, including Moon |
 | SR-03 | Android · install, iOS · install, Paste unavailable, Offline · retry | Restore the invitation or offer manual recovery without blocking signup. | Passed as browser simulations |
 | SR-04 | Lost after install, Invalid link, Own code, Scan twice, Two different QRs, Manual code first | Invalid input stays recoverable. The first valid choice wins. | Passed as browser simulations |
 | SR-05 | No referrer · verified / KYC pending, Confirm referral, Back | No link before confirmation. Verified recipients get VIP immediately. Pending recipients have a verification reminder. Back creates no link. | Passed in Chrome |
@@ -57,6 +57,8 @@ Run `node tools/preview-server.cjs` and `python tools/qa-seamless-referral.py` w
 | SR-07 | Unavailable destination, Top service fallback, Elite with a second merchant | Open the profile, sample top service or selected shop and keep the correct owner. | Passed as browser simulations |
 | SR-08 | QR, signup, review, welcome and confirmation at 320 × 640, 375 × 667, 390 × 844 and 430 × 932 | No horizontal overflow. The welcome CTA stays clear of prototype controls. | Checked in Chrome responsive view |
 | SR-09 | Scan physical printouts and open links in Safari, Chrome and messaging apps on real iOS and Android devices | Test installed, fresh install, cancelled paste, authentication, duplicate confirmation and production rewards. | Untested on native builds |
+| SR-10 | Open YouPage → Referral QR, use the three sharing actions, choose a host destination, and open Scan · installed from the scenario panel. | Share link sits above Share QR and Save image; all three actions remain available and the scan scenario still opens signup. | Passed in Windows headless Chrome at 320 and 390 CSS px; sharing and download actions intercepted for verification. |
+| SR-11 | Open Referral QR for each of the seven sender personas at 320×640, 375×667, 390×844, and 430×932 CSS px. | The QR card, destination when applicable, and all three sharing actions fit within one viewport without scrolling. | Passed in Windows headless Chrome at all four viewport sizes. Native device QA remains open. |
 
 ## Decisions and open questions
 

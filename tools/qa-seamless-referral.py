@@ -54,7 +54,7 @@ def check_flow(page):
     for code, expected in DESTINATIONS.items():
         scenario(code)
         assert parse_qs(urlparse(decode()).query)["ref"] == [code]
-        tap("invitePreview")
+        scenario("scan")
         signup()
         screen(expected)
         if code == "MOONEXE":
