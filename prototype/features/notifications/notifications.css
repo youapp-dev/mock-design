@@ -24,18 +24,44 @@
 }
 .notifications-header h1 { margin: 0; text-align: center; }
 .notifications-header .iconbtn { width: 44px; height: 44px; margin: 0; }
-.notifications-inbox { padding: 4px 16px 24px; }
+.notifications-header:has(+ .notifications-filters) { border-bottom: 0; }
+.notifications-filters {
+  display: flex;
+  flex: none;
+  margin: 0 16px 6px;
+  border-bottom: 1px solid var(--a-line);
+}
+.notifications-filters button {
+  flex: 1;
+  min-height: 44px;
+  color: var(--a-ink-2);
+  font-size: 15px;
+  background: transparent;
+  border: 0;
+}
+.notifications-filters [aria-pressed="true"] {
+  color: var(--a-indigo);
+  font-weight: 700;
+  box-shadow: inset 0 -3px var(--a-indigo);
+}
+.scroll.notifications-inbox { padding: 0 16px 24px; }
 .notifications-screen .state .t-body { color: var(--a-ink-2); }
-.notifications-list { list-style: none; margin: 0; padding: 0; }
-.notifications-list li + li { border-top: 1px solid var(--a-line); }
+.notifications-list { list-style: none; margin: 0 -16px; padding: 0; }
+.notifications-list li + li .notifications-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 16px auto 68px;
+  border-top: 1px solid var(--a-line);
+}
 .notifications-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 8px;
+  position: relative;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: start;
   gap: 12px;
   width: 100%;
   min-height: 72px;
-  padding: 14px 0;
+  padding: 14px 16px;
   border: 0;
   background: transparent;
   color: var(--a-ink);
@@ -43,8 +69,10 @@
   text-align: start;
   cursor: pointer;
 }
+.notifications-row:not(.is-unread) strong { font-weight: 400; }
 .notifications-row:active { background: var(--a-gray-100); }
 .notifications-type {
+  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
@@ -56,10 +84,16 @@
 .notifications-type .ico { width: 20px; height: 20px; }
 .notifications-copy { display: grid; gap: 3px; overflow-wrap: anywhere; }
 .notifications-copy strong { font-size: 15px; line-height: 1.3; }
-.notifications-copy > span { font-size: 14px; line-height: 1.4; color: var(--a-ink-2); }
+.notifications-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.notifications-heading small { white-space: nowrap; }
+.notifications-copy > span:not(.notifications-heading) { font-size: 14px; line-height: 1.4; color: var(--a-ink-2); }
 .notifications-copy small { font-size: 12px; color: var(--a-ink-2); }
 .notifications-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--a-indigo); }
-.notifications-row .notifications-dot { margin-top: 6px; }
+.notifications-row .notifications-dot {
+  position: absolute;
+  inset: 1px 1px auto auto;
+  box-shadow: 0 0 0 2px white;
+}
 .notifications-settings { padding-top: 16px; }
 .notifications-settings > p { margin: 0 0 16px; }
 .notifications-settings .setrow { min-height: 56px; }
@@ -86,6 +120,7 @@
 .notifications-skeleton > div { display: grid; gap: 8px; padding: 18px 0; border-bottom: 1px solid var(--a-line); }
 .notifications-skeleton .skel { display: block; width: 60%; height: 14px; }
 .notifications-skeleton .skel + .skel { width: 88%; height: 12px; }
+.notifications-filters button:focus-visible,
 .notifications-row:focus-visible,
 .notifications-header .iconbtn:focus-visible,
 .notifications-bell:focus-visible { outline: 2px solid var(--a-indigo); outline-offset: -2px; }
