@@ -30,7 +30,11 @@
     if (groups.includes(selected)) group.value = selected;
     const rows = Object.entries(users).filter(([, user]) => !group.value || user.group === group.value).map(([id, user]) => {
       const entry = user.packet;
-      const row = item(`${id} · ${user.group} · ${entry?.txHash ? 'Opened · 8.88 MYRT' : entry ? 'Delivered · 8.88 MYRT reserved' : 'Waiting for delivery'}`);
+      const state = entry?.txHash ? `Opened · 8.88 MYRT · Gas ${format(entry.gas ?? 0)} · Debited ${format(entry.deduction ?? 888)}`
+        : entry && Date.now() >= entry.expiresAt ? 'Expired · Reservation released'
+        : entry ? `Delivered · ${format(entry.reservation ?? 888)} reserved`
+        : user.outcome === 'empty' ? 'Pool empty' : user.outcome === 'expired' ? 'Expired' : 'Awaiting Hi in chat';
+      const row = item(`${id} · ${user.group} · ${state}`);
       if (entry?.txHash) {
         const hash = document.createElement('p');
         hash.textContent = `Demo TxHash ${entry.txHash}`;

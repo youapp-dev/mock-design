@@ -646,17 +646,21 @@ Object.assign(META, {
 
 
 /* ---------- You page balance card + tier modal (v2) ---------- */
-const vipSoon = () => scen.tier==='vip' && scen.vipEnd==='soon';
+const vipSoon = () => T().key==='vip' && (window.__vipReferral?.until()
+  ? window.__vipReferral.until() - Date.now() <= 3 * 86400000 : scen.vipEnd==='soon');
 const vipEndTxt = () => {
-  const date = new Date();
-  date.setDate(date.getDate() + (vipSoon() ? 3 : 30));
+  const until = window.__vipReferral?.until();
+  const date = new Date(until || Date.now());
+  if (!until) date.setDate(date.getDate() + (vipSoon() ? 3 : 30));
   return new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric'}).format(date);
 };
 const vipDates = (renew, per, n=1) => { const mo = per==='m' ? Math.max(1, n||1) : 12;
-  const st = !renew ? new Date(2026,9,26) : vipSoon() ? new Date(2026,9,29) : new Date(2026,10,20);
+  const st = window.__vipReferral ? new Date(renew ? window.__vipReferral.until() || Date.now() + (vipSoon() ? 3 : 30) * 86400000 : Date.now())
+    : !renew ? new Date(2026,9,26) : vipSoon() ? new Date(2026,9,29) : new Date(2026,10,20);
   const f = d => d.toLocaleDateString('en-GB',{day:'numeric', month:'short', year:'numeric'}).replace('Sept','Sep');
-  const end = new Date(st.getFullYear(), st.getMonth()+mo, st.getDate()); const rem = new Date(end); rem.setDate(rem.getDate()-3);
-  return {start: renew ? f(st) : 'today', end: f(end), rem: f(rem)}; };
+  const end = window.__vipReferral ? new Date(window.ReferralVipRules.addMonths(st.getTime(), mo)) : new Date(st.getFullYear(), st.getMonth()+mo, st.getDate());
+  const rem = new Date(end); rem.setDate(rem.getDate()-3);
+  return {start: renew ? f(st) : 'today', end: f(end), rem: f(rem), timestamp:end.getTime()}; };
 const VIP_MAX_M = 11;
 const ybCard = (t, ok) => { const hide = S.balHide; const nx = t.key!=='svip' ? TIERS[NEXT[t.key]] : null;
   const ctaRow = (cls, act, title, sub, pill) => `<button class="yb-cta ${cls}" data-act="${act}"><span class="yb-ci">${ic(cls==='warn'?'clock':'crown')}</span><span class="yb-ct"><b>${title}</b><small>${sub}</small></span><span class="yb-pill">${pill}</span></button>`;
@@ -693,7 +697,8 @@ SHEETS.tierInfo = () => { const t = T(); const nx = t.key!=='svip' ? TIERS[NEXT[
     : vipSoon() ? btn('Renew VIP','walletVipPlans') + `<button class="tm-link" data-act="upgrade">Upgrade to SVIP instead</button>`
     : `<p class="tm-price">${nx.name} ${nx.key==='vip'?'from RM10 a month':'is '+SVIP_RM()+' once, no renewals'}</p>`+btn(`Upgrade to ${nx.name}`,'upgrade') + `<button class="tm-link" data-act="upgrade">Compare all plans</button>`;
   return `<button class="tm-x" data-act="closeSheet" aria-label="Close">${ic('close')}</button>
-  <div class="tm-hd ${t.key}"><span class="tm-crown">${ic('crown')}</span><h2>${t.key==='free'?'Free Tier':t.name} Benefits</h2><p>${sub}</p></div>
+  <div class="tm-hd ${t.key}"><span class="tm-crown">${ic('crown')}</span><h2>${t.key==='free'?'Free Tier':t.name} Benefits</h2><p>${sub}</p>
+    ${t.key === 'vip' ? window.__vipReferral?.benefitsLink() || '' : ''}</div>
   ${expired ? `<div class="tm-warn">${ic('clock')}<span>Your VIP has expired. Your plan is now Free.</span></div>` : ''}
   ${vipSoon()?`<div class="tm-warn">${ic('clock')}<span>VIP doesn’t renew on its own. After ${vipEndTxt()} you move back to Free.</span></div>`:''}
   <div class="tm-list">${rows.map(([i,l,f])=>`<div class="tm-b"><span class="tm-bi">${ic(i)}</span><span class="tm-bt"><small>${l}</small><b>${f(t)}</b></span>${nx?`<span class="tm-up">${ic('trend7')}<span><b>${f(nx)}</b><small>with ${nx.name}</small></span></span>`:''}</div>`).join('')}</div>
@@ -739,8 +744,8 @@ Object.assign(A, {
 
 /* ---------- Choose your plan v2 (tags, ✓/✕ list, savings, sticky summary) ---------- */
 const PL_SUM = k => { const s = S.sub; return k==='vip' ? (s.plan==='m' ? ['VIP · Monthly','RM10','/ month'] : ['VIP · Yearly','RM120','/ year']) : k==='svip' ? ['SVIP · Permanent',SVIP_RM(),'/ once'] : ['Free','RM0','']; };
-const plSave = k => { const cur = TIERS[scen.tier], t = TIERS[k]; return Math.round(usedMon()*(cur.fee-t.fee))/100; };
-V.subscribe = () => { const s = S.sub; const cur = scen.tier;
+const plSave = k => { const cur = T(), t = TIERS[k]; return Math.round(usedMon()*(cur.fee-t.fee))/100; };
+V.subscribe = () => { const s = S.sub; const cur = T().key;
   if (!s.sel) s.sel = cur==='free'?'vip':'svip';
   const sel = s.sel; const base = TIERS[cur]; const ok = kycOk();
   const soon = vipSoon();
@@ -1074,7 +1079,7 @@ Object.assign(A, {
   copy: el => { try { navigator.clipboard.writeText(el.dataset.v).catch(()=>{}); } catch(e){} toast('Code copied.'); },
   closeSheet: () => { S.sheet=null; render(); },
   sheet: el => { S.sheet = el.dataset.s; render(); },
-  upgrade: () => { if (P()<3) { S.sheet='soon'; render(); return; } S.sub.sel = scen.tier==='free'?'vip':scen.tier==='vip'?'vip':'svip'; go('subscribe'); },
+  upgrade: () => { if (P()<3) { S.sheet='soon'; render(); return; } S.sub.sel = T().key==='svip'?'svip':'vip'; go('subscribe'); },
   signup: () => { const s=S.su; s.err=''; if (!/^\S+@\S+\.\S+$/.test(s.email)) s.err='email'; else if (s.code.trim() && s.code.trim().toUpperCase()!=='SCAR88') s.err='code'; if (s.err) { render(); return; } S.otp=''; S.otpErr=false; go('otp'); },
   otpGo: () => { if (S.otp!=='123456') { S.otpErr=true; render(); return; } scen.kyc='none'; scen.ref = S.su.code.trim()?'scarlette':'none'; saveScen(); S.hist=['discover']; S.screen='home'; render(); toast('Account created. Verify your identity to start paying.'); },
   kycStart: () => { scen.kyc='review'; saveScen(); toast('Didit capture runs here, unchanged from 3.0.'); go('kyc'); },
@@ -1178,7 +1183,7 @@ Object.assign(A, {
   rfLink: () => { const c = (S.rfCode||'').trim().toUpperCase();
     if (c===RF_ME.code) S.rfErr = 'That\'s your own code. Enter the code your friend shared.';
     else if (RF_OWN_DOWN.includes(c)) S.rfErr = 'You can\'t link someone you referred.';
-    else if (RF_CODES[c]) { scen.ref='linked'; S.rfLinked=RF_CODES[c]; S.rfLinkedCode=c; scen.refName=RF_CODES[c]; scen.refCode=c; S.rfErr=''; S.rfCode=''; saveScen(); S.sheet=null; render(); toast(RF_CODES[c]+' is now your referrer.'); return; }
+    else if (RF_CODES[c]) { window.__vipReferral?.linked(referrerByCode(c), c); scen.ref='linked'; S.rfLinked=RF_CODES[c]; S.rfLinkedCode=c; scen.refName=RF_CODES[c]; scen.refCode=c; S.rfErr=''; S.rfCode=''; saveScen(); S.sheet=null; render(); toast(RF_CODES[c]+' is now your referrer.'); return; }
     else S.rfErr = 'We couldn\'t find this code. Check it and try again.';
     render(); },
   withdrawGo: () => { const rb = rfBal(); const v = S.wd===''?Math.floor(Math.min(1000,rb)):+S.wd; S.rfWd = [{v, d:'23 Oct 2026, 11:42', m:'Oct 2026'}, ...(S.rfWd||[])]; S.wd=''; go('wdDone',{replace:true}); },

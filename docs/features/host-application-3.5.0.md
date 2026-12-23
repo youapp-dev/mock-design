@@ -1,6 +1,6 @@
 ﻿# Apply as Host · 3.5.0
 
-Status — In review  
+Status — In review
 Decision owner — YouApp Product
 
 ## Decision

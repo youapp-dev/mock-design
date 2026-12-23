@@ -1351,7 +1351,7 @@ let ws;
     await appState('discover');
     assert.equal(await evaluate('location.search + location.hash'), '?app=app30&jump=discover#versions');
     assert.deepEqual(await evaluate('[...document.querySelectorAll(".version-current a")].map(link => [link.textContent, link.hasAttribute("aria-current")])'),
-      [['3.3.0 (App Store Adjustment)', true], ['3.4.0', false]]);
+      [['3.3.0 (App Store Adjustment)', true], ['3.4.0', false], ['3.4.0 (Animation)', false]]);
     assert.deepEqual(await versionGroups(), [
       ['Old', false, ['3.2.0']],
       ['Next', false, ['Redesign Home', '3.5.0', 'Feature Trip', 'Admin Panel']],

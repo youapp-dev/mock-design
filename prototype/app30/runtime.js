@@ -1400,8 +1400,11 @@ const GATE = {
   comment:{title:'Verify to continue', head:'Verify to comment', later:false},
   group:  {title:'Badge Verification', head:'Verify to create a group', later:false},
 };
-V.gate = () => { const g = GATE[S.gateFrom] || GATE.post; const rej = kyc()==='rejected';
-  const verifyIntro = S.gateFrom!=='scan' && kyc()!=='approved' && !rej;
+V.gate = () => { const g = GATE[S.gateFrom] || GATE.post;
+  const referral = S.gateFrom === 'vipReferral';
+  const state = referral && wallet2Frame()?.__vipReferral?.isPreview() ? 'none' : kyc();
+  const rej = state === 'rejected';
+  const verifyIntro = S.gateFrom!=='scan' && state!=='approved' && !rej;
   const top = verifyIntro
     ? `<div class="appbar verify-intro-bar"><button class="iconbtn verify-intro-back" data-act="back" aria-label="Back">${ic('back')}</button><span class="wv-title">Get verified</span><span style="width:38px"></span></div>`
     : g.tab
@@ -1409,7 +1412,7 @@ V.gate = () => { const g = GATE[S.gateFrom] || GATE.post; const rej = kyc()==='r
     : topBar(g.title);
   const scanArt = S.gateFrom==='scan' ? `<div class="scanart">${ic('scan')}<p class="t-body muted" style="margin:0">Scan any DuitNow QR code across Malaysia and receive cashback with participating merchants.</p></div>` : '';
   let body;
-  if (kyc()==='approved') body = `<div class="gatehero"><img src="${IMG.kycBadge}" alt=""></div><h1 class="gatehead">You’re verified</h1><p class="t-body muted" style="text-align:center; margin:0 16px 20px">Your badge verification is approved.</p><div class="pad16">${btn('Continue','gateDone')}</div>`;
+  if (state==='approved') body = `<div class="gatehero"><img src="${IMG.kycBadge}" alt=""></div><h1 class="gatehead">You’re verified</h1><p class="t-body muted" style="text-align:center; margin:0 16px 20px">Your badge verification is approved.</p><div class="pad16">${btn('Continue','gateDone')}</div>`;
   else if (rej) body = `<div class="gatehero"><img src="${IMG.kycRejected}" alt=""></div>
     <h1 class="rejhead">VERIFICATION <span>REJECTED</span></h1>
     <p class="t-body-lg" style="text-align:center; margin:0 24px 16px">We couldn’t verify your information. Please check your details and try again.</p>
@@ -1443,8 +1446,8 @@ V.gate = () => { const g = GATE[S.gateFrom] || GATE.post; const rej = kyc()==='r
         <svg x="146" y="176" width="34" height="34" viewBox="0 0 12 12" fill="none"><path d="M2.99762 3.00075H8.998V8.99925H2.99762V3.00075Z" fill="white"/><path d="M10.7781 5.37016L10.0981 4.58035C9.96806 4.43039 9.86305 4.15046 9.86305 3.95051V3.10072C9.86305 2.57086 9.42802 2.13597 8.89799 2.13597H8.04794C7.85293 2.13597 7.56791 2.03099 7.4179 1.90102L6.62785 1.22119C6.28283 0.926268 5.71779 0.926268 5.36777 1.22119L4.58272 1.90602C4.43271 2.03099 4.1477 2.13597 3.95268 2.13597H3.08763C2.5576 2.13597 2.12257 2.57086 2.12257 3.10072V3.95551C2.12257 4.15046 2.01756 4.43039 1.89256 4.58035L1.21751 5.37516C0.927496 5.72007 0.927496 6.27993 1.21751 6.62484L1.89256 7.41964C2.01756 7.56961 2.12257 7.84954 2.12257 8.04449V8.89927C2.12257 9.42914 2.5576 9.86403 3.08763 9.86403H3.95268C4.1477 9.86403 4.43271 9.96901 4.58272 10.099L5.37277 10.7788C5.71779 11.0737 6.28283 11.0737 6.63285 10.7788L7.4229 10.099C7.57291 9.96901 7.85293 9.86403 8.05294 9.86403H8.90299C9.43302 9.86403 9.86805 9.42914 9.86805 8.89927V8.04949C9.86805 7.85454 9.97306 7.56961 10.1031 7.41964L10.7831 6.62984C11.0731 6.28493 11.0731 5.71507 10.7781 5.37016ZM8.07794 5.05524L5.66279 7.46963C5.59278 7.53961 5.49778 7.5796 5.39777 7.5796C5.29777 7.5796 5.20276 7.53961 5.13276 7.46963L3.92268 6.25994C3.77767 6.11497 3.77767 5.87503 3.92268 5.73007C4.06769 5.5851 4.30771 5.5851 4.45271 5.73007L5.39777 6.67483L7.54791 4.52537C7.69292 4.3804 7.93293 4.3804 8.07794 4.52537C8.22295 4.67033 8.22295 4.91027 8.07794 5.05524Z" fill="url(#vbBadgeS)"/><defs><linearGradient id="vbBadgeS" x1="1" y1="1" x2="11.1213" y2="1.12434" gradientUnits="userSpaceOnUse"><stop stop-color="#996CB7"/><stop offset="1" stop-color="#38168E"/></linearGradient></defs></svg>
         <text x="188" y="199" fill="#21144e" font-size="17" font-weight="700">{Display Name}</text><text x="330" y="199" fill="#777184" font-size="15">Verified</text>
       </svg>
-      <h1 class="wv-heading">Get your verified badge</h1>
-      <p class="wv-subheading">Your ID and a selfie. Takes about 2 minutes.</p>
+      <h1 class="wv-heading">${referral ? 'Unlock your free month of VIP' : 'Get your verified badge'}</h1>
+      <p class="wv-subheading">${referral ? 'Verify with your ID and a selfie. We’ll add VIP automatically once you’re approved.' : 'Your ID and a selfie. Takes about 2 minutes.'}</p>
       <div class="wv-table" role="table" aria-label="What you can do before and after verification">
         <div class="wv-table-head" role="row"><span role="columnheader" aria-label="Benefit"></span><span role="columnheader">Now</span><span role="columnheader">Verified</span></div>
         ${benefits.map(([label, available]) => `<div class="wv-table-row" role="row">
@@ -1793,8 +1796,15 @@ const _ov2 = overlayHTML; overlayHTML = () => _ov2() + ov3();
 function backToGate(){ const i = S.hist.lastIndexOf('gate'); if (i<0) { S.hist=[]; go('discover',{replace:true}); return; } S.hist = S.hist.slice(0,i); S.sheet=null; go('gate',{replace:true}); }
 function leaveGateTo(to){ const i = S.hist.lastIndexOf('gate'); if (i>=0) S.hist = S.hist.slice(0,i); go(to,{replace:true}); }
 function kycApproved(silent){
+  const rewards = wallet2Frame()?.__vipReferral;
+  if (S.gateFrom === 'vipReferral' && rewards?.isPreview()) {
+    rewards.identityApproved();
+    leaveGateTo('chats');
+    return;
+  }
   scen.kyc = 'approved'; saveScen();
-  if (!silent) push('Identity Approved', 'Your badge verification has been approved. Enjoy verified benefits on YouApp.');
+  const vipAdded = rewards?.identityApproved() && rewards.tier() === 'vip';
+  if (!silent && !vipAdded) push('Identity Approved', 'Your badge verification has been approved. Enjoy verified benefits on YouApp.');
   const from = S.gateFrom;
   if (from==='reserve' && S.bk) { leaveGateTo('pay'); return; }
   if (from==='post') { D.editing=null; D.draft={text:'',media:[],loc:''}; leaveGateTo('compose'); return; }

@@ -327,7 +327,7 @@
     name.className = 'wr-profile-name';
     name.textContent = profile.name;
     $(card, 'b').firstChild.replaceWith(name);
-    const verified = kycOk();
+    const verified = window.__vipReferral?.verified() ?? kycOk();
     if (!verified) $(card, 'b svg')?.remove();
     set(card, 'small', `${profile.handle} · ${verified ? 'ID\u00a0verified' : 'Verify your ID'}`);
   }
@@ -407,8 +407,9 @@
     referral.classList.add('wr-home-referral');
     const moonCard = window.__moonReferral?.homeCard();
     if (moonCard) referral.insertAdjacentHTML('beforebegin', `<div class="pad16">${moonCard}</div>`);
-    set(frame, '.ih b', `Invite friends, earn ${T().ref}%`);
-    set(frame, '.ih small', 'Earn when friends pay. They pay nothing extra.');
+    const vip = window.__vipReferral?.invite();
+    set(frame, '.ih b', vip?.headline || `Invite friends, earn ${T().ref}%`);
+    set(frame, '.ih small', vip ? `${T().key === 'svip' ? 'Give friends 1 free month' : '1 free month each'} · Earn ${T().ref}% when they pay` : 'Earn when friends pay. They pay nothing extra.');
     nav(frame, '.ih', 'invite');
     $$(frame, '.ist b').forEach((el, index) => { el.textContent = [refs.friends.length, refs.verified, ringgit(refs.earned)][index]; });
     set(frame, '.ist > div:last-child small', 'Referral earnings');
@@ -2692,6 +2693,13 @@
     const referral = referralState();
     const {friends, verified, paying, history, earned} = referral;
     set(frame, '.rfh em', `${T().ref}%`);
+    const vip = window.__vipReferral?.invite();
+    if (vip) {
+      set(frame, '.rfh b', vip.headline);
+      set(frame, '.rfh span', vip.detail);
+      $(frame, '.rfh').insertAdjacentHTML('beforeend', vip.progress);
+      $(frame, '.rfs').insertAdjacentHTML('afterend', `<p class="ref-vip-rate">You also earn <strong>${T().ref}%</strong> when friends pay. They pay nothing extra.</p>`);
+    }
     setHTML(frame, '.qrw2', `<img src="${FG.qr}" alt="Referral QR code">`);
     const code = $(frame, '.cdp');
     code.firstChild.textContent = `${RF_ME.code} `;
@@ -2801,8 +2809,9 @@
     set(backup, 'b', 'Export wallet');
     bind(backup, 'walletSettingInfo', {key:'backup'});
     const [invite, referrer, coupons] = group(2);
-    set(invite, 'small', `Earn ${T().ref}% when they pay`);
+    set(invite, 'small', window.__vipReferral?.invite().headline || `Earn ${T().ref}% when they pay`);
     bind(invite, 'nav', {to:'invite'});
+    if (window.__vipReferral) set(referrer, 'b', 'Referral code');
     set(referrer, '.sv', rfRefBy()?.n || (scen.paid === 'yes' ? 'Unavailable' : 'Add code'));
     bind(referrer, 'nav', {to:'refCode'});
     bind(coupons, 'coupons');

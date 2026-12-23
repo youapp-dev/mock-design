@@ -122,8 +122,11 @@ V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); cons
   const field = selected
     ? `<div class="ob-ref-field" role="group" aria-label="Selected referrer username"><span class="ob-ref-at">@</span><span class="ob-ref-value">${esc(selected.username)}</span>${locked?'':`<button class="ob-ref-clear" data-act="obRefEdit" aria-label="Clear selected referrer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`}</div>`
     : `<template data-demo-input>Search for @scarlette, or enter the legacy referral code SCAR88.</template><label class="ob-ref-field"><span class="ob-ref-at">@</span><input id="obRef" data-in="obRef" value="${esc(query.replace(/^@+/,''))}" placeholder="Enter username" aria-label="Your friend’s YouApp username" autocomplete="off" autocapitalize="none"></label>`;
-  const hero = !query.trim() && !selected ? `<div class="ob-card ob-ref-hero"><img class="ob-card-art" src="../../assets/referral-onboarding-gift.webp" alt="Two friends sharing a gift"><b>Sharing is rewarding!</b><p>Your friend can earn rewards when you start using YouApp.</p></div>` : '';
+  const hero = !query.trim() && !selected ? `<div class="ob-card ob-ref-hero"><img class="ob-card-art" src="../../assets/referral-onboarding-gift.webp" alt="Two friends sharing a gift">${window.__vipReferral
+    ? '<b>1 free month of VIP each</b><p>Add your referrer and verify your identity. You both get VIP automatically.</p>'
+    : '<b>Sharing is rewarding!</b><p>Your friend can earn rewards when you start using YouApp.</p>'}</div>` : '';
   const picked = selected ? `<div class="ob-ref-picked"><div class="ob-ref-card">${img(selected.avatar,selected.name,'width:72px;height:72px')}<span class="ob-ref-person"><b>${esc(selected.name)}${selected.verified?`<span class="ob-ref-verified" aria-label="Verified">${ic('check')}</span>`:''}</b><small>@${esc(selected.username)} · ${esc(selected.city)}</small></span><span class="ob-ref-confirmed" aria-label="Selected">${ic('check')}</span></div>
+    ${window.__vipReferral?.offer() || ''}
     ${window.__moonReferral?.offer(o) || ''}
     <p class="ob-ref-note">You’ll be linked to ${esc(selected.name)}. This can’t be changed later.</p>${locked?'':`<button class="ob-ref-change" data-act="obRefEdit">Not them? Change</button>`}</div>` : '';
   const emptyMessage = !selected && !results.length && query.trim()
@@ -142,12 +145,15 @@ const otpTick = () => { clearInterval(otpTimer); otpTimer = setInterval(() => { 
   S.otpT = Math.max(0, (S.otpT??25) - 1); const el = document.getElementById('otpT'); if (S.otpT===0) { clearInterval(otpTimer); render(); } else if (el) el.textContent = '00:'+String(S.otpT).padStart(2,'0'); }, 1000); };
 const obFinish = () => { const o = obInit(); const referrer=referrerById(o.ref);
   const linked=referrerEligible(referrer) && ['selected','locked','ok'].includes(o.refSt);
+  const vipDemo = window.__vipReferral?.isDemo();
   if (window.__moonReferral?.complete(o, linked ? referrer : null)) return;
   scen.kyc='none'; scen.ref=linked?referrer.id:'none';
   scen.refName=linked?referrer.name:''; scen.refUsername=linked?'@'+referrer.username:'';
   scen.refCode=linked?(referrer.codes[0]||'@'+referrer.username):'';
+  window.__vipReferral?.signup(linked ? referrer : null, scen.refCode);
   if (linked) { S.rfLinked=referrer.name; S.rfLinkedCode=scen.refCode; o.refSt='ok'; }
   else { S.rfLinked=''; S.rfLinkedCode=''; }
+  if (vipDemo) { window.__open(linked ? 'refCode' : 'home', {}); return; }
   saveScen();
   S.hist=['discover']; S.screen='home'; S.sheet=null; render();
   toast(linked ? `Welcome, ${o.name||'there'}! Referred by @${referrer.username}. Verify your identity to start paying.` : `Welcome, ${o.name||'there'}! Verify your identity to start paying.`); };
@@ -345,7 +351,7 @@ V.settings = () => { const sw = (k,on) => `<button class="st-sw ${on?'on':''}" d
     ${r('export','Export Wallet','Export your private key',undefined,'toast','data-msg="Export Wallet asks for your PIN, then shows the private key."')}
     ${r('userplus','Refer a friend','Invite friends, earn rewards, and grow together!',undefined,'nav','data-to="invite"')}
     ${(() => { const by = rfRefBy(); return by
-      ? r('link','Referred by '+by.n,'Linked to your account. It can’t be changed.',`<span class="st-code">${by.c}</span>`,'noop')
+      ? r('link','Referred by '+by.n,'Linked to your account. It can’t be changed.',`<span class="st-code">${by.c}</span>`,window.__vipReferral ? 'nav' : 'noop','data-to="refCode"')
       : scen.paid==='yes' ? r('link','Referral code','Codes can only be added before your first payment.','','noop')
       : r('link','Referral code','Add the code a friend shared with you','<span class="link" style="font-size:13px">Add</span>','nav','data-to="refCode"'); })()}
     <h2 class="st-h">Security</h2>
@@ -895,10 +901,11 @@ function render(){
   window.YouAppMotion?.beforeRender(ph, S.screen, S.sheet);
   const v = V[S.screen] || V.home;
   let html = v();
-  if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+scen.tier:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':''}>${SHEETS[S.sheet]()}</div>`;
+  if (S.sheet && SHEETS[S.sheet]) html += `<div class="scrim anim" data-act="closeSheet"></div><div class="sheet anim ${typeof MODALS!=='undefined'&&MODALS.has(S.sheet)?'tm'+(S.sheet==='tierInfo'?' tmc '+T().key:S.sheet==='shInfo'?' tmc shm':''):''}${S.sheet==='xsSendCheck'?' xs-review-sheet':''}" role="dialog" aria-modal="true"${S.sheet==='xsSendCheck'?' aria-labelledby="xs-review-title"':''}>${SHEETS[S.sheet]()}</div>`;
   ph.innerHTML = html + '<div class="home-ind"></div>';
   renderToast(); renderPanel(); syncCar();
   window.YouAppMotion?.afterRender(ph, S.screen, S.sheet, S.hist.length);
+  if (S.screen === 'home') window.__moonReferral?.showWelcome?.();
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
@@ -1016,7 +1023,7 @@ Object.assign(A, {
     const sc = document.querySelector('#phone .scroll'); if (sc) sc.scrollTop = 0;
     if (c.reconnected) toast('Wallet reconnected.');
   };
-  window.__state = () => ({transactionHistory:scen.transactionHistory||'populated', wl:scen.wl||'ya', mainW:scen.mainW||'ya', eth:scen.eth||'ok', mreq:scen.mreq||'none', fph:scen.fph, lvl:scen.lvl, elChk:scen.elChk, ref:scen.ref, paid:scen.paid, pz:scen.pz, merch:scen.merch, screen:S.screen, kyc:scen.kyc, tier:scen.tier, sh:scen.sh, criteria:scen.criteria, biz:scen.biz, vipEnd:scen.vipEnd});
+  window.__state = () => ({transactionHistory:scen.transactionHistory||'populated', wl:scen.wl||'ya', mainW:scen.mainW||'ya', eth:scen.eth||'ok', mreq:scen.mreq||'none', fph:scen.fph, lvl:scen.lvl, elChk:scen.elChk, ref:scen.ref, paid:scen.paid, pz:scen.pz, merch:scen.merch, screen:S.screen, kyc:scen.kyc, tier:T().key, sh:scen.sh, criteria:scen.criteria, biz:scen.biz, vipEnd:scen.vipEnd});
   window.__panel = () => { const p = document.getElementById('panel'); if (p) p.classList.add('open'); };
   window.__refresh = () => render();
 })();

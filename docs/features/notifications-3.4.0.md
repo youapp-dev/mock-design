@@ -18,7 +18,7 @@ Members need a place to recover updates after dismissing or missing a push. Loca
 
 ## Event and destination coverage
 
-[Open the Notifications prototype](../../3.4.0/?demo=notifications). **Features → Notifications → All Event Examples** exposes 175 examples across 21 feature families. Use **Feature** and **Outcome** to filter. The examples include action required, pending, successful, failed, cancelled, expired, refunded, and informational updates where those outcomes apply. The [event catalog](../../prototype/features/notifications/catalog.js) contains the individual events and destination keys.
+[Open the Notifications prototype](../../3.4.0/?demo=notifications). **Features → Notifications → All Event Examples** exposes 179 examples across 22 feature families. Use **Feature** and **Outcome** to filter. The examples include action required, pending, successful, failed, cancelled, expired, refunded, and informational updates where those outcomes apply. The [event catalog](../../prototype/features/notifications/catalog.js) contains the individual events and destination keys.
 
 | Feature family | Example destinations |
 | --- | --- |
@@ -36,6 +36,7 @@ Members need a place to recover updates after dismissing or missing a push. Loca
 | Withdrawals and Travel Card | Withdrawal receipt and card waitlist or activation status |
 | Red Packet and Lucky Draw | Existing packet screens for random, equal, and lucky examples, plus finalizing status, failed claims, fully claimed, cancellation, expiry, and refund |
 | Rewards, Cashback, and Referral | Reward or referral status, cashback, Moon welcome packet eligibility and unavailable reward |
+| [Give VIP, Get VIP](referral-vip-3.4.0.md) | Verification reminder, free month received, free month earned and VIP extension. Real prototype events open verification, Referral code or Invite friends. Catalog examples open a status preview. |
 | VIP, SVIP, and Elite | Membership status and settings, including renewal, expiry, payment failure, and Elite review |
 | Account, KYC, and Wallet Security | Verification or security status and recovery action |
 | Merchant and Referral Operations | Verification, outlet, funding, pool, settlement, and reconciliation records with Merchant Dashboard action |
@@ -43,6 +44,8 @@ Members need a place to recover updates after dismissing or missing a push. Loca
 | Support and Reports | Support request status, Help Center, and unavailable content recovery |
 
 ## Navigation and recovery
+
+Referral VIP events appear above the sample rows in Recent Updates. The Rewards and Membership switch controls their simulated banners. Dismissing a banner leaves its inbox record unread. Tapping either opens the relevant screen and marks that update read. An approved referral replaces the old verification reminder. A MoonExe chat alert takes precedence while visible.
 
 The catalog uses stable event IDs. Existing bookings, receipts, chats, posts, packets, activity applicants, and announcements open their corresponding screens. Outcomes without a dedicated fixture use a feature-specific status or receipt preview with the event reference and a link to the existing feature where available. The simulator does not post a payment or grant a reward when an update opens. A retry action takes the member to the relevant flow.
 
@@ -61,6 +64,7 @@ Try [a direct link to an expired booking example](../../3.4.0/?demo=notification
 | AC-05 | Activate every event row by feature. | Every row reaches an existing feature screen, a simulated outcome with its reference, or a relevant recovery state. | Orca Chromium on Windows, 1440 CSS px | Pass, 175 events |
 | AC-06 | Exercise Loading, Empty, Offline and Retry, Error and Retry, and Group Access Removed. | The inbox displays the requested state and recovers. Inaccessible group details remain unavailable. | Orca Chromium on Windows, 1440 CSS px | Pass |
 | AC-07 | Open notifications from live pushes on signed-in and signed-out devices. | Active account authorization, deduplication, persisted read state, mute, permissions, and deep links follow the same product rules. | Native iOS and Android | Untested |
+| AC-08 | Select Give VIP, Get VIP in the Feature filter. Open each of the four examples and go Back. | Each example opens a status preview and preserves the filtered list on return. | Windows, Orca Chromium, local 3.4.0 | Pass |
 
 ## Decisions and open questions
 

@@ -22,9 +22,37 @@
   const enabledHere = row => row.family.key !== 'trip' || tripsEnabled;
   const reference = row => 'YA-' + row.id.toUpperCase();
   const dateOf = row => {
+    if (row.live) return row.at ? fmtShort(new Date(row.at)) : '';
     const index = recent.indexOf(row);
     return fmtShort(addDays(index < 0 ? -recent.length - Math.floor(rows.indexOf(row) / 8) : -index));
   };
+
+  function vipRows() {
+    const events = wallet2Frame()?.__vipReferral?.notices() || [];
+    return events.map(event => {
+      const sample = byId.get('referral-vip-' + (event.extended ? 'extended' : event.kind));
+      const row = {...sample, ...event, live:true};
+      if (event.expiry) {
+        const end = new Date(event.expiry).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+        const reason = event.kind === 'earned' ? 'A friend joined through your invite.' : 'Thanks for using a referral code!';
+        row.message = event.extended ? `You earned another free month through a referral. Your VIP now ends on ${end}.`
+          : `${reason} Enjoy VIP until ${end}.`;
+      }
+      return row;
+    });
+  }
+  const vipRow = id => vipRows().find(row => row.id === id);
+  function openVip(row) {
+    if (!row || isGuest()) return;
+    inbox().read.add(row.id);
+    window.parent.__dismissVipPush?.();
+    if (row.kind === 'pending') {
+      S.gateFrom = 'vipReferral';
+      go('gate');
+    } else {
+      window.parent.__bridge('a30', row.kind === 'earned' ? 'invite' : 'refCode', {});
+    }
+  }
 
   function entries(model) {
     if (model.mode === 'empty') return [];
@@ -34,7 +62,7 @@
       return rows.filter(row => (model.family === 'all' || model.family === row.family.key) &&
         (model.outcome === 'all' || model.outcome === row.status));
     }
-    return recent;
+    return [...vipRows(), ...recent];
   }
 
   function bell() {
@@ -145,6 +173,7 @@
     packet: appLink('aplist', 'View Red Packet History'),
     couponExpired: appLink('coupons', 'View Coupons'),
     reward: walletLink('rewards', 'Open Rewards'),
+    inviteFriends: walletLink('invite', 'Open Invite Friends'),
     moon: walletLink('invite', 'Open Referrals'),
     membership: walletLink('settings', 'Open Membership Settings'),
     security: walletLink('settings', 'Open Security Settings'),
@@ -312,6 +341,13 @@
 
   function openItem(id) {
     if (S.screen !== 'notifications' || isGuest()) return;
+    if (id.startsWith('vip-live-')) {
+      rememberInbox(id);
+      const event = vipRow(id);
+      if (event) openVip(event);
+      else render();
+      return;
+    }
     const row = byId.get(id);
     if (!row) return;
     inbox().read.add(row.id);
@@ -390,6 +426,7 @@
       const {key} = el.dataset;
       if (!Object.hasOwn(preferences, key)) return;
       preferences[key] = !preferences[key];
+      if (key === 'rewards' && !preferences[key]) window.parent.__dismissVipPush?.();
       el.classList.toggle('on', preferences[key]);
       el.setAttribute('aria-checked', String(preferences[key]));
     },
@@ -400,7 +437,8 @@
     Object.assign(inbox(), {
       mode, family:familiesByKey.has(family) ? family : 'all',
       outcome:Object.hasOwn(statuses, outcome) ? outcome : 'all',
-      reviewMerchant: mode === 'catalog', read:initialRead(), unreadOnly:false,
+      reviewMerchant: mode === 'catalog',
+      read:new Set([...initialRead(), ...[...inbox().read].filter(id => id.startsWith('vip-live-'))]), unreadOnly:false,
     });
     S.notificationsReturn = null;
     const index = S.hist.lastIndexOf('notifications');
@@ -418,6 +456,20 @@
 
   window.YouAppNotifications = {
     active, bell, preview,
+    vipPushEnabled:() => inbox().preferences.rewards && !wallet2Frame()?.__vipReferral?.previewMuted(),
+    vipPush(id) {
+      if (isGuest() || !this.vipPushEnabled() || inbox().read.has(id)) return null;
+      return vipRow(id);
+    },
+    refreshVip() {
+      if (S.screen === 'notifications' && inbox().mode === 'ready') render();
+    },
+    vipOpen(id) { openVip(vipRow(id)); },
+    vipInbox() {
+      if (isGuest()) return;
+      if (!active() && S.screen !== 'chats') go('chats');
+      preview('ready');
+    },
     settingsRow: () => sr7('bell', 'Notification Settings', '', 'notificationSettingsOpen'),
     filters: () => ({families:families.map(({key, label}) => [key, label]), statuses:Object.entries(statuses)}),
     scenario: () => { const {mode, family, outcome} = inbox(); return {mode, family, outcome}; },
