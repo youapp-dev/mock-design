@@ -108,11 +108,13 @@
     const footer=n===4&&!validStep(n)?btn('Add service','haService'):btn(S.haReview?'Return to review':n===5?'Review listing':'Next','hNext',{disabled:!validStep(n)});
     return screen(n,names[n-1],steps[n-1](H().f),footer,'hStepBack');
   };
-  // Keep the combined form at the user's current section across input and sheet renders.
+  // Keep the forms at the user's current section across input and sheet renders.
   const renderApplication=render;
   render=()=>{
     const previous=document.querySelector('.ha-combined')?.closest('main');
     if(previous) S.haDetailsScroll=previous.scrollTop;
+    const previousService=document.querySelector('.ha-service-form')?.closest('main');
+    if(previousService) S.haServiceScroll=previousService.scrollTop;
     renderApplication();
     const current=document.querySelector('.ha-combined')?.closest('main');
     if(current){
@@ -120,27 +122,25 @@
       if(section){ section.scrollIntoView({block:'start'}); S.haSection=null; }
       else current.scrollTop=S.haDetailsScroll||0;
     }
+    const currentService=document.querySelector('.ha-service-form')?.closest('main');
+    if(currentService) currentService.scrollTop=S.haServiceScroll||0;
   };
   const originalHostTab=V.hosttab;
   V.hosttab=()=>originalHostTab().replace(/Draft · step (\d+) of 7/g,(_,n)=>`Draft · step ${normalizeStep(Number(n))} of ${names.length}`);
   META.hstep={...META.hstep,name:'Create your first Service (5 steps)',rules:['Draft saved at every step','Weekly hours: windows of at least 2 hours, no overlaps','Add a service before completing credentials, meeting point and experience','Ends in Listing Review, then Submit']};
   const originalForm=V.hsvcform, originalMap=V.hmap;
+  const validRate=s=>/^\d+(\.\d{1,2})?$/.test(s.price) && Number(s.price)>0 && Number.isFinite(Number(s.price));
+  const validService=s=>!!s.img&&!!s.title.trim()&&!!s.desc.trim()&&validRate(s);
   V.hsvcform=()=>{
     if(S.sfMode!=='step') return originalForm();
-    const s=S.sf;
-    if(S.haPrice){
-      const price=Number(s.price);
-      const valid=/^\d+(\.\d{1,2})?$/.test(s.price) && price>0 && Number.isFinite(price);
-      const body=`<h1>Set your rate</h1><div class="ha-profile ha-service-thumb">${img(s.img)}<div><b>${esc(s.title)}</b></div></div>
-        <label>Rate per guest, per hour (RM)<input class="input" inputmode="decimal" id="sfP" data-model="sfP" maxlength="10" value="${esc(s.price)}"></label>
-        ${valid?`<section aria-live="polite"><h3>Hourly earnings</h3>
-        ${line('Guest pays',RM(price))}${line('YouApp fee · 30%','− '+RM(price-earn(price)))}${line('<b>You earn per hour</b>',`<b>${RM(earn(price))}</b>`)}</section>`:'<p>Enter a positive hourly rate with up to two decimal places.</p>'}`;
-      return screen(4,'Pricing',body,btn('Save service','haSaveService',{disabled:!valid}),'haDetails');
-    }
-    return screen(4,'Create service',`<button class="ha-photo" data-act="sfPhoto">${s.img?img(s.img)+'<span>Change photo</span>':ic('camera')+' Add photo'}</button>`+
+    const s=S.sf, price=Number(s.price);
+    return screen(4,S.haServiceIndex>=0?'Edit service':'Create service',`<div class="ha-service-form"><button class="ha-photo" data-act="sfPhoto">${s.img?img(s.img)+'<span>Change photo</span>':ic('camera')+' Add photo'}</button>`+
       input('sfT','Service title',s.title,60,'Name your service')+input('sfLocalTitle','Local language title · Optional',s.localTitle,60,'Add a translated title')+
-      input('sfD','Description',s.desc,200,'What will guests do?',true)+input('sfNote','Field note · Optional',s.fieldNote,300,'What should guests bring?'),
-      btn('Continue to pricing','haPricing',{disabled:!s.img||!s.title.trim()||!s.desc.trim()}),'haCloseService');
+      input('sfD','Description',s.desc,200,'What will guests do?',true)+input('sfNote','Field note · Optional',s.fieldNote,300,'What should guests bring?')+
+      `<div class="ha-service-rate"><h2>Pricing</h2><label>Rate per guest, per hour (RM)<input class="input" inputmode="decimal" id="sfP" data-model="sfP" maxlength="10" placeholder="0.00" value="${esc(s.price)}"></label>
+        ${validRate(s)?`<section aria-live="polite"><h3>Hourly earnings</h3>
+        ${line('Guest pays',RM(price))}${line('YouApp fee · 30%','− '+RM(price-earn(price)))}${line('<b>You earn per hour</b>',`<b>${RM(earn(price))}</b>`)}</section>`:'<small>Enter a positive hourly rate with up to two decimal places.</small>'}</div></div>`,
+      btn('Save service','haSaveService',{disabled:!validService(s)}),'haCloseService');
   };
   V.haGallery=()=>screen(4,'Add photo',`<h1>Service photo</h1>${hero(S.haPhoto,'')}
     <div class="ha-tabs"><b>Photo gallery</b>${link('haCamera','Camera')}</div>
@@ -205,7 +205,7 @@
     S.sfMode='step';
     S.haServiceIndex=index;
     S.sf=index>=0?{...H().f.services[index]}:{img:'',title:'',desc:'',price:'',mins:60};
-    S.haPrice=false;
+    S.haServiceScroll=0;
     go('hsvcform');
   }
   const start=A.becomeHost;
@@ -219,7 +219,7 @@
       Object.assign(S,{hs:5,mq:draft.query,mpick:draft.place,mFor:'step'});
       go('hmap');
     } else {
-      Object.assign(S,{hs:4,sfMode:'step',sf:draft.service,haServiceIndex:draft.index,haPrice:draft.price,haPhoto:draft.photo});
+      Object.assign(S,{hs:4,sfMode:'step',sf:draft.service,haServiceIndex:draft.index,haServiceScroll:draft.serviceScroll||0,haPhoto:draft.photo});
       go('hsvcform');
       if(draft.screen==='haGallery') go('haGallery');
     }
@@ -230,7 +230,7 @@
       h.svc='draft';
       h.draftStep=S.hs||1;
       h.resume=S.screen==='hstep'?null:{
-        screen:S.screen, service:S.sf, index:S.haServiceIndex, price:S.haPrice,
+        screen:S.screen, service:S.sf, index:S.haServiceIndex, serviceScroll:document.querySelector('.ha-service-form')?.closest('main').scrollTop??S.haServiceScroll,
         photo:S.haPhoto, query:S.mq, place:S.mpick
       };
       S.haReview=false;
@@ -293,17 +293,12 @@
     haPick:el=>{ S.haPhoto=el.dataset.m; render(); },
     haBackToService:()=>backTo('hsvcform','hsvcform'),
     haUsePhoto:()=>{ S.sf.img=S.haPhoto; A.haBackToService(); },
-    haPricing:el=>{
-      if(el.hasAttribute('aria-disabled')) return toast('Add a photo, title and description.','err');
-      S.haPrice=true; render();
-    },
-    haDetails:()=>{ S.haPrice=false; render(); },
     haCloseService:()=>{ S.hs=4; backTo('hstep','hstep'); },
     haSaveService:el=>{
-      if(el.hasAttribute('aria-disabled')) return;
+      if(!validService(S.sf)) return;
       const list=H().f.services;
       list[S.haServiceIndex>=0?S.haServiceIndex:list.length]={...S.sf,price:Number(S.sf.price)};
-      S.haPrice=false; A.haCloseService();
+      A.haCloseService();
     },
     haBackToDetails:()=>{ S.hs=5; S.haSection='haMeeting'; backTo('hstep','hstep'); },
     mSave:el=>{

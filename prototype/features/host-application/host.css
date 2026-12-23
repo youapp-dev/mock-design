@@ -87,7 +87,8 @@
 .ha-hero:has(b img) {height:144px}
 .ha-hero b:has(img) {align-items:center;top:auto}
 .ha-hero b img,.ha-profile img {width:48px;height:48px;border-radius:50%;border:2px solid white;object-fit:cover}
-.ha-service-thumb img {width:64px;height:56px;border-radius:10px;border:none}
+.ha-service-rate {margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.ha-service-rate h2 {font-size:20px;line-height:1.25;margin:0 0 12px}
 .ha-service-empty>p {margin-bottom:24px}
 .ha-service-category {display:flex;align-items:center;gap:14px;padding:12px;background:var(--a-indigo-100);border-radius:16px;margin:0 0 24px}
 .ha-service-category>img {width:88px;height:80px;object-fit:cover;border-radius:12px;flex:none}
