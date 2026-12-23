@@ -93,7 +93,7 @@
       qrButton.className = 'qrw2 si-unified-qr';
       qrButton.dataset.act = 'walletReferenceReferralQr';
       qrButton.setAttribute('aria-label', 'View referral QR');
-      qrButton.innerHTML = `${qrImage(invite)}<span>View QR ${ic('chev')}</span>`;
+      qrButton.innerHTML = `${qrImage(invite)}<span>View QR</span>`;
       card.querySelector('.qrw2').replaceWith(qrButton);
       const copy = card.querySelector('.cpb');
       Object.assign(copy.dataset, {act:'inviteCopy', code:invite.code});
