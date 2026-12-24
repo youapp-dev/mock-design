@@ -9,6 +9,8 @@ const localsChatEnabled = discoverFeedEnabled;
 const fiatWalletEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(prototypeVersion);
 const redesignHome = prototypeParams.get('scenario') === 'redesign-home' && prototypeVersion === '3.2.0';
 const tripsTabEnabled = prototypeParams.get('tripsTab') === '1';
+const tripLocalsPreview = prototypeParams.get('localsChanges') === '1';
+const fiveItemNav = tripsTabEnabled && !tripLocalsPreview;
 const tripsEnabled = tripsTabEnabled || redesignHome || featureTrip || prototypeVersion === '3.5.0';
 const ic = (k, cls='') => `<span class="ico ${cls}" aria-hidden="true">${SVG[k]||''}</span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,8 +52,9 @@ const JUMP = ['force','splash','welcome','language','login','otp','name','dob','
 /* ---------- state ---------- */
 const defaults = {account:'new', platform:'ios', network:'online', force:'off', kyc:'none', country:'MY', content:'normal', host:'no'};
 let scen = {...defaults};
-try { const s = JSON.parse(localStorage.getItem('ya-proto-scen')||'null'); if (s) scen = {...defaults, ...s}; } catch(e){}
-const saveScen = () => { try { localStorage.setItem('ya-proto-scen', JSON.stringify(scen)); } catch(e){} };
+const scenarioStorageKey = tripLocalsPreview ? 'ya-proto-scen-350-changes' : 'ya-proto-scen';
+try { const s = JSON.parse(localStorage.getItem(scenarioStorageKey)||'null'); if (s) scen = {...defaults, ...s}; } catch(e){}
+const saveScen = () => { try { localStorage.setItem(scenarioStorageKey, JSON.stringify(scen)); } catch(e){} };
 
 let S;
 function freshState(){
@@ -225,12 +228,12 @@ V.gender = () => `<div class="screen onb">${statusBar()}${onbTop(100,'skipGender
   </div>
   <div style="padding:16px 16px 34px; background:#fff">${btn('Continue','genderNext')}</div></div>`;
 
-const bottomNav = active => `<nav class="bnav${tripsTabEnabled ? ' bnav-five' : ''}" aria-label="Main">
+const bottomNav = active => `<nav class="bnav${fiveItemNav ? ' bnav-five' : ''}" aria-label="Main">
   <button data-act="nav" data-to="discover" ${active==='discover'?'aria-current="page"':''}>${ic('compass')}Discover</button>
-  ${tripsTabEnabled ? `<button data-act="feedSearch" data-k="nav" ${active==='search'?'aria-current="page"':''}>${ic('search')}Search</button>` : ''}
+  ${fiveItemNav ? `<button data-act="feedSearch" data-k="nav" ${active==='search'?'aria-current="page"':''}>${ic('search')}Search</button>` : ''}
   <button class="scanbtn" data-act="nav" data-to="scan" ${active==='scan'?'aria-current="page"':''}><span class="fab">${ic('scan')}</span><span class="lbl">Scan</span></button>
   ${tripsTabEnabled ? `<button data-act="nav" data-to="trips" ${active==='trips'?'aria-current="page"':''}>${ic('globe')}Trips</button>` : ''}
-  <button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(localsChatEnabled ? 'chat' : 'group')}${tripsTabEnabled ? 'Chat' : 'Locals'}</button></nav>`;
+  ${tripLocalsPreview ? '' : `<button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(localsChatEnabled ? 'chat' : 'group')}${tripsTabEnabled ? 'Chat' : 'Locals'}</button>`}</nav>`;
 
 const SEG = {locals:{search:'Search locals', title:'Explore by passion'}, activities:{search:'Search activities', title:'Activities in Malaysia'}, merchants:{search:'Search merchants', title:'Where locals eat, play and unwind'}};
 V.discover = () => { const guest = S.session==='guest'; const feed = S.htab==='feed'; return `<div class="screen">${statusBar()}

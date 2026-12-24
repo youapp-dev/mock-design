@@ -28,6 +28,15 @@
   const left = p => Math.max(0, p.cap - p.going.length);
   const verified = () => kyc() === 'approved';
   P.planCount = t => P.awayStops(t).reduce((n, s) => n + (store()[s.city] || []).length, 0);
+  if (new URLSearchParams(location.search).get('localsChanges') === '1') {
+    P.openLocalMeet = (meet, host) => {
+      if (!planById(meet.id)) {
+        HOST[meet.host] = host;
+        (store()[P.HOME] ??= []).push(meet);
+      }
+      A.tpPlanOpen({dataset:{id:meet.id}});
+    };
+  }
 
   const card = p => { const [, em] = typeOf(p.type); const h = HOST[p.host] || {};
     return `<div class="tp-plan"><button class="tp-planm" data-act="tpPlanOpen" data-id="${p.id}"><span class="tp-plem" aria-hidden="true">${em}</span><span class="tp-rx"><b>${esc(p.title)}</b><small>${ti('cal')}${fDay(p.date)}, ${esc(p.time)}</small><small>${ti('pin')}${esc(p.place)} · ${esc(p.dist)}${p.shop ? ' <em class="tp-shop">YouApp shop</em>' : ''}</small></span></button>
