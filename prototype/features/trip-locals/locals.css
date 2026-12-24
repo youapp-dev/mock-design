@@ -126,6 +126,10 @@
 #phone .lc-profile-actions{gap:12px}
 #phone .lc-profile-actions .lc-icon-action{width:50px;height:50px;flex:none;border-radius:50%;box-shadow:0 3px 12px #28145a14}
 #phone .lc-profile-actions .lc-pass{color:var(--a-muted,#6b6585)}
+@media (prefers-reduced-motion:no-preference){
+  #phone .lc-profile-actions .lc-icon-action{transition:transform 100ms ease-out}
+  #phone .lc-profile-actions .lc-icon-action:active{transform:scale(.93)}
+}
 #phone .lc-profile-actions .lc-primary{min-width:0;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 14px #4b2a9e2b}
 #phone .lc-actions:has([data-act=lcAccept]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #phone .lc-actions:has([data-act=lcAccept]) .btn{width:100%;min-width:0;white-space:nowrap}

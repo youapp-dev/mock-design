@@ -507,6 +507,23 @@
   };
   function visit(name){go(name);}
   function advance(){const p=current();if(p&&!d.seen.includes(p.id))d.seen.push(p.id);homeOpen();}
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function passProfile(button){
+    if(S.screen==='lcDetail'){back();return;}
+    const card=document.querySelector('#phone .lc-profile');
+    if(button.getAttribute('aria-disabled')==='true')return;
+    if(!card||reducedMotion.matches){advance();return;}
+    button.setAttribute('aria-disabled','true');
+    card.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-22px)'}],
+      {duration:140,easing:'ease-in',fill:'forwards'}).finished.then(()=>{
+      if(!card.isConnected)return;
+      advance();
+      document.querySelector('#phone .lc-profile')?.animate(
+        [{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'translateX(0)'}],
+        {duration:180,easing:'ease-out'});
+      document.querySelector('[data-act=lcPass]')?.focus({preventScroll:true});
+    }).catch(()=>button.removeAttribute('aria-disabled'));
+  }
   function toggle(list,key,max=Infinity){const i=list.indexOf(key);if(i>=0)list.splice(i,1);else if(list.length<max)list.push(key);render();}
   function updateChoice(el, update){
     const scroll=el.closest('.lc-content');
@@ -583,15 +600,24 @@
       else if(['name','work','education','mbti'].includes(d.field))Object.assign(p,edits);
       back();
     },lcPhoto:()=>document.querySelector('[data-lc-photos]')?.click(),lcShowAge:()=>{d.card.age=true;render();},
-    lcPerson:el=>{d.person=el.dataset.id;visit('lcDetail');},lcPass:()=>{if(S.screen==='lcDetail')back();else advance();},
+    lcPerson:el=>{d.person=el.dataset.id;visit('lcDetail');},lcPass:passProfile,
     lcStar:el=>{
       const p=person(el.dataset.id);
       const scroll=document.querySelector('.lc-content')?.scrollTop||0;
       A.like({dataset:{id:likeKey(p)}});
       const content=document.querySelector('.lc-content');
       if(content)content.scrollTop=scroll;
-      document.querySelector('[data-act=lcStar]')?.focus({preventScroll:true});
-      toast(starred(p)?'Added to Following':'Removed from Following');
+      const selected=starred(p);
+      const button=document.querySelector('[data-act=lcStar]');
+      button?.focus({preventScroll:true});
+      if(!reducedMotion.matches){
+        button?.querySelector('svg')?.animate([
+          {transform:'scale(.86)'},
+          {transform:selected?'scale(1.22)':'scale(.94)',offset:.55},
+          {transform:'scale(1)'}
+        ],{duration:220,easing:'ease-out'});
+      }
+      toast(selected?'Added to Following':'Removed from Following');
     },
     lcHost:el=>{
       const p=person(el.dataset.id);
