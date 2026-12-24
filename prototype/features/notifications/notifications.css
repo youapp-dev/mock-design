@@ -6,7 +6,8 @@
   padding-inline: 12px;
 }
 .locals-notifications-header .iconbtn { width: 44px; height: 44px; margin: 0; }
-.locals-notifications-header .notifications-bell { color: var(--a-indigo); }
+.locals-notifications-header .notifications-bell,
+.tp-inboxbar .notifications-bell { color: var(--a-indigo); }
 .notifications-bell { position: relative; }
 .notifications-bell .notifications-dot {
   position: absolute;

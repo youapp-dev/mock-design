@@ -77,6 +77,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-scenarios{margin-top:14px}
 .feature-scenarios button[hidden]{display:none}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
+#notificationScenarios fieldset{margin-bottom:8px}
+#notificationScenarios select{width:100%; min-width:0; min-height:36px; padding:6px; font:inherit; color:var(--text); background:var(--surface, #fff); border:1px solid var(--rule); border-radius:6px}
 .release-notes summary{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:8px 10px; border:1px solid var(--rule); border-radius:10px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; list-style:none}
 .release-notes summary::-webkit-details-marker{display:none}
 .release-notes summary::after{content:""; flex:none; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg)}
@@ -179,6 +181,27 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
+      <div class="jumps"><button type="button" id="openNotifications">Notifications</button></div>
+      <section class="feature-scenarios" id="notificationScenarios" aria-labelledby="notificationScenariosTitle" hidden>
+        <h3 id="notificationScenariosTitle">Notifications scenarios</h3>
+        <fieldset>
+          <legend>Catalog</legend>
+          <div class="jumps">
+            <label for="notificationFeature">Feature</label><select id="notificationFeature"><option value="all">All features</option></select>
+            <label for="notificationOutcome">Outcome</label><select id="notificationOutcome"><option value="all">All outcomes</option></select>
+          </div>
+        </fieldset>
+        <div class="jumps">
+          <button type="button" data-notifications-preview="ready" aria-pressed="false">Recent Updates</button>
+          <button type="button" data-notifications-preview="catalog" aria-pressed="false">All Event Examples</button>
+          <button type="button" data-notifications-preview="expired" aria-pressed="false">Expired Booking Reminder</button>
+          <button type="button" data-notifications-preview="unavailable" aria-pressed="false">Group Access Removed</button>
+          <button type="button" data-notifications-preview="empty" aria-pressed="false">Empty</button>
+          <button type="button" data-notifications-preview="loading" aria-pressed="false">Loading</button>
+          <button type="button" data-notifications-preview="offline" aria-pressed="false">Offline and Retry</button>
+          <button type="button" data-notifications-preview="error" aria-pressed="false">Error and Retry</button>
+        </div>
+      </section>
       <div class="jumps"><button type="button" id="openTripLocals">Trips · Locals<small>Social discovery</small></button></div>
       <section class="feature-scenarios" id="tripLocalsScenarios" hidden>
         <h3>Trips · Locals scenarios</h3>

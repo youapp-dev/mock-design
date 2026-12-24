@@ -45,7 +45,10 @@
     if (S.pplFollowedScenario === 'five') return store().followed.slice(0, 5);
     return [...store().followed];
   };
-  const followList = direction => direction === 'followed' ? followedUsers() : followingHosts();
+  const localsFollowing = () => window.YouAppLocalsFollowing?.() || [];
+  const followedPerson = k => HOSTS[k] || localsFollowing().find(p => p.key === k);
+  const followList = direction => direction === 'followed' ? followedUsers()
+    : [...new Set([...localsFollowing().map(p => p.key), ...followingHosts()])];
   const followSortOptions = {date:'Date followed · Newest first', name:'Name A–Z'};
   const peopleScenarios = {pplLiked:'liked', pplMine:'mine', pplScannedMe:'me'};
   const visiblePeople = (key, list) => {
@@ -54,7 +57,11 @@
   };
 
   const scanDate = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Kuala_Lumpur'});
-  const card = (k, date, direction) => { const h = HOSTS[k]; if (!h) return '';
+  const card = (k, date, direction) => { const h = followedPerson(k); if (!h) return '';
+    if (!HOSTS[k]) {
+      const picture = h.av ? `<img class="pp-img" src="${esc(h.av)}" alt="">` : `<span class="pp-img" aria-hidden="true">${esc(h.name[0])}</span>`;
+      return `<li class="pp-card"><button class="pp-pic" data-act="lcPerson" data-id="${esc(h.id)}">${picture}<span class="pp-meta"><b class="pp-n">${esc(h.name)}</b><small>${esc(h.title)}</small></span></button></li>`;
+    }
     return `<li class="pp-card"><button class="pp-pic" data-act="openProfile" data-h="${k}" aria-label="Open ${esc(h.name)}’s profile">${img(h.av, '', 'pp-img')}
         <span class="pp-meta"><b><span class="pp-n">${esc(h.name)}</span>${identityBadges(h.host, vbadge() + (h.host ? hbadge() : ''))}</b><small>${esc(h.title || '')}</small>${date ? `<small class="pp-date">${direction === 'me' ? 'Scanned you' : 'Scanned'} ${scanDate.format(date)}</small>` : ''}</span></button>
       <button class="pp-chat" data-act="pplChat" data-h="${k}" aria-label="Chat with ${esc(h.name)}">Chat</button></li>`; };
@@ -78,12 +85,12 @@
     const source = scanDirection ? scanList(scanDirection)
       : followDirection ? followList(followDirection) : visiblePeople('pplLiked', liked());
     const matches = source.filter(k => {
-      const person = HOSTS[k];
+      const person = followedPerson(k);
       return person && `${person.name} ${person.title || ''}`.toLowerCase().includes(query);
     });
     const order = scanDirection ? scanOrder() : followDirection ? followOrder() : S.pplLikedSort || 'date';
     if (order === 'name' || order === 'reverse') {
-      matches.sort((a,b) => (order === 'reverse' ? -1 : 1) * HOSTS[a].name.localeCompare(HOSTS[b].name, 'en'));
+      matches.sort((a,b) => (order === 'reverse' ? -1 : 1) * followedPerson(a).name.localeCompare(followedPerson(b).name, 'en'));
     } else {
       matches.sort((a,b) => {
         if (!dates?.[a]) return dates?.[b] ? 1 : 0;
@@ -159,7 +166,7 @@
   }
 
   V.people = () => { store(); const tab = S.pplTab || 'liked';
-    const likedHosts = discoverFeedEnabled ? followingHosts() : visiblePeople('pplLiked', liked());
+    const likedHosts = discoverFeedEnabled ? followList('following') : visiblePeople('pplLiked', liked());
     const followTab = discoverFeedEnabled ? `${likedHosts.length} Follows` : `${likedHosts.length} Liked Hosts`;
     const tabs = `<div class="pp-tabs" role="tablist" aria-label="People">${[['scan', 'Scan QR'], ['scanned', 'Scanned'], ['liked', followTab]].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-act="pplTab" data-k="${k}">${t}</button>`).join('')}</div>`;
     let body;

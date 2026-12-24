@@ -49,6 +49,8 @@
   const chosen = () => person(d.person);
   const likeKey = p => 'u-'+(p.host||'lc-'+p.id);
   const starred = p => !!D.likes[likeKey(p)];
+  window.YouAppLocalsFollowing = () => people.filter(p => starred(p) && !d.blocked.includes(p.id))
+    .map(p => ({...p, key: p.host || 'lc-'+p.id, av: photo(p), title: p.work}));
   const cityLabel = () => d.filter.city==='Near me' ? 'Bangsar, KL' : d.filter.city;
   const demoTripPeople = {Tokyo:['mei','sofia','daniel','grace'],Sapporo:['aisha','ethan','arjun'],Shizuoka:['nadia','linda','priya']};
   const languages = p => p.id==='sofia' ? ['English','Japanese'] : ['English','Bahasa'];
@@ -67,15 +69,17 @@
   const count = () => [d.card.name,d.card.photo,d.card.city,d.card.work,d.card.interests,d.card.languages,d.card.mbti,d.card.about,d.card.line,d.card.ask,d.card.reasons.length,d.card.hopes].filter(Boolean).length;
   const trips = () => d.noTrip ? [] : TP.upcoming().flatMap(t=>TP.awayStops(t).map(s=>({id:s.city,name:TP.CITY[s.city]?.n||s.city,date:TP.fDay(s.date)})));
   const gate = () => !d.ready?'first':kyc()!=='approved'?'kyc':!d.visible?'hidden':d.location!=='on'&&d.filter.city==='Near me'?(d.location==='denied'?'denied':'location'):'';
+  const tabIndex=key=>['trips','locals','board'].indexOf(key);
   const headers = active => {
     const tabs=[['trips','Trips'],['locals','Locals'],['board','Rank']].map(([key,label])=>
       act(label,'lcTab','data-k="'+key+'" role="tab" aria-selected="'+(key===active)+'"')).join('');
     const unread=pendingRequests().length;
     const inbox='<button class="iconbtn lc-inbox" data-act="lcChats" aria-label="Open Locals chat">'+ic('chat')+(unread?'<i>'+unread+'</i>':'')+'</button>';
-    const favorites=active==='locals' ? act(ic('star'),'lcFavorites','aria-label="Open Favorites" title="Favorites"','iconbtn lc-favorites-shortcut') : '';
     return `<div class="appbar tp-appbar lc-header">
       <button class="avatar" data-act="youpage" aria-label="Open YouPage"><img src="${IMG.avatar}" alt=""></button>
-      <div class="htabs" role="tablist" aria-label="Trips tabs">${tabs}</div>${favorites}${inbox}
+      <div class="htabs" role="tablist" aria-label="Trips tabs">
+        <span class="lc-tab-indicator" aria-hidden="true" style="--lc-tab:${Math.max(0,tabIndex(active))}"></span>${tabs}
+      </div><div class="lc-header-actions">${inbox}</div>
     </div>`;
   };
   const top = title => '<div class="topbar lc-top"><button class="iconbtn" data-act="lcBack" aria-label="Back">'+ic('back')+'</button><b>'+esc(title)+'</b><span></span></div>';
@@ -325,11 +329,6 @@
     </section>`,primary(denied?'Open settings':'Turn on location','lcEnable')+secondary('Not now','lcLocationLater'));
   };
   V.lcDetail=()=>frame('Local profile',profile(chosen()),profileActions(chosen(),false));
-  V.lcFavorites=()=>{
-    const saved=people.filter(p=>starred(p)&&!d.blocked.includes(p.id));
-    return frame('Favorites',saved.length?saved.map(row).join(''):
-      '<div class="lc-empty"><h1>No favorites yet</h1><p>Tap the star on a Locals profile to save it here.</p></div>');
-  };
   const mbtiTypes=['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
   const editorLabels={name:'Display Name',about:'Bio',work:'Work',education:'Education',mbti:'MBTI'};
   const draftInput=(key,label,limit,multi=false)=>{
@@ -484,7 +483,19 @@
   }
   function setFilter(key,value){d.filter[key]=value;render();}
   Object.assign(A,{
-    lcTab:el=>{TP.T.tab=el.dataset.k;render();}, lcHome:homeOpen,
+    lcTab:el=>{
+      const from=tabIndex(TP.T.tab);
+      const key=el.dataset.k;
+      if(TP.T.tab===key)return;
+      TP.T.tab=key;
+      render();
+      if(from>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        document.querySelector('.lc-tab-indicator')?.animate(
+          [{transform:'translateX('+(from*100)+'%)'},{transform:'translateX('+(tabIndex(key)*100)+'%)'}],
+          {duration:180,easing:'ease-out'});
+      }
+      document.querySelector('.lc-header [aria-selected=true]')?.focus({preventScroll:true});
+    }, lcHome:homeOpen,
     lcBack:()=>{if(S.screen==='lcPurchaseDone'){homeOpen();return;}if(S.screen==='lcCard'&&d.step>1){d.step--;render();}else back();},
     lcStart:()=>{d.step=1;visit('lcCard');},lcNext:()=>{if(d.step<3){d.step++;render();}else visit('lcComplete');},
     lcFinish:()=>{d.ready=true;homeOpen();if(gate()==='location'||gate()==='denied')A.lcLocation();},
@@ -536,7 +547,6 @@
       back();
     },lcPhoto:()=>document.querySelector('[data-lc-photos]')?.click(),lcShowAge:()=>{d.card.age=true;render();},
     lcPerson:el=>{d.person=el.dataset.id;visit('lcDetail');},lcPass:()=>{if(S.screen==='lcDetail')back();else advance();},
-    lcFavorites:()=>visit('lcFavorites'),
     lcStar:el=>{
       const p=person(el.dataset.id);
       const scroll=document.querySelector('.lc-content')?.scrollTop||0;
@@ -544,7 +554,7 @@
       const content=document.querySelector('.lc-content');
       if(content)content.scrollTop=scroll;
       document.querySelector('[data-act=lcStar]')?.focus({preventScroll:true});
-      toast(starred(p)?'Added to Favorites':'Removed from Favorites');
+      toast(starred(p)?'Added to Following':'Removed from Following');
     },
     lcHost:el=>{
       const p=person(el.dataset.id);

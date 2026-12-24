@@ -8,6 +8,8 @@ The supplied `youapp-trips-locals.html` design board proposes connecting verifie
 
 ## Product definition
 
+- The Trips, Locals and Rank tabs share fixed positions and a moving selection indicator. Open Inbox from any of these tabs and tap the bell in the upper-right corner to open [Notifications](notifications-3.4.0.md). Back returns to Inbox. The same catalog and recovery states are available under **Features → Notifications**.
+
 - On the preview, open **Version → Next → 3.5.0 (changes) → Features → Trips · Locals**, or use **Trips → Locals** on the phone. The bottom navigation contains **Discover, Scan and Trips**. The existing leaderboard is labelled **Rank** in the three-tab header.
 - Make a Locals Card by reviewing prefilled sample data, selecting up to three reasons and who to meet, and adding a profile photo and introduction. The completion checklist precedes KYC and location. Existing verification satisfies the KYC gate.
 - Card review reuses the Profile country and city flow, Languages sheet and Passions sheet. Display Name and Bio use the same field limits as Profile. Work and Education have separate role/company and school/degree fields. MBTI uses a single-choice list. Save returns to the card with the updated value. Back discards an unsaved field draft.
@@ -15,6 +17,7 @@ The supplied `youapp-trips-locals.html` design board proposes connecting verifie
 - Reciprocal fields and filters are demonstrated per field. Browsing without a photo blurs other photos. Age visibility is off until enabled. Existing upcoming Trips supply city and dates, and the sample people vary by selected city. The prototype uses limited picks in eligible trip cities for Free and browsing for Locals+.
 - Locals+ shows the yearly US$12 offer and enables the full searchable directory and Hosts filter after the user reviews the yearly total, confirms the simulated payment and sees the success screen. Real store billing and VIP/SVIP entitlements are open.
 - Say hi requires a note and can include Kedai Kopi Lima. The Trips, Locals and Rank headers open the existing Locals chat list. **Said hi to you** opens incoming requests from that list. Accepting a request opens the match confirmation, then uses the existing conversation screen. Only a sent and pending greeting can be accepted through the recipient simulation. Block and Report are simulated per profile.
+- Starring a Locals profile adds it to **Inbox → heart → Following**. Tap the entry to reopen the profile and tap the selected star to remove the favorite. Existing host follows and Locals favorites share the list, with one entry per host.
 - On Mei’s card, Join opens the existing Plan detail and group chat components with a Bangsar Meet fixture. On a trip, the Plans tab is labelled Meet in this preview. The Host activity action opens activity detail. Lucas uses a group activity fixture based on his existing pickleball doubles listing.
 
 ## Scenarios and recovery

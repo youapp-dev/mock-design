@@ -372,7 +372,10 @@
     if (S.screen === 'chats' && (!tripsTabEnabled || S.hist.at(-1) === 'trips')) { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
       if (bar && !bar.dataset.tpInbox) { bar.dataset.tpInbox = '1'; bar.classList.add('tp-inboxbar');
         /* heart (Liked people) stays on the right: opens People (1 Dec) */
-        bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">${prototypeVersion === '3.5.0' ? 'Locals' : 'Inbox'}</span><button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`; } }
+        const likedPeople = `<button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`;
+        const bell = tripLocalsPreview ? window.YouAppNotifications?.bell() : '';
+        bar.classList.toggle('locals-notifications-header', Boolean(bell));
+        bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">${prototypeVersion === '3.5.0' ? 'Locals' : 'Inbox'}</span>${bell}${likedPeople}`; } }
     if (S.tpGate && S.screen === S.tpGate) S.tpGate = null;
     ph.classList.toggle('tp-on', ['trips','trip','tripAdd'].includes(S.screen)); };
   A.tpInboxBack = () => { if (['trips','discover'].includes(S.hist[S.hist.length-1])) back(); else goTrips(); };
