@@ -1,4 +1,4 @@
-﻿# Trips · Locals in 3.5.0 (changes)
+# Trips · Locals in 3.5.0 (changes)
 
 Status **Interactive browser prototype for review**. This release extends the [3.5.0 artifact](../../3.5.0/) in a [separate preview](../../3.5.0-changes/?feature=trip-locals). Product and Design own the scope decision. Product, Engineering and Privacy own decisions about eligibility, matching and disclosure. No production decisions are implied by the preview.
 
@@ -13,9 +13,9 @@ The supplied `youapp-trips-locals.html` design board proposes connecting verifie
 - Card review reuses the Profile country and city flow, Languages sheet and Passions sheet. Display Name and Bio use the same field limits as Profile. Work and Education have separate role/company and school/degree fields. MBTI uses a single-choice list. Save returns to the card with the updated value. Back discards an unsaved field draft.
 - The free demo orders up to three people and one approved Host using selected interests, reasons and approximate distance. Pass and Say hi advance picks. Star uses the existing like store with a person key. The daily limit displays a simulated refresh time.
 - Reciprocal fields and filters are demonstrated per field. Browsing without a photo blurs other photos. Age visibility is off until enabled. Existing upcoming Trips supply city and dates, and the sample people vary by selected city. The prototype uses limited picks in eligible trip cities for Free and browsing for Locals+.
-- Locals+ shows the yearly US$12 offer and enables the full searchable directory and Hosts filter when the simulated subscription succeeds. Real store billing and VIP/SVIP entitlements are open.
+- Locals+ shows the yearly US$12 offer and enables the full searchable directory and Hosts filter after the user reviews the yearly total, confirms the simulated payment and sees the success screen. Real store billing and VIP/SVIP entitlements are open.
 - Say hi requires a note and can include Kedai Kopi Lima. The Trips, Locals and Rank headers open the existing Locals chat list. **Said hi to you** opens incoming requests from that list. Accepting a request opens the match confirmation, then uses the existing conversation screen. Only a sent and pending greeting can be accepted through the recipient simulation. Block and Report are simulated per profile.
-- On Mei’s card, Join opens the existing Plan detail and group chat components with a Bangsar Meet fixture. On a trip, the Plans tab is labelled Meet in this preview. Host cards open real existing Host profiles in the artifact.
+- On Mei’s card, Join opens the existing Plan detail and group chat components with a Bangsar Meet fixture. On a trip, the Plans tab is labelled Meet in this preview. The Host activity action opens activity detail. Lucas uses a group activity fixture based on his existing pickleball doubles listing.
 
 ## Scenarios and recovery
 
@@ -42,7 +42,7 @@ Verified in Windows headless Chrome on the local preview. Phone layout checked a
 | Create a card and proceed through the checklist, simulated KYC and location | Gates occur in the proposed order. Enabling location opens picks. |
 | Pass/Star, send a greeting with a venue, simulate acceptance, open chat | Greeting appears as sent, the conversation opens after acceptance, and the venue is shown. |
 | Open Mei's Meet, join, return to the card | Existing plan detail and plan chat open with the correct meetup. |
-| Open Locals+, subscribe, filter Hosts, open a profile | Sample subscription unlocks search and the existing Host profile opens. |
+| Open Locals+, subscribe, filter Hosts, open a profile | Confirmation shows the yearly total before payment. Success unlocks search, and the Host action opens activity detail. |
 | Use access, partial profile, no matches, quiet area and no-trip presets | Expected gate or state appears with a recovery action. |
 | Open Rank, Trips, trip detail and Meet, then repeat on original 3.5.0 | Existing Trips routes remain usable. Original 3.5.0 opens without the Locals tab. |
 

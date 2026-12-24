@@ -5,6 +5,12 @@
   css.href = '../features/trip-locals/locals.css';
   document.head.append(css);
 
+  // The Locals preview needs a bookable group activity for Lucas.
+  const lucasMatch = SERVICES.find(service=>service.id==='s-sc2');
+  if(lucasMatch){
+    EXPERIENCES.push({...lucasMatch,id:'e-lc-pickleball',country:'MY',pax:8});
+  }
+
   const people = [
     {id:'mei', name:'Mei', age:26, distance:0.8, gender:'Women', role:'Local', tags:['Coffee','Pickleball','Photography'], work:'UX designer', line:'Happy to show you the real Bangsar, kopi first.', ask:'Best kopi in Bangsar?', interests:'Coffee chats · Show people around'},
     {id:'aisha', name:'Aisha', age:24, distance:1.4, gender:'Women', role:'Local', tags:['Badminton','Coffee'], work:'Illustrator', line:'Always up for a game and good coffee.', ask:'Where to play badminton?', interests:'Sport · Coffee chats'},
@@ -373,6 +379,16 @@
     ['Gay','Lesbian','Bisexual','Transgender','Non-binary','Queer','Two-Spirit','Another identity'].map(k=>chip(k,'lcIdentityPick',k,d.identityDraft.includes(k))).join('')+
     '</div><p>Only visible to others who also opted in. Remove it any time.</p>',primary('Save and see others','lcIdentitySave')+secondary('Not now','lcBack'));
   V.lcSubscribe=()=>frame('Locals+','<div class="lc-empty"><div class="lc-gate-icon">'+ic('star')+'</div><h1>See more locals every day</h1><p>Free: 3 locals + 1 host a day.</p></div>'+card('Yearly','<div class="lc-price">US$1 <small>/ month</small></div><p>US$12 billed once a year</p><ul><li>More local picks every day</li><li>Browse everyone nearby</li><li>See locals in trip cities early</li></ul>')+'<p class="lc-small">Store subscription renews yearly until cancelled. Browser demo simulates purchase.</p>',primary('Subscribe · US$12 a year','lcPurchase')+secondary('Restore purchase','lcRestore'));
+  V.lcCheckout=()=>frame('Confirmation',
+    card('Locals+ Yearly','<div class="lc-price">US$12 <small>/ year</small></div><p>Access starts once payment is confirmed.</p>')+
+    card('Payment method','<p>App store subscription</p>')+
+    card('What happens next','<p>Locals+ renews yearly until cancelled in your store settings.</p>'),
+    '<div class="lc-checkout-total"><span>Total today</span><b>US$12</b></div>'+primary('Confirm & pay','lcConfirmPurchase'));
+  V.lcPurchasePending=()=>'<div class="screen lc-screen">'+statusBar()+
+    '<div class="scroll lc-content"><div class="lc-empty" role="status"><h1>Confirming your subscription</h1><p>Please wait a moment.</p></div></div></div>';
+  V.lcPurchaseDone=()=>frame('Subscription confirmed',
+    '<div class="lc-empty"><div class="lc-gate-icon">'+ic('check')+'</div><h1>Locals+ is active</h1><p>You can now browse more locals and hosts.</p></div>',
+    primary('Done','lcHome'));
   V.lcHi=()=>frame('Say hi to '+chosen().name,'<p>They see your card and note. Chat opens when they say hi back.</p><h2>Start with</h2><div class="lc-chips">'+chip(chosen().ask,'lcOpener',chosen().ask,false)+chip('Coffee sometime?','lcOpener','Coffee sometime?',false)+'</div><textarea id="lcNote" data-lc-note maxlength="200" placeholder="Write a short note">'+esc(d.note)+'</textarea><p class="lc-small" id="lcCount">'+d.note.length+' / 200</p>'+card('Suggest a place · optional','<label class="lc-toggle"><span><b>Kedai Kopi Lima</b><small>Café · 6% back</small></span><input type="checkbox" data-lc-toggle="venue" '+(d.venue?'checked':'')+'></label>'),primary('Send','lcSend',d.note.trim()?'':'disabled'));
   V.lcInbox=()=>kyc()!=='approved'
     ? frame('Inbox','<h1>Get verified to see greetings</h1><p>Locals requires a verified account.</p>',primary('Verify me','lcVerify'))
@@ -402,7 +418,7 @@
   function setFilter(key,value){d.filter[key]=value;render();}
   Object.assign(A,{
     lcTab:el=>{TP.T.tab=el.dataset.k;render();}, lcHome:homeOpen,
-    lcBack:()=>{if(S.screen==='lcCard'&&d.step>1){d.step--;render();}else back();},
+    lcBack:()=>{if(S.screen==='lcPurchaseDone'){homeOpen();return;}if(S.screen==='lcCard'&&d.step>1){d.step--;render();}else back();},
     lcStart:()=>{d.step=1;visit('lcCard');},lcNext:()=>{if(d.step<3){d.step++;render();}else visit('lcComplete');},
     lcFinish:()=>{d.ready=true;homeOpen();if(kyc()==='approved'&&d.location!=='on')visit('lcLocation');},
     lcVerify:()=>{S.gateFrom='locals';go('gate');},
@@ -448,7 +464,13 @@
       back();
     },lcPhoto:()=>document.querySelector('[data-lc-photos]')?.click(),lcShowAge:()=>{d.card.age=true;render();},
     lcPerson:el=>{d.person=el.dataset.id;visit('lcDetail');},lcPass:()=>{if(S.screen==='lcDetail')back();else advance();},
-    lcStar:el=>A.like({dataset:{id:likeKey(person(el.dataset.id))}}),lcHost:el=>{const p=person(el.dataset.id);if(p.host)A.openProfile({dataset:{h:p.host}});},
+    lcStar:el=>A.like({dataset:{id:likeKey(person(el.dataset.id))}}),
+    lcHost:el=>{
+      const p=person(el.dataset.id);
+      const activity=EXPERIENCES.find(item=>item.host===p.host);
+      if(activity)A.openExp({dataset:{id:activity.id}});
+      else toast('No activities are available for this host yet.');
+    },
     lcMeet:()=>TP.openLocalMeet({id:'lc-mei-pickleball',type:'sport',title:'Pickleball, beginners welcome',
       date:TP.addDays(TP.TODAY,2),time:'9 AM',place:'Bangsar Pickleball Club, Kuala Lumpur',dist:'0.8 km away',
       host:'lc-mei',going:['lc-mei','sara'],cap:4,about:'Casual pickleball in Bangsar. Beginners are welcome.'},
@@ -462,7 +484,19 @@
     lcReset:()=>{d.filter=initial().filter;d.query='';d.noMatches=false;render();},
     lcQuick:el=>{d.filter.gender=el.dataset.k==='Hosts'?'Everyone':el.dataset.k;d.filter.role=el.dataset.k==='Hosts'?'Host':'Both';render();},
     lcWiden:()=>{d.filter.radius=25;d.noMatches=false;d.quiet=false;render();},lcFindTrip:()=>{if(trips().length)A.tpNew();else visit('lcNoTrip');},lcAddTrip:()=>{d.noTrip=false;A.tpNew();},lcInvite:()=>parent.__bridge('a30','invite',{}),
-    lcSubscribe:()=>visit('lcSubscribe'),lcPurchase:()=>{d.plus=true;homeOpen();toast('Locals+ active');},lcRestore:()=>toast(d.plus?'Locals+ restored':'No active purchase found'),
+    lcSubscribe:()=>visit('lcSubscribe'),
+    lcPurchase:()=>{if(!d.plus)visit('lcCheckout');},
+    lcConfirmPurchase:()=>{
+      if(S.screen!=='lcCheckout'||d.plus)return;
+      visit('lcPurchasePending');
+      const purchaseState=d;
+      setTimeout(()=>{
+        if(d!==purchaseState||S.screen!=='lcPurchasePending')return;
+        d.plus=true;
+        go('lcPurchaseDone',{replace:true});
+      },650);
+    },
+    lcRestore:()=>toast(d.plus?'Locals+ restored':'No active purchase found'),
     lcHi:el=>{d.person=el.dataset.id;d.note='';d.venue=false;visit('lcHi');},lcOpener:el=>{d.note=el.dataset.k;render();},
     lcSend:()=>{if(!d.note.trim())return;d.sent[d.person]={note:d.note,venue:d.venue};if(!d.plus&&!d.seen.includes(d.person))d.seen.push(d.person);homeOpen();toast('Greeting sent');},
     lcInbox:()=>visit('lcInbox'),lcChats:()=>go('chats'),lcDismiss:el=>{d.dismissed.push(el.dataset.id);render();},
