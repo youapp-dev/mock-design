@@ -72,9 +72,10 @@
       act(label,'lcTab','data-k="'+key+'" role="tab" aria-selected="'+(key===active)+'"')).join('');
     const unread=pendingRequests().length;
     const inbox='<button class="iconbtn lc-inbox" data-act="lcChats" aria-label="Open Locals chat">'+ic('chat')+(unread?'<i>'+unread+'</i>':'')+'</button>';
+    const favorites=active==='locals' ? act(ic('star'),'lcFavorites','aria-label="Open Favorites" title="Favorites"','iconbtn lc-favorites-shortcut') : '';
     return `<div class="appbar tp-appbar lc-header">
       <button class="avatar" data-act="youpage" aria-label="Open YouPage"><img src="${IMG.avatar}" alt=""></button>
-      <div class="htabs" role="tablist" aria-label="Trips tabs">${tabs}</div>${inbox}
+      <div class="htabs" role="tablist" aria-label="Trips tabs">${tabs}</div>${favorites}${inbox}
     </div>`;
   };
   const top = title => '<div class="topbar lc-top"><button class="iconbtn" data-act="lcBack" aria-label="Back">'+ic('back')+'</button><b>'+esc(title)+'</b><span></span></div>';
@@ -168,7 +169,9 @@
       </article>`;
   }
   function profileActions(p,daily) {
-    return '<div class="lc-actions">'+act(daily?'Pass':'Back','lcPass','','lc-icon-action')+(p.role==='Host'?primary('See experience','lcHost','data-id="'+p.id+'"'):primary(d.sent[p.id]?'Greeting sent':'Say hi','lcHi','data-id="'+p.id+'" '+(d.sent[p.id]?'disabled':'')))+act(ic('star'),'lcStar','data-id="'+p.id+'" aria-label="Star '+esc(p.name)+'" aria-pressed="'+starred(p)+'"','lc-icon-action'+(starred(p)?' on':''))+'</div>';
+    const favorite=starred(p);
+    return '<div class="lc-actions">'+act(daily?'Pass':'Back','lcPass','','lc-icon-action')+(p.role==='Host'?primary('See experience','lcHost','data-id="'+p.id+'"'):primary(d.sent[p.id]?'Greeting sent':'Say hi','lcHi','data-id="'+p.id+'" '+(d.sent[p.id]?'disabled':'')))+
+      act(ic('star'),'lcStar','data-id="'+p.id+'" aria-label="Favorite '+esc(p.name)+'" aria-pressed="'+favorite+'"','lc-icon-action lc-star'+(favorite?' on':''))+'</div>';
   }
   function dailyLimit() {
     const avatars = d.seen.map(id => {
@@ -322,6 +325,11 @@
     </section>`,primary(denied?'Open settings':'Turn on location','lcEnable')+secondary('Not now','lcLocationLater'));
   };
   V.lcDetail=()=>frame('Local profile',profile(chosen()),profileActions(chosen(),false));
+  V.lcFavorites=()=>{
+    const saved=people.filter(p=>starred(p)&&!d.blocked.includes(p.id));
+    return frame('Favorites',saved.length?saved.map(row).join(''):
+      '<div class="lc-empty"><h1>No favorites yet</h1><p>Tap the star on a Locals profile to save it here.</p></div>');
+  };
   const mbtiTypes=['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
   const editorLabels={name:'Display Name',about:'Bio',work:'Work',education:'Education',mbti:'MBTI'};
   const draftInput=(key,label,limit,multi=false)=>{
@@ -528,7 +536,16 @@
       back();
     },lcPhoto:()=>document.querySelector('[data-lc-photos]')?.click(),lcShowAge:()=>{d.card.age=true;render();},
     lcPerson:el=>{d.person=el.dataset.id;visit('lcDetail');},lcPass:()=>{if(S.screen==='lcDetail')back();else advance();},
-    lcStar:el=>A.like({dataset:{id:likeKey(person(el.dataset.id))}}),
+    lcFavorites:()=>visit('lcFavorites'),
+    lcStar:el=>{
+      const p=person(el.dataset.id);
+      const scroll=document.querySelector('.lc-content')?.scrollTop||0;
+      A.like({dataset:{id:likeKey(p)}});
+      const content=document.querySelector('.lc-content');
+      if(content)content.scrollTop=scroll;
+      document.querySelector('[data-act=lcStar]')?.focus({preventScroll:true});
+      toast(starred(p)?'Added to Favorites':'Removed from Favorites');
+    },
     lcHost:el=>{
       const p=person(el.dataset.id);
       const activity=EXPERIENCES.find(item=>item.host===p.host);

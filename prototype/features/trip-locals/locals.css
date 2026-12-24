@@ -9,6 +9,10 @@
 #phone .lc-header{gap:8px;padding:0 16px}
 #phone .lc-header .htabs{gap:0;flex:1;justify-content:space-evenly}
 #phone .lc-header .htabs button{min-width:58px;padding:8px 4px}
+#phone .lc-header:has(.lc-favorites-shortcut){gap:4px}
+#phone .lc-header:has(.lc-favorites-shortcut) .htabs button{min-width:0}
+#phone .lc-favorites-shortcut{width:38px;height:44px;flex:none;color:var(--a-indigo)}
+#phone .lc-favorites-shortcut .ico{width:21px;height:21px}
 #phone .lc-header .lc-inbox{position:relative;width:38px;height:44px;flex:none}
 #phone .lc-inbox i{position:absolute;top:5px;right:0;border-radius:12px;min-width:16px;height:16px;background:var(--a-indigo);color:white;font:normal 700 10px/16px Inter,sans-serif}
 #phone .lc-top{display:grid;grid-template-columns:44px 1fr 44px;text-align:center;align-items:center;padding:0 14px}
@@ -80,6 +84,8 @@
 #phone .lc-actions:has([data-act=lcAccept]) .btn{width:100%;min-width:0;white-space:nowrap}
 #phone .lc-icon-action{display:grid;place-items:center;min-width:49px;min-height:44px;border:1px solid var(--a-line);background:white;border-radius:15px;color:var(--a-indigo);font-size:13px;font-weight:700}
 #phone .lc-icon-action.on{background:#eee6fb;color:#5630ad}
+#phone .lc-star:not(.on) svg path,#phone .lc-favorites-shortcut svg path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#phone .lc-star.on{background:var(--a-indigo);border-color:var(--a-indigo);color:#fff}
 #phone .lc-link{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--a-indigo);min-height:44px;font-weight:650;text-align:left}
 #phone .lc-chat-entry{padding:0 16px;border-bottom:1px solid var(--a-line)}
 #phone .lc-screen label{display:grid;gap:5px;margin:0 0 12px;font-size:13px;font-weight:650}
