@@ -304,8 +304,25 @@
         ${(key==='reasons'?d.card.reasons.length:d.card[key])?doneMark():act('Add',action,'data-k="'+key+'" aria-label="Add '+label+'"','lc-setup-add')}</div>`).join('')}</div>`,
       primary('I’ve filled what I can, next','lcFinish'));
   };
-  V.lcLocation=()=>frame('Location','<div class="lc-gate-icon">'+ic('pin')+'</div><h1>Turn on location to get your picks</h1><p>We use your rough area, only while you use the app.</p>'+bulletsLocation(),primary('Turn on location','lcEnable')+secondary('Not now','lcBack'));
-  function bulletsLocation(){return '<ul><li>Distance shown roughly, like 0.8 km</li><li>Never your exact position</li><li>Turn it off any time</li></ul>';}
+  function locationSheet() {
+    const denied=d.location==='denied';
+    const title=denied?'Location is off for YouApp':'Turn on location';
+    const message=denied
+      ? 'Allow location in your phone settings to see people nearby.'
+      : 'Allow approximate location while using YouApp to see people nearby.';
+    return `<div class="scrim ${S.sheetAnim?'anim':''}" data-act="lcLocationLater"></div>
+      <div class="sheet ${S.sheetAnim?'anim':''}" role="dialog" aria-modal="true" aria-labelledby="lcLocationTitle">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="mx-gps"><span class="mx-gpsi">${ic('pin')}</span>
+          <h2 class="t-title" id="lcLocationTitle" style="margin:0">${title}</h2>
+          <p class="t-body muted" style="margin:0">${message}</p>
+          <div class="lc-location-actions">
+            ${btn(denied?'Open settings':'Turn on location','lcEnable',{cls:'btn-block'})}
+            ${btn('Not now','lcLocationLater',{cls:'btn-block',kind:'btn-secondary'})}
+          </div>
+        </div>
+      </div>`;
+  }
   V.lcDetail=()=>frame('Local profile',profile(chosen()),profileActions(chosen(),false));
   const mbtiTypes=['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
   const editorLabels={name:'Display Name',about:'Bio',work:'Work',education:'Education',mbti:'MBTI'};
@@ -379,11 +396,49 @@
     ['Gay','Lesbian','Bisexual','Transgender','Non-binary','Queer','Two-Spirit','Another identity'].map(k=>chip(k,'lcIdentityPick',k,d.identityDraft.includes(k))).join('')+
     '</div><p>Only visible to others who also opted in. Remove it any time.</p>',primary('Save and see others','lcIdentitySave')+secondary('Not now','lcBack'));
   V.lcSubscribe=()=>frame('Locals+','<div class="lc-empty"><div class="lc-gate-icon">'+ic('star')+'</div><h1>See more locals every day</h1><p>Free: 3 locals + 1 host a day.</p></div>'+card('Yearly','<div class="lc-price">US$1 <small>/ month</small></div><p>US$12 billed once a year</p><ul><li>More local picks every day</li><li>Browse everyone nearby</li><li>See locals in trip cities early</li></ul>')+'<p class="lc-small">Store subscription renews yearly until cancelled. Browser demo simulates purchase.</p>',primary('Subscribe · US$12 a year','lcPurchase')+secondary('Restore purchase','lcRestore'));
-  V.lcCheckout=()=>frame('Confirmation',
-    card('Locals+ Yearly','<div class="lc-price">US$12 <small>/ year</small></div><p>Access starts once payment is confirmed.</p>')+
-    card('Payment method','<p>App store subscription</p>')+
-    card('What happens next','<p>Locals+ renews yearly until cancelled in your store settings.</p>'),
-    '<div class="lc-checkout-total"><span>Total today</span><b>US$12</b></div>'+primary('Confirm & pay','lcConfirmPurchase'));
+  const localsPaymentMethods = {
+    card:{icon:'card',label:'Credit or debit card',detail:'Saved to your app store account'},
+    balance:{icon:'wallet',label:'Store balance',detail:'Use your app store balance'},
+  };
+  const checkoutPayment = () => localsPaymentMethods[d.paymentMethod || 'card'];
+  const paymentLine = payment => `<span class="lc-payment-icon">${ic(payment.icon)}</span>
+    <span class="lc-payment-label"><b>${payment.label}</b><small>${payment.detail}</small></span>`;
+  const previousOverlay=overlayHTML;
+  overlayHTML=()=>{
+    const base=previousOverlay();
+    if(S.sheet==='lcLocation')return base+locationSheet();
+    if(S.sheet!=='lcPayment')return base;
+    return base+`<div class="scrim" data-act="lcClosePayment"></div>
+      <div class="sheet lc-payment-sheet" role="dialog" aria-modal="true" aria-labelledby="lcPaymentTitle">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="lc-payment-title"><h2 id="lcPaymentTitle">Payment method</h2>
+          ${act(ic('close'),'lcClosePayment','aria-label="Close payment methods"','iconbtn')}</div>
+        <p>Choose how to pay through your app store account.</p>
+        ${Object.entries(localsPaymentMethods).map(([key,payment])=>act(paymentLine(payment)+
+          '<span class="lc-payment-choice">'+(checkoutPayment()===payment?ic('check'):'')+'</span>',
+          'lcPickPayment','data-k="'+key+'" aria-pressed="'+(checkoutPayment()===payment)+'"','lc-payment-row')).join('')}
+      </div>`;
+  };
+  V.lcCheckout=()=>frame('Confirmation',`<div class="lc-checkout">
+    <h1>Please check your order details below</h1>
+    <p>You're subscribing to Locals+.</p>
+    <div class="lc-order-card"><span class="lc-payment-icon">${ic('star')}</span>
+      <span class="lc-payment-label"><b>Locals+ Yearly</b><small>12 months of Locals+</small></span><strong>US$12</strong>
+    </div>
+    <section><h2>Payment method</h2>
+      ${act(paymentLine(checkoutPayment())+'<span class="lc-payment-change">Change '+ic('chev')+'</span>',
+        'lcOpenPayment','aria-label="Change payment method"','lc-payment-row')}
+    </section>
+    <section><h2>Order summary</h2>
+      <div class="lc-checkout-summary"><div><span>Locals+ Yearly</span><b>US$12</b></div>
+      <div><span>Billing cycle</span><b>Yearly</b></div>
+      <div><strong>Total today</strong><strong>US$12</strong></div></div>
+    </section>
+    <details class="lc-checkout-next" open><summary>What happens next</summary>
+      <p>Locals+ starts right after payment. Your subscription renews yearly until you cancel in your store settings.</p>
+    </details>
+  </div>`, '<div class="lc-checkout-total"><span>Locals+ Yearly</span><b>US$12 / year</b></div>'+
+    primary('Subscribe to Locals+','lcConfirmPurchase'));
   V.lcPurchasePending=()=>'<div class="screen lc-screen">'+statusBar()+
     '<div class="scroll lc-content"><div class="lc-empty" role="status"><h1>Confirming your subscription</h1><p>Please wait a moment.</p></div></div></div>';
   V.lcPurchaseDone=()=>frame('Subscription confirmed',
@@ -420,9 +475,17 @@
     lcTab:el=>{TP.T.tab=el.dataset.k;render();}, lcHome:homeOpen,
     lcBack:()=>{if(S.screen==='lcPurchaseDone'){homeOpen();return;}if(S.screen==='lcCard'&&d.step>1){d.step--;render();}else back();},
     lcStart:()=>{d.step=1;visit('lcCard');},lcNext:()=>{if(d.step<3){d.step++;render();}else visit('lcComplete');},
-    lcFinish:()=>{d.ready=true;homeOpen();if(kyc()==='approved'&&d.location!=='on')visit('lcLocation');},
+    lcFinish:()=>{d.ready=true;homeOpen();if(gate()==='location'||gate()==='denied')A.lcLocation();},
     lcVerify:()=>{S.gateFrom='locals';go('gate');},
-    lcLocation:()=>visit('lcLocation'),lcEnable:()=>{d.location='on';homeOpen();},lcVisible:()=>{d.visible=true;homeOpen();},
+    lcLocation:()=>{
+      openSheet('lcLocation');
+      document.querySelector('[role=dialog] [data-act=lcEnable]')?.focus();
+    },
+    lcLocationLater:()=>{
+      closeSheet();
+      document.querySelector('[data-act=lcLocation]')?.focus();
+    },
+    lcEnable:()=>{d.location='on';homeOpen();},lcVisible:()=>{d.visible=true;homeOpen();},
     lcReason:el=>{
       const key=el.dataset.k;
       if(d.card.reasons.length===3&&!d.card.reasons.includes(key)){
@@ -486,6 +549,18 @@
     lcWiden:()=>{d.filter.radius=25;d.noMatches=false;d.quiet=false;render();},lcFindTrip:()=>{if(trips().length)A.tpNew();else visit('lcNoTrip');},lcAddTrip:()=>{d.noTrip=false;A.tpNew();},lcInvite:()=>parent.__bridge('a30','invite',{}),
     lcSubscribe:()=>visit('lcSubscribe'),
     lcPurchase:()=>{if(!d.plus)visit('lcCheckout');},
+    lcOpenPayment:()=>{
+      openSheet('lcPayment');
+      document.querySelector('.lc-payment-sheet [aria-pressed=true]')?.focus();
+    },
+    lcClosePayment:()=>{
+      closeSheet();
+      document.querySelector('[data-act=lcOpenPayment]')?.focus();
+    },
+    lcPickPayment:el=>{
+      d.paymentMethod=el.dataset.k;
+      A.lcClosePayment();
+    },
     lcConfirmPurchase:()=>{
       if(S.screen!=='lcCheckout'||d.plus)return;
       visit('lcPurchasePending');
