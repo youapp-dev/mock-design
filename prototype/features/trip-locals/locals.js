@@ -25,7 +25,8 @@
     {id:'jia-hui', name:'Jia Hui', age:27, distance:4.2, gender:'Women', role:'Local', tags:['Books','Coffee'], work:'Editor', line:'Coffee and books are my thing.', ask:'A quiet café?', interests:'Coffee chats · Make friends'},
     {id:'linda', name:'Linda', age:38, distance:4.8, gender:'Women', role:'Local', tags:['Hiking','Photography'], work:'Designer', line:'Weekend hikes and city walks.', ask:'Favourite hiking spot?', interests:'Nature · Photos'},
   ];
-  const reasons = ['Food','Coffee chats','Nightlife','Make friends','Business','Co-founder','Remote work','Hiring','Sport','Nature','Events','Photos','Shopping','Culture','Language exchange','Show me around','Moving here'];
+  const interestList = text => text.split(',').map(tag=>tag.trim()).filter(Boolean);
+  const interestKey = tag => tag.trim().toLowerCase().replace(/^(hike|hikes|trekking)$/,'hiking');
   const fields = {line:'One line', interests:'Into', ask:'Ask me about', work:'Work', about:'About', languages:'Speaks', mbti:'MBTI', name:'Name', education:'Education', city:'Home city'};
   const newCard = () => {
     const p = C6().prof;
@@ -67,7 +68,8 @@
   const chip = (label,action,key,selected) => act(esc(label),action,'data-k="'+esc(key)+'" aria-pressed="'+!!selected+'"','lc-chip'+(selected?' on':''));
   const text = (key,placeholder='',multiline=false) => multiline ? '<textarea data-lc-field="'+key+'" maxlength="'+(key==='line'?120:200)+'" placeholder="'+esc(placeholder)+'">'+esc(d.card[key]||'')+'</textarea>' : '<input data-lc-field="'+key+'" value="'+esc(d.card[key]||'')+'" placeholder="'+esc(placeholder)+'">';
   const count = () => [d.card.name,d.card.photo,d.card.city,d.card.work,d.card.interests,d.card.languages,d.card.mbti,d.card.about,d.card.line,d.card.ask,d.card.reasons.length,d.card.hopes].filter(Boolean).length;
-  const trips = () => d.noTrip ? [] : TP.upcoming().flatMap(t=>TP.awayStops(t).map(s=>({id:s.city,name:TP.CITY[s.city]?.n||s.city,date:TP.fDay(s.date)})));
+  const trips = () => d.noTrip ? [] : d.filterPreview ? [{id:'tokyo',name:'Tokyo',date:'4–9 Jan'}]
+    : TP.upcoming().flatMap(t=>TP.awayStops(t).map(s=>({id:s.city,name:TP.CITY[s.city]?.n||s.city,date:TP.fDay(s.date)})));
   const gate = () => !d.ready?'first':kyc()!=='approved'?'kyc':!d.visible?'hidden':d.location!=='on'&&d.filter.city==='Near me'?(d.location==='denied'?'denied':'location'):'';
   const tabIndex=key=>['trips','locals','board'].indexOf(key);
   const headers = active => {
@@ -104,7 +106,7 @@
       const age=f.age==='Any age' || (d.card.age && (f.age==='18–29' ? p.age<30 : p.age>=30));
       const role=f.role==='Both' || p.role===f.role || (f.role==='Local' && p.role==='Host');
       const relevant=(!f.reason || p.interests.toLowerCase().includes(f.reason.toLowerCase())) &&
-        (!f.interest || p.tags.some(t=>t.toLowerCase().includes(f.interest.toLowerCase())));
+        (!f.interest || p.tags.some(t=>interestKey(t)===interestKey(f.interest)));
       const search=!q || [p.name,p.role,...p.tags].join(' ').toLowerCase().includes(q);
       return (cityIds ? cityIds.includes(p.id) : p.distance<=f.radius) && gender && age && role &&
         (!f.language || languages(p).includes(f.language)) && relevant && search;
@@ -375,32 +377,63 @@
     d.card.interests=S.pfPD.join(', ');
     closeSheet();
   };
-  const filterGroup = (title, contents) => '<h2>'+esc(title)+'</h2><div class="lc-chips">'+contents+'</div>';
+  const filterGroup = (title, contents, style='') => '<section class="lc-filter-group '+style+'"><h2>'+esc(title)+'</h2><div class="lc-chips">'+contents+'</div></section>';
+  const filterScreen = (title,body,footer,reset=false) => `<div class="screen lc-screen lc-filter-screen">${statusBar()}
+    <button class="lc-filter-dim" type="button" data-act="lcBack" aria-label="Close ${esc(title)}"></button>
+    <section class="lc-filter-panel" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="grab" aria-hidden="true"></div>
+      ${reset?'<header><h1>Filter locals</h1>'+act('Reset','lcReset','','lc-link')+'</header>':''}
+      <div class="scroll lc-filter-body">${body}</div><footer>${footer}</footer>
+    </section></div>`;
+  const filterIntro = (title,subtitle) => '<header class="lc-filter-intro"><h1>'+esc(title)+'</h1><p>'+esc(subtitle)+'</p></header>';
+  const filterLock = (message,label,action) => '<div class="lc-locked">'+ic('lock')+
+    '<span>'+esc(message)+'</span>'+act(label,action,'','lc-link')+'</div>';
   V.lcFilter=()=>{
     const f=d.filter;
     const options=(values,action,selected)=>values.map(k=>chip(k,action,k,k===selected)).join('');
-    const cities=chip('Near me','lcTrip','Near me',f.city==='Near me')+
-      trips().map(t=>chip(t.name+', '+t.date,'lcTrip',t.id,f.city===t.name)).join('')+
-      act('Add a trip','lcFindTrip','','lc-chip');
-    const distance=[1,5,25].map(n=>chip('Within '+n+' km','lcRadius',n,f.radius===n)).join('');
-    const interests=d.card.interests.split(',').map(k=>k.trim()).filter(Boolean).slice(0,10);
+    const cities=act(ic('pin')+' Near me','lcTrip','data-k="Near me" aria-pressed="'+(f.city==='Near me')+'"','lc-chip')+
+      trips().map(t=>act(ic('plane')+' '+esc(t.name+' · '+t.date),'lcTrip','data-k="'+esc(t.id)+'" aria-pressed="'+(f.city===t.name)+'"','lc-chip')).join('')+
+      act(ic('plus')+' Add a trip','lcFindTrip','','lc-chip lc-add-trip');
+    const distance='<section class="lc-filter-group"><label class="lc-distance">Distance <b>Within <output id="lcDistanceValue">'+f.radius+
+      '</output> km</b></label><input class="lc-distance-range" type="range" min="1" max="25" value="'+f.radius+'" data-lc-distance aria-label="Distance in kilometres"></section>';
+    const interests=interestList(d.card.interests).slice(0,10);
     const speaks=d.card.languages.split(',').map(k=>k.trim()).filter(Boolean);
-    const body='<div class="lc-heading"><h1>Filter locals</h1>'+act('Reset','lcReset','','lc-link')+'</div>'+
-      '<label class="lc-toggle">Show me in Nearby<input type="checkbox" data-lc-toggle="visible" '+(d.visible?'checked':'')+'></label>'+
-      filterGroup('Where',cities)+filterGroup('Distance',distance)+
-      filterGroup('Show',options(['Everyone','Women','Men','Others'],'lcGender',f.gender))+
-      filterGroup('Hope to meet',options(['Both','Local','Traveller','Host'],'lcRole',f.role))+
-      filterGroup('Here for',d.card.reasons.length?options(d.card.reasons,'lcFilterReason',f.reason):secondary('Add why you’re here','lcWhy'))+
-      filterGroup('Into',interests.length?options(interests,'lcFilterInterest',f.interest):secondary('Add interests','lcEdit','data-k="interests"'))+
-      filterGroup('Age',d.card.age?options(['Any age','18–29','30+'],'lcAge',f.age):secondary('Show my age','lcShowAge'))+
-      filterGroup('Speaks',speaks.length?options(speaks,'lcLanguage',f.language):secondary('Add languages','lcEdit','data-k="languages"'));
-    return frame('Filter locals',body,primary('Show '+candidates().length+' locals','lcBack'));
+    const others=act((d.card.identity.length?'':ic('lock'))+' Others','lcGender',
+      'data-k="Others" aria-pressed="'+(f.gender==='Others')+'"','lc-chip'+(f.gender==='Others'?' on':''));
+    const body='<div class="lc-filter">'+
+      filterGroup('Where',cities,'lc-filter-where')+distance+
+      filterGroup('Show',options(['Everyone','Women','Men'],'lcGender',f.gender)+others+
+        (d.card.identity.length?act('Edit identity','lcIdentityOpen','','lc-link'):''),'lc-filter-segment')+
+      filterGroup('Hope to meet',[['Locals','Local'],['Travellers','Traveller'],['Both','Both']].map(([label,key])=>chip(label,'lcRole',key,f.role===key)).join(''),'lc-filter-segment')+
+      filterGroup('Here for',d.card.reasons.length?options(d.card.reasons,'lcFilterReason',f.reason)+act('Edit','lcWhy','','lc-link'):filterLock('Add why you’re here to use this','Add','lcWhy'))+
+      filterGroup('Into',interests.length?options(interests,'lcFilterInterest',f.interest)+act('Edit','lcInto','','lc-link'):filterLock('Add your interests to use this','Add','lcInto'))+
+      filterGroup('Age',d.card.age?options(['Any age','18–29','30+'],'lcAge',f.age):filterLock('Show your own age to filter by age','Show','lcShowAge'))+
+      filterGroup('Speaks',speaks.length?options(speaks,'lcLanguage',f.language):secondary('Add languages','lcEdit','data-k="languages"'))+'</div>';
+    return filterScreen('Filter locals',body,primary('Show '+candidates().length+' locals','lcBack'),true);
   };
-  V.lcWhy=()=>frame('Why are you here?','<p>Choose up to three reasons to unlock this filter.</p>'+
-    filterGroup('Here for',reasons.map(k=>chip(k,'lcReason',k,d.card.reasons.includes(k))).join('')),primary('Save','lcBack'));
-  V.lcIdentity=()=>frame('How do you identify?','<h1>How do you identify?</h1><p>Optional. Add yours to see others who added theirs.</p><div class="lc-chips">'+
+  const filterReasonGroups = [...reasonGroups.slice(0,2),['Do & learn',
+    [...reasonGroups[2][1],...reasonGroups[3][1]].filter(([key])=>['Sport','Nature','Culture','Language exchange','Show me around'].includes(key))]];
+  V.lcWhy=()=>filterScreen('Here for',filterIntro('Why are you here?','Pick up to 3. Then you can filter by it, and see other people’s.')+
+    filterReasonGroups.map(([group,items])=>filterGroup(group,items.map(([key,icon])=>
+      act(icon+' '+esc(key),'lcWhyPick','data-k="'+esc(key)+'" aria-pressed="'+d.whyDraft.includes(key)+'"','lc-chip')).join(''),'lc-editor-group')).join(''),
+    primary('Save · '+d.whyDraft.length+' of 3','lcWhySave'));
+  const localInterestSuggestions = ['Hiking','Hiking & camping','Hiking trips','Badminton','Language exchange','Running','Photography','Nightlife','Pickleball'];
+  V.lcInto=()=>{
+    const query=d.intoQuery.replaceAll(',',' ').trim();
+    const matches=localInterestSuggestions.filter(tag=>interestKey(tag).includes(interestKey(query)));
+    return filterScreen('Into',filterIntro('What are you into?','Type anything, or pick from popular. Shows as “Into” and “You both like”.')+
+      '<div class="lc-chips lc-into-selected">'+d.intoDraft.map(tag=>chip(tag+' ×','lcIntoToggle',tag,true)).join('')+'</div>'+
+      '<label class="lc-into-search">'+ic('search')+'<input data-lc-into maxlength="40" aria-label="Search or add an interest" value="'+esc(d.intoQuery)+'"><small>'+d.intoDraft.length+' of 10</small></label>'+
+      (query?'<div class="lc-into-results">'+matches.map((tag,index)=>act('<b>'+esc(tag)+'</b><small>'+people.filter(p=>p.tags.some(t=>interestKey(t)===interestKey(tag))).length+' locals</small>','lcIntoToggle','data-k="'+esc(tag)+'"','lc-into-result'+(index===0?' first':''))).join('')+
+        act(ic('plus')+' <b>Add “'+esc(query)+'”</b>','lcIntoToggle','data-k="'+esc(query)+'"','lc-into-result')+'</div>':'')+
+      filterGroup('Popular near you',localInterestSuggestions.slice(3,8).map(tag=>chip(tag,'lcIntoToggle',tag,d.intoDraft.includes(tag))).join(''),'lc-editor-group'),
+      primary('Save and filter','lcIntoSave'));
+  };
+  const identitySheet=()=>`<div class="scrim" data-act="lcIdentityClose"></div><div class="sheet lc-payment-sheet lc-identity-sheet" role="dialog" aria-modal="true" aria-label="How do you identify?"><div class="grab"></div>${filterIntro('How do you identify?','Optional. Add yours to see and filter others who added theirs.')}<div class="lc-chips lc-identity-options">`+
     ['Gay','Lesbian','Bisexual','Transgender','Non-binary','Queer','Two-Spirit','Another identity'].map(k=>chip(k,'lcIdentityPick',k,d.identityDraft.includes(k))).join('')+
-    '</div><p>Only visible to others who also opted in. Remove it any time.</p>',primary('Save and see others','lcIdentitySave')+secondary('Not now','lcBack'));
+    '</div><div class="lc-identity-privacy">'+ic('lock')+'<div><b>Only seen by people who added theirs</b><small>It shows on your profile, but only to others who added theirs too. Everyone else never sees it. Remove it any time.</small></div></div><div class="lc-identity-actions">'+
+    primary('Save and see others','lcIdentitySave')+act('Not now','lcIdentityClose','','lc-sheet-skip')+
+    '<small>Not now keeps it off your profile. You just won’t be able to filter by Others.</small></div></div>';
   V.lcSubscribe=()=>frame('Locals+','<div class="lc-empty"><div class="lc-gate-icon">'+ic('star')+'</div><h1>See more locals every day</h1><p>Free: 3 locals + 1 host a day.</p></div>'+card('Yearly','<div class="lc-price">US$1 <small>/ month</small></div><p>US$12 billed once a year</p><ul><li>More local picks every day</li><li>Browse everyone nearby</li><li>See locals in trip cities early</li></ul>')+'<p class="lc-small">Store subscription renews yearly until cancelled. Browser demo simulates purchase.</p>',primary('Subscribe · US$12 a year','lcPurchase')+secondary('Restore purchase','lcRestore'));
   const localsPaymentMethods = {
     card:{icon:'card',label:'Credit or debit card',detail:'Saved to your app store account'},
@@ -412,6 +445,7 @@
   const previousOverlay=overlayHTML;
   overlayHTML=()=>{
     const base=previousOverlay();
+    if(S.sheet==='lcIdentity')return base+identitySheet();
     if(S.sheet!=='lcPayment')return base;
     return base+`<div class="scrim" data-act="lcClosePayment"></div>
       <div class="sheet lc-payment-sheet" role="dialog" aria-modal="true" aria-labelledby="lcPaymentTitle">
@@ -462,7 +496,9 @@
   V.lcBlockConfirm=()=>frame('Block profile',
     '<h1>Block '+esc(chosen().name)+'?</h1><p>You will no longer see this profile or receive greetings from them in Locals.</p>',
     act('Block','lcBlock','','btn btn-primary lc-primary lc-block-confirm')+secondary('Cancel','lcBack'));
-  V.lcNoTrip=()=>frame('See locals in another city','<div class="lc-empty"><div class="lc-gate-icon">'+ic('globe')+'</div><h1>No trips yet</h1><p>Add the city you’re visiting and the dates you’ll be there. Then you can find people in that city before you arrive.</p></div>',primary('Add a trip','lcAddTrip')+secondary('Keep using Near me','lcHome'));
+  V.lcNoTrip=()=>filterScreen('See locals in another city',filterIntro('See locals in another city','Add a trip and you can see locals there before you land.')+
+    '<div class="lc-filter-trip"><span>'+ic('plane')+'</span><div><b>No trips yet</b><small>Add where you’re going and when.</small></div></div>',
+    primary('Add a trip','lcAddTrip')+act('Or keep using Near me.','lcKeepNearby','','lc-sheet-skip'));
   function homeOpen(){ TP.T.tab='locals';S.hist=['discover'];go('trips',{replace:true}); }
   appEntryRoutes.tripLocals = (open, context) => {
     open('trips', context);
@@ -568,12 +604,56 @@
       host:'lc-mei',going:['lc-mei','sara'],cap:4,about:'Casual pickleball in Bangsar. Beginners are welcome.'},
       {n:'Mei',ini:'M',col:'#6d46a8',v:true,about:'Local in Bangsar'}),
     lcMerchant:()=>A.mxOpen({dataset:{id:'px-kopi'}}),
-    lcFilter:()=>visit('lcFilter'),lcWhy:()=>visit('lcWhy'),lcAge:el=>setFilter('age',el.dataset.k),lcLanguage:el=>setFilter('language',d.filter.language===el.dataset.k?'':el.dataset.k),lcRadius:el=>setFilter('radius',Number(el.dataset.k)),lcRole:el=>setFilter('role',el.dataset.k),
-    lcGender:el=>{if(el.dataset.k==='Others'){d.identityDraft=[...d.card.identity];visit('lcIdentity');}else setFilter('gender',el.dataset.k);},
-    lcIdentityPick:el=>toggle(d.identityDraft,el.dataset.k),lcIdentitySave:()=>{d.card.identity=d.identityDraft;d.filter.gender=d.card.identity.length?'Others':'Everyone';back();},
+    lcFilter:()=>visit('lcFilter'),
+    lcWhy:()=>{d.whyDraft=[...d.card.reasons];visit('lcWhy');},
+    lcWhyPick:el=>toggle(d.whyDraft,el.dataset.k,3),
+    lcWhySave:()=>{
+      d.card.reasons=d.whyDraft;
+      if(!d.card.reasons.includes(d.filter.reason))d.filter.reason='';
+      back();
+    },
+    lcInto:()=>{d.intoDraft=interestList(d.card.interests).slice(0,10);d.intoQuery='';visit('lcInto');},
+    lcIntoToggle:el=>{
+      const key=interestKey(el.dataset.k);
+      const existing=d.intoDraft.find(tag=>interestKey(tag)===key);
+      if(!existing && d.intoDraft.length===10){toast('You can add up to 10 interests.');return;}
+      d.intoQuery='';
+      toggle(d.intoDraft,existing||localInterestSuggestions.find(tag=>interestKey(tag)===key)||el.dataset.k.trim(),10);
+      document.querySelector('[data-lc-into]')?.focus();
+    },
+    lcIntoSave:()=>{
+      d.card.interests=d.intoDraft.join(', ');
+      if(!d.intoDraft.includes(d.filter.interest))d.filter.interest='';
+      back();
+    },
+    lcAge:el=>setFilter('age',el.dataset.k),lcLanguage:el=>setFilter('language',d.filter.language===el.dataset.k?'':el.dataset.k),lcRole:el=>setFilter('role',el.dataset.k),
+    lcGender:el=>{
+      if(el.dataset.k==='Others'&&!d.card.identity.length)A.lcIdentityOpen();
+      else setFilter('gender',el.dataset.k);
+    },
+    lcIdentityOpen:()=>{
+      d.identityDraft=[...d.card.identity];
+      openSheet('lcIdentity');
+      document.querySelector('.lc-identity-sheet button')?.focus();
+    },
+    lcIdentityClose:()=>{
+      closeSheet();
+      document.querySelector('[data-act=lcGender][data-k=Others]')?.focus();
+    },
+    lcIdentityPick:el=>updateChoice(el,()=>toggle(d.identityDraft,el.dataset.k)),
+    lcIdentitySave:()=>{
+      d.card.identity=d.identityDraft;
+      d.filter.gender=d.card.identity.length?'Others':'Everyone';
+      A.lcIdentityClose();
+    },
     lcFilterReason:el=>setFilter('reason',d.filter.reason===el.dataset.k?'':el.dataset.k),lcFilterInterest:el=>setFilter('interest',d.filter.interest===el.dataset.k?'':el.dataset.k),
     lcTrip:el=>{const trip=trips().find(t=>t.id===el.dataset.k);d.filter.city=trip?trip.name:'Near me';render();},
     lcReset:()=>{d.filter=initial().filter;d.query='';d.noMatches=false;render();},
+    lcKeepNearby:()=>{
+      d.filter.city='Near me';
+      if(S.hist.at(-1)==='lcFilter')back();
+      else homeOpen();
+    },
     lcQuick:el=>{d.filter.gender=el.dataset.k==='Hosts'?'Everyone':el.dataset.k;d.filter.role=el.dataset.k==='Hosts'?'Host':'Both';render();},
     lcWiden:()=>{d.filter.radius=25;d.noMatches=false;d.quiet=false;render();},lcFindTrip:()=>{if(trips().length)A.tpNew();else visit('lcNoTrip');},lcAddTrip:()=>{d.noTrip=false;A.tpNew();},lcInvite:()=>parent.__bridge('a30','invite',{}),
     lcSubscribe:()=>visit('lcSubscribe'),
@@ -614,6 +694,23 @@
   });
   document.addEventListener('input',e=>{
     const el=e.target;
+    if(el.hasAttribute('data-lc-distance')){
+      d.filter.radius=Number(el.value);
+      document.getElementById('lcDistanceValue').textContent=el.value;
+      document.querySelector('.lc-filter-panel footer [data-act=lcBack]').textContent='Show '+candidates().length+' locals';
+      return;
+    }
+    if(el.hasAttribute('data-lc-into')){
+      d.intoQuery=el.value;
+      const position=el.selectionStart;
+      const scrollTop=el.closest('.lc-filter-body').scrollTop;
+      render();
+      const input=document.querySelector('[data-lc-into]');
+      input.focus({preventScroll:true});
+      input.setSelectionRange(position,position);
+      input.closest('.lc-filter-body').scrollTop=scrollTop;
+      return;
+    }
     if(el.dataset.lcDraft){d.editDraft[el.dataset.lcDraft]=el.value;return;}
     if(el.dataset.lcField){
       d.card[el.dataset.lcField]=el.value;
@@ -657,7 +754,12 @@
     if(key==='denied')d.location='denied';
     if(key==='hidden')d.visible=false;
     if(key==='noTrip')d.noTrip=true;
+    if(key==='filterUnlock'){
+      d.filterPreview=true;
+      Object.assign(d.card,{reasons:[],interests:'Fintech, Pickleball, Startups',age:false,languages:'English, Bahasa, 中文'});
+    }
     homeOpen();
+    if(key==='filterUnlock')visit('lcFilter');
     if(key==='inbox')visit('lcInbox');
     if(key==='noTrip')visit('lcNoTrip');
   }
