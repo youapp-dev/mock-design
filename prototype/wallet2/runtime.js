@@ -41,6 +41,7 @@ const SVIP_P = () => scen.svipP==='late' ? 8888 : 1888;
 const SVIP_RM = () => 'RM'+SVIP_P().toLocaleString('en-MY');
 const REFS = [{n:'Ali Rahman', v:true, spent:2100, av:'avLucas'}, {n:'Mei Lin', v:true, spent:800, av:'avEmma'}, {n:'Jun Hao', v:false, spent:0, av:'fh2'}];
 const prototypeVersion = new URLSearchParams(location.search).get('version');
+const sharedYouPageHeader = new URLSearchParams(location.search).get('localsChanges') === '1';
 const merchantUsernamesEnabled = ['3.3.0','3.4.0','3.5.0'].includes(prototypeVersion);
 const recipientTypeLabelsEnabled = prototypeVersion === '3.5.0';
 const merchantRecipientLabel = merchant => {
@@ -282,7 +283,7 @@ V.home = () => { const t = T(); const k = scen.kyc;
       <div class="yr-stats"><div><b>${REF_ALL}</b><small>Joined</small></div><div><b>${REF_VER}</b><small>Verified</small></div><div><b>${P()>=2&&ok?RM(rewardsTotal()):'RM0.00'}</b><small>Rewards</small></div></div>
     </section></div>`;
   return `<div class="screen">${statusBar()}
-  ${youTabs('you')}
+  ${sharedYouPageHeader ? hsTabs('you') : youTabs('you')}
   <div class="scroll" style="padding-bottom:24px">
     <div class="pad16 stack" style="padding-top:6px">${ok ? ybCard(t, ok) : lockedTop}
     ${ok?`<div class="ywt yp2">${[['plus','Top Up','topUpOpen',''],['scan','Scan','nav','data-to="scan"']].map(([i,l,a,d])=>`<button data-act="${a}" ${d}><span>${ic(i)}</span>${l}</button>`).join('')}</div>${ybStrip(t, ok)}<!--yp-wl-->`:''}

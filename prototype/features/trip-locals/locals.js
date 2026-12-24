@@ -43,7 +43,7 @@
     return year-dob.y-Number(beforeBirthday);
   };
   const requests = [{id:'sofia',note:'First time in KL, where do locals actually eat?'},{id:'daniel',note:'Saw you’re into pickleball. Game on Sunday?'},{id:'nadia',note:'Coffee sometime?'}];
-  const initial = () => ({card:newCard(), ready:false, step:1, location:'off', visible:true, plus:false, seen:[], sent:{}, accepted:[], dismissed:[], blocked:[], person:'mei', list:false, query:'', filter:{radius:5,gender:'Everyone',role:'Both',reason:'',interest:'',age:'Any age',language:'',city:'Near me'}, note:'', venue:false, field:'', fieldBack:'', quiet:false, noMatches:false, noTrip:false, match:'mei'});
+  const initial = () => ({card:newCard(), ready:false, step:1, location:'off', visible:true, plus:false, seen:[], passed:[], sent:{}, accepted:[], dismissed:[], blocked:[], person:'mei', list:false, query:'', filter:{radius:5,gender:'Everyone',role:'Both',reason:'',interest:'',age:'Any age',language:'',city:'Near me'}, note:'', venue:false, field:'', fieldBack:'', quiet:false, noMatches:false, noTrip:false, match:'mei'});
   let d = initial();
   const fullCard = () => ({...newCard(),photo:IMG.avatar,line:'Happy to meet locals and explore new places.',interests:'Coffee, Pickleball, Photography',ask:'Photography and local cafés',about:'Creative art director in Kuala Lumpur.',languages:'English, Bahasa',mbti:'ENTJ',reasons:['Coffee chats','Sport'],age:true});
   const person = id => people.find(p=>p.id===id) || people[0];
@@ -119,9 +119,10 @@
     const preferredRole={Locals:'Local',Travellers:'Traveller'}[d.card.hopes];
     const priority=p=>p.role===preferredRole?1:0;
     const available=candidates().sort((a,b)=>priority(b)-priority(a)||score(b)-score(a)||a.distance-b.distance);
-    return [...available.filter(p=>p.role!=='Host').slice(0,3),...available.filter(p=>p.role==='Host').slice(0,1)];
+    const locals=available.filter(p=>p.role!=='Host');
+    return [...locals.slice(0,3),...available.filter(p=>p.role==='Host').slice(0,1),...locals.slice(3)];
   };
-  const current = () => d.seen.length < 4 ? picks().find(p=>!d.seen.includes(p.id)) : null;
+  const current = () => d.seen.length < 4 ? picks().find(p=>!d.sent[p.id]&&!d.seen.includes(p.id)&&!d.passed.includes(p.id)) : null;
   function gated(kind) {
     const content={
       first:['Meet locals and travellers','Near you, and wherever you travel. Make your card once, then see who’s around.','Make my card · 1 minute','lcStart'],
@@ -168,7 +169,9 @@
         <h1>${esc(p.name)}${d.card.age?', '+p.age:''} ${profileBadge(p)}</h1>
         <p>${host?'':esc(p.role)+' &middot; '}${esc(cityLabel())} &middot; ${p.distance} km away</p></div></div>
       <div class="lc-profile-body">${quote}<div class="lc-tags"><span>ID verified</span>${host?'':'<span>'+esc(p.role)+'</span>'}${d.card.mbti?'<span>INFP</span>':''}</div>
-        ${host?hostDetails:localDetails}<div class="lc-profile-safety">
+        ${host?hostDetails:localDetails}
+        ${S.screen==='lcDetail'?act('Followers · '+Number(starred(p)),'lcFollowers','data-id="'+p.id+'"','lc-link'):''}
+        <div class="lc-profile-safety">
         ${secondary(ic('flag')+' Report','lcReport','data-id="'+p.id+'"')}
         ${secondary(ic('ublock')+' Block','lcBlockOpen','data-id="'+p.id+'"')}
       </div></div>
@@ -207,11 +210,16 @@
     }
     const p=current();
     if(!p){
-      if(d.seen.length < 4 && !picks().length)return home(toolbar('Today’s picks')+empty());
+      if(d.seen.length < 4){
+        const canReview=picks().some(p=>d.passed.includes(p.id)&&!d.sent[p.id]&&!d.seen.includes(p.id));
+        return home(toolbar('Today’s picks')+(canReview
+          ? card('You’ve reached the end of your picks','<p>You still have '+(4-d.seen.length)+' greetings left today.</p>'+secondary('Review passed profiles','lcReviewPassed'))
+          : empty()));
+      }
       return dailyLimit();
     }
     d.person=p.id;
-    return home('<div class="lc-heading"><div><h1>'+(p.role==='Host'?'Today’s host':'Today’s picks')+'</h1><small>'+Math.min(d.seen.length+1,4)+' of 4 · 3 locals + 1 host</small></div>'+secondary(ic('sliders')+' Filter','lcFilter')+'</div><div class="lc-progress"><i style="width:'+Math.min((d.seen.length+1)*25,100)+'%"></i></div>'+(count()<9?'<div class="lc-banner">Your card: '+count()+' of 12 '+act('Fill more','lcStart','','lc-link')+'</div>':'')+profile(p),profileActions(p,true));
+    return home('<div class="lc-heading"><div><h1>'+(p.role==='Host'?'Today’s host':'Today’s picks')+'</h1><small>'+(4-d.seen.length)+' of 4 greetings left today</small></div>'+secondary(ic('sliders')+' Filter','lcFilter')+'</div><div class="lc-progress"><i style="width:'+d.seen.length*25+'%"></i></div>'+(count()<9?'<div class="lc-banner">Your card: '+count()+' of 12 '+act('Fill more','lcStart','','lc-link')+'</div>':'')+profile(p),profileActions(p,true));
   }
   const previousNav=A.nav;
   A.nav=el=>{
@@ -332,6 +340,12 @@
     </section>`,primary(denied?'Open settings':'Turn on location','lcEnable')+secondary('Not now','lcLocationLater'));
   };
   V.lcDetail=()=>frame('Local profile',profile(chosen()),profileActions(chosen(),false));
+  V.lcFollowers=()=>{
+    const p=chosen();
+    return frame('Followers','<h1>'+esc(p.name)+'’s followers</h1>'+
+      (starred(p)?'<div class="lc-row"><img class="lc-avatar" src="'+esc(IMG.avatar)+'" alt=""><b>'+esc(C6().prof.name||'Elsa Japasal')+'</b></div>'
+        :'<p>No followers yet.</p>'));
+  };
   const mbtiTypes=['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
   const editorLabels={name:'Display Name',about:'Bio',work:'Work',education:'Education',mbti:'MBTI'};
   const draftInput=(key,label,limit,multi=false)=>{
@@ -506,7 +520,7 @@
     else homeOpen();
   };
   function visit(name){go(name);}
-  function advance(){const p=current();if(p&&!d.seen.includes(p.id))d.seen.push(p.id);homeOpen();}
+  function advance(){const p=current();if(p)d.passed.push(p.id);homeOpen();}
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function passProfile(button){
     if(S.screen==='lcDetail'){back();return;}
@@ -601,6 +615,8 @@
       back();
     },lcPhoto:()=>document.querySelector('[data-lc-photos]')?.click(),lcShowAge:()=>{d.card.age=true;render();},
     lcPerson:el=>{d.person=el.dataset.id;visit('lcDetail');},lcPass:passProfile,
+    lcFollowers:el=>{d.person=el.dataset.id;visit('lcFollowers');},
+    lcReviewPassed:()=>{d.passed=[];homeOpen();},
     lcStar:el=>{
       const p=person(el.dataset.id);
       const scroll=document.querySelector('.lc-content')?.scrollTop||0;
@@ -708,7 +724,13 @@
     },
     lcRestore:()=>toast(d.plus?'Locals+ restored':'No active purchase found'),
     lcHi:el=>{d.person=el.dataset.id;d.note='';d.venue=false;visit('lcHi');},lcOpener:el=>{d.note=el.dataset.k;render();},
-    lcSend:()=>{if(!d.note.trim())return;d.sent[d.person]={note:d.note,venue:d.venue};if(!d.plus&&!d.seen.includes(d.person))d.seen.push(d.person);homeOpen();toast('Greeting sent');},
+    lcSend:()=>{
+      if(!d.note.trim()||d.sent[d.person])return;
+      if(!d.plus&&d.seen.length>=4){homeOpen();toast('You’ve used all 4 greetings today.');return;}
+      d.sent[d.person]={note:d.note,venue:d.venue};
+      if(!d.plus)d.seen.push(d.person);
+      homeOpen();toast('Greeting sent');
+    },
     lcInbox:()=>visit('lcInbox'),lcChats:()=>go('chats'),lcDismiss:el=>{d.dismissed.push(el.dataset.id);render();},
     lcAccept:el=>{d.match=el.dataset.id;if(!d.accepted.includes(d.match))d.accepted.push(d.match);visit('lcMatch');},
     lcMessage:()=>{const p=person(d.match);IMG['lc-'+p.id]=photo(p)||IMG.avatar;openConvFor(p.name,'lc-'+p.id);const c=C6().convs.find(x=>x.name===p.name);if(c&&d.sent[p.id]?.venue&&!c.msgs.some(m=>m.text==='Kedai Kopi Lima · 6% back'))c.msgs.push({id:'lc-place-'+p.id,t:'text',text:'Kedai Kopi Lima · 6% back',me:true,at:'Today'});render();},
@@ -771,7 +793,7 @@
     if(key!=='first'){d.card=fullCard();d.ready=true;d.location='on';}
     scen.kyc=key==='kyc'||key==='first'?'none':'approved';
     if(key==='partial')d.card={...newCard(),interests:'',languages:'',about:'',reasons:['Coffee chats']};
-    if(key==='limit')d.seen=picks().map(p=>p.id);
+    if(key==='limit')d.seen=picks().slice(0,4).map(p=>p.id);
     if(['plus','photo','empty','quiet'].includes(key))d.plus=true;
     if(key==='photo')d.card.photo='';
     if(key==='empty')d.noMatches=true;
