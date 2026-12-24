@@ -174,7 +174,8 @@
   }
   function profileActions(p,daily) {
     const favorite=starred(p);
-    return '<div class="lc-actions">'+act(daily?'Pass':'Back','lcPass','','lc-icon-action')+(p.role==='Host'?primary('See experience','lcHost','data-id="'+p.id+'"'):primary(d.sent[p.id]?'Greeting sent':'Say hi','lcHi','data-id="'+p.id+'" '+(d.sent[p.id]?'disabled':'')))+
+    const greeting=d.sent[p.id]?'Greeting sent':ic('chat')+' Say hi';
+    return '<div class="lc-actions lc-profile-actions">'+act(ic(daily?'close':'back'),'lcPass','aria-label="'+(daily?'Pass':'Back')+'"','lc-icon-action lc-pass')+(p.role==='Host'?primary('See experience','lcHost','data-id="'+p.id+'"'):primary(greeting,'lcHi','data-id="'+p.id+'" '+(d.sent[p.id]?'disabled':'')))+
       act(ic('star'),'lcStar','data-id="'+p.id+'" aria-label="Favorite '+esc(p.name)+'" aria-pressed="'+favorite+'"','lc-icon-action lc-star'+(favorite?' on':''))+'</div>';
   }
   function dailyLimit() {
