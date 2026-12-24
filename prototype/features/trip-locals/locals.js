@@ -99,7 +99,9 @@
     const ownTags = d.card.interests.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean);
     const score = p => p.tags.filter(t=>ownTags.includes(t.toLowerCase())).length +
       d.card.reasons.filter(r=>p.interests.includes(r)).length;
-    const available=candidates().sort((a,b)=>score(b)-score(a)||a.distance-b.distance);
+    const preferredRole={Locals:'Local',Travellers:'Traveller'}[d.card.hopes];
+    const priority=p=>p.role===preferredRole?1:0;
+    const available=candidates().sort((a,b)=>priority(b)-priority(a)||score(b)-score(a)||a.distance-b.distance);
     return [...available.filter(p=>p.role!=='Host').slice(0,3),...available.filter(p=>p.role==='Host').slice(0,1)];
   };
   const current = () => d.seen.length < 4 ? picks().find(p=>!d.seen.includes(p.id)) : null;
@@ -247,11 +249,24 @@
       <div class="lc-review-row"><span><small>Gender</small><b>Not shown on your card</b><small>Used for women-only meets and safety</small></span>${ic('lock')}</div>
       ${[['city','Home city'],['work','Work'],['interests','Interests'],['languages','Languages'],['mbti','MBTI'],['about','About'],['education','Education']].map(([key,label])=>reviewRow(key,label)).join('')}`;
     const why=`<h1>Why are you here?</h1><p>Pick up to 3. People see this first. You can change it per trip.</p>
+      <div class="lc-reason-count">${d.card.reasons.length} of 3 selected</div>
       ${reasonGroups.map(([group,items])=>`<section class="lc-reason-group"><h2>${group}</h2><div class="lc-chips">
-        ${items.map(([key,icon])=>act('<span aria-hidden="true">'+icon+'</span> '+esc(key),'lcReason',
-          'data-k="'+esc(key)+'" aria-pressed="'+d.card.reasons.includes(key)+'"','lc-chip')).join('')}
+        ${items.map(([key,icon])=>{
+          const selected=d.card.reasons.includes(key);
+          return act('<span class="lc-reason-icon" aria-hidden="true">'+(selected?ic('check'):icon)+'</span>'+esc(key),'lcReason',
+            'data-k="'+esc(key)+'" aria-pressed="'+selected+'"','lc-chip');
+        }).join('')}
       </div></section>`).join('')}
-      <h2>Who do you hope to meet?</h2><div class="lc-hope">${['Locals','Travellers','Both'].map(k=>chip(k,'lcHope',k,d.card.hopes===k)).join('')}</div>
+      <h2 id="lcHopeTitle">Who do you hope to meet?</h2>
+      <div class="lc-hope" role="group" aria-labelledby="lcHopeTitle">${[
+        ['Locals','People who live here'],
+        ['Travellers','People visiting the area'],
+        ['Both','A mix of locals and travellers'],
+      ].map(([key,description])=>{
+        const selected=d.card.hopes===key;
+        return act('<span><b>'+key+'</b><small>'+description+'</small></span><span class="lc-hope-indicator" aria-hidden="true">'+
+          (selected?ic('check'):'')+'</span>','lcHope','data-k="'+key+'" aria-pressed="'+selected+'"','lc-hope-option');
+      }).join('')}</div>
       <h2>Into</h2>${text('interests','Coffee, sports, photography')}`;
     const introduction=`<h1>Show who you are</h1><p>Real photos get far more hellos. Add one to see other people’s photos.</p>
       ${photoGrid()}<label class="lc-line-label">One line about you<span class="lc-line-input">
@@ -370,6 +385,16 @@
   function visit(name){go(name);}
   function advance(){const p=current();if(p&&!d.seen.includes(p.id))d.seen.push(p.id);homeOpen();}
   function toggle(list,key,max=Infinity){const i=list.indexOf(key);if(i>=0)list.splice(i,1);else if(list.length<max)list.push(key);render();}
+  function updateChoice(el, update){
+    const scroll=el.closest('.lc-content');
+    const top=scroll?.scrollTop||0;
+    const {act:action,k:key}=el.dataset;
+    update();
+    const choice=[...document.querySelectorAll('[data-act="'+action+'"]')].find(button=>button.dataset.k===key);
+    const content=choice?.closest('.lc-content');
+    if(content)content.scrollTop=top;
+    choice?.focus({preventScroll:true});
+  }
   function setFilter(key,value){d.filter[key]=value;render();}
   Object.assign(A,{
     lcTab:el=>{TP.T.tab=el.dataset.k;render();}, lcHome:homeOpen,
@@ -378,7 +403,15 @@
     lcFinish:()=>{d.ready=true;homeOpen();if(kyc()==='approved'&&d.location!=='on')visit('lcLocation');},
     lcVerify:()=>{S.gateFrom='locals';go('gate');},
     lcLocation:()=>visit('lcLocation'),lcEnable:()=>{d.location='on';homeOpen();},lcVisible:()=>{d.visible=true;homeOpen();},
-    lcReason:el=>toggle(d.card.reasons,el.dataset.k,3),lcHope:el=>{d.card.hopes=el.dataset.k;render();},
+    lcReason:el=>{
+      const key=el.dataset.k;
+      if(d.card.reasons.length===3&&!d.card.reasons.includes(key)){
+        toast('You can choose 3 reasons. Deselect one to choose another.');
+        return;
+      }
+      updateChoice(el,()=>toggle(d.card.reasons,key,3));
+    },
+    lcHope:el=>updateChoice(el,()=>{d.card.hopes=el.dataset.k;render();}),
     lcEdit:el=>{
       const key=el.dataset.k;
       if(key==='city'){

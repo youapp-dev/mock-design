@@ -137,11 +137,18 @@
 #phone .lc-setup-add{border:0;border-radius:999px;background:linear-gradient(100deg,#996cb7,#38168e);padding:6px 13px;color:white;font-size:12px;font-weight:700;flex:none}
 #phone .lc-reason-group h2{font-size:13px;color:#766d92;margin:12px 0 5px}
 #phone .lc-reason-group .lc-chips{margin:0 0 8px}
-#phone .lc-reason-group .lc-chip{background:#f2eef9;color:var(--a-indigo);border:1px solid transparent}
-#phone .lc-reason-group .lc-chip[aria-pressed=true]{border-color:var(--a-indigo)}
-#phone .lc-hope{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:#f2eef9;border-radius:12px}
-#phone .lc-hope .lc-chip{border:0;border-radius:10px;background:transparent;color:#575075;min-height:34px;padding:5px}
-#phone .lc-hope .lc-chip.on{background:#fff;color:var(--a-ink);box-shadow:0 1px 4px #28184b18}
+#phone .lc-reason-group .lc-chip{display:inline-flex;align-items:center;gap:5px;background:#f2eef9;color:var(--a-indigo);border:1px solid transparent}
+#phone .lc-reason-group .lc-chip[aria-pressed=true]{background:var(--a-indigo);border-color:var(--a-indigo);color:#fff}
+#phone .lc-reason-icon{display:grid;place-items:center;width:16px;height:16px;flex:none}
+#phone .lc-reason-icon .ico{width:14px;height:14px}
+#phone .lc-reason-count{color:var(--a-indigo);font-size:12px;font-weight:700}
+#phone .lc-hope{display:grid;gap:8px}
+#phone .lc-hope-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:9px 12px;border:1px solid #e6def1;border-radius:12px;background:#fff;color:var(--a-ink);text-align:left}
+#phone .lc-hope-option b{font-size:14px}
+#phone .lc-hope-option[aria-pressed=true]{border-color:var(--a-indigo);background:#f2edfc;color:var(--a-indigo)}
+#phone .lc-hope-indicator{display:grid;place-items:center;flex:none;width:20px;height:20px;border:1px solid #a49ab9;border-radius:50%}
+#phone .lc-hope-option[aria-pressed=true] .lc-hope-indicator{border-color:var(--a-indigo);background:var(--a-indigo);color:#fff}
+#phone .lc-hope-indicator .ico{width:13px;height:13px}
 #phone .lc-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 #phone .lc-photo-slot{display:grid;place-items:center;position:relative;aspect-ratio:4/5;overflow:hidden;border:1px dashed #c9b7e8;border-radius:14px;background:#f2eef9;color:var(--a-indigo);padding:0}
 #phone .lc-photo-slot.filled{border:0}
@@ -160,3 +167,5 @@
 #phone .lc-picks-banner>b{display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:14px;background:linear-gradient(100deg,#996cb7,#38168e);font-size:27px;color:white}
 #phone .lc-picks-banner h1{font-size:18px;margin:0 0 4px}
 #phone .lc-picks-banner p{font-size:13px;margin:0}
+#phone .profile-language-list{scrollbar-width:none}
+#phone .profile-language-list::-webkit-scrollbar{display:none}
