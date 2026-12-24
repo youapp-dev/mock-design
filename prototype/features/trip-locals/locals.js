@@ -75,7 +75,11 @@
   const frame = (title,body,foot='') => '<div class="screen lc-screen">'+statusBar()+top(title)+'<div class="scroll lc-content">'+body+'</div>'+(foot?'<div class="lc-footer">'+foot+'</div>':'')+'</div>';
   const home = (body,foot='') => '<div class="screen tp-screen lc-screen">'+statusBar()+headers('locals')+'<div class="scroll lc-content">'+body+'</div>'+(foot?'<div class="lc-footer">'+foot+'</div>':'')+bottomNav('trips')+'</div>';
   const card = (title,body) => '<section class="lc-card"><h2>'+esc(title)+'</h2>'+body+'</section>';
-  const row = p => '<button class="lc-row" data-act="lcPerson" data-id="'+p.id+'">'+avatar(p)+'<span><b>'+esc(p.name)+' '+ic('verify')+(p.role==='Host'?'<em>Host</em>':'')+'</b><small>'+esc(p.role)+(d.card.age?' · '+p.age:'')+' · '+p.distance+' km</small><small>'+p.tags.join(' · ')+'</small></span>'+ic('chev')+'</button>';
+  const profileBadge = p => p.role==='Host' ? hostCrown() : ic('verify');
+  const profileMeta = (p, age) => [p.role==='Host'?'':p.role,age?p.age:'',p.distance+' km'].filter(Boolean).join(' &middot; ');
+  const row = p => `<button class="lc-row" data-act="lcPerson" data-id="${p.id}">${avatar(p)}
+    <span><b>${esc(p.name)} ${profileBadge(p)}</b><small>${profileMeta(p,d.card.age)}</small>
+    <small>${p.tags.map(esc).join(' &middot; ')}</small></span>${ic('chev')}</button>`;
   function candidates() {
     let list=people.filter(p=>!d.blocked.includes(p.id));
     if(d.quiet)list=list.filter(p=>['mei','daniel','ethan'].includes(p.id));
@@ -143,10 +147,10 @@
       card('Trips',trips().length?'<p>Tokyo ? 4?9 Jan</p>':secondary('Add a trip','lcAddTrip'));
     const hostDetails='<h2>Explore with '+esc(p.name)+'</h2><p>'+esc(p.work)+'</p><p>Picked for you because you?re into '+esc(p.tags[0].toLowerCase())+'.</p>';
     return `<article class="lc-profile">
-      <div class="lc-hero">${image}<div class="lc-hero-caption">${host?'<em>Host</em>':''}
-        <h1>${esc(p.name)}${d.card.age?', '+p.age:''} ${ic('verify')}</h1>
-        <p>${p.role} ? ${esc(cityLabel())} ? ${p.distance} km away</p></div></div>
-      <div class="lc-profile-body">${quote}<div class="lc-tags"><span>ID verified</span><span>${p.role}</span>${d.card.mbti?'<span>INFP</span>':''}</div>
+      <div class="lc-hero">${image}<div class="lc-hero-caption">
+        <h1>${esc(p.name)}${d.card.age?', '+p.age:''} ${profileBadge(p)}</h1>
+        <p>${host?'':esc(p.role)+' &middot; '}${esc(cityLabel())} &middot; ${p.distance} km away</p></div></div>
+      <div class="lc-profile-body">${quote}<div class="lc-tags"><span>ID verified</span>${host?'':'<span>'+esc(p.role)+'</span>'}${d.card.mbti?'<span>INFP</span>':''}</div>
         ${host?hostDetails:localDetails}${act('Report or block','lcReport','data-id="'+p.id+'"','lc-link')}</div>
       </article>`;
   }
@@ -176,7 +180,7 @@
     const blocked=gate(); if(blocked)return gated(blocked);
     if(d.plus){
       const list=candidates();
-      return home('<input class="lc-search" data-lc-query placeholder="Search locals" value="'+esc(d.query)+'">'+toolbar('Locals nearby',list.length)+'<div class="lc-chips">'+['Everyone','Women','Men','Hosts'].map(k=>chip(k==='Everyone'?'All':k,'lcQuick',k,k==='Hosts'?d.filter.role==='Host':d.filter.role!=='Host'&&d.filter.gender===k)).join('')+'</div>'+(d.card.photo?'':'<div class="lc-banner"><b>Add a photo to see photos</b>'+act('Add','lcEdit','data-k="photo"','lc-link')+'</div>')+(d.filter.role==='Host'?card('What’s a Host?','<p>A local approved by YouApp to run paid experiences.</p>'):'')+(list.length?list.map(row).join(''):empty())+(d.quiet?card('Only '+list.length+' locals around here',secondary('Invite friends','lcInvite')+secondary('See Kuala Lumpur','lcWiden')):''));
+      return home('<input class="lc-search" data-lc-query placeholder="Search locals" value="'+esc(d.query)+'">'+toolbar('Locals nearby',list.length)+'<div class="lc-chips">'+['Everyone','Women','Men','Hosts'].map(k=>chip(k==='Everyone'?'All':k,'lcQuick',k,k==='Hosts'?d.filter.role==='Host':d.filter.role!=='Host'&&d.filter.gender===k)).join('')+'</div>'+(d.card.photo?'':'<div class="lc-banner"><b>Add a photo to see photos</b>'+act('Add','lcEdit','data-k="photo"','lc-link')+'</div>')+(d.filter.role==='Host'?'<aside class="lc-host-note">'+hostCrown()+'<div><h2>What’s a Host?</h2><p>YouApp-approved hosts run paid activities.</p></div></aside>':'')+(list.length?list.map(row).join(''):empty())+(d.quiet?card('Only '+list.length+' locals around here',secondary('Invite friends','lcInvite')+secondary('See Kuala Lumpur','lcWiden')):''));
     }
     const p=current();
     if(!p){
