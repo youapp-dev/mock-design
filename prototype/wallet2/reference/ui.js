@@ -1617,7 +1617,7 @@
   Object.assign(TOKN, {JPYC:'Japanese yen', TGBP:'British pound'});
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
   const methods = [
-    ['bank', 'DuitNow transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
+    ['bank', 'DuitNow Transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
     ['card', 'Debit or credit card', n => n * .02, '2%'],
     ['ewallet', 'Fiat Wallet', n => n * .025, '2.5%'],
     ['other', 'Other ways', n => n * .025, '2.5%'],
@@ -2281,7 +2281,7 @@
     topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', currencyTitle);
     $$(frame, '.mr').forEach((row, index) => {
       const [method, label] = methods[index];
-      if (method === 'bank' || (t.currency !== 'MYR' && !['card', 'stable'].includes(method))) row.remove();
+      if (t.currency !== 'MYR' && !['card', 'stable'].includes(method)) row.remove();
       else {
         set(row, 'b', label);
         bind(row, 'walletTopUpMethod', {method});

@@ -189,11 +189,12 @@ let ws;
         oneRow: chips.every(chip => chip.offsetTop === chips[0].offsetTop),
         canScroll: choices.scrollWidth > choices.clientWidth && getComputedStyle(choices).overflowX === 'auto',
         hidesScrollbar: getComputedStyle(choices).scrollbarWidth === 'none',
-        methods: screen.querySelectorAll('.mr').length,
+        methods: [...screen.querySelectorAll('.mr')].map(row => row.dataset.method),
         hasExtraControls: !!screen.querySelector('.disc, .wr-topup-footer, [data-act="walletConvertOpen"], [data-act="walletPaymentConvert"]'),
       };
     })()`);
-    assert.deepEqual(layout, {title:'Which money?', options:5, oneRow:true, canScroll:true, hidesScrollbar:true, methods:4, hasExtraControls:false});
+    assert.deepEqual(layout, {title:'Which money?', options:5, oneRow:true, canScroll:true, hidesScrollbar:true,
+      methods:['bank','card','ewallet','other','stable'], hasExtraControls:false});
   };
   const checkPlanCard = async tier => {
     const layout = await wallet(`(() => {
