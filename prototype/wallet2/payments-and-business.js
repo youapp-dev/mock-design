@@ -205,8 +205,8 @@ const hsSec = (t, to) => `<div class="hs-sech"><h2>${t}</h2>${to?`<button data-a
 const hsBar = (p, cls='') => `<span class="hs-bar ${cls}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`;
 const hsTag = (t, cls='') => `<span class="hs-tag ${cls}">${t}</span>`;
 
-const hsTabs = () => `<div class="topbar hs-top"><button class="iconbtn" data-act="nav" data-to="discover" aria-label="Back">${ic('back')}</button>
-  <div class="tabs" role="tablist" aria-label="YouPage"><button role="tab" aria-selected="false" data-act="youTab">You</button><button class="on" role="tab" aria-selected="true" data-act="hostTab">${bizLabel()}</button></div>
+const hsTabs = (selected = 'host') => `<div class="topbar hs-top${sharedYouPageHeader ? ' hs-top-shared' : ''}"><button class="iconbtn" data-act="nav" data-to="discover" aria-label="Back">${ic('back')}</button>
+  <div class="tabs" role="tablist" aria-label="YouPage"><button class="${selected==='you'?'on':''}" role="tab" aria-selected="${selected==='you'}" data-act="youTab">You</button><button class="${selected==='host'?'on':''}" role="tab" aria-selected="${selected==='host'}" data-act="hostTab">${bizLabel()}</button></div>
   <button class="iconbtn" data-act="nav" data-to="${prototypeVersion === '3.4.0' ? 'settings' : 'hostSet'}" aria-label="${prototypeVersion === '3.4.0' ? 'Settings' : 'Host settings'}">${ic('gear')}</button></div>`;
 
 const HS_UP = [

@@ -386,7 +386,7 @@
     }),
     notificationsBack: () => {
       A.back();
-      if (S.screen !== 'chats') return;
+      if (S.screen !== 'chats' && !(S.screen === 'trips' && prototypeParams.get('localsChanges') === '1')) return;
       queueMicrotask(() => {
         const scroll = document.querySelector('#phone .scroll');
         if (scroll) scroll.scrollTop = S.notificationsLocalsOffset || 0;

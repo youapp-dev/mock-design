@@ -9,6 +9,7 @@ const renderPrototypeVersionLinks = (() => {
     ['3.4.0 (Animation)', '3.4.0/?scenario=animation'],
     ['3.5.0', '3.5.0/'],
     ['3.5.0 (Animation)', '3.5.0/?scenario=animation'],
+    ['3.5.0 (changes)', '3.5.0-changes/'],
     ['Feature Trip', 'feature-trip/'],
     ['Admin Panel', 'admin-panel/'],
   ];

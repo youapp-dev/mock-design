@@ -10,6 +10,8 @@ const localsChatEnabled = discoverFeedEnabled;
 const fiatWalletEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(prototypeVersion);
 const redesignHome = prototypeParams.get('scenario') === 'redesign-home' && prototypeVersion === '3.2.0';
 const tripsTabEnabled = prototypeParams.get('tripsTab') === '1';
+const tripLocalsPreview = prototypeParams.get('localsChanges') === '1';
+const fiveItemNav = tripsTabEnabled && !tripLocalsPreview;
 const tripsEnabled = tripsTabEnabled || redesignHome || featureTrip || prototypeVersion === '3.5.0';
 const localsActionsEnabled = prototypeVersion === '3.4.0' && !featureTrip;
 const ic = (k, cls='') => `<span class="ico ${cls}" aria-hidden="true">${SVG[k]||''}</span>`;
@@ -52,8 +54,9 @@ const JUMP = ['force','splash','welcome','language','login','otp','name','dob','
 /* ---------- state ---------- */
 const defaults = {account:'new', platform:'ios', network:'online', force:'off', kyc:'none', country:'MY', content:'normal', host:'no'};
 let scen = {...defaults};
-try { const s = JSON.parse(localStorage.getItem('ya-proto-scen')||'null'); if (s) scen = {...defaults, ...s}; } catch(e){}
-const saveScen = () => { try { localStorage.setItem('ya-proto-scen', JSON.stringify(scen)); } catch(e){} };
+const scenarioStorageKey = tripLocalsPreview ? 'ya-proto-scen-350-changes' : 'ya-proto-scen';
+try { const s = JSON.parse(localStorage.getItem(scenarioStorageKey)||'null'); if (s) scen = {...defaults, ...s}; } catch(e){}
+const saveScen = () => { try { localStorage.setItem(scenarioStorageKey, JSON.stringify(scen)); } catch(e){} };
 
 let S;
 function freshState(){
@@ -227,12 +230,12 @@ V.gender = () => `<div class="screen onb">${statusBar()}${onbTop(100,'skipGender
   </div>
   <div style="padding:16px 16px 34px; background:#fff">${btn('Continue','genderNext')}</div></div>`;
 
-const bottomNav = active => `<nav class="bnav${tripsTabEnabled ? ' bnav-five' : ''}" aria-label="Main">
+const bottomNav = active => `<nav class="bnav${fiveItemNav ? ' bnav-five' : ''}" aria-label="Main">
   <button data-act="nav" data-to="discover" ${active==='discover'?'aria-current="page"':''}>${ic('compass')}Discover</button>
-  ${tripsTabEnabled ? `<button data-act="feedSearch" data-k="nav" ${active==='search'?'aria-current="page"':''}>${ic('search')}Search</button>` : ''}
+  ${fiveItemNav ? `<button data-act="feedSearch" data-k="nav" ${active==='search'?'aria-current="page"':''}>${ic('search')}Search</button>` : ''}
   <button class="scanbtn" data-act="nav" data-to="scan" ${active==='scan'?'aria-current="page"':''}><span class="fab">${ic('scan')}</span><span class="lbl">Scan</span></button>
   ${tripsTabEnabled ? `<button data-act="nav" data-to="trips" ${active==='trips'?'aria-current="page"':''}>${ic('globe')}Trips</button>` : ''}
-  <button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(localsChatEnabled ? 'chat' : 'group')}${tripsTabEnabled ? 'Chat' : 'Locals'}</button></nav>`;
+  ${tripLocalsPreview ? '' : `<button data-act="nav" data-to="locals" ${active==='locals'?'aria-current="page"':''}>${ic(localsChatEnabled ? 'chat' : 'group')}${tripsTabEnabled ? 'Chat' : 'Locals'}</button>`}</nav>`;
 
 const SEG = {locals:{search:'Search locals', title:'Explore by passion'}, activities:{search:'Search activities', title:'Activities in Malaysia'}, merchants:{search:'Search merchants', title:'Where locals eat, play and unwind'}};
 V.discover = () => { const guest = S.session==='guest'; const feed = S.htab==='feed'; return `<div class="screen">${statusBar()}
@@ -4265,7 +4268,7 @@ function ov6(){ let h = '';
       <select class="input" id="dobD" data-model="dobD">${Array.from({length:31},(_,i)=>`<option ${d.d===i+1?'selected':''}>${i+1}</option>`).join('')}</select>
       <select class="input" id="dobM" data-model="dobM">${MONTHS.map((m,i)=>`<option value="${i}" ${d.m===i?'selected':''}>${m}</option>`).join('')}</select>
       <select class="input" id="dobY" data-model="dobY">${Array.from({length:60},(_,i)=>2008-i).map(y=>`<option ${d.y===y?'selected':''}>${y}</option>`).join('')}</select></div><p class="t-caption subtle" style="margin:8px 0 12px">You must be 18 or older.</p>${btn('Save','pfDobSave')}`, 'Date of Birth'); }
-  if (S.sheet==='pfLangs') h += sheet(`<h2 class="t-headline" style="margin:0 0 8px">Languages</h2><div style="max-height:360px; overflow:auto">${LANGS10.map(l=>`<button class="radrow chk6" data-act="pfLangTog" data-v="${esc(l)}"><span>${esc(l)}</span><i class="${S.pfLD.includes(l)?'on':''}">${S.pfLD.includes(l)?'✓':''}</i></button>`).join('')}</div><div style="margin-top:12px">${btn('Save','pfLangSave')}</div>`, 'Languages');
+  if (S.sheet==='pfLangs') h += sheet(`<h2 class="t-headline" style="margin:0 0 8px">Languages</h2><div class="profile-language-list" style="max-height:360px; overflow:auto">${LANGS10.map(l=>`<button class="radrow chk6" data-act="pfLangTog" data-v="${esc(l)}"><span>${esc(l)}</span><i class="${S.pfLD.includes(l)?'on':''}">${S.pfLD.includes(l)?'✓':''}</i></button>`).join('')}</div><div style="margin-top:12px">${btn('Save','pfLangSave')}</div>`, 'Languages');
   if (S.sheet==='pfPassions') h += sheet(`<h2 class="t-headline" style="margin:0 0 8px">Passions</h2><p class="t-caption subtle" style="margin:0 0 10px">Pick what you love. Locals see these on your profile.</p><div style="display:flex; flex-wrap:wrap; gap:8px">${PASSIONS.map(x=>`<button class="amtchip ${S.pfPD.includes(x)?'on':''}" style="font-size:13px" data-act="pfPasTog" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><div style="margin-top:14px">${btn('Save','pfPasSave')}</div>`, 'Passions');
   if (S.sheet==='mvMenu') h += sheet(`<div style="display:grid"><button class="menurow" data-act="mvCover">${ic('image')}Set as Cover</button><button class="menurow danger" data-act="mvDel">${ic('trash')}Delete</button></div>`, 'Media options');
   if (S.sheet==='pfUploadRules') h += `<div class="scrim ${S.sheetAnim?'anim':''}" data-act="closeSheet2"></div>

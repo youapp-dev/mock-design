@@ -195,6 +195,7 @@
 /* Inbox (old chat list) */
 .tp-inboxbar{display:flex!important; align-items:center; gap:8px}
 .tp-inboxbar .t-headline{flex:1; text-align:center; font-weight:700}
+.tp-inboxbar.locals-notifications-header{display:grid!important}
 .tp-inboxbar .tp-sp{width:40px; flex:none}
 
 /* narrow phones */
