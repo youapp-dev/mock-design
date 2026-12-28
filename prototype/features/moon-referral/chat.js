@@ -1,16 +1,13 @@
-// The wallet frame owns attribution and the reward ledger. Render the resulting
-// conversation through Locals so the inbox, composer and packet share one thread.
+// The wallet owns referral attribution and the messages displayed in Locals.
 (() => {
   if (new URLSearchParams(location.search).get('version') !== '3.4.0') return;
   const campaign = () => wallet2Frame()?.__moonReferral;
   const id = 'c-moonexe';
   const inChat = () => S.screen === 'chat' && S.conv === id;
   const time = at => new Date(at).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
-  let expiryTimer;
 
   function sync() {
     const data = campaign()?.conversation();
-    clearTimeout(expiryTimer);
     const list = C6().convs;
     const old = list.findIndex(c => c.id === id);
     if (old !== -1 && list[old].key !== data?.key) list.splice(old, 1);
@@ -26,10 +23,6 @@
       chat.msgs.push({...row, id:nid(), at:row.at ? time(row.at) : 'Now'});
     }
     chat.synced = data.list.length;
-    const remaining = data.deadline - Date.now();
-    if (remaining > 0) expiryTimer = setTimeout(() => {
-      if (inChat() || (S.screen === 'aprecv' && S.apTok?.startsWith('moon-'))) render();
-    }, remaining + 1);
     return chat;
   }
   window.__syncMoonChat = sync;
@@ -62,9 +55,11 @@
       toast('Reconnect to send your message.', 'err');
       return;
     }
-    S.ctext = '';
-    S.creply = null;
     if (!await campaign()?.reply(text)) return;
+    if (inChat() && (S.ctext || '').trim() === text) {
+      S.ctext = '';
+      S.creply = null;
+    }
     sync();
     if (inChat()) { render(); scrollChat(); }
   };

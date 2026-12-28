@@ -19,6 +19,7 @@ def check_flow(page, version):
     errors = []
     page.on("pageerror", lambda error: errors.append(error))
     page.set_default_timeout(6000)
+    page.set_default_navigation_timeout(30000)
     wallet, app = page.frame_locator("#w2"), page.frame_locator("#a30")
 
     def visit(url):
@@ -61,7 +62,30 @@ def check_flow(page, version):
         signup()
         screen(expected)
         if code == "MOONEXE":
-            wallet.locator(".moon-welcome[open]").wait_for()
+            welcome = wallet.locator(".moon-welcome[open]")
+            welcome.wait_for()
+            welcome.locator("button").click()
+            notice = wallet.locator(".moon-chat-notice.is-push")
+            notice.wait_for()
+            assert "Your referral is confirmed." in notice.inner_text()
+            assert "8.88" not in notice.inner_text()
+            notice.click()
+            screen("chat")
+            thread = app.locator("#phone")
+            assert "Welcome to MoonExe!" in thread.inner_text()
+            for message in ["I love Malaysia!", "Hi", "Hi again!"]:
+                app.locator("#chatIn").fill(message)
+                app.locator("#chatIn").press("Enter")
+                page.wait_for_function("""msg => {
+                    const wallet = document.getElementById('w2').contentWindow;
+                    return wallet.__moonReferral.conversation().list.at(-1).text === msg;
+                }""", arg=message)
+                assert message in thread.inner_text()
+            assert "red packet" not in thread.inner_text().lower()
+            assert not wallet.locator("body").evaluate("el => el.ownerDocument.defaultView.__moonReferral.packet()")
+            assert not wallet.locator("body").evaluate("el => el.ownerDocument.defaultView.__moonReferral.transfers()")
+            app.locator('[data-act="chatBack"]').first.click(timeout=12000)
+            screen("home")
         else:
             assert attribution()["c"] == code
             app.locator(".sr-primary").click()

@@ -20,7 +20,7 @@
     panel.querySelector('[data-merchant-account]').textContent =
       `${model.merchant.name || 'Moon'} · Manual KYB confirmed${model.merchant.email ? ' · ' + model.merchant.email : ''}`;
     panel.querySelector('[data-merchant-pool]').textContent =
-      `Funded ${format(pool.funded)} · Reserved ${format(pool.reserved)} · Distributed ${format(pool.distributed)} · Available ${format(pool.available)}`;
+      `Funded ${format(pool.funded)} · Distributed ${format(pool.distributed)} · Available ${format(pool.available)}`;
     panel.querySelector('[data-merchant-funding]').replaceChildren(...funding.map(entry =>
       item(`${format(entry.cents)} · ${date(entry.at)} · ${entry.id}`)));
 
@@ -30,10 +30,7 @@
     if (groups.includes(selected)) group.value = selected;
     const rows = Object.entries(users).filter(([, user]) => !group.value || user.group === group.value).map(([id, user]) => {
       const entry = user.packet;
-      const state = entry?.txHash ? `Opened · 8.88 MYRT · Gas ${format(entry.gas ?? 0)} · Debited ${format(entry.deduction ?? 888)}`
-        : entry && Date.now() >= entry.expiresAt ? 'Expired · Reservation released'
-        : entry ? `Delivered · ${format(entry.reservation ?? 888)} reserved`
-        : user.outcome === 'empty' ? 'Pool empty' : user.outcome === 'expired' ? 'Expired' : 'Awaiting Hi in chat';
+      const state = user.replies?.length ? 'Message received' : 'Referral linked';
       const row = item(`${id} · ${user.group} · ${state}`);
       if (entry?.txHash) {
         const hash = document.createElement('p');

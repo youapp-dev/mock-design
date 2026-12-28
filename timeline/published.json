@@ -259,7 +259,7 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.4.0",
-      "title": "MoonExe welcome reward",
+      "title": "MoonExe referral chat",
       "previews": [
         {
           "version": "3.4.0",
@@ -269,14 +269,14 @@
         {
           "version": "3.4.0",
           "feature": "moonexe-welcome-reward",
-          "label": "Reconnect",
-          "scenario": "reconnect"
+          "label": "Referral confirmed",
+          "scenario": "notice"
         },
         {
           "version": "3.4.0",
           "feature": "moonexe-welcome-reward",
-          "label": "Reward",
-          "scenario": "packet"
+          "label": "Message sent",
+          "scenario": "replied"
         }
       ],
       "previewChecked": true,
@@ -719,7 +719,7 @@
       "kind": "story",
       "local": true,
       "parent": "local:release-3.4.0:feature-3",
-      "title": "Start MoonExe chat through the referral invitation and send a qualifying greeting."
+      "title": "Confirm the MoonExe referral and invite the user to start a conversation."
     },
     {
       "id": "local:release-3.4.0:feature-3:story-1:item-1",
@@ -753,14 +753,14 @@
       "kind": "story",
       "local": true,
       "parent": "local:release-3.4.0:feature-3",
-      "title": "Receive and open the welcome packet"
+      "title": "Chat with MoonExe after referral confirmation"
     },
     {
       "id": "local:release-3.4.0:feature-3:story-2:item-1",
       "kind": "task",
       "local": true,
       "parent": "local:release-3.4.0:feature-3:story-2",
-      "title": "Open MoonExe chat from the welcome notification and reuse the packet, activation and reconnect flows",
+      "title": "Confirm the referral in the notification and open the MoonExe conversation directly",
       "track": "FE",
       "status": "To Do"
     },
@@ -769,7 +769,7 @@
       "kind": "task",
       "local": true,
       "parent": "local:release-3.4.0:feature-3:story-2",
-      "title": "Open the welcome packet and show 8.88 MYRT in Received and wallet history",
+      "title": "Send a message in the MoonExe conversation and keep it visible on return",
       "track": "FE",
       "status": "To Do"
     },
@@ -778,7 +778,7 @@
       "kind": "task",
       "local": true,
       "parent": "local:release-3.4.0:feature-3:story-2",
-      "title": "On a Hi reply, reserve one reward plus 2× gas, settle once or release seven days after account creation",
+      "title": "Record chat participation once per referred account for manual selection by MoonExe admins",
       "track": "BE",
       "status": "To Do"
     },
@@ -1334,7 +1334,7 @@
       "kind": "feature",
       "local": true,
       "parent": "local:release-3.5.0",
-      "title": "Moon Referral & welcome packet",
+      "title": "MoonExe referral and chat",
       "previewChecked": true,
       "previews": [
         {
@@ -1349,7 +1349,7 @@
       "kind": "story",
       "local": true,
       "parent": "local:release-3.5.0:moon",
-      "title": "Link the referral at signup, try a greeting in the welcome conversation and claim the one-time packet before the seven-day deadline."
+      "title": "Confirm the MoonExe referral, open chat and record the first message for manual review."
     },
     {
       "id": "local:release-3.5.0:fiat",

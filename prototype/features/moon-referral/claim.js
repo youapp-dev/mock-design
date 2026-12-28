@@ -3,37 +3,33 @@
 
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
-  styles.href = new URL('cards.css?v=moon-chat', document.currentScript.src);
+  styles.href = new URL('cards.css?v=moon-chat-only', document.currentScript.src);
   const campaignAssets = new URL('.', document.currentScript.src);
   document.head.append(styles);
 
   const avatar = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#a589d8"/><stop offset="1" stop-color="#38168e"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><path fill="white" d="M42 16a17 17 0 1 0 4 28 16 16 0 0 1-4-28Z"/></svg>')}`;
   IMG.moonMerchant = avatar;
-  const merchant = {id:'moonexe', name:'Moon', username:'moonexe', city:'Merchant', avatar:'moonMerchant',
+  const merchant = {id:'moonexe', name:'MoonExe', username:'moonexe', city:'Merchant', avatar:'moonMerchant',
     verified:false, active:true, kyc:true, codes:['MOON', 'MOONEXE']};
-  const {reward:cents, week, hasHi, expired, totals, reserve, settle} = window.MoonCampaignRules;
-  const amount = '8.88 MYRT';
+  const {totals, recordReply, historicalAmount} = window.MoonCampaignRules;
   const ledgerKey = 'youapp-merchant-referral-3.4.0';
   const accountKey = 'youapp-moon-account-3.4.0';
   const inviteKey = 'youapp-referral-invite-3.4.0';
   const account = () => sessionStorage.getItem(accountKey) || '';
   const app = () => window.parent.document.getElementById('a30')?.contentWindow;
-  const thumb = '../features/red-packet/art/youapp-packet.svg';
-  const seeded = funds => ({
-    merchants:{moonexe:{name:'Moon', kyb:'confirmed', funding:[{id:'MOON-DEMO-FUNDING', cents:funds, at:Date.now()}]}},
+  const seeded = () => ({
+    merchants:{moonexe:{name:'Moon', kyb:'confirmed', funding:[{id:'MOON-DEMO-FUNDING', cents:8880, at:Date.now()}]}},
     users:{}, changes:[],
   });
   const demoUser = 'moon-preview';
   let preview = null;
   let crossingToApp = false;
-  let activationAccount = '';
   let inviteMessage = '';
-  const persistent = () => JSON.parse(localStorage.getItem(ledgerKey) || 'null') || seeded(8880);
+  const persistent = () => JSON.parse(localStorage.getItem(ledgerKey) || 'null') || seeded();
   const read = () => preview ? preview.ledger : persistent();
   const actor = () => preview ? demoUser : account();
   const current = () => actor() ? read().users[actor()] : null;
   const walletState = () => preview ? preview.wallet : app()?.__state?.().wallet || (kycOk() ? 'active' : 'off');
-  const activeWallet = () => walletState() === 'active' && !!wMain();
   const match = query => merchant.codes.includes(String(query).trim().replace(/^@/, '').toUpperCase()) ? merchant : null;
   // Scenario selections live with the temporary wallet, separate from a real URL opened in this tab.
   const draft = () => preview || (window.__vipReferral?.isDemo() ? (S.invitationDraft ??= {}) : null);
@@ -57,6 +53,7 @@
     return fixture || !navigator.locks ? Promise.resolve(run()) : navigator.locks.request(ledgerKey, run);
   }
 
+  // Read previously settled receipts without issuing any new packets.
   const demoHash = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
   const newPacket = merchantId => ({merchantId, token:'moon-' + crypto.randomUUID(), issuedAt:Date.now()});
   function importLegacy(id) {
@@ -72,63 +69,33 @@
     }, null).then(changed => { if (changed && account() === id && S.screen === 'home') render(); });
   }
 
-  const welcome = 'Welcome to MoonExe! 👋';
-  const messages = {
-    welcome: [welcome, 'Reply “Hi” to get your 8.88 MYRT welcome red packet. Open it within 7 days of creating your YouApp account.'],
-    reserved: ['Your red packet is ready!', 'Tap below to claim 8.88 MYRT.'],
-    empty: ['Sorry, all red packets have been claimed.', 'Thanks for joining us! Stay tuned for our next event.'],
-    ended: ['This event has ended.', 'Thanks for joining us! Stay tuned for our next event.'],
-    expired: ['Your welcome offer has expired.', 'The 7-day claim period has ended. Stay tuned for our next event.'],
-  };
+  const confirmation = 'Your referral is confirmed.';
+  const greeting = 'Welcome to MoonExe! 👋';
+  const invitation = 'Thanks for joining us on YouApp. Where in Malaysia would you love to go?';
   function createReferral(ledger, id, code, signup) {
     if (ledger.users[id]) return false;
     const now = Date.now();
     const createdAt = ledger.created?.[id] ?? (signup ? now : null);
     ledger.users[id] = {campaign:merchant.id, group:merchant.id, code:code.trim().replace(/^@/, '').toUpperCase(),
-      createdAt, linkedAt:now, welcomePending:signup, replies:[], packet:null,
-      outcome:!createdAt || now >= createdAt + week ? 'expired' : null};
+      createdAt, linkedAt:now, welcomePending:signup, replies:[]};
     return true;
-  }
-
-  function recordReply(ledger, user, text, now = Date.now()) {
-    user.replies ??= [];
-    const reply = {text, at:now};
-    user.replies.push(reply);
-    if (!hasHi(text) || user.packet) return;
-    const result = reserve(ledger, user, now);
-    if (result && result !== user.outcome) reply.result = result;
-    user.outcome = result;
   }
 
   function conversation() {
     const user = current();
     if (!user) return null;
-    const list = [];
-    const add = (kind, at) => {
-      const [title, detail] = messages[kind];
-      list.push({t:'text', text:title + ' ' + detail, title, detail, at});
-    };
-    const gift = user.packet;
-    const linked = user.linkedAt ?? gift?.issuedAt ?? user.createdAt;
-    const linkedLate = !gift && (!user.createdAt || linked >= user.createdAt + week);
-    add(linkedLate ? 'expired' : 'welcome', linked);
+    const linked = user.linkedAt ?? user.packet?.issuedAt ?? user.createdAt;
+    const list = [{t:'text', title:greeting, detail:invitation, text:greeting + ' ' + invitation, at:linked}];
     for (const reply of user.replies || []) {
       list.push({t:'text', text:reply.text, at:reply.at, me:true});
-      if (reply.result) add(reply.result, reply.at);
-      if (reply.result === 'reserved') list.push({t:'angpao', tok:gift.token, text:'Welcome red packet', at:gift.issuedAt});
     }
-    if (gift && !list.some(row => row.t === 'angpao')) {
-      list.push({t:'angpao', tok:gift.token, text:'Welcome red packet', at:gift.issuedAt});
-    }
-    return {key:actor() + '/' + linked, list, deadline:gift?.txHash ? null : gift?.expiresAt ?? (user.createdAt + week)};
+    return {key:'chat/' + actor() + '/' + linked, list};
   }
 
   function chatNotice() {
     const user = current();
-    if (!user || user.packet?.txHash) return '';
-    const headline = expired(user.packet) || (!user.packet && Date.now() >= user.createdAt + week)
-      ? 'expired' : user.outcome || (user.packet ? 'reserved' : 'welcome');
-    const text = headline === 'welcome' ? 'Reply “Hi” in chat for your 8.88 MYRT welcome red packet.' : messages[headline][0];
+    if (!user) return '';
+    const text = user.replies?.length ? confirmation : confirmation + ' Say hi!';
     return `<button type="button" class="moon-chat-notice" data-act="moonChat" aria-live="polite">
       <img src="${avatar}" alt="" width="40" height="40">
       <span><strong>MoonExe</strong><span>${text}</span></span><b>Open chat</b></button>`;
@@ -138,23 +105,22 @@
     const notice = document.querySelector('#phone .moon-chat-notice');
     if (!notice) return;
     notice.classList.add('is-push');
-    notice.setAttribute('aria-label', 'New message from MoonExe. Open chat');
     setTimeout(() => {
       notice.classList.remove('is-push');
-      notice.removeAttribute('aria-label');
     }, 4500);
   }
 
   function packet() {
+    // Keep completed transfers accessible from wallet history.
     const entry = current()?.packet;
-    if (!entry) return null;
+    if (!entry?.txHash) return null;
+    const cents = historicalAmount(entry);
     return {
       token:entry.token, creator:entry.merchantId, type:'equal', theme:'youapp', count:1, per:cents,
-      total:cents, fee:0, msg:'Welcome to YouApp!', createdAt:entry.issuedAt, expiresAt:entry.expiresAt ?? null,
-      historical:true, status:entry.txHash ? 'FULLY_CLAIMED' : expired(entry) ? 'EXPIRED' : 'ACTIVE',
-      slots:[{amt:cents, by:entry.txHash ? 'me' : null, at:entry.txHash ? new Date(entry.openedAt).toLocaleTimeString('en-MY') : null,
-        ord:entry.openedAt || 0}], sentTo:[], welcomeReward:true, txHash:entry.txHash,
-      openedAt:entry.openedAt, wallet:entry.wallet,
+      total:cents, fee:0, msg:'', createdAt:entry.issuedAt, expiresAt:null,
+      historical:true, status:'FULLY_CLAIMED',
+      slots:[{amt:cents, by:'me', at:new Date(entry.openedAt).toLocaleTimeString('en-MY'), ord:entry.openedAt}],
+      sentTo:[], welcomeReward:true, txHash:entry.txHash, openedAt:entry.openedAt, wallet:entry.wallet,
     };
   }
 
@@ -162,14 +128,6 @@
     crossingToApp = true;
     window.parent.__bridge('w2', route);
     crossingToApp = false;
-  }
-
-  function rewardCard(title, copy, action = '', variant = '') {
-    return `<section class="moon-reward-card ${variant}">
-      <div class="moon-reward-copy"><img class="moon-reward-mark" src="${thumb}" alt="">
-        <div><h2>${title}</h2><p>${copy}</p></div>
-      </div>${action}
-    </section>`;
   }
 
   function showWelcome() {
@@ -209,14 +167,7 @@
   }
 
   Object.assign(A, {
-    moonActivate() {
-      if (preview) { api.activatePreview(); render(); return; }
-      if (activeWallet()) { render(); return; }
-      activationAccount = account();
-      A.kycStart();
-    },
     moonChat() { if (current()) crossToApp('moonChat'); },
-    moonPacketHistory() { crossToApp('moonPacketHistory'); },
   });
 
   const socialLogin = A.socLogin;
@@ -235,28 +186,19 @@
   A.rfLink = () => {
     if (match(S.rfCode || '')) {
       if (window.__vipReferral?.isDemo() && !preview) {
-        preview = {ledger:seeded(8880), wallet:kycOk() ? 'active' : 'off'};
-        preview.ledger.created = {[demoUser]:Date.now() - 2 * 86400000};
+        preview = {ledger:seeded(), wallet:kycOk() ? 'active' : 'off'};
       }
       if (!actor()) sessionStorage.setItem(accountKey, 'demo-settings');
       const id = actor();
       const code = S.rfCode;
-      update(ledger => {
-        // The built-in Settings persona has no signup history. Give it a fixed
-        // demo age, while actual signups always keep their recorded creation time.
-        if (id === 'demo-settings') {
-          ledger.created ??= {};
-          ledger.created[id] ??= Date.now() - 2 * 86400000;
-        }
-        return createReferral(ledger, id, code, false);
-      }).then(() => {
+      update(ledger => createReferral(ledger, id, code, false)).then(created => {
         if (id !== actor()) return;
         if (preview) preview.settingsEntry = false;
-        window.__vipReferral?.linked(merchant, code);
+        if (created) window.__vipReferral?.linked(merchant, code);
         S.rfErr = '';
         render();
         app()?.__syncMoonChat?.();
-        showChatAlert();
+        if (created) showChatAlert();
       });
       return;
     }
@@ -297,28 +239,18 @@
       Object.assign(o, {ref:owner.id, refCode:code, refSt:'locked', refLink:true});
     },
     inviteHint(o) {
-      const copy = notice() || (o.refLink && moonCode(o) ? 'Moon was applied from your referral link.' : '');
+      const copy = notice() || (o.refLink && moonCode(o) ? 'Your referral link is from MoonExe.' : '');
       return copy ? `<p class="ob-p" role="status" style="margin:0">${esc(copy)}</p>` : '';
     },
-    offer: o => o.ref === merchant.id && ['selected','locked'].includes(o.refSt) && moonCode(o)
-      ? rewardCard(`Get ${amount}`, 'After you sign up, reply “Hi” in your MoonExe chat to get a welcome red packet.', '', 'moon-reward-onboarding') : '',
     homeCard:chatNotice,
     conversation,
     reply(text) {
       const id = actor();
       return update(ledger => {
         const user = ledger.users[id];
-        if (!user || actor() !== id || !text.trim()) return false;
-        recordReply(ledger, user, text.trim());
-        return true;
+        if (!user || actor() !== id) return false;
+        return recordReply(user, text);
       });
-    },
-    walletState,
-    activatePreview() {
-      if (!preview) return false;
-      preview.wallet = 'active';
-      window.__vipReferral?.identityApproved();
-      return true;
     },
     youPageState: () => current() ? walletState() : null,
     identify() {
@@ -328,12 +260,11 @@
     complete(o, referrer) {
       if (window.__vipReferral?.isDemo()) {
         if (referrer !== merchant) return false;
-        preview = {ledger:seeded(8880), wallet:'off'};
+        preview = {ledger:seeded(), wallet:'off'};
       }
       const code = o.refLink ? o.refCode : o.refQuery;
       clearInvite();
       this.identify();
-      activationAccount = '';
       if (preview && referrer !== merchant) {
         this.clearPreview();
         window.__open('home', {});
@@ -370,42 +301,20 @@
       const user = current();
       return user ? {n:'@' + user.group, c:user.code, avatar:user.group === merchant.id ? merchant.avatar : 'avatar'} : null;
     },
-    settingsRecord() {
-      if (!preview && window.__vipReferral?.isDemo()) return '';
-      const entry = current()?.packet;
-      if (!entry?.txHash) return chatNotice();
-      const date = new Date(entry.openedAt).toLocaleDateString('en-MY', {day:'numeric', month:'short', year:'numeric'});
-      return rewardCard('Welcome red packet opened', `${amount} · ${date}`);
-    },
+    settingsRecord:chatNotice,
     packet,
     avatar,
     viewPacket: () => crossToApp('moonPacket'),
-    activeWallet,
-    async openPacket(token) {
-      const id = actor();
-      const wallet = wMain()?.id;
-      return update(ledger => {
-        const entry = ledger.users[id]?.packet;
-        if (id !== actor() || !wallet || !activeWallet() || entry?.token !== token || entry.txHash) return false;
-        return settle(entry, wallet, demoHash());
-      });
-    },
     transfers() {
       const entry = current()?.packet;
-      return entry?.txHash ? [{wallet:entry.wallet, token:'MYRT', units:cents / 100}] : [];
-    },
-    resumeAfterActivation() {
-      if (!activationAccount || activationAccount !== account() || !current()) return false;
-      activationAccount = '';
-      window.parent.__bridge('a30', 'home', {kyc:'approved', wallet:'active'});
-      return true;
+      return entry?.txHash ? [{wallet:entry.wallet, token:'MYRT', units:historicalAmount(entry) / 100}] : [];
     },
     isSettingsEntryPreview: () => !!preview?.settingsEntry,
     featuresActive: () => S.screen === 'obRef' || (['signup','otp','obName','obDob','obGender'].includes(S.screen) && !!(invite() || notice())) ||
       (['home', 'settings', 'refCode', 'apReceipt'].includes(S.screen) && !!(preview || current())),
     startPreview() {
       this.clearPreview();
-      preview = {ledger:seeded(8880), wallet:'off'};
+      preview = {ledger:seeded(), wallet:'off'};
       S.ob = null;
       S.su = {email:'', code:'', err:'', from:''};
       window.__open('obRef', {});
@@ -415,8 +324,8 @@
       const linkScenarios = ['link-valid','link-install','link-conflict','link-repeat','code-first','link-lost','link-invalid'];
       const onboarding = ['moon', 'moonexe', 'invalid', ...linkScenarios].includes(name);
       const vipNotice = name === 'moon-pending' || name === 'moon-approved';
-      const wallet = name === 'reconnect' ? 'reconnect' : onboarding || name === 'inactive' || name === 'moon-pending' ? 'off' : 'active';
-      preview = {ledger:seeded(name === 'pool-empty' ? 0 : 8880), wallet};
+      const wallet = onboarding || name === 'moon-pending' ? 'off' : 'active';
+      preview = {ledger:seeded(), wallet};
       if (onboarding) {
         S.ob = null;
         S.su = {email:'', code:'', err:'', from:''};
@@ -446,23 +355,13 @@
         toast('Welcome back. Your referral has not changed.');
         return;
       }
-      if (name === 'settings-code') {
-        preview.ledger.created = {[demoUser]:Date.now() - 2 * 86400000};
-      } else {
+      if (name !== 'settings-code') {
         const ledger = preview.ledger;
-        ledger.created = {[demoUser]:Date.now()};
         createReferral(ledger, demoUser, 'MOONEXE', false);
         window.__vipReferral?.linked(merchant, 'MOONEXE', undefined, {silent:true});
-        const user = ledger.users[demoUser];
-        if (name === 'ended') ledger.merchants.moonexe.active = false;
-        if (name === 'expired') user.createdAt = user.linkedAt = Date.now() - week - 1000;
-        if (name === 'last-day') user.createdAt = Date.now() - 6 * 86400000;
-        if (!vipNotice && !['chat','last-day'].includes(name)) recordReply(ledger, user, 'Hi 👋', user.createdAt);
-        if (['success', 'received', 'receipt', 'settings-linked', 'link-already-claimed'].includes(name)) {
-          settle(user.packet, wMain()?.id || 'ya', demoHash());
-        }
+        if (name === 'replied') recordReply(ledger.users[demoUser], 'I would love to visit Penang!');
       }
-      if (vipNotice || ['settings-code','settings-linked','link-already-claimed'].includes(name)) {
+      if (vipNotice || ['settings-code','settings-linked','link-already-linked'].includes(name)) {
         preview.settingsEntry = name === 'settings-code';
         S.rfCode = preview.settingsEntry ? 'MOON' : '';
         S.rfErr = '';
@@ -471,13 +370,8 @@
         return;
       }
       window.__open('home', {});
-      if (['chat','last-day','expired','pool-empty','ended','ready','inactive','reconnect'].includes(name)) crossToApp('moonChat');
-      if (name === 'packet' || name === 'success') crossToApp('moonPacket');
-      if (name === 'received') A.moonPacketHistory();
-      if (name === 'receipt') {
-        S.txId = `ap-c-${packet().token}`;
-        go('apReceipt');
-      }
+      if (name === 'notice') showChatAlert();
+      else crossToApp('moonChat');
     },
     clearPreview() {
       if (!preview || crossingToApp) return;

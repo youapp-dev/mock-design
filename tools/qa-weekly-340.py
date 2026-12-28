@@ -84,7 +84,12 @@ def check_screen(page, phone, feature, name):
     elif feature == 'give-vip-get-vip':
         assert page.locator('#vipNoticeCase option').count() == 13
     elif feature == 'moonexe-welcome-reward':
-        assert '8.88' in text
+        assert 'MoonExe' in text and '8.88' not in text
+        assert 'red packet' not in text.lower()
+        if name == 'notice':
+            assert phone.locator('.moon-chat-notice').is_visible()
+        elif name == 'replied':
+            assert 'Penang' in text
     elif feature == 'duitnow-transfer':
         if name == 'methods':
             assert phone.locator('[data-method=bank]').first.is_visible()

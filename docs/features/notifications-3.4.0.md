@@ -35,7 +35,7 @@ Members need a place to recover updates after dismissing or missing a push. Loca
 | Pay Bill and Mobile Reload | Biller or reload receipt and a route to the relevant payment flow when a new attempt is appropriate |
 | Withdrawals and Travel Card | Withdrawal receipt and card waitlist or activation status |
 | Red Packet and Lucky Draw | Existing packet screens for random, equal, and lucky examples, plus finalizing status, failed claims, fully claimed, cancellation, expiry, and refund |
-| Rewards, Cashback, and Referral | Reward or referral status, cashback, Moon welcome packet eligibility and unavailable reward |
+| Rewards, Cashback, and Referral | Reward or referral status, cashback, MoonExe referral confirmation and chat messages |
 | [Give VIP, Get VIP](referral-vip-3.4.0.md) | Verification reminder, free month received, free month earned and VIP extension. Real prototype events open verification, Referral code or Invite friends. Catalog examples open a status preview. |
 | VIP, SVIP, and Elite | Membership status and settings, including renewal, expiry, payment failure, and Elite review |
 | Account, KYC, and Wallet Security | Verification or security status and recovery action |

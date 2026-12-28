@@ -127,7 +127,6 @@ V.obRef = () => { const o = obInit(); const selected = referrerById(o.ref); cons
     : '<b>Sharing is rewarding!</b><p>Your friend can earn rewards when you start using YouApp.</p>'}</div>` : '';
   const picked = selected ? `<div class="ob-ref-picked"><div class="ob-ref-card">${img(selected.avatar,selected.name,'width:72px;height:72px')}<span class="ob-ref-person"><b>${esc(selected.name)}${selected.verified?`<span class="ob-ref-verified" aria-label="Verified">${ic('check')}</span>`:''}</b><small>@${esc(selected.username)} · ${esc(selected.city)}</small></span><span class="ob-ref-confirmed" aria-label="Selected">${ic('check')}</span></div>
     ${window.__vipReferral?.offer() || ''}
-    ${window.__moonReferral?.offer(o) || ''}
     <p class="ob-ref-note">You’ll be linked to ${esc(selected.name)}. This can’t be changed later.</p>${locked?'':`<button class="ob-ref-change" data-act="obRefEdit">Not them? Change</button>`}</div>` : '';
   const emptyMessage = !selected && !results.length && query.trim()
     ? `<small class="ob-ref-hint">${query.trim().length>=2?'No active, KYC-verified users found.':'Type at least 2 characters to search.'}</small>` : '';
