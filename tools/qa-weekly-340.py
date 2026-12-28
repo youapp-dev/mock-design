@@ -94,14 +94,18 @@ def check_screen(page, phone, feature, name):
             wallet = page.locator('#w2')
             assert wallet.evaluate("el => el.contentWindow.__moonReferral.transfers().length") == 0
             card.click()
-            phone.locator('.rp20-open').click()
+            gift = phone.locator('.moon-gift')
+            assert 'MoonExe' in gift.inner_text() and '5.00' not in gift.inner_text()
+            assert 'moonexe-gift.png' in gift.locator('.moon-gift-art').evaluate("el => getComputedStyle(el).backgroundImage")
+            assert 'moonexe-kl.png' in gift.locator('.moon-gift-trip').evaluate("el => getComputedStyle(el, '::before').backgroundImage")
+            gift.get_by_role('button', name='Open red packet').click()
             receipt = phone.locator('[data-ap-payout="500"]')
             receipt.wait_for()
             phone.locator('[aria-label="Close"]').first.click()
             assert 'Opened' in card.inner_text()
             card.click()
             receipt.wait_for()
-            assert not phone.locator('.rp20-open').count()
+            assert not gift.count()
             transfers = wallet.evaluate("el => el.contentWindow.__moonReferral.transfers()")
             assert len(transfers) == 1 and transfers[0]["units"] == 5
             return
