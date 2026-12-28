@@ -67,7 +67,9 @@
 .si-heading{display:flex;justify-content:center;padding:7px 0 15px}
 .si-mark{display:block;width:128px;height:30px;object-fit:contain;margin:0 auto}
 .si-cover{position:relative;height:clamp(140px,23vh,218px);background:#f4edff;overflow:hidden}
-.si-cover img{width:100%;height:100%;object-fit:cover}
+.si-cover>img{width:100%;height:100%;object-fit:cover}
+.si-brands{position:absolute;inset:0 auto 0 5%;width:23%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:white;font-size:18px;line-height:1}
+.si-brands img{width:100%;height:auto;max-height:38%;object-fit:contain}
 .si-cover.home img{object-fit:contain}
 .si-cover.profile img{object-position:50% 32%}
 .si-form{background:white;position:relative;display:flex;flex-direction:column;padding:0 22px 28px;margin-top:-22px;border-radius:25px 25px 0 0}
@@ -95,6 +97,8 @@
 .si-note .ico{width:17px;height:17px;flex:none}
 .si-message{background:#fff4e7;color:#7d4514;padding:12px 15px;margin:0 0 18px;border-radius:14px}
 .si-install .si-wrap{display:flex;flex-direction:column;align-items:center}
+.si-install .si-cover.campaign{height:auto;aspect-ratio:2/1}
+.si-signup .si-brands{bottom:22px}
 .si-install .si-cover{margin:28px 0 23px;width:100%;border-radius:22px;height:clamp(170px,30vh,284px)}
 .si-install p{color:#655b76;font-size:15px;line-height:22px;margin:10px 0 18px}
 .si-install .btn{margin:22px 0 5px;width:100%}

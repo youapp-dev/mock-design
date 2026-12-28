@@ -209,7 +209,13 @@
     render();
   }
   function hero(invite) {
-    return `<div class="si-cover ${invite.place.kind}"><img src="${invite.place.photo}" alt=""></div>`;
+    const brands = invite.code === 'MOONEXE' ? `
+      <div class="si-brands">
+        <img src="../features/moon-referral/youapp-white.png" alt="YouApp">
+        ×
+        <img src="../features/moon-referral/moonexe-white.png" alt="MoonExe">
+      </div>` : '';
+    return `<div class="si-cover ${invite.place.kind}"><img src="${invite.place.photo}" alt="">${brands}</div>`;
   }
   const signup = V.signup;
   V.signup = () => {
