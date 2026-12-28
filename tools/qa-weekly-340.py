@@ -143,7 +143,8 @@ def check_screen(page, phone, feature, name):
             assert 'Opened' in card.inner_text()
             card.click()
             receipt.wait_for()
-            assert not gift.count()
+            assert gift.locator('.moon-gift-check').is_visible()
+            assert not gift.locator('.moon-gift-seal, .moon-gift-trip').count()
             transfers = wallet.evaluate("el => el.contentWindow.__moonReferral.transfers()")
             assert len(transfers) == 1 and transfers[0]["units"] == 5
             return
