@@ -14,6 +14,7 @@ const renderPrototypeVersionLinks = (() => {
     'Next Version': [
       ['3.5.0', '3.5.0/'],
       ['3.5.0 (Campaign)', '3.5.0/?scenario=campaign'],
+      ['campaign-douglas ori', '3.5.0/?scenario=campaign-douglas-ori'],
       ['3.5.0 (Animation)', '3.5.0/?scenario=animation'],
       ['3.5.0 (changes)', '3.5.0-changes/'],
       ['Admin Panel', 'admin-panel/'],

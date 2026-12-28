@@ -942,6 +942,7 @@
       const caption = `<small>${lines ? lines.join('<br>') : label}</small>`;
       return `<button type="button" data-act="serviceFeedCategory" data-k="${id}" aria-pressed="${id === category}" aria-label="${landmark ? `Nearby in ${nearbyRegions[region][0]}` : label}"><span>${cover}</span>${caption}</button>`;
     }).join('')}${tripsTabEnabled ? '' : `<button type="button" data-act="feedSearch" data-k="bubble" aria-label="Let’s explore. Search merchants, services, and activities"><span>${ic('search')}</span><small>Let’s explore</small></button>`}</div>
+    ${category === 'all' && !filtered && !saved ? window.__campaign?.banner() || '' : ''}
     ${mode === 'loading' ? '' : `<div class="service-feed-intro${filtered || saved ? ' service-feed-following-intro' : ''}"><h1>${title}</h1>${filtered && !isGuest() ? `<button type="button" class="iconbtn" data-act="serviceFeedManageFollowing" aria-label="Manage following">${ic('chev')}</button>` : ''}${!filtered && !saved && category === 'all' ? '<p>Meet the people who live here and explore the services and experiences they offer.</p>' : ''}</div>`}
     ${state}`;
   }

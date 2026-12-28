@@ -1382,6 +1382,8 @@
       set(summary, '.hint', `With SVIP, the fee here is ${RM(feeFor(value, TIERS.svip))} ›`);
       click(summary, '.hint', 'walletReferencePlan', {key:'svip'});
     } else $(summary, '.hint')?.remove();
+    const hint = window.__campaign?.paymentHint(merchant,value);
+    if (hint) summary.insertAdjacentHTML('afterend', `<div class="cp-payment-note">${esc(hint)}</div>`);
     const button = $(frame, '.paybtn');
     button.textContent = S.busy ? 'Processing payment' : low && onYouAppRinggit ? `Top up & pay ${RM(total)}`
       : external ? `Pay ${moneyIn(source.key, sourceUnits(total, source.rate))} · approve in ${source.wallet.app}` : `Pay ${RM(total)}`;
@@ -1655,7 +1657,7 @@
       reference:tx.id.toUpperCase(), time:receiptDate(tx.paidAt), hash:tx.hash || tx.txHash, explorerUrl:tx.explorerUrl,
       details:[funding?.parts?.length > 1 && ['Sent as', funding.parts.map(part => assetAmount(part.token, part.units)).join(' + ')],
         paid && tx.cashback && ['Cashback', RM(tx.cashback)]],
-      actions:pending ? btn('Check Payment Status', 'walletScanCheck') : paid ? ''
+      actions:pending ? btn('Check Payment Status', 'walletScanCheck') : paid ? window.__campaign?.receiptAction(tx) || ''
         : btn('Try Again', 'walletScanRetry') + btn('Back to Wallet', 'walletScanHome', {kind:'btn-tertiary'}),
     });
   };

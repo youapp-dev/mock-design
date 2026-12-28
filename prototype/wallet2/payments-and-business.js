@@ -1302,7 +1302,7 @@ function spProceed(){
   setTimeout(() => {
     if (S !== session || S.pay !== payment) return;
     const status = outcome === 'fail' ? 'Failed' : outcome === 'pending' ? 'Pending' : 'Completed';
-    const paidAt = new Date();
+    const paidAt = window.__campaign?.scanDate(merchant) || new Date();
     const tx = {
       id:'scan-' + paidAt.getTime(), merchantId:merchant.id, merchant:merchant.name,
       amount, fee, rebate:reb, totalCents, fx:merchant.fx ? {...merchant.fx, amount:merchant.fx.amount ?? Number(payment.amt)} : undefined, paymentNetwork:merchant.paymentNetwork, paidAt, status, tier:tier.name, cashback, funding, expires:payment.expires,

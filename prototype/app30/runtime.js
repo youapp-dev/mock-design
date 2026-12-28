@@ -1809,6 +1809,7 @@ function kycApproved(silent){
     return;
   }
   scen.kyc = 'approved'; saveScen();
+  window.__campaign?.verified();
   const vipAdded = rewards?.identityApproved() && rewards.tier() === 'vip';
   if (!silent && !vipAdded) push('Identity Approved', 'Your badge verification has been approved. Enjoy verified benefits on YouApp.');
   const from = S.gateFrom;

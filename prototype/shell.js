@@ -101,6 +101,7 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name, appContext = {}) {
+    win(active).__campaign?.close();
     window.__dismissVipPush?.();
     win('a30').__inviteDestination?.close();
     win('w2').__invites?.leave();
@@ -191,14 +192,50 @@
   const openSwap = document.getElementById('openSwap');
   const campaignCases = document.getElementById('campaignCases');
   if (campaignCases) {
-    const launchCampaign = mode => {
+    // Both renderers share the current design. Closing a sheet must not switch it.
+    window.__campaignHost = {
+      nav: () => win('a30').__campaign.nav(),
+      unverified: () => ctxOf('a30').kyc !== 'approved',
+      go(target) {
+        if (target==='kyc') {
+          if (active!=='a30') jump('discover');
+          // The new-user preset also needs the unverified state in the host.
+          if (ctxOf('a30').kyc==='approved') win('a30').__set('kyc','none');
+          win('a30').__campaign.verify();
+        } else {
+          if (active!=='a30') jump('discover');
+          const nav=F.a30.contentDocument.querySelector('#phone .bnav');
+          const button=nav?.querySelector(target==='search'?'[data-act="feedSearch"]':`[data-to="${target}"]`);
+          if (button) button.click();
+          else jump(target);
+        }
+        status();
+      }
+    };
+    const launchCampaign = (mode, design = win(active).__campaign?.design() || 'jade') => {
       if (!ready('w2') || !ready('a30')) return;
-      if (mode === 'start' || active !== 'w2') jump('home');
-      win('w2').__campaign?.preview(mode);
+      const original=design==='douglas';
+      if (mode==='start') {
+        for (const f of ['a30','w2']) {
+          win(f).__campaign.close();
+          win(f).__campaign.select(design);
+        }
+      }
+      if (mode==='start' || !win(active).__campaign?.active() ||
+          (original && ['cny','ram','popup','new','registered','discover','reset'].includes(mode))) jump('discover');
+      if (mode==='wallet') jump('home');
+      else if (original && mode==='kyc') {
+        jump('discover');
+        window.__campaignHost.go('kyc');
+      } else if (original && ['scan','pay','personal','ordinary','large','paid'].includes(mode)) {
+        activeWallet('scan',()=>win('w2').__campaign.scanExample(mode));
+      } else win(active).__campaign.preview(mode);
       status();
       closeFeatureDrawer();
     };
-    document.getElementById('openCampaign').onclick = () => launchCampaign('start');
+    document.getElementById('openCampaign').onclick = () => launchCampaign('start','jade');
+    document.getElementById('openDouglas').onclick = () => launchCampaign('start','douglas');
+    document.getElementById('douglasAdmin').onclick = () => window.open(new URL('admin-panel/?design=douglas#campaigns',document.baseURI),'_blank','noopener');
     document.getElementById('campaignAdmin').onclick = () => window.open(new URL('admin-panel/#campaigns',document.baseURI),'_blank','noopener');
     campaignCases.querySelectorAll('[data-campaign]').forEach(b => b.onclick = () => launchCampaign(b.dataset.campaign));
     document.getElementById('resetAll').addEventListener('click', () => win('w2').__campaign?.reset());
@@ -972,7 +1009,19 @@
     if (packetAccessCases) {
       packetAccessCases.hidden = active !== 'a30' || st.screen !== 'aprecv' || Boolean(win('a30').__moonPacketContext?.());
     }
-    if (campaignCases) campaignCases.hidden = active !== 'w2' || !win('w2').__campaign?.active();
+    if (campaignCases) {
+      const campaign = win(active).__campaign;
+      campaignCases.hidden = !campaign?.active() && !(campaign?.design()==='douglas' &&
+        ['scan','confirm','pin','processing','done','scanReceipt','gate','kycPhotos','didit'].includes(ctxOf(active).screen));
+      const design = campaign?.design();
+      if (campaignCases.dataset.design !== (design || 'none')) {
+        campaignCases.dataset.design = design || 'none';
+        document.getElementById('openDouglas').setAttribute('aria-pressed',design==='douglas');
+        document.getElementById('openCampaign').setAttribute('aria-pressed',design==='jade');
+        document.getElementById('douglasCases').hidden = design!=='douglas';
+        document.getElementById('festivalTitle').textContent = design==='douglas' ? 'campaign-douglas ori' : 'Festival campaign';
+      }
+    }
     if (ownershipCases) ownershipCases.hidden = active !== 'w2' || st.screen !== 'walletOwnership';
     if (fundingModes && win('w2').__fundingPreview) {
       fundingModes.hidden = active !== 'w2' || st.screen !== 'walletTopUp';
@@ -1123,7 +1172,10 @@
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();
-    if (campaignCases && params.get('scenario') === 'campaign') {
+    if (campaignCases && params.get('scenario') === 'campaign-douglas-ori') {
+      document.title = '3.5.0 (campaign-douglas ori) · YouApp';
+      document.getElementById('openDouglas').click();
+    } else if (campaignCases && params.get('scenario') === 'campaign') {
       document.title = '3.5.0 (Campaign) · YouApp';
       document.getElementById('openCampaign').click();
     } else if (openMoonReferral && params.has('ref')) {

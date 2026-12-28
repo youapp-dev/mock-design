@@ -86,6 +86,12 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
 .feature-scenarios button[hidden]{display:none}
+.version-options:has(a[href*="scenario=campaign"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#campaignCases details{margin-top:8px}
+#campaignCases details .jumps{margin-top:6px}
+#campaignCases summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;border:1px solid var(--rule);cursor:pointer;font-weight:600}
+#campaignCases summary::after{content:"+";font-size:16px}
+#campaignCases details[open] summary::after{content:"−"}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
 .release-notes summary{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:8px 10px; border:1px solid var(--rule); border-radius:10px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; list-style:none}
 .release-notes summary::-webkit-details-marker{display:none}
@@ -252,19 +258,88 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <div class="jumps"><button type="button" id="openCampaign">Campaign</button><button type="button" id="campaignAdmin">Campaign admin ↗</button></div>
+      <div class="jumps" style="margin-top:6px">
+        <button type="button" id="openDouglas">campaign-douglas ori</button>
+        <button type="button" id="douglasAdmin">Douglas admin ↗</button>
+      </div>
       <section class="feature-scenarios" id="campaignCases" hidden>
-        <h3>Campaign · simulated payments</h3>
+        <h3 id="festivalTitle">Festival campaign</h3>
         <div class="jumps">
-          <button data-campaign="start">View offers</button><button data-campaign="join">Opt-in popup</button>
-          <button data-campaign="progress">Six payments</button><button data-campaign="complete">Qualify</button>
-          <button data-campaign="valid">Pay RM88</button><button data-campaign="low">Pay RM87.99</button>
-          <button data-campaign="personal">Personal QR</button><button data-campaign="refund">Refund last</button>
-          <button data-campaign="pending">Pending payment</button><button data-campaign="settle">Confirm pending</button>
-          <button data-campaign="failed">Payment failed</button><button data-campaign="paid">Reward paid</button>
-          <button data-campaign="food">F&amp;B demo</button><button data-campaign="grocery">Supermarket</button>
-          <button data-campaign="fresh">New demo user</button><button data-campaign="reset">Reset campaign demo</button>
+          <button data-campaign="cny">Chinese New Year</button>
+          <button data-campaign="ram">Ramadan</button>
+          <button data-campaign="dismiss">Close campaign</button>
+          <button data-campaign="wallet">Wallet banner</button>
+          <button data-campaign="day">Day one</button>
+          <button data-campaign="mid">Mid-campaign</button>
         </div>
-        <p class="hint">Opt in to one offer before testing payments. F&amp;B has separate progress. Reset restores all samples and removes custom campaigns in this browser.</p>
+        <details><summary>Homepage &amp; guide</summary>
+          <div class="jumps">
+            <button data-campaign="popup">Show pop-up</button>
+            <button data-campaign="guide">Campaign guide</button>
+            <button data-campaign="prize">Prize pool</button>
+            <button data-campaign="participate">How to join</button>
+            <button data-campaign="multiplier">Multipliers</button>
+            <button data-campaign="calc">Calculator</button>
+            <button data-campaign="eligible">Eligible payments</button>
+            <button data-campaign="faq">FAQs</button>
+            <button data-campaign="footer">Guide footer</button>
+            <button data-campaign="terms">Full terms</button>
+          </div>
+        </details>
+        <details><summary>Opt-in &amp; recovery</summary>
+          <div class="jumps">
+            <button data-campaign="opt">Locked terms</button>
+            <button data-campaign="read">Terms read</button>
+            <button data-campaign="tick">Agreement ticked</button>
+            <button data-campaign="accepted">Joined</button>
+            <button data-campaign="new">New user</button>
+            <button data-campaign="newopt">New user terms</button>
+            <button data-campaign="kyc">Verification</button>
+            <button data-campaign="retry">Retry opt-in</button>
+            <button data-campaign="ended">Opt-in closed</button>
+          </div>
+        </details>
+        <details><summary>Participant views</summary>
+          <div class="jumps">
+            <button data-campaign="leaderboard">Leaderboard</button>
+            <button data-campaign="spending">My spending</button>
+            <button data-campaign="friends">Friends</button>
+            <button data-campaign="shops">10× shops</button>
+            <button data-campaign="location">Location off</button>
+            <button data-campaign="scan">Scan</button>
+            <button data-campaign="pay">Pay merchant</button>
+            <button data-campaign="upload">Receipt upload</button>
+            <button data-campaign="rush">Final 72 hours</button>
+            <button data-campaign="checking">Review period</button>
+            <button data-campaign="results">Prize results</button>
+            <button data-campaign="noprize">No prize</button>
+          </div>
+        </details>
+        <details id="douglasCases" hidden><summary>Douglas scenarios</summary>
+          <p><a href="output/html/YouApp-Campaign-3.5.0-Campaign-Douglas-Ori-Screens.html" target="_blank" rel="noopener">View all app and admin screens ↗</a></p>
+          <div class="jumps">
+            <button data-campaign="discover">Homepage banner</button>
+            <button data-campaign="registered">Joined banner</button>
+            <button data-campaign="soon">Before opt-in</button>
+            <button data-campaign="dayJoined">Joined on day one</button>
+            <button data-campaign="low">Below minimum</button>
+            <button data-campaign="privacy">Masked name</button>
+            <button data-campaign="partner">10× only</button>
+            <button data-campaign="friendlist">Friend totals</button>
+            <button data-campaign="ordinary">1× payment</button>
+            <button data-campaign="personal">Personal QR</button>
+            <button data-campaign="large">Large payment</button>
+            <button data-campaign="paid">Paid</button>
+            <button data-campaign="sample">Sample receipt</button>
+            <button data-campaign="uploaded">Sent receipt</button>
+            <button data-campaign="unclear">Unclear receipt</button>
+            <button data-campaign="cap">RM10,000 cap</button>
+            <button data-campaign="checks">Receipt review</button>
+            <button data-campaign="rank">Final rankings</button>
+          </div>
+        </details>
+        <p class="hint">Participant views use sample data. Reset clears festival drafts, published changes and joins in this browser.</p>
+        <div class="jumps"><button data-campaign="reset">Reset festival demo</button></div>
       </section>
       <p><a href="timeline/">Tech Timeline</a></p>
       <div class="jumps"><button type="button" data-j="apRecv:ready" data-packet-access>Red Packet access</button></div>

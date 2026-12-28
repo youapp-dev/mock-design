@@ -1,74 +1,69 @@
-# Spending campaigns in YouApp 3.5.0
+# Festival campaigns in YouApp 3.5.0
 
-Status — In review  
-Decision owner — Douglas for promotional policy and launch approval  
-Product and design — YouApp team. Engineering and QA own provider validation and native verification.
+**Prototype status** — Ready for design review. Douglas owns promotional policy, terms and launch approval. Product owns the prototype. Engineering and QA own native and provider verification.
 
-## Idea and evidence
+## Scope and decision history
 
-Douglas requested two repeatable promotions, an opt-in popup with terms, and later filtering by merchant category. The 15jun materials dated 25 December 2026 cover a different prize model. The festival engine distributes a pool based on weighted spending. Section 8 of the Word build spec identifies payment-count rules and new distribution methods as development work. The matching HTML calculator values one RM880 payment and ten RM88 purchases equally at an ordinary store.
+On 28 December 2026 the initial concept used two mutually exclusive transaction-count rewards and a separate F&B demonstration. The requester subsequently chose Douglas’s festival flow and the reviewed **Jade Pass** design for all Campaign components in the 3.5.0 artifact. This supersedes the RM88, RM8 and dining screens, eligibility model, progress and payout queue in this prototype. No earlier demo data is converted.
 
-The user mock and explainer informed consent, eligibility feedback and wallet payout. The bot mock informed role separation, campaign setup and reports. The merchant FAQ informed partner exclusions and refund risks. The reference festival fees, partner multipliers, referral scoring, leaderboard and prize pool are outside this fixed-reward release.
+The reference is `output/html/YouApp-Campaign-3.5.0-Jade-Pass-CNY.html`. Use its English campaign copy, illustrations, terms and interactions. Chinese New Year uses red and gold with a pavilion. Ramadan uses jade and gold with a mosque. The existing YouApp shell, actual Discover feed, Wallet and admin navigation remain the entry points. The theme comparison controls are excluded.
 
-The goal is to encourage repeat merchant purchases. Measure opt-ins, qualifying payments per participant, completion rate, cost per completion, refunds, flagged patterns and payout failures. Compare results with prior activity before repeating an offer.
+Following review of the joined screen, full-screen campaign views retain the host status bar above the centered title. The Back button uses the YouApp arrow at 24 px inside a 44 × 44 px target. Participant tabs share the header background. The Discover popup leaves the underlying status bar visible. Navigation history is unchanged.
 
-## Product definition
+Douglas’s immediate priority remains explicit consent. The other screens let stakeholders review the complete proposed experience. Their presence in the prototype does not imply production approval.
 
-| Offer | Qualifying payments | Minimum per payment | Fixed reward | Eligibility |
-| --- | ---: | ---: | ---: | --- |
-| Spend & earn | 10 | RM88 | RM88 | All eligible merchants |
-| Everyday rewards | 8 | Any positive amount | RM8 | All eligible merchants |
-| Dining rewards | 5 | RM30 | RM20 | Separate simulation using MCC 5812 and 5814 |
+## Entry and data
 
-The two general offers run together. A participant chooses one for overlapping dates. The choice locks on explicit consent. Display the restriction before opt-in. The dining sandbox keeps separate progress and contributes no money to the regular wallet. An admin can duplicate the dining example to configure a regular category offer.
+- Run `node tools/preview-server.cjs` and open [3.5.0](http://127.0.0.1:8080/3.5.0/). Select **Features → Campaign** or use [the Campaign shortcut](http://127.0.0.1:8080/3.5.0/?scenario=campaign). The selected campaign opens on Discover. The default is Chinese New Year.
+- **Campaign admin** opens [Retentions → Campaigns](http://127.0.0.1:8080/admin-panel/#campaigns). Use the demo sign-in or Quick Scenarios. Use the same browser profile and origin to share the published settings and registrations.
+- Data lives under `youapp.campaign.350.festival.v1` in local storage. Admin previews and sample participant states do not register a real demo participant. Reset festival demo restores the two samples and clears all festival drafts, changes and registrations in that profile.
+- Publish selects the campaign for the app. Changing festival in the scenario panel switches the selected campaign and retains separate registrations. Opening the feature again restores the selected participant. The scenario clock supplies opening, day one and mid-campaign dates. It does not run a background scheduler.
+- Capture the campaign, source, demo participant, verification state, MYT timestamp, terms version and accepted text once. A later edit must leave the accepted snapshot unchanged.
 
-The samples are available from seven days before the first visit through 23 days after it. Dates use Malaysia time. The default budget covers 1,000 rewards per offer. These dates, budgets, the dining parameters, first-to-complete allocation, one payout per person, MYRT credits after review and the post-opt-in start time are demonstration assumptions.
+## Douglas original variant
 
-Only successful DuitNow merchant purchases made after consent within the active period count. Use the recipient amount in sen, excluding fees. Repeated delivery of the same payment ID counts once. A pending payment may settle later. Failed payments, personal QR, cash out, unsupported networks and excluded stores earn no progress. Daily merchant caps and minimum intervals default to off. Three identical payments at one shop within ten minutes trigger a review flag. This is an illustrative signal. It does not establish fraud.
+The requester added **campaign-douglas ori** alongside Jade Pass for direct review of Douglas’s original design. The campaign uses the English copy, festival illustrations, typography, guide, consent sheet and participant layouts from `D:/YOUAPP/Campaign/15jun/YouApp user campaign mock (2).html`. After reviewing the standalone mock, the requester specified that the campaign must live in the existing app. The 3.5.0 shell supplies Discover, Wallet, navigation, the scanner, payment, receipts and verification. The campaign layer only renders the offer and campaign content. The existing YouApp campaign editor supplies the admin workflow and previews this design. On narrow devices the ten multiplier coins shrink to fit the card.
 
-Recalculate using net payment amounts after refunds. A refund reducing RM88 to RM87.99 removes the payment. If the target is lost before payout, release the reservation. After payout, flag any lost qualification for manual review and keep the original credit. Off-platform refunds need separate reconciliation.
+- Open **Features → campaign-douglas ori** or the [Douglas shortcut](http://127.0.0.1:8080/3.5.0/?scenario=campaign-douglas-ori). Dismiss the pop-up to reach Discover, then reopen the offer through its banner. Scroll the terms to the end, check the agreement and confirm. Returning through Discover or You opens the participant view. An abandoned agreement leaves the account unregistered.
+- The offer appears above the existing Discover feed. After dismissal, Discover keeps its category controls and the campaign banner appears under Everything. The You page places its banner below the Wallet shortcuts. Back from the campaign returns to the originating surface. Search, Scan, Trips and Chat use the existing app destinations.
+- Choose **Mid-campaign** for a verified participant and open **Scan**. Select the festival DuitNow QR, enter RM25 and complete the simulated payment. The receipt and **View My spending** show RM250 at a 10× shop. An ordinary merchant contributes RM25, personal QR contributes nothing, and amounts above RM1,000 require a receipt. The receipt uses the scenario date and excludes fees from eligible spending.
+- The new-user example opens YouApp verification after consent. The user can return without completing verification. The participant remains unverified until the host approves the simulated identity check. Admin preview backgrounds are captures of the empty placements with live campaign content.
+- Open **Douglas admin** in the same browser to review the registration and accepted terms or change a campaign. Both surfaces use `youapp.campaign.350.douglas.v1`. Switching designs preserves independent settings, drafts and registrations. **Reset festival demo** clears the active design’s examples and restores the initial CNY offer.
+- Use **Douglas scenarios** for banners, pre-registration, opening day, privacy, smaller totals, referrals, partner shops, payment types, receipt issues, spending limits and final rankings. These examples use simulated data. Reopen the feature to return to the stored participant.
+- Open [the standalone screen review](../../output/html/YouApp-Campaign-3.5.0-Campaign-Douglas-Ori-Screens.html) from **Douglas scenarios**. Each festival has 18 app sections with 54 screens and 9 admin sections with 18 screens. Select a screen to interact with it. Discover, Wallet, payment and verification examples use captures from the integrated prototype with linked sample actions. The full app navigation and editable payment keypad are available in the running artifact. Restart restores the sample data. Offline examples are independent of the live prototype.
 
-## Design and implementation
+## Scenarios and acceptance criteria
 
-- Open [3.5.0 (Campaign)](../../3.5.0/?scenario=campaign) from Next Version, or choose Features → Campaign in [3.5.0](../../3.5.0/). The everyday route is YouPage → campaign banner → Review & opt in. Back returns to YouPage. Not now closes the popup with no consent. Reopening starts unchecked.
-- Opt in, view progress, then choose Scan to Pay → Pay → Kopitiam Lee. Enter RM88 and pay. Check progress on success, receipt and campaign history. Payment attempts without eligibility remain visible with the reason. Returning or reloading preserves the chosen campaign.
-- Open [Admin Panel](../../admin-panel/#campaigns) → Quick Scenarios → 3.5.0 (Campaign), or use Retentions → Campaigns after demo sign-in. Open app links to the same local origin. Use a single browser profile for both tabs.
-- Florence creates or duplicates a campaign, sets dates, minimum, target, budget, maximum recipients, merchant category, optional merchant exception, limits and additional terms. Save draft, review terms and publish. Future starts are scheduled. Rules lock on publication. Pause and resume keep progress. Ending is final. Duplicate for a new cycle. The budget must cover the recipient limit.
-- Participants links to filtered payment history. Transactions allows full and partial simulated refunds. Rewards separates approval by Florence from release by Jessie. Retry preserves the reward reference. Activity log records the simulated decisions. Report previews an aggregate Telegram message without sending it.
-- iOS and Android should provide the same eligibility and recovery behavior. Native Back or dismissal must not create consent. Preserve the payment destination after interruptions, announce progress changes and reconcile pending payments on resume. Verify native sheets, keyboard, VoiceOver and TalkBack on devices.
+| Setup | Expected behavior | Recovery or alternative |
+| --- | --- | --- |
+| Open Campaign before joining | Show the festival popup over Discover, including the prize, dates, CTA and applicable early spending | Close to return to Discover. Open the banner there or on YouPage |
+| Select See how it works | Show the prize, minimum payout, early spending, instructions, multipliers, calculator, rules, FAQs, artwork and full terms | Scroll freely or use the guide shortcuts. Back returns to the source |
+| Select Opt in | The reading indicator follows the embedded terms. Reaching the end unlocks the checkbox. Ticking it enables submission. Short terms unlock when fully visible | Not now leaves the participant unregistered. Reopening starts unchecked. Retry handles a simulated connection failure |
+| Confirm registration | The participant sees the joined pass or a verification prompt. A repeat visit skips enrollment | New user and Verification show the pending identity state. Complete the simulated verification |
+| Switch to Day one or Mid-campaign | Use the applicable registration window and popup frequency. Joined users see the leaderboard | Return via the banner. The separate participant presets use sample data |
+| Review Leaderboard, My spending, Friends and Shops | Show the estimate, masked rankings, referral contributions, shop filters and multiplier detail | Restore the simulated location permission, search again or switch tabs |
+| Scan and pay | Show 10× and ordinary shops, personal QR exclusion, payment preview, simulated fee and receipt result | Change the amount, choose a different sample code or return to spending |
+| Spend above RM1,000 | Hold eligible spending pending a receipt. Show a sample receipt and simulated upload choices | Dismiss and reopen from My spending. Sample upload marks it received |
+| Select Final 72 hours, Review period or results | Show frozen estimates, review, a winning result or no prize. The CNY result links to Ramadan | Return to the festival selector or reset |
+| Create or edit as admin | Configure dates, pool, minimum, registration, artwork, placements, popup, guide, version, terms and agreement. Inspect the app preview | Invalid dates, amounts and missing terms block publication. Save and reopen drafts. Cancel confirmation or publish |
+| Open Participants | Search by name or user ID and inspect the accepted copy and timestamp | Clear the search to recover from no matches |
 
-### Data and boundaries
+## Simulation boundaries
 
-The shared [demo ledger](../../prototype/features/campaign/store.js) uses same-origin local storage and fixture identities. The opt-in stores a timestamp, language, version and terms snapshot. A wallet payment is linked by ID, amount, merchant, simulated MCC, time and settlement state. App and admin update across tabs. Payment scenario buttons create sample records without debiting funds. Only regular simulated campaign credits increase the demo wallet balance. Reset campaign demo restores samples and clears custom campaigns after confirmation. Reset everything also clears campaign data.
+The CNY sample uses RM88,888 from 5 February to 1 March 2027. Ramadan uses RM100,000 from 4 March to 2 April 2027. Both start with an RM188 minimum prize. The sample calculator uses a proportional pool, a per-brand RM10,000 spending cap and 10× partner or 1× ordinary qualifying purchases. The eligible early CNY profile has RM640 of sample spending. The last 72 hours freeze the displayed estimate.
 
-Production needs server time, authenticated roles, atomic reservations, idempotent provider references, durable consent history, fraud review, refund reconciliation and payout monitoring. Local browser state has no production authorization or concurrency guarantees. No live disbursement or Telegram integration is included.
+Wallet demo merchant payments enter the selected verified member’s spending on day one or mid-campaign. The demo ignores repeated transaction IDs, pending, failed, personal and foreign QR payments. Jade Pass retains its in-campaign scanner and sample balance. The Douglas variant uses the existing Wallet scanner and balance. Results, payouts, identity checks, referral sharing, location and uploads are simulated. No payment, real document upload, notification or wallet credit is sent.
 
-DuitNow ID identifies a payment destination. [PayNet QR data objects](https://docs.developer.paynet.my/docs/duitNow-QR/integration/QR-generation-specification/merchant-presented-mode/qr-data-object) define MCC in tag 52. The [official examples](https://docs.developer.paynet.my/docs/duitNow-QR/integration/QR-generation-specification/merchant-presented-mode/example) show QR IDs for both merchants and individuals. Confirm payment type through the provider as described in the [domestic QR flow](https://docs.developer.paynet.my/docs/duitNow-QR/integration/merchant-presented-QR/domestic-QR). MCC describes the merchant, not individual purchases. An unverified category cannot qualify for the dining offer. The prototype maps Kopitiam Lee to 5812 and Mydin Mart to 5411. Verify coverage with MCash before enabling any category offer.
+Before launch, Douglas, Finance and Legal must confirm eligibility, campaign overlap, official terms, receipt review, refund treatment and disbursement policy. Engineering and the payment provider must validate merchant and reversal identifiers, category coverage, settlement events, identity integration and server-side consent retention. The prototype does not establish DuitNow ID or MCC availability.
 
-## Acceptance criteria and QA
+## Verification
 
-Run the repository preview server with `node tools/preview-server.cjs`, then run `python tools/qa-campaign-350.py` and `node tools/qa-campaign-rules.cjs`. Use a fresh browser context. On campaign screens the scenario panel exposes payment, settlement, qualification, refund, payout and separate F&B controls.
+Windows desktop Chrome with Playwright, local preview server and a fresh browser context. No native iOS or Android build was run.
 
-| ID | Setup and steps | Expected outcome and recovery | Environment | Result |
-| --- | --- | --- | --- | --- |
-| C01 | Open YouPage, dismiss the sheet, reopen and join the RM88 offer | Consent starts unchecked. Only the chosen offer unlocks progress. Use Reset campaign demo to test the other offer | Windows Chrome, 3.5.0 | Pass |
-| C02 | Scan and pay RM88 at Kopitiam Lee, then use Pay RM87.99 and Personal QR | One counted payment, receipt feedback and two exclusion reasons. Pay another qualifying amount to advance | Windows Chrome, 3.5.0 | Pass |
-| C03 | Six payments → Refund last → Qualify | Progress falls to five then moves to review. Scenario payments do not debit the wallet | Windows Chrome, 3.5.0 | Pass |
-| C04 | Find the demo participant in admin. Approve, switch to Jessie, simulate failure and retry | Filtered ledger, delayed payout, one credit and no second retry | Windows Chrome, two tabs | Pass |
-| C05 | Duplicate, set insufficient budget, correct recipient count, publish, pause, resume and end | Validation blocks saving until funded. The app reflects lifecycle changes. Duplicate to restart | Windows Chrome, two tabs | Pass |
-| C06 | F&B demo → join → Supermarket → Pay RM88 → View offers | Only the restaurant counts. Original offer progress remains intact | Windows Chrome | Pass |
-| C07 | Reset and choose RM8. Use Pay RM87.99, Qualify and refresh | Any positive eligible payment counts. State survives reload | Windows Chrome | Pass |
-| C08 | Inspect offer list at 320, 375 and 430 px. Open 3.4.0 | No horizontal overflow in campaign cards. No older-release Campaign feature | Windows Chrome | Pass |
-| C09 | Exercise duplicate IDs, partial refunds, pending settlement, positive RM0.01 payments, payout roles, retry, exclusions and caps | Exact payment counts, no duplicate payout and budget restored after withdrawn qualification | Node, simulated ledger | Pass |
-| C10 | Validate real merchant and personal scans, reversals and wallet credits | Compare at least five of each from multiple banks against provider evidence | MCash, native iOS and Android | Untested |
-
-The New demo user scenario keeps the previous participant and their rewards in admin, then starts an empty campaign profile. It preserves custom campaigns. Pending payment and Payment failed do not change progress. Confirm pending resolves the pending sample once. The browser run also covered these transitions, partial refunds and the read-only report. A separate wallet check showed RM1,745.23 before the RM8 credit and RM1,753.23 after it. The admin page fit 390, 768, 1024 and 1440 px widths with scrolling inside wide tables.
-
-## Decisions and open questions
-
-| Date | Decision or question | Rationale or impact | Owner and follow-up |
-| --- | --- | --- | --- |
-| 28 Dec 2026 | Show both offers, one choice per overlapping period and a separate F&B demo | Confirmed by requester during prototype work | Product |
-| 28 Dec 2026 | Confirm lock duration, start timestamp, allocation rules, limits, late refunds, payout timing and final terms | Resolve before promotion or release | Douglas, Finance and Legal |
-| 28 Dec 2026 | Confirm merchant verification, MCC coverage, acquirer and QR identifiers, status transitions and reversal linkage | Required for production eligibility and reconciliation | Engineering and MCash |
-| 28 Dec 2026 | Evaluate future partner-funded offers, prize pools, leaderboards, referral bonuses and bot delivery separately | Different reward and operational policies | Douglas and Product |
+- `node tools/qa-campaign-rules.cjs` covers festival defaults, schedule, popup frequency, independent registrations, immutable consent copies and reset.
+- `python tools/qa-campaign-350.py` exercises the release entry, dismissal, gated consent, Wallet re-entry, simulated wallet records, admin lookup, validation, draft, preview, publishing, both festivals, scenario screens, deep link and release isolation.
+- The app guide was checked at 320, 375 and 430 CSS pixels. At the reference size of 372 × 708, the guide, terms, joined pass, calculator, leaderboard, spending, friends, shops and results were compared with the Jade Pass HTML. The outer phone frame and the Discover backdrop belong to the host artifact.
+- The revised joined header passed alignment, tap target and tab width checks at 320, 375, 390 and 430 CSS pixels. Back was exercised from the joined preset, the Discover and Wallet guides, and Friends after opening the Ramadan leaderboard.
+- Douglas was checked in Chrome on Windows through the 3.5.0 feature menu and deep link. At 320, 375, 390 and 430 CSS pixels the popup, host banner, campaign guide, agreement, Back and participant tabs were exercised. The YouApp navigation opened Search, Scan, Trips and Chat. New-user consent opened the existing verification gate and preparation sheet.
+- Both festivals were exercised through the Wallet banner, joining, mid-campaign scanner, sample 10× payment, confirmation, receipt and the matching entry in My spending. The test suite also covers personal QR, a 1× merchant, the large-payment prompt, admin consent lookup, independent Jade Pass data and release isolation.
+- Offline Chrome rendered 54 section rows across both festivals. Review checks covered navigation, opt-in, registration re-entry, the sample QR-to-receipt path, admin preview, simulated publication and participant lookup. No native builds or external payment services were used.

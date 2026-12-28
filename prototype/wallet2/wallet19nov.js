@@ -230,7 +230,7 @@ function walletScanRecords() {
 }
 
 function walletScanRecord() {
-  return walletScanRecords().find(tx => tx.id === S.txId);
+  return walletScanRecords().find(tx => tx.id === S.txId) || window.__campaign?.sampleReceipt();
 }
 
 function walletRecordedReceipts() {
