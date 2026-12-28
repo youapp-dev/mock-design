@@ -45,13 +45,13 @@ def check_screen(page, phone, feature, name):
         assert f"RM{expected}.00" in phone.locator('.ref-vip-rate').inner_text()
         assert f"RM{expected}.00" in phone.locator('.rfs .earn').inner_text()
     elif feature == 'wallet-top-up':
-        if name == 'multi':
-            assert phone.locator('.ccs button').count() == 5
-        elif name == 'fpx':
-            assert 'Online banking' in text
+        if name == 'fpx':
+            assert 'Online Banking' in text
         else:
+            assert phone.locator('.wr-funding .ttl').inner_text() == 'Top up'
+            assert phone.locator('.ccs button').count() == (5 if name == 'multi' else 0)
             assert phone.locator('.mr .fee').count() == 0
-            assert phone.locator('.mr').first.locator('b').inner_text() == 'DuitNow Transfer'
+            assert phone.locator('.mr b').all_inner_texts() == ['Card', 'E-wallet', 'Online Banking']
     elif feature == 'merchant-listings':
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()

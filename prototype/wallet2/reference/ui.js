@@ -1668,12 +1668,26 @@
   const bankFee = n => n > 0 ? .10 : 0;
   const methods = [
     ['bank', 'DuitNow Transfer', bankFee, 'RM0.10'],
-    ['card', 'Debit or credit card', n => n * .02, '2%'],
+    ['card', modernFunding ? 'Card' : 'Debit or credit card', n => n * .02, '2%'],
     ['ewallet', modernFunding ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%'],
-    ...(modernFunding ? [['fpx', 'Online banking', bankFee, 'RM0.10']] : []),
     ['other', 'Other ways', n => n * .025, '2.5%'],
     ['stable', 'Stablecoins', () => 0, 'Free'],
+    ...(modernFunding ? [['fpx', 'Online Banking', bankFee, 'RM0.10']] : []),
   ];
+  const fundingDetails = {
+    card: ['Visa, Mastercard', 'cards'],
+    ewallet: ['DuitNow QR, Boost, Touch ’n Go, ShopeePay', 'boost'],
+    fpx: ['FPX, FPX B2B', 'fpx'],
+  };
+
+  function fundingChoices(t) {
+    if (!modernFunding) return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
+    if (t.currency !== 'MYR') return ['card'];
+    const choices = ['card', 'ewallet', 'fpx'];
+    // The dedicated 3.4.0 transfer review is independent of the regular funding list.
+    return t.transferReview ? ['bank', ...choices] : choices;
+  }
+
   const topUp = () => S.walletTopUp ||= {currency:'MYR', method:'card', token:'MYRT', amount:'', card:'4242'};
 
   const paymentExpired = () => S.pay?.expires != null && Date.now() >= S.pay.expires;
@@ -2326,7 +2340,8 @@
   if (modernFunding) window.__fundingPreview = {
     mode: () => showFundingCurrencies || (S.walletTopUp && S.walletTopUp.currency !== 'MYR') ? 'multi' : 'myr',
     select(mode) {
-      if (S.screen !== 'walletTopUp' || !['myr','multi'].includes(mode)) return;
+      if (S.screen !== 'walletTopUp' || !['myr','multi','transfer'].includes(mode)) return;
+      topUp().transferReview = weeklyReview && mode === 'transfer';
       showFundingCurrencies = mode === 'multi';
       topUp().currency = 'MYR';
       render();
@@ -2346,29 +2361,26 @@
     } else {
       $(frame, '.tq').remove();
       $(frame, '.ccs').remove();
-      set(frame, '.ttl', 'Top up in MYR');
     }
-    if (modernFunding) {
-      frame.classList.add('wr-funding');
-      const rows = $$(frame, '.mr');
-      // Reuse the existing bank row for FPX, keeping the other methods intact.
-      rows[3].before(rows[0].cloneNode(true));
-    }
-    $$(frame, '.mr').forEach((row, index) => {
-      const [method, label] = methods[index];
-      if (t.currency !== 'MYR' && !['card', 'stable'].includes(method)) row.remove();
-      else {
-        set(row, 'b', label);
-        if (modernFunding) {
-          $(row, '.fee')?.remove();
-          if (method === 'ewallet') set(row, 'small', 'DuitNow QR, Boost, Touch ’n Go, ShopeePay');
-          if (method === 'fpx') {
-            set(row, 'small', 'FPX, FPX B2B');
-          }
+    if (modernFunding) frame.classList.add('wr-funding');
+    const list = $(frame, '.mlist');
+    const rows = $$(list, '.mr');
+    const choices = fundingChoices(t);
+    list.replaceChildren(...choices.map(method => {
+      const index = methods.findIndex(([key]) => key === method);
+      const row = method === 'fpx' ? rows[0].cloneNode(true) : rows[index];
+      set(row, 'b', methods[index][1]);
+      if (modernFunding) {
+        $(row, '.fee')?.remove();
+        if (fundingDetails[method]) {
+          const [detail, logo] = fundingDetails[method];
+          set(row, 'small', detail);
+          setHTML(row, '.si', `<img src="assets/funding-${logo}.svg" width="32" height="32" alt="">`);
         }
-        bind(row, 'walletTopUpMethod', {method});
       }
-    });
+      bind(row, 'walletTopUpMethod', {method});
+      return row;
+    }));
     $(frame, '.disc').remove();
     if (!wHasYa()) {
       $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
@@ -2515,6 +2527,7 @@
     walletTopUpCurrency: el => selectTopUpOption(el, 'currency'),
     walletTopUpMethod: el => {
       const t = topUp();
+      if (!fundingChoices(t).includes(el.dataset.method)) return;
       t.method = el.dataset.method;
       t.token = topUpAssets[t.currency];
       t.amount = t.payment && t.payment === S.pay

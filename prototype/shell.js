@@ -757,7 +757,7 @@
         else app.querySelector('.locals-actions summary')?.click();
       },
       'duitnow-transfer': () => {
-        openFunding('myr');
+        openFunding('transfer');
         if (scenario !== 'methods') wallet.querySelector('#phone [data-method="bank"]')?.click();
       },
     };

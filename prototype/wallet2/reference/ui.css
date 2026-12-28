@@ -1596,6 +1596,9 @@
 
 .wallet-reference .wr-funding :is(.ttl,.tq,.cc,.mr b,.mr small) { font-family:Inter,sans-serif; }
 .wallet-reference .wr-funding .mr { min-height:70px; gap:12px; padding:14px; }
+.wallet-reference .wr-funding .mr .si:has(img) { background:transparent; }
+.wallet-reference .wr-funding .mr .si img { display:block; width:32px; height:32px; object-fit:contain; }
+.wallet-reference .wr-funding .mr + .mr::before { left:60px; right:14px; }
 .wallet-reference .wr-funding .mr b { font-size:15px; line-height:20px; }
 .wallet-reference .wr-funding .mr small { margin-top:3px; line-height:17px; color:var(--a-ink-2); }
 .wallet-reference .wr-funding .mr:active { background:var(--lav); }

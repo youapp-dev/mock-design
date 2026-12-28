@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <path fill="#123697" d="M1.5 2.8h5.3l1.7 6.7 3-6.7h3.1l-4.8 10H6.6L4.4 5C4 4 3 3.7 1.5 3.2Zm14.1 0h2.9l-2.1 10h-2.9Zm10.8.3-.5 2.2c-1-.5-3.8-.9-3.9.4-.1 1.1 4 1.3 3.6 4.1-.4 3.3-4.9 3.7-7.8 2.6l.5-2.3c1.1.7 4.3 1.1 4.4-.3.1-1.1-4.1-1.5-3.6-4.2.4-2.6 4-3.6 7.3-2.5Zm-.9 9.7 4-9.2c.2-.5.6-.8 1.2-.8h2.4l2.1 10h-2.8l-.3-1.5h-3.4l-.6 1.5Zm4-3.6h2.2l-.7-3.8Z"/>
+  <path stroke="#dedbe8" stroke-width=".6" d="M2 16.5h32"/>
+  <circle fill="#eb001b" cx="14.3" cy="24.6" r="6.1"/><circle fill="#f79e1b" cx="21.7" cy="24.6" r="6.1"/>
+  <path fill="#ff5f00" d="M18 19.75a6.1 6.1 0 0 1 0 9.7 6.1 6.1 0 0 1 0-9.7"/>
+  <text x="18" y="35" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.9" fill="#16131c">mastercard</text>
+</svg>
