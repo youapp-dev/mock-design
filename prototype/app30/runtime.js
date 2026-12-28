@@ -1881,7 +1881,6 @@ Object.assign(A, {
       return; }
     render(); },
   walletDone: () => {
-    if (wallet2Frame()?.__moonReferral?.resumeAfterActivation()) return;
     if (S.actFrom==='pay' && S.bk) { const i = S.hist.lastIndexOf('pay'); if (i>=0) { S.hist = S.hist.slice(0,i); go('pay',{replace:true}); return; } }
     S.hist=[]; go('discover',{replace:true});
   },

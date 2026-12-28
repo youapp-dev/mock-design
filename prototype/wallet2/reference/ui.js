@@ -1669,14 +1669,28 @@
   let showFundingCurrencies = !modernFunding;
   const bankFee = n => n > 0 ? .10 : 0;
   const methods = [
-    ['bank', 'DuitNow Transfer', bankFee, 'RM0.10', 'Any Malaysian bank · instant', 'scan-duitnow.png'],
-    ['card', modernFunding ? 'Card' : 'Debit or credit card', n => n * .02, '2%', 'Visa, Mastercard', 'topup-card.png'],
-    ['ewallet', modernFunding ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%', 'DuitNow QR, Boost, Touch ’n Go, GrabPay, ShopeePay', 'topup-boost.png'],
-    ...(modernFunding ? [['fpx', 'Online Banking', bankFee, 'RM0.10', 'FPX, FPX B2B', 'topup-fpx.png']] : []),
-    ['other', 'Other ways', n => n * .025, '2.5%', 'Alipay+, PayNow, PromptPay…'],
+    ['bank', 'DuitNow Transfer', bankFee, 'RM0.10'],
+    ['card', modernFunding ? 'Card' : 'Debit or credit card', n => n * .02, '2%'],
+    ['ewallet', modernFunding ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%'],
+    ['other', 'Other ways', n => n * .025, '2.5%'],
     ['stable', 'Stablecoins', () => 0, 'Free'],
+    ...(modernFunding ? [['fpx', 'Online Banking', bankFee, 'RM0.10']] : []),
   ];
-  const topUp = () => S.walletTopUp ||= {currency:'MYR', method:modernFunding ? 'stable' : 'card', token:'MYRT', amount:'', card:'4242'};
+  const fundingDetails = {
+    card: ['Visa, Mastercard', 'cards'],
+    ewallet: ['DuitNow QR, Boost, Touch ’n Go, ShopeePay', 'boost'],
+    fpx: ['FPX, FPX B2B', 'fpx'],
+  };
+
+  function fundingChoices(t) {
+    if (!modernFunding) return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
+    if (t.currency !== 'MYR') return ['card'];
+    const choices = ['card', 'ewallet', 'fpx'];
+    // The dedicated 3.4.0 transfer review is independent of the regular funding list.
+    return t.transferReview ? ['bank', ...choices] : choices;
+  }
+
+  const topUp = () => S.walletTopUp ||= {currency:'MYR', method:'card', token:'MYRT', amount:'', card:'4242'};
 
   const paymentExpired = () => S.pay?.expires != null && Date.now() >= S.pay.expires;
   const walletAvailable = (token, wallet = 'ya') => wToks(W_ALL[wallet]).find(([asset]) => asset === token)?.[1] || 0;
@@ -2329,39 +2343,17 @@
   if (modernFunding) window.__fundingPreview = {
     mode: () => showFundingCurrencies || (S.walletTopUp && S.walletTopUp.currency !== 'MYR') ? 'multi' : 'myr',
     select(mode) {
-      if (S.screen !== 'walletTopUp' || !['myr','multi'].includes(mode)) return;
+      if (S.screen !== 'walletTopUp' || !['myr','multi','transfer'].includes(mode)) return;
+      topUp().transferReview = weeklyReview && mode === 'transfer';
       showFundingCurrencies = mode === 'multi';
       topUp().currency = 'MYR';
       render();
     }
   };
 
-  function fundingPicker(t) {
-    const row = (method, label, detail, logo, token = '') => {
-      const selected = t.method === method && (!token || t.token === token);
-      return `<button type="button" class="${token ? 'wr-coin' : 'mr'}" data-act="walletTopUpMethod"
-        data-method="${method}" data-token="${token}" aria-pressed="${selected}">
-        ${logo}<span><b>${label}</b><small>${detail}</small></span>
-        <span class="wr-funding-dot" aria-hidden="true"></span>
-      </button>`;
-    };
-    const coins = tokens.map(token => row('stable', token,
-      token === 'MYRT' ? 'Send from any wallet or exchange' : 'Send from any wallet',
-      convertTokenLogo(token), token)).join('');
-    const fiat = methods.filter(([key]) => key !== 'stable').map(([key, label, , , detail, file]) =>
-      row(key, label, detail, file ? `<img src="assets/${file}" alt="">` : ic('globe'))).join('');
-    return `<div class="screen wr-funding-picker" data-reference="topup">${statusBar()}${topBar('Top Up With')}
-      <div class="scroll">
-        <h2>Stablecoins</h2><div class="wr-methods" role="group" aria-label="Stablecoins">${coins}</div>
-        <h2>Fiat Ringgit</h2><div class="wr-methods" role="group" aria-label="Fiat Ringgit">${fiat}</div>
-      </div>
-    </div>`;
-  }
-
   V.walletTopUp = () => {
     if (!kycOk()) return `<div class="screen">${statusBar()}${topBar('Top up')}<div class="scroll">${stateBlock('lock', 'Activate your wallet', 'Top up opens when your YouApp Wallet is active.', btn('Continue', 'kycStart', {cls:'btn-sm'}))}</div></div>`;
     const t = topUp();
-    if (!showFundingCurrencies && t.currency === 'MYR' && wHasYa()) return fundingPicker(t);
     const frame = reference('topup');
     backButton(frame);
     const currencyTitle = $(frame, '.tq').textContent.trim();
@@ -2372,27 +2364,26 @@
     } else {
       $(frame, '.tq').remove();
       $(frame, '.ccs').remove();
-      set(frame, '.ttl', 'Top up in MYR');
     }
-    if (modernFunding) {
-      frame.classList.add('wr-funding');
-      const rows = $$(frame, '.mr');
-      // Reuse the existing bank row for FPX, keeping the other methods intact.
-      rows[3].before(rows[0].cloneNode(true));
-    }
-    $$(frame, '.mr').forEach((row, index) => {
-      const [method, label, , , detail, file] = methods[index];
-      if (t.currency !== 'MYR' && !['card', 'stable'].includes(method)) row.remove();
-      else {
-        set(row, 'b', label);
-        if (modernFunding) {
-          $(row, '.fee')?.remove();
-          if (detail) set(row, 'small', detail);
-          if (file) setHTML(row, '.si', `<img src="assets/${file}" width="29" height="29" alt="">`);
+    if (modernFunding) frame.classList.add('wr-funding');
+    const list = $(frame, '.mlist');
+    const rows = $$(list, '.mr');
+    const choices = fundingChoices(t);
+    list.replaceChildren(...choices.map(method => {
+      const index = methods.findIndex(([key]) => key === method);
+      const row = method === 'fpx' ? rows[0].cloneNode(true) : rows[index];
+      set(row, 'b', methods[index][1]);
+      if (modernFunding) {
+        $(row, '.fee')?.remove();
+        if (fundingDetails[method]) {
+          const [detail, logo] = fundingDetails[method];
+          set(row, 'small', detail);
+          setHTML(row, '.si', `<img src="assets/funding-${logo}.svg" width="32" height="32" alt="">`);
         }
-        bind(row, 'walletTopUpMethod', {method});
       }
-    });
+      bind(row, 'walletTopUpMethod', {method});
+      return row;
+    }));
     $(frame, '.disc').remove();
     if (!wHasYa()) {
       $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
@@ -2539,15 +2530,13 @@
     walletTopUpCurrency: el => selectTopUpOption(el, 'currency'),
     walletTopUpMethod: el => {
       const t = topUp();
+      if (!fundingChoices(t).includes(el.dataset.method)) return;
       t.method = el.dataset.method;
-      t.token = el.dataset.token || topUpAssets[t.currency];
+      t.token = topUpAssets[t.currency];
       t.amount = t.payment && t.payment === S.pay
         ? sourceUnits(Math.max(20, paymentShortfall() - (t.token === 'MYRT' ? 0 : walletAvailable(t.token) * RATE[t.token])), RATE[t.token]).toFixed(2)
         : '';
       go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
-      if (el.dataset.token) {
-        $(document, '.wr-stablecoin-deposit .cc.on')?.scrollIntoView({block:'nearest', inline:'nearest'});
-      }
     },
     walletTopUpToken: el => selectTopUpOption(el, 'token'),
     walletTopUpReceiveTo: el => {
@@ -3093,7 +3082,7 @@
     walletConnect:{name:'Connect a wallet', ph:1, rules:['Providers are simulated. A wallet becomes connected after ownership verification.']},
     walletPaymentSource:{name:'Pay with', ph:1, rules:['Choose a wallet and a currency. An external payment needs approval in the connected wallet.']},
     walletApprove:{name:'Approve in your wallet', ph:1, rules:['External approval and the exchange quote are simulated.']},
-    walletTopUp:{name:'Top up', ph:1, rules:['Choose a stablecoin to receive or a payment method to add money. Top ups here use demo balances.']},
+    walletTopUp:{name:'Top up', ph:1, rules:['Choose a payment method to add money. Top ups here use demo balances.']},
     walletConvert:{name:'Swap', ph:1, rules:['Swap supported tokens in YouApp Wallet using demo rates.']},
   });
   render();

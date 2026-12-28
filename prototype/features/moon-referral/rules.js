@@ -1,40 +1,25 @@
 ﻿(() => {
-  const reward = 888;
-  const gas = 6; // PRD example in MYRT cents. Production records actual gas at settlement.
-  const cost = reward + 2 * gas;
-  const week = 7 * 24 * 60 * 60 * 1000;
-  const hasHi = text => /(?:^|[^\p{L}\p{M}\p{N}_])hi(?![\p{L}\p{M}\p{N}_])/iu.test(text);
-  const expired = (entry, now = Date.now()) => !!entry && !entry.txHash && now >= entry.expiresAt;
-  function totals(ledger, merchantId, now = Date.now()) {
+  // Pre-change demo receipts stay in history. Unopened offers no longer hold funds.
+  const historicalAmount = entry => (entry.deduction ?? 888) - 2 * (entry.gas ?? 0);
+
+  function totals(ledger, merchantId) {
     const funded = ledger.merchants[merchantId].funding.reduce((sum, entry) => sum + entry.cents, 0);
-    let reserved = 0, distributed = 0;
+    let distributed = 0;
     for (const {packet} of Object.values(ledger.users)) {
-      if (packet?.merchantId !== merchantId || expired(packet, now)) continue;
-      // Preserve the original debit for packets issued before chat rewards.
-      if (packet.txHash) distributed += packet.deduction ?? reward;
-      else reserved += packet.reservation ?? reward;
+      if (packet?.merchantId === merchantId && packet.txHash) distributed += packet.deduction ?? historicalAmount(packet);
     }
-    return {funded, reserved, distributed, available:funded - reserved - distributed};
+    return {funded, reserved:0, distributed, available:funded - distributed};
   }
 
-  function reserve(ledger, user, now = Date.now()) {
-    if (user.campaign !== 'moonexe' || user.packet) return;
-    const expiresAt = user.createdAt + week;
-    if (!Number.isFinite(user.createdAt) || now >= expiresAt) return 'expired';
-    if (ledger.merchants[user.campaign]?.active === false) return 'ended';
-    if (totals(ledger, user.campaign, now).available < cost) return 'empty';
-    user.packet = {merchantId:user.campaign, token:'moon-' + crypto.randomUUID(),
-      issuedAt:now, expiresAt, reservation:cost};
-    return 'reserved';
-  }
-
-  function settle(entry, wallet, hash, now = Date.now()) {
-    if (!entry || !wallet || entry.txHash || expired(entry, now)) return false;
-    Object.assign(entry, {openedAt:now, txHash:hash, wallet, gas:entry.reservation ? gas : 0,
-      deduction:entry.reservation ?? reward});
+  function recordReply(user, text, now = Date.now()) {
+    const message = text.trim();
+    if (!message) return false;
+    user.replies ??= [];
+    user.replies.push({text:message, at:now});
     return true;
   }
-  const rules = {reward, week, cost, hasHi, expired, totals, reserve, settle};
+
+  const rules = {totals, historicalAmount, recordReply};
   if (typeof module !== 'undefined') module.exports = rules;
   else window.MoonCampaignRules = rules;
 })();

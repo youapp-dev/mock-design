@@ -1,22 +1,4 @@
-﻿#phone .moon-reward-card {
-  display: grid;
-  gap: 12px;
-  margin: 12px 0;
-  padding: 16px;
-  border: 1px solid var(--a-indigo-100);
-  border-radius: 24px;
-  background: linear-gradient(135deg, #f4efff, #e8def8);
-  color: var(--deep, #1e1050);
-}
-
-#phone .moon-reward-copy {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
-
-.moon-welcome {
+﻿.moon-welcome {
   box-sizing: border-box;
   width: min(360px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
@@ -116,45 +98,5 @@
   box-shadow: 0 6px 28px rgb(30 16 80 / 20%);
 }
 
-#phone .moon-reward-mark {
-  width: 46px;
-  height: 58px;
-  object-fit: contain;
-}
-
-#phone .moon-reward-card h2 {
-  margin: 0;
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 750;
-}
-
-#phone .moon-reward-card p {
-  margin: 2px 0 0;
-  color: var(--a-ink-2);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-#phone .moon-reward-card > .btn {
-  width: 100%;
-  min-height: 44px;
-  height: 48px;
-}
-
-#phone .moon-reward-onboarding {
-  margin: 12px 0 0;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 18px;
-}
-
-#phone .moon-reward-onboarding .moon-reward-mark {
-  width: 36px;
-  height: 46px;
-}
-
-#phone .moon-reward-onboarding h2 {
-  font-size: 16px;
-  line-height: 20px;
-}
+#phone .moon-chat-notice img { flex: none; }
+#phone .moon-chat-notice > span { min-width: 0; }

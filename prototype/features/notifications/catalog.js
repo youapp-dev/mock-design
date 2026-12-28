@@ -193,8 +193,8 @@ const notificationCatalog = (() => {
         ['cashback','success','Cashback credited','Your cashback is now in Rewards.'],
         ['failed','failed','Reward credit failed','View the recorded settlement status.'],
         ['expired','expired','Reward expired','The claim window has ended.'],
-        ['moon','action','Moon welcome Red Packet ready','Open your 8.88 MYRT welcome packet.','moon'],
-        ['moon-pool','update','Moon welcome reward unavailable','The campaign pool has no funds available.','moon'],
+        ['moon','action','MoonExe referral confirmed','Your referral is confirmed. Say hi to MoonExe!','moon'],
+        ['moon-chat','update','New message from MoonExe','Welcome! Where in Malaysia would you love to go?','moon'],
       ]},
     {key:'referral-vip', category:'rewards', label:'Give VIP, Get VIP', icon:'star',
       subject:'Referral VIP', target:'membership', events:[

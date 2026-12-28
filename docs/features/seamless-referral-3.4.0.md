@@ -28,7 +28,7 @@ On 4 and 22 December 2026 Douglas asked how QR and copied codes could simplify r
 | Host · activity | [Ismaul](../../3.4.0/?ref=WALK&to=e-batu) → available heritage walk | Host profile |
 | Elite · shops | [Scarlette](../../3.4.0/?ref=SCAR88&to=px-dimsum) → selected café, restaurant or profile | Elite profile |
 | Connected user | [Juan](../../3.4.0/?ref=JU4N7&to=px-dimsum) → Dim Sum Garden or profile | User profile |
-| MoonExe | [MoonExe](../../3.4.0/?ref=MOONEXE) → existing [Moon welcome and chat campaign](moon-referral-3.4.0.md) for new users | Returning users keep their current campaign status. Settings linking retains the original deadline. |
+| MoonExe | [MoonExe](../../3.4.0/?ref=MOONEXE) → existing [Moon welcome and chat campaign](moon-referral-3.4.0.md) for new users | Returning users keep their current campaign status. Settings linking confirms the referral and offers Open chat. |
 
 ### Recipient behavior
 

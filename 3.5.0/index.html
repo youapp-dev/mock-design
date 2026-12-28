@@ -386,7 +386,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         <ul>
           <li><strong>Seamless Referral.</strong> Scan a profile QR or open a link to sign up with a prefilled invitation. Signed-in users can confirm an eligible code in Settings. Existing referrals stay linked while the shared destination opens.</li>
           <li><strong>Give VIP, Get VIP.</strong> You and your friend each get one free month of VIP automatically when your friend verifies their identity. Each verified friend adds another month. Permanent SVIP stays unchanged.</li>
-          <li><strong>Moon Referral.</strong> Link MoonExe at signup or in Settings, reply “Hi” in chat and open your 8.88 MYRT red packet within seven days of creating your account.</li>
+          <li><strong>Moon Referral.</strong> Link MoonExe at signup or in Settings. Open the referral confirmation to chat with MoonExe on YouApp.</li>
           <li><strong>Notifications.</strong> Open updates from the bell in Chat. Explore feature and outcome examples in the scenario panel.</li>
           <li><strong>Other profiles.</strong> The Feed tab uses the host’s Discover posts. Scrolling down replaces the cover with a compact header showing the name, Chat, and a three-dot menu above the pinned Profile, Feed, and Media tabs.</li>
           <li><strong>Chat connection.</strong> The chat header can show Online, Reconnecting…, or No internet connection. Preview all three under Chat scenarios while a conversation is open.</li>
@@ -546,27 +546,18 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="button" data-moon-preview="link-repeat">Moon Link Opened Twice</button>
         <button type="button" data-moon-preview="code-first">Manual Code First, Moon Link Later</button>
         <button type="button" data-moon-preview="link-returning">Returning Account Opens Link</button>
-        <button type="button" data-moon-preview="link-already-claimed">Already Claimed Opens Link</button>
+        <button type="button" data-moon-preview="link-already-linked">Already Linked Opens Link</button>
       </div></fieldset>
       <fieldset><legend>MoonExe Chat</legend><div class="jumps">
         <button type="button" data-moon-preview="chat">Welcome Chat</button>
-        <button type="button" data-moon-preview="last-day">Day 6 / Reply Hi</button>
-        <button type="button" data-moon-preview="expired">Day 7 / Expired</button>
-        <button type="button" data-moon-preview="ended">Campaign Ended</button>
-        <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
-        <button type="button" data-moon-preview="reconnect">Wallet Needs Reconnect</button>
-        <button type="button" data-moon-preview="ready">Red Packet Delivered</button>
-        <button type="button" data-moon-preview="pool-empty">Reward Pool Empty</button>
-      </div></fieldset>
-      <fieldset><legend>Red Packet and History</legend><div class="jumps">
-        <button type="button" data-moon-preview="packet">Open Red Packet</button>
-        <button type="button" data-moon-preview="success">8.88 MYRT Received</button>
-        <button type="button" data-moon-preview="received">My Red Packet · Received</button>
-        <button type="button" data-moon-preview="receipt">Red Packet Receipt</button>
+        <button type="button" data-moon-preview="notice">Referral Confirmed</button>
+        <button type="button" data-moon-preview="replied">Message Sent</button>
+        <button type="button" data-moon-preview="packet">Redpacket</button>
       </div></fieldset>
     </section>
     <details class="grp feature-controls" id="merchantReferralAdmin">
       <summary>Merchant Referral Admin</summary>
+      <p class="hint">MoonExe admins manually select red packet recipients at random from referred users who message MoonExe. Sending a message does not issue a payment.</p>
       <label>Merchant <select data-merchant-picker><option value="moonexe">moonexe</option></select></label>
       <p class="hint" data-merchant-account></p>
       <details>
@@ -585,7 +576,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="submit">Record Deposit</button>
       </form>
       <h3>Funding history</h3><ul data-merchant-funding></ul>
-      <h3>Referral groups and distributions</h3>
+      <h3>Referral groups and chat activity</h3>
       <label>Referral group <select data-merchant-group><option value="">All groups</option></select></label>
       <ul data-merchant-users></ul>
       <h3>Referral group changes</h3><ul data-merchant-changes></ul>
@@ -698,7 +689,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button data-j="ewallet">Activate Fiat Wallet<small>Paid activation screen</small></button>
         <button data-j="invite">Refer a friend<small>Rewards</small></button>
         <button data-j="host">Host tab<small>Dashboard</small></button>
-        <button data-j="topup">Top Up<small>Stablecoin, FPX</small></button>
+        <button data-j="topup">Top Up<small>Card, E-wallet, FPX</small></button>
         <button data-j="locals">Locals<small>Messages</small></button>
         <button data-j="trips">Trips<small>Stats, add a trip</small></button>
         <button data-j="products">YouApp Products<small>Group chat showcase</small></button>
@@ -787,6 +778,6 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
 <script src="prototype/shell.js?v=merchant-ownership"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
-<script src="prototype/features/moon-referral/admin.js?v=moon-chat"></script>
+<script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 </body>
 </html>

@@ -12,11 +12,12 @@ On 23 December 2026, Product requested carrying the standard 3.4.0 artifact chan
 | [Locals actions](locals-actions-3.4.0.md) | Chat → +. Five actions across the All, Host, and Group filters. The header displays Locals with the avatar, bell and +. |
 | [Notifications](notifications-3.4.0.md) | Chat → bell. Features → Notifications includes the full catalog, feature and outcome filters and recovery scenarios. Trip updates offer the dedicated Trips page. |
 | [Seamless Referral](seamless-referral-3.4.0.md) | Features → Seamless Referral or YouPage → Referral QR. QR links preserve the 3.5.0 path. |
-| [Give VIP, Get VIP](referral-vip-3.4.0.md) and [Moon Referral](moon-referral-3.4.0.md) | Invite friends, onboarding, Settings, MoonExe chat and the welcome packet, including referral notices and simulated pushes. |
+| [Give VIP, Get VIP](referral-vip-3.4.0.md) and [Moon Referral](moon-referral-3.4.0.md) | Invite friends, onboarding, Settings, MoonExe referral confirmation and direct chat, including referral notices and simulated pushes. |
 | [Animation](animation-3.4.0.md) | Features → Animation exposes nine motion examples. [3.5.0 (Animation)](../../3.5.0/?scenario=animation) enables motion in the normal app flow. |
 | [Feed](feed-3.5.0.md) and [Search](feed-search-3.5.0.md) | Discover, Search, Scan, Trips and Chat remain in the bottom navigation. Search opens the two-column gallery, then the three-tab search. Feed uses the shared 3.4.0 action placement and the approved 3.5.0 booking and owner-management actions. |
 | [Host Application](host-application-3.5.0.md) | Discover → shortcuts → Create Service → Become a Host opens the 3.5.0 application for eligible non-hosts. |
 | [Wallet](wallet-19nov.md) | Shared Scan and Pay, SWAP, Fiat Wallet, receipt and referral flows retain 3.5.0 recipient labels. Wallet routes preserve the release's existing product behavior. |
+| [Top up](../../3.5.0/?demo=topup) | Open Top up from YouPage. The title reads “Top up”. MYR is selected automatically. Show Card, E-wallet and Online Banking in this order, with fees on the amount screen. The optional currency picker offers Card only for other currencies. |
 | [Trips](trips.md) | Dedicated Trips tab and Leaderboard. There is no separate Inbox shortcut in the Trips header. Chat remains a separate tab. |
 | [Nearby People](nearby-people-3.5.0.md) | Search → Nearby opens three concepts. Open a concept, compose a message, retry offline and return to Explore. |
 | [Trips · Locals](trip-locals-350-changes.md) | Use **Next Version → 3.5.0 (changes)** for the separate three-tab trip proposal. Try enrollment, daily picks, greetings and the Locals+ limit. |

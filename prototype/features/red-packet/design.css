@@ -201,15 +201,12 @@
 }
 .rp20-moon-brands img { width:72px; height:auto; }
 .rp20-moon-brands img:last-child { width:64px; }
-.rp20-moon .rp20-sender { margin-top:10px; }
-.rp20-moon .rp20-sender p { color:#ffdc82; }
 .rp20-moon .rp20-scene-stage,
 .rp20-moon.is-claimed .rp20-scene-stage {
   width:min(60%,230px); margin:26px auto 22px;
 }
 .rp20-moon.is-claimed .rp20-scene-stage { width:min(42%,150px); margin-bottom:-14px; }
 .rp20-moon .rp20-open { top:44%; color:#241653; }
-.rp20-moon .rp20-open[data-act="moonWalletStart"] { font-size:clamp(13px,4vw,16px); }
 .rp20-moon-campaign { position:relative; flex:none; margin-top:auto; isolation:isolate; }
 .rp20-moon-landscape {
   display:block; width:100%; height:clamp(125px,22dvh,180px);
@@ -223,8 +220,6 @@
   font:800 clamp(16px,4.6vw,20px)/1.15 Inter,sans-serif;
 }
 .rp20-moon-campaign strong { color:#ffdc82; }
-
-/* The same MoonExe gift stays in view through wallet activation and opening. */
 .rp20-receive.moon-campaign { background:linear-gradient(160deg,#0a1456,#191482 31%,#3622bc 78%,#211583); }
 .moon-campaign::before, .moon-campaign::after { display:none; }
 .moon-campaign > .scroll { container-type:size; flex:1; padding:0; }
@@ -242,7 +237,7 @@
 .moon-gift .rp20-moon-brands { min-height:calc(12 * var(--unit)); gap:10px; }
 .moon-gift .rp20-moon-brands img { width:calc(20 * var(--unit)); }
 .moon-gift .rp20-moon-brands img:last-child { width:calc(16 * var(--unit)); }
-.moon-gift header { position:relative; margin:calc(4 * var(--unit)) 0 0; }
+.moon-gift header { position:relative; z-index:1; margin:calc(4 * var(--unit)) 0 0; }
 .moon-gift h1 {
   margin:0; font:800 clamp(20px,6cqw,26px)/1.16 Inter,sans-serif; letter-spacing:-.035em;
 }
@@ -256,7 +251,7 @@
   font:700 clamp(13px,3.75cqw,16px)/1.25 Inter,sans-serif; transform:rotate(-1.3deg);
 }
 .moon-gift-art {
-  position:relative; z-index:-1; width:100%; max-width:480px;
+  position:relative; width:100%; max-width:480px;
   aspect-ratio:1; margin:calc(-6 * var(--unit)) auto calc(-15 * var(--unit));
   background:url('../moon-referral/moonexe-gift.png') center/contain no-repeat;
   mask-image:linear-gradient(transparent,#000 13%,#000 90%,transparent);
@@ -268,7 +263,6 @@
   font:800 clamp(16px,5.3cqw,23px)/1 Inter,sans-serif; padding:0; border-radius:50%; letter-spacing:-.035em;
 }
 .moon-gift-seal:enabled:active { background:#b6580026; }
-.moon-gift-seal[data-act="moonWalletStart"] { font-size:clamp(13px,4.5cqw,20px); }
 .moon-gift .moon-gift-seal:disabled { cursor:wait; font-size:clamp(12px,4cqw,17px); }
 @media (prefers-reduced-motion:no-preference) {
   .moon-gift-art:has(.moon-gift-seal:enabled) { animation:moonGiftFloat 5s ease-in-out infinite; }
@@ -278,7 +272,6 @@
     animation:moonGiftShine 5s ease-in-out infinite;
   }
   .moon-gift-seal:enabled:active { scale:.95; }
-  .moon-gift-seal.is-activated { animation:moonGiftBounce .2s ease-out; }
   .moon-gift-seal:disabled { animation:moonGiftBounce .2s ease-out, rp20Unseal .4s .2s ease-in both; }
 }
 /* Float for 1.8 seconds, then sweep the seal for 0.6 seconds. */
@@ -296,17 +289,17 @@
   to { scale:1; }
 }
 .moon-gift-note {
+  position:relative;
   width:80%; margin:auto 0 calc(7 * var(--unit)); border-radius:20px; padding:12px 4px;
   background:#4333bcad; border:1px solid #ffffff25; box-shadow:inset 0 1px 8px #fff1;
   font:500 clamp(12px,3.2cqw,14px)/1.4 Inter,sans-serif;
 }
 .moon-gift-note b { display:flex; align-items:center; justify-content:center; gap:8px; font-size:clamp(13px,3.45cqw,16px); }
 .moon-gift-note .ico { width:18px; height:18px; }
-.moon-gift-note time { display:block; margin-top:5px; font-weight:400; }
 .moon-gift-trip {
   position:relative; isolation:isolate; width:100%; height:calc(41 * var(--unit) + env(safe-area-inset-bottom));
-  display:flex; align-items:center; justify-content:space-between; padding:0 12px env(safe-area-inset-bottom) 7%;
-  color:#101255; text-align:left; border:0; background:transparent;
+  display:flex; align-items:center; padding:0 12px env(safe-area-inset-bottom) 7%;
+  color:#101255; text-align:left;
   font:800 clamp(18px,5.7cqw,25px)/1.25 Inter,sans-serif; letter-spacing:-.035em;
 }
 .moon-gift-trip::before {
@@ -314,13 +307,6 @@
   transform:rotate(-4deg); background:#ffe9d6 url('../moon-referral/moonexe-kl.png') center/cover;
 }
 .moon-gift-trip strong { color:#481cba; }
-.moon-gift-trip .ico {
-  display:grid; place-items:center; width:clamp(46px,13cqw,56px); aspect-ratio:1; height:auto;
-  border-radius:50%; background:linear-gradient(135deg,#6241ff,#3411c6); color:white;
-  box-shadow:0 4px 10px #29147140; translate:0 45%;
-}
-.moon-gift-trip .ico svg { width:62%; height:auto; transform:rotate(180deg); }
-.moon-gift-trip:active .ico { scale:.94; }
 .moon-campaign button:focus-visible { outline:3px solid white; outline-offset:-4px; }
 @container (aspect-ratio > 0.54) {
   .moon-gift-art {
@@ -330,7 +316,6 @@
     mask-composite:intersect;
   }
   .moon-gift-seal { font-size:clamp(14px,2.8cqh,20px); }
-  .moon-gift-seal[data-act="moonWalletStart"] { font-size:clamp(12px,2.3cqh,17px); }
   .moon-gift h1 { font-size:clamp(19px,3.5cqh,24px); }
   .moon-gift header p { margin-top:8px; padding-block:6px; }
   .moon-gift-note { padding-block:9px; }
@@ -435,18 +420,20 @@
 .apbub.rp20-chat .rp-chat-icon { background:transparent; }
 .apbub.rp20-chat .rp-chat-icon img { width:29px; height:36px; object-fit:contain; }
 .apbub.rp20-chat.apdim .rp-chat-card { filter:saturate(.55); }
-.apbub.rp20-chat .apb-f { background:var(--rp-preview,#fff0f1); margin:0; padding:7px 9px; border-radius:0 0 14px 14px; color:#6e658b; }
-.apbub.rp20-chat.moon-gift-chat {
+.apbub.rp20-chat.moon-recipient {
   --rp-card:linear-gradient(125deg,#2b2bb2,#17156e 80%);
   --rp-preview:#f0efff;
 }
-.apbub.moon-gift-chat .rp-chat-card { padding:5px 10px 5px 2px; gap:4px; }
-.apbub.rp20-chat.moon-gift-chat .rp-chat-icon {
-  position:relative; width:74px; height:74px;
+.apbub.moon-recipient .rp-chat-card { padding:6px 12px 6px 4px; gap:4px; }
+.apbub.rp20-chat.moon-recipient .rp-chat-icon {
+  flex:none; width:68px; height:68px; position:relative;
   background:url('../moon-referral/moonexe-chat.png') center/84% no-repeat;
 }
-.apbub.rp20-chat .rp-chat-icon .moon-gift-logo { width:40%; height:auto; left:49%; top:34%; }
-.apbub.moon-gift-chat .rp-chat-copy b { white-space:normal; text-wrap:balance; font-size:14px; line-height:18px; }
+.apbub.rp20-chat.moon-recipient .rp-chat-icon img {
+  position:absolute; width:40%; height:auto; left:50%; top:35%; transform:translate(-50%,-50%);
+}
+.apbub.moon-recipient .rp-chat-copy b { white-space:normal; text-wrap:balance; }
+.apbub.rp20-chat .apb-f { background:var(--rp-preview,#fff0f1); margin:0; padding:7px 9px; border-radius:0 0 14px 14px; color:#6e658b; }
 .rp20-detail-thumb { width:45px; vertical-align:middle; }
 .aphist-row-icon img.rp20-history-thumb { width:25px; height:31px; object-fit:contain; border-radius:0; }
 .rp20-winner { display:grid; justify-items:center; padding:0 0 16px; text-align:center; border-radius:24px; overflow:hidden; background:var(--rp-sheet); color:var(--rp-accent); }

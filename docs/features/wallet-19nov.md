@@ -104,12 +104,7 @@ The profile name, transactions, currencies, balances, and referral statistics re
 
 **December 2, 2026 prototype update.** The Top up method picker omits the deposit note.
 
-**December 28, 2026 · Top Up With.** The approved YouApp picker applies to the default MYR flow in 3.4.0 and both 3.5.0 previews. Open YouPage → Top up with approved identity and an active YouApp Wallet. The initial selection is MYRT. The full page uses a white background in both system themes. Its title and back arrow stay visible while the methods scroll on shorter screens.
-
-- Stablecoins lists MYRT, EURC, JPYC, TGBP, USDC, USDT and XSGD. Tapping a row opens the demo deposit address with that token selected. Switching tokens updates the network label. Other Top-Up Methods returns to the picker.
-- Fiat Ringgit lists DuitNow Transfer with the DuitNow logo, Card, E-wallet, Online Banking and Other ways. E-wallet includes DuitNow QR, Boost, Touch ’n Go, GrabPay and ShopeePay. Online Banking covers FPX and FPX B2B. Other ways covers Alipay+, PayNow and PromptPay.
-- Tap a fiat row to enter the amount. Fees appear with the payment total. Back returns to the selected method. The header back arrow returns to the previous screen. The Five currencies scenario and requests for specific foreign currencies retain the currency selector.
-- Chrome prototype QA on Windows passed at 390 × 854, 375 × 670 and 320 × 670 from YouPage in 3.4.0, 3.5.0 and 3.5.0 Changes. Checked row sizing, scrolling and return navigation. The 3.4.0 feature preview also passed all seven deposit selections and five simulated amount entry paths.
+**December 28, 2026 · Top up.** In 3.4.0 and both 3.5.0 previews, the standard MYR flow lists Card, E-wallet and Online Banking in that order. Online Banking covers FPX and FPX B2B. Fees appear at amount entry. The Five currencies scenario and requests for a specific foreign currency show the currency selector; non-MYR top-ups offer Card only. The dedicated 3.4.0 DuitNow Transfer review is separate from the default list.
 
 **My money** follows the reference order for balances, wallets, currencies, and transactions. Wallet filters sit in a single swipeable row with a hidden scrollbar. Selecting a wallet adds its name to the balance heading. Hiding balances also hides the chart. **Recent** lists transactions consecutively with their icons and statuses. The SVIP fee banner was removed from this screen to keep the list focused on transactions.
 

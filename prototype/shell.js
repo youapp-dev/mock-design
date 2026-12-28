@@ -242,8 +242,8 @@
       ['stack', '3 months stacked', 'Three inbox entries. Only the latest extension appears as a push.'],
     ]],
     ['MoonExe', [
-      ['moon-pending', 'MoonExe · KYC pending', 'Verify to get VIP. The welcome packet stays separate.'],
-      ['moon-approved', 'MoonExe · VIP received', 'VIP is active before the welcome packet is opened.'],
+      ['moon-pending', 'MoonExe · KYC pending', 'Verify your identity to get VIP. You can chat with MoonExe now.'],
+      ['moon-approved', 'MoonExe · VIP received', 'Your VIP is active. Open the referral details to chat with MoonExe.'],
     ]],
     ['No push expected', [
       ['muted', 'Push turned off', 'Inbox only. This preview keeps your settings unchanged.'],
@@ -761,7 +761,7 @@
           tap(vipScenarios, 'vipChannel', scenario);
         } else tap(vipScenarios, 'vipRef', scenario || 'earned');
       },
-      'moonexe-welcome-reward': () => tap(moonReferralScenarios, 'moonPreview', scenario || 'chat'),
+      'moonexe-welcome-reward': () => tap(moonReferralScenarios, 'moonPreview', ['notice','replied','packet'].includes(scenario) ? scenario : 'chat'),
       'locals-and-chat': () => {
         jump('inbox');
         if (scenario === 'empty') win('a30').__set('localsEmpty', 'all');
@@ -769,7 +769,7 @@
         else app.querySelector('.locals-actions summary')?.click();
       },
       'duitnow-transfer': () => {
-        openFunding('myr');
+        openFunding('transfer');
         if (scenario !== 'methods') wallet.querySelector('#phone [data-method="bank"]')?.click();
       },
     };
@@ -851,7 +851,7 @@
         trips: () => jump('trips'),
         'moon-referral': () => {
           openMoonReferral.click();
-          win('w2').__moonReferral.scenario('moon');
+          win('w2').__moonReferral.scenario(params.get('scenario') === 'packet' ? 'packet' : 'moon');
         },
         'referral-admin': () => {
           jump('discover');

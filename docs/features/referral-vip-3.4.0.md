@@ -14,7 +14,7 @@ On 22 December 2026 Douglas requested a visible two-sided referral benefit for t
 - Accept one eligible referral during signup or in Settings before the first payment. If the friend is already verified when they link, apply both benefits immediately. Skipping, typing a code, or selecting a suggestion alone gives no benefit.
 - A Free or expired member starts from the award time. For active VIP members, add one month to the current expiry, including paid time and previous rewards. Each distinct verified friend adds another month. No VIP claim, payment, wallet activation or referrer action is required.
 - Evaluate each recipient independently. Permanent SVIP remains unchanged. The other recipient still qualifies. If both already have SVIP, record both skips and close the event.
-- Existing referral commissions continue under their own rules. [MoonExe](moon-referral-3.4.0.md) receives the same VIP treatment. The 8.88 MYRT red packet still requires the chat and packet flow. Its deadline, funding, claim or expiry have no effect on VIP.
+- Existing referral commissions continue under their own rules. [MoonExe](moon-referral-3.4.0.md) receives the same VIP treatment. Chat participation and manual selection are independent of VIP.
 - Track valid links, verification completion, grants and SVIP skips by recipient. Check that duplicate grants per referral and recipient remain zero.
 
 ## Design and implementation
@@ -44,7 +44,7 @@ Use **Rewards and Membership** under Locals → Notifications → Notification S
 | First VIP award for inviting a friend | Referrer. **You earned 1 free month of VIP** with the new expiry. | Invite friends |
 | Existing VIP extended | Each eligible recipient with active VIP. **Your VIP was extended** with the extra month and updated end date. | Referral code for the invited friend, Invite friends for the referrer |
 
-Send the verification reminder once when the link is confirmed. Skip it for verified users. Remove it on approval. Never send a VIP award to a skipped SVIP recipient. Keep both channels independent of the MoonExe packet and wait for its welcome and chat banner to close before showing a VIP banner. Existing MoonExe history fixtures do not replay pushes.
+Send the verification reminder once when the link is confirmed. Skip it for verified users. Remove it on approval. Never send a VIP award to a skipped SVIP recipient. Keep both channels independent of MoonExe chat participation and wait for its welcome and chat banner to close before showing a VIP banner. Existing MoonExe history fixtures do not replay pushes.
 
 Use **Features → Give VIP, Get VIP → KYC pending**, **KYC approved**, **Friend verified** or **3 verified friends** to preview each outcome. **View notifications** opens the current account’s inbox. The stacked scenario shows only the latest banner and keeps three separate records. The browser simulates an eight-second push inside the phone. Production must check account ownership and notification permission, deduplicate by referral, recipient and event, and resolve current state before routing a stale push.
 
@@ -59,7 +59,7 @@ Open **Features → Give VIP, Get VIP → Referral VIP scenarios → Notificatio
 | VIP extended | One extension | Opens the invited friend’s updated end date |
 | VIP earned | One award | Opens Invite friends for the referrer |
 | 3 months stacked | Three awards | Latest extension opens Invite friends |
-| MoonExe · KYC pending | One reminder | Opens verification without processing a packet |
+| MoonExe · KYC pending | One reminder | Opens verification independently of chat |
 | MoonExe · VIP received | One award | Opens referral benefits with the separate chat action |
 | Push turned off | One award | Suppressed for this example only. The saved switch is unchanged. |
 | Repeat approval | One original award | No repeat banner or grant |
@@ -89,9 +89,9 @@ Tested 22 December 2026 on Windows in the Orca embedded browser, local 3.4.0 wor
 | VIP-03 | Signup · SCAR88 or KYC pending → Approve KYC → Repeat approval. | No award until approval. A retry keeps the same expiry and cannot add another month. KYC approved opens the completed state directly. | Browser | Pass |
 | VIP-04 | 3 verified friends | Three months extend the existing 30 days of VIP. Show earned time, expiry, QR and payment earnings separately. | Browser | Pass |
 | VIP-05 | SVIP member | Preserve SVIP and show the other party's one-month award. | Browser | Pass |
-| VIP-06 | Features → Moon Referral. Select Moon at signup. Also try the Moon Settings code, open chat, send “Hi MoonExe!” and open the packet. | Both benefits are explained. VIP can settle before the chat. Opening the 8.88 MYRT packet leaves VIP expiry unchanged. | Browser | Pass |
+| VIP-06 | Link MoonExe at signup or in Settings. Send a message, then verify identity. | Chat and verification are independent. Only verification triggers the eligible VIP award. | Browser | Retest |
 | VIP-07 | Check referral screens at 320 × 640 and 390 × 844. | No horizontal scroll. Short screens can scroll above the pinned onboarding action. | Browser | Pass |
-| VIP-08 | Run `node --test tools/referral-vip.test.cjs tools/moon-referral.test.cjs`. | Cover calendar boundaries, membership periods, stacking, duplicate prevention, SVIP, recipient-specific notifications and packet rules. | Local Node.js | 15 passed |
+| VIP-08 | Run `node --test tools/referral-vip.test.cjs tools/moon-referral.test.cjs`. | Cover calendar boundaries, membership periods, stacking, duplicate prevention, SVIP, recipient-specific notifications and message recording. | Local Node.js | 14 passed |
 | VIP-09 | Concurrent approval, purchase, retry, delayed verification and account switching against real services | Durable grants exactly once per recipient and consistent expiry across devices. | Production backend, native iOS and Android | Untested |
 | VIP-10 | Settings · Add code → KYC Not started → Use Scarlette’s code → Approved → Repeat approval | The pending record changes to VIP once and retains its expiry. | Browser | Pass |
 | VIP-11 | Open Invite friends in 3.5.0, feature-trip and 3.3.0. | The first two share the 3.4.0 renderer and show the three-friend scenario. The older 3.3.0 flow has no VIP referral controls. | Browser | Pass |

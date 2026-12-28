@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <path fill="#036398" d="m5 12-5 7 5 7 1.8-2.6L3.7 19l3.1-4.4Z"/>
+  <path fill="#173866" d="m7.2 12 5 7-5 7V12Zm7.2 2h7.5v2.4h-4.8V18h4.2v2.3h-4.2v3.8h-2.7Zm8.6 0h4.7c5 0 5 7 0 7h-2v3.1H23Zm2.7 2.3v2.5h1.8c1.8 0 1.8-2.5 0-2.5Zm5.3-2.3h3.2l1.6 2.7 1.5-2.7h2.7l-2.8 4.8 2.8 5.3h-3.1l-1.4-3-1.8 3h-3.1l3.3-5.3Z"/>
+  <text x="20" y="29.8" text-anchor="middle" fill="#173866" font-family="Arial,sans-serif" font-size="3.35" font-weight="700">Online Banking Payments</text>
+</svg>

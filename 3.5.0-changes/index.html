@@ -419,27 +419,18 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="button" data-moon-preview="link-repeat">Moon Link Opened Twice</button>
         <button type="button" data-moon-preview="code-first">Manual Code First, Moon Link Later</button>
         <button type="button" data-moon-preview="link-returning">Returning Account Opens Link</button>
-        <button type="button" data-moon-preview="link-already-claimed">Already Claimed Opens Link</button>
+        <button type="button" data-moon-preview="link-already-linked">Already Linked Opens Link</button>
       </div></fieldset>
       <fieldset><legend>MoonExe Chat</legend><div class="jumps">
         <button type="button" data-moon-preview="chat">Welcome Chat</button>
-        <button type="button" data-moon-preview="last-day">Day 6 / Reply Hi</button>
-        <button type="button" data-moon-preview="expired">Day 7 / Expired</button>
-        <button type="button" data-moon-preview="ended">Campaign Ended</button>
-        <button type="button" data-moon-preview="inactive">Wallet Inactive</button>
-        <button type="button" data-moon-preview="reconnect">Wallet Needs Reconnect</button>
-        <button type="button" data-moon-preview="ready">Red Packet Delivered</button>
-        <button type="button" data-moon-preview="pool-empty">Reward Pool Empty</button>
-      </div></fieldset>
-      <fieldset><legend>Red Packet and History</legend><div class="jumps">
-        <button type="button" data-moon-preview="packet">Open Red Packet</button>
-        <button type="button" data-moon-preview="success">8.88 MYRT Received</button>
-        <button type="button" data-moon-preview="received">My Red Packet · Received</button>
-        <button type="button" data-moon-preview="receipt">Red Packet Receipt</button>
+        <button type="button" data-moon-preview="notice">Referral Confirmed</button>
+        <button type="button" data-moon-preview="replied">Message Sent</button>
+        <button type="button" data-moon-preview="packet">Redpacket</button>
       </div></fieldset>
     </section>
     <details class="grp feature-controls" id="merchantReferralAdmin">
       <summary>Merchant Referral Admin</summary>
+      <p class="hint">MoonExe admins manually select red packet recipients at random from referred users who message MoonExe. Sending a message does not issue a payment.</p>
       <label>Merchant <select data-merchant-picker><option value="moonexe">moonexe</option></select></label>
       <p class="hint" data-merchant-account></p>
       <details>
@@ -458,7 +449,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button type="submit">Record Deposit</button>
       </form>
       <h3>Funding history</h3><ul data-merchant-funding></ul>
-      <h3>Referral groups and distributions</h3>
+      <h3>Referral groups and chat activity</h3>
       <label>Referral group <select data-merchant-group><option value="">All groups</option></select></label>
       <ul data-merchant-users></ul>
       <h3>Referral group changes</h3><ul data-merchant-changes></ul>
@@ -664,7 +655,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
 <script src="prototype/shell.js?v=merchant-ownership"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
-<script src="prototype/features/moon-referral/admin.js?v=moon-chat"></script>
+<script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 <script src="prototype/features/trip-locals/shell.js?v=release-340-timeline"></script>
 </body>
 </html>

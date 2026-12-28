@@ -22,7 +22,7 @@ def review(page, root):
     page.locator("#detail .feature").first.wait_for()
     assert "(10)" in page.locator(".scope-group").first.inner_text()
     links = page.locator('#detail .feature-previews a[href*="feature="]').evaluate_all("links => links.map(a => a.href)")
-    assert len(links) == len(set(links)) == 35
+    assert len(links) == len(set(links)) == 36
     for url in links:
         query = parse_qs(urlsplit(url).query)
         feature = query["feature"][0]
@@ -45,16 +45,13 @@ def check_screen(page, phone, feature, name):
         assert f"RM{expected}.00" in phone.locator('.ref-vip-rate').inner_text()
         assert f"RM{expected}.00" in phone.locator('.rfs .earn').inner_text()
     elif feature == 'wallet-top-up':
-        if name == 'multi':
-            assert phone.locator('.ccs button').count() == 5
-        elif name == 'fpx':
+        if name == 'fpx':
             assert 'Online Banking' in text
         else:
-            assert phone.locator('.wr-coin b').all_inner_texts() == ['MYRT', 'EURC', 'JPYC', 'TGBP', 'USDC', 'USDT', 'XSGD']
-            assert phone.locator('.mr b').all_inner_texts() == ['DuitNow Transfer', 'Card', 'E-wallet', 'Online Banking', 'Other ways']
-            assert phone.locator('[data-method=bank] img').get_attribute('src') == 'assets/scan-duitnow.png'
-            assert 'GrabPay' in text and 'PromptPay' in text
-            assert all(fee not in text for fee in ['%', 'Free', 'RM0.10'])
+            assert phone.locator('.wr-funding .ttl').inner_text() == 'Top up'
+            assert phone.locator('.ccs button').count() == (5 if name == 'multi' else 0)
+            assert phone.locator('.mr .fee').count() == 0
+            assert phone.locator('.mr b').all_inner_texts() == ['Card', 'E-wallet', 'Online Banking']
     elif feature == 'merchant-listings':
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()
@@ -195,7 +192,41 @@ def check_screen(page, phone, feature, name):
     elif feature == 'give-vip-get-vip':
         assert page.locator('#vipNoticeCase option').count() == 13
     elif feature == 'moonexe-welcome-reward':
-        assert '8.88' in text
+        assert 'MoonExe' in text and '8.88' not in text
+        if name == 'packet':
+            card = phone.locator('.rp-chat-card')
+            assert page.locator('#moonReferralScenarios [data-moon-preview="packet"]').inner_text() == 'Redpacket'
+            assert card.is_visible() and not phone.locator('.apbub.me .rp-chat-card').count()
+            assert card.locator('.rp-chat-copy b').inner_text() == 'MoonExe - Red Packet'
+            assert 'Tap to open' in card.inner_text()
+            assert '5.00' not in card.inner_text()
+            wallet = page.locator('#w2')
+            assert wallet.evaluate("el => el.contentWindow.__moonReferral.transfers().length") == 0
+            card.click()
+            gift = phone.locator('.moon-gift')
+            assert 'MoonExe' in gift.inner_text() and '5.00' not in gift.inner_text()
+            assert 'moonexe-gift.png' in gift.locator('.moon-gift-art').evaluate("el => getComputedStyle(el).backgroundImage")
+            assert 'moonexe-kl.png' in gift.locator('.moon-gift-trip').evaluate("el => getComputedStyle(el, '::before').backgroundImage")
+            assert gift.locator('button, a, [data-act], [tabindex]').count() == 1
+            gift.locator('.moon-gift-trip').click(position={'x': 20, 'y': 60})
+            assert gift.is_visible()
+            gift.get_by_role('button', name='Open red packet').click()
+            receipt = phone.locator('[data-ap-payout="500"]')
+            receipt.wait_for()
+            phone.locator('[aria-label="Close"]').first.click()
+            assert 'Opened' in card.inner_text()
+            card.click()
+            receipt.wait_for()
+            assert gift.locator('.moon-gift-check').is_visible()
+            assert not gift.locator('.moon-gift-seal, .moon-gift-trip').count()
+            transfers = wallet.evaluate("el => el.contentWindow.__moonReferral.transfers()")
+            assert len(transfers) == 1 and transfers[0]["units"] == 5
+            return
+        assert 'red packet' not in text.lower()
+        if name == 'notice':
+            assert phone.locator('.moon-chat-notice').is_visible()
+        elif name == 'replied':
+            assert 'Penang' in text
     elif feature == 'duitnow-transfer':
         if name == 'methods':
             assert phone.locator('[data-method=bank]').first.is_visible()

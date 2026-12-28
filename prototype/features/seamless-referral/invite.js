@@ -269,7 +269,7 @@
         <section class="si-confirm">${hero(active)}
           <div><img src="${owner.photo}" alt=""><span><b>${esc(owner.name)}</b><small>${code}</small></span>${ic('check')}</div>
         </section>
-        ${vip.offer()}${moon.offer(o)}
+        ${vip.offer()}
         <p class="si-note">${ic('lock')}<span>Once you join, you can’t change your referrer.</span></p>
       </div></div>${obFoot('obRefGo',false,'Join YouApp')}</div>`;
   };

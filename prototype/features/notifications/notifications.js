@@ -174,7 +174,6 @@
     couponExpired: appLink('coupons', 'View Coupons'),
     reward: walletLink('rewards', 'Open Rewards'),
     inviteFriends: walletLink('invite', 'Open Invite Friends'),
-    moon: walletLink('invite', 'Open Referrals'),
     membership: walletLink('settings', 'Open Membership Settings'),
     security: walletLink('settings', 'Open Security Settings'),
     verification: {label:'View Verification', action:'verification'},
@@ -294,6 +293,14 @@
   }
 
   const destinations = {
+    moon: row => {
+      const chat = window.__syncMoonChat?.();
+      if (chat) return openChat(chat.id, row);
+      // Unlinked reviewers can inspect the sample thread in an isolated preview.
+      const campaign = wallet2Frame()?.__moonReferral;
+      if (campaign && inbox().mode === 'catalog') return campaign.scenario('chat');
+      showUnavailable(row, 'This MoonExe conversation is unavailable.');
+    },
     booking: row => A.openTxn({dataset:{id:fixtureBooking(row)}}),
     bookingChat: row => A.openBkChat2({dataset:{id:fixtureBooking(row, true)}}),
     directChat: row => openChat('c-cat', row),
