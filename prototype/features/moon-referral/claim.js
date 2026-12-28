@@ -377,7 +377,7 @@
         if (name === 'replied' || name === 'packet') recordReply(ledger.users[demoUser], 'I would love to visit Penang!');
         if (name === 'packet') {
           // Simulate a separate admin delivery to an eligible member in this preview only.
-          preview.delivery = {...newPacket(merchant.id), deduction:500, msg:'Enjoy your trip to Penang!'};
+          preview.delivery = {...newPacket(merchant.id), deduction:500, msg:'MoonExe - Red Packet'};
         }
       }
       if (vipNotice || ['settings-code','settings-linked','link-already-linked'].includes(name)) {

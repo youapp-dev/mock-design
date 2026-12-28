@@ -89,6 +89,7 @@ def check_screen(page, phone, feature, name):
             card = phone.locator('.rp-chat-card')
             assert page.locator('#moonReferralScenarios [data-moon-preview="packet"]').inner_text() == 'Redpacket'
             assert card.is_visible() and not phone.locator('.apbub.me .rp-chat-card').count()
+            assert card.locator('.rp-chat-copy b').inner_text() == 'MoonExe - Red Packet'
             assert 'Tap to open' in card.inner_text()
             assert '5.00' not in card.inner_text()
             wallet = page.locator('#w2')
