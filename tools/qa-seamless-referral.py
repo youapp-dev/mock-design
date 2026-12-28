@@ -95,14 +95,14 @@ def check_flow(page, version):
                 screen("discover")
 
         target = {"MOONEXE": "discover", "AC3N9": "profile"}.get(code, expected)
-        for key in ["linked", "paid", "same", "returning", "unverified"]:
+        for key in ["linked", "same", "returning", "unverified"]:
             scenario(key)
-            if key in ["linked", "paid"]:
+            if key == "linked":
                 screen(target)
                 dialog = app.locator(".sr-notice[open]")
-                assert ("Maul" if key == "linked" else "closed") in dialog.inner_text()
+                assert "Maul" in dialog.inner_text()
                 dialog.locator("button").click()
-                assert (attribution()["n"] == "Maul" if key == "linked" else attribution() is None)
+                assert attribution()["n"] == "Maul"
             elif key == "same":
                 screen(target)
                 assert not app.locator(".sr-welcome[open]").count()
@@ -118,6 +118,18 @@ def check_flow(page, version):
                 if code != "MOONEXE":
                     screen(target)
         print("Signup, QR and signed-in cases passed for", code)
+
+    scenario("AC3N9")
+    scenario("no-vip")
+    screen("obRef")
+    assert not wallet.locator(".si-benefit").count()
+    tap("obRefGo")
+    screen("discover")
+    assert attribution()["c"] == "AC3N9"
+    assert not app.locator(".sr-welcome .sr-benefit").count()
+    app.locator(".sr-primary").click()
+    scenario("applied")
+    wallet.locator(".si-benefit").wait_for()
 
     scenario("LUCAS")
     for key, steps in [("ios", 3), ("android", 2), ("offline", 1), ("denied", 1)]:

@@ -89,6 +89,7 @@
       <div><strong>${title}</strong><p>${text}</p>${expiry?`<b class="rc-expiry">${expiry}</b>`:''}</div></section>`;
   }
   function offer() {
+    if (demo?.noPromo) return '';
     return statusCard('1 free month of VIP each', 'You and your referrer get VIP automatically when you verify your identity.');
   }
   function codeEntry(value, moonOnly) {
@@ -126,6 +127,7 @@
     document.getElementById('rcIn')?.focus();
   };
   function status(by) {
+    if (demo?.noPromo) return '';
     const entry = relation();
     const name = esc(entry?.name || by.n);
     if (!entry) return statusCard('Give VIP, get VIP', 'Invite a friend. You each get a free month when they verify their identity.', false, compactCode?{icon:'gift'}:{});
@@ -173,7 +175,7 @@
     S = saved.state;
     saved = demo = null;
   }
-  function scenario(name, {silent = false} = {}) {
+  function scenario(name, {silent = false, noPromo = false} = {}) {
     if (name === 'approve' || name === 'retry') {
       if (!fixture() || !relation()) return;
       const changed = identityApproved();
@@ -190,7 +192,7 @@
     }
     saved = {scen, state:S, scenarioPreview};
     scenarioPreview = true;
-    demo = {actor:'demo-friend', verified:!['signup','pending','invitation'].includes(name), muted:name === 'muted'};
+    demo = {actor:'demo-friend', verified:!['signup','pending','invitation'].includes(name), muted:name === 'muted', noPromo};
     S = fresh();
     S.su = {email:'', code:'', from:'', err:''};
     scen = {...scen, tier:['svip','svip-owner','svip-both'].includes(name) ? 'svip' : 'free', sh:'none', vipEnd:'far', ref:'none',
@@ -237,14 +239,20 @@
       return statusCard(headline, detail) + progress;
     },
     isDemo:() => !!demo,
+    hasPromo:() => !demo?.noPromo,
     attribution() {
-      const entry = relation();
+      const entry = demo?.referral || relation();
       if (!entry) return null;
       return {n:entry.name, c:entry.code, avatar:referrerById(entry.inviter)?.avatar};
     },
     reviewAction:() => fixture() && relation() ? (relation().grants ? 'retry' : 'approve') : null,
     signup(owner, code) {
       S.vipTierPreview = false;
+      // Preserve attribution without enrolling this preview account in the VIP reward ledger.
+      if (demo?.noPromo) {
+        if (owner) demo.referral = {inviter:owner.id, name:owner.name, code};
+        return;
+      }
       if (!fixture() && !relation()) {
         scen.tier = 'free';
         scen.sh = 'none';
