@@ -1015,7 +1015,7 @@ Object.assign(A, {
     if (c.kyc) { scen.kyc = c.kyc === 'approved' && c.wallet === 'active' ? 'passed' : c.kyc === 'rejected' ? 'rejected' : 'none'; saveScen(); }
     if (screen === 'scanReceipt' && c.txId) { S.txId = c.txId; S.scanReceiptFrom = 'history'; }
     S.sheet = null; S.toast = null;
-    if (screen === 'home' || screen === 'business') { if (screen==='business') S.bizRole = 'host'; S.hist = ['discover']; S.screen = screen; last = {screen, len:1}; render(); }
+    if (screen === 'home' || screen === 'business') { if (screen==='business') S.bizRole = c.merchant ? 'merchant' : 'host'; S.hist = ['discover']; S.screen = screen; last = {screen, len:1}; render(); }
     else {
       S.hist = []; S.screen = '__back'; last = {screen:'__back', len:0};
       (OPEN[screen] || (() => go(screen)))();

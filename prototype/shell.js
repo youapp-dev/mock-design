@@ -494,15 +494,44 @@
     status();
     closeFeatureDrawer();
   });
+  window.__merchantBusiness = () => openListingSearch('hub');
+  window.__findMerchant = id => {
+    openListingSearch('search');
+    if (id) win('a30').YouAppListings.openPlace(id);
+  };
   function openListingSearch(mode) {
+    const app = win('a30').YouAppListings;
+    const wallet = win('w2').YouAppListings;
+    if (mode === 'expired') return win(active).YouAppListings.scenario(mode);
+    if (mode === 'reset') {
+      app.scenario('reset');
+      wallet.scenario('reset');
+      mode = 'search';
+    }
+    if (mode === 'hub' || mode === 'multiple') {
+      show('w2');
+      win('w2').__open('business',{merchant:true});
+      wallet.scenario(mode === 'multiple' ? 'multiple' : 'hub');
+      status();
+      return;
+    }
+    if (['approved','changes','declined','timeout','revoked','notice','ownerInbox'].includes(mode)) {
+      win(active).YouAppListings.scenario(mode);
+      status();
+      return;
+    }
     previewServiceFeed('search-entry');
     const doc = F.a30.contentDocument;
     const entry = tripsTabEnabled ? '[data-act="feedSearch"][data-k="explore"]' : '.service-feed-header-search';
     doc.querySelector(entry)?.click();
     if (mode === 'empty') win('a30').__feedSearchPreview(0,'empty');
-    if (['add','claim','status'].includes(mode)) doc.querySelector('.merchant-owner-entry')?.click();
-    if (mode === 'status') win('a30').__previewListingReview();
-    if (mode === 'add') doc.querySelector('[data-act="addOwnBusiness"]')?.click();
+    if (mode === 'add') doc.querySelector('.merchant-owner-entry')?.click();
+    if (['detail','claim','managed','status'].includes(mode)) {
+      const item = app.places()[mode === 'managed' ? 1 : 0];
+      app.openPlace(item.id);
+      if (mode === 'status') app.reviewExample(item);
+      if (mode === 'claim') app.claim(item.id);
+    }
     status();
   }
   document.getElementById('openMerchantOwner')?.addEventListener('click', () => openListingSearch());
@@ -925,7 +954,20 @@
       directRates.hidden = active !== 'w2' || !['invite','rewards','tiers'].includes(st.screen);
       directRates.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(st.tier === b.dataset.directTier)));
       regularPacketCases.hidden = active !== 'a30' || !['aprecv','apform','apdet','aplist'].includes(st.screen) || Boolean(win('a30').__moonPacketContext?.());
-      merchantListingCases.hidden = active !== 'a30' || !['feedSearch','merchantOwner','listingClaim'].includes(st.screen);
+      const listings = win(active).YouAppListings;
+      const visible = listings && (['feedSearch','mer','listingClaim'].includes(st.screen) || (st.screen==='business' && win('w2').__merchantTabActive()));
+      merchantListingCases.hidden = !visible;
+      if (visible) {
+        const request = listings.current();
+        const states = {approved:['pending','waiting'], changes:['pending'], declined:['pending','waiting'],
+          timeout:['waiting'], ownerInbox:['waiting'], revoked:['approved']};
+        for (const el of merchantListingCases.querySelectorAll('[data-owner-case]')) {
+          if (el.dataset.ownerCase==='expired') { el.hidden=listings.step()!=='code'; continue; }
+          if (el.dataset.ownerCase==='notice') {el.hidden=!request;continue}
+          const allowed=states[el.dataset.ownerCase];
+          el.hidden = !!allowed && !allowed.includes(request?.status);
+        }
+      }
     }
     if (expiredVipScenarios) {
       const expired = st.tier === 'free' && st.vipEnd === 'expired';
@@ -1034,6 +1076,7 @@
     for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
+  document.getElementById('resetAll')?.addEventListener('click', () => { delete window.__merchantSession; });
   const hookFrame = installPrototypeForms({win, activeRenderer: () => active, status});
   function frameLoaded(key) {
     if (!ready(key)) return;

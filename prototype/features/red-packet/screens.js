@@ -404,9 +404,9 @@ function apPersonChat(key) {
 }
 
 const moonPacketAssets = '../features/moon-referral/';
-const moonPacketEnvelope = () => `<div class="rp20-moon-envelope rp20-closed" aria-hidden="true">
-  <div class="rp20-moon-flap"><img src="${moonPacketAssets}moonexe-white.png" alt=""></div>
-</div>`;
+const moonGiftTrip = () => `<button type="button" class="moon-gift-trip" data-act="go" data-to="discover">
+      <span>Explore Malaysia<br>with <strong>MoonExe.</strong></span>${ic('back')}
+    </button>`;
 const moonPacketBrands = () => `<div class="rp20-moon-brands"><img src="${moonPacketAssets}youapp-white.png" alt="YouApp"><span aria-hidden="true">×</span><img src="${moonPacketAssets}moonexe-white.png" alt="MoonExe"></div>`;
 
 // A direct QR can be the recipient’s first interaction with this sender.
@@ -532,9 +532,7 @@ function moonGiftPacket(packet, walletAction) {
       <b>${ic('clock')}${walletAction ? walletAction+' your wallet to open' : `${packet.count-apLeft(packet)} of ${packet.count} opened`}</b>
       ${expires ? `<time datetime="${expires.toISOString()}">${walletAction ? 'Reserved until' : 'Expires'} ${deadline}</time>` : ''}
     </div>
-    <button type="button" class="moon-gift-trip" data-act="go" data-to="discover">
-      <span>Explore Malaysia<br>with <strong>MoonExe.</strong></span>${ic('back')}
-    </button>
+    ${moonGiftTrip()}
   </div>`;
 }
 
@@ -544,10 +542,20 @@ function apReceivePanel(a, claim) {
   if (festivePackets && !a.welcomeReward) return modernPacket(a, claim, sender, opening);
   const celebrate = Boolean(claim && S.apJust);
   const burst = celebrate ? apBurst.map(([type, x, y, turn, delay, size]) => `<span class="ap-burst-piece ap-burst-${type}" style="--x:${x}px;--y:${y}px;--turn:${turn}deg;--delay:${delay}ms;--size:${size}"></span>`).join('') : '';
+  if (a.welcomeReward && claim) {
+    return `<div class="moon-gift moon-received">
+      ${moonPacketBrands()}
+      <div class="moon-gift-art" aria-hidden="true">
+        <img class="moon-gift-logo" src="${moonPacketAssets}moonexe-white.png" alt="">
+        <span class="moon-gift-check">&#10003;</span>
+      </div>
+      ${apOpenResult(a, claim, sender)}
+    </div>`;
+  }
   const expires = a.expiresAt ? new Date(a.expiresAt) : null;
   const seal = `<button type="button" class="rp20-open" data-act="apOpenIt"${opening ? ' disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : a.theme === 'youapp' && !a.welcomeReward ? '<span class="rp20-open-brand"><img src="../../design-system/assets/Logos/youapp-mark.svg" alt="">Open</span>' : 'Open'}</button>`;
   const stage = `<div class="rp20-scene-stage ${claim ? (celebrate ? 'is-celebrating' : 'is-open') : opening ? 'is-opening' : 'is-ready'}">
-    ${a.welcomeReward ? moonPacketEnvelope() : redPacketArt(a.theme, claim ? 'opened' : opening ? 'opening' : 'packet', claim || opening ? 'rp20-opened' : 'rp20-closed')}
+    ${redPacketArt(a.theme, claim ? 'opened' : opening ? 'opening' : 'packet', claim || opening ? 'rp20-opened' : 'rp20-closed')}
     ${burst ? `<div class="rp20-burst" aria-hidden="true">${burst}</div>` : ''}
     ${claim ? '' : seal}
   </div>`;
@@ -583,10 +591,11 @@ V.aprecv = () => {
   else if (st === 'own') body = state('This is your red packet', 'Share it so others can open it.', `<button class="rp20-primary" type="button" data-act="apDetail" data-tok="${esc(a.token)}">View details</button>`);
   else if (st === 'full') body = state('Red packet fully claimed', luckyLimitReached(a) ? 'This packet has reached its recipient limit.' : isLucky(a) ? (festivePackets ? 'All amounts have been claimed.' : 'All available prizes have been drawn.') : 'All packets have been opened.', claimList(a));
   else body = apReceivePanel(a, st === 'claimed' ? a.slots.find(slot => slot.by === 'me') : null);
+  const giftLayout = showGift || (moon && st === 'claimed');
   const modern = festivePackets && !moon && ['ready','claimed'].includes(st);
-  return `<div class="screen rp20-receive${modern ? ' rp-modern' : ''}${theme === 'christmas' ? ' rp-christmas' : ''}${moon ? ' rp20-moon' : ''}${showGift ? ' moon-unopened' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
-    ${moon ? '' : redPacketArt(theme, 'scene', 'rp20-scene')}${theme === 'christmas' && st !== 'claimed' ? redPacketArt(theme,'strip','rp-snow') : ''}${statusBar()}${top}<div class="scroll">${moon && !showGift ? moonPacketBrands() : ''}${body}
-    ${moon && !showGift ? `<div class="rp20-moon-campaign">
+  return `<div class="screen rp20-receive${modern ? ' rp-modern' : ''}${theme === 'christmas' ? ' rp-christmas' : ''}${moon ? ' rp20-moon' : ''}${giftLayout ? ' moon-campaign' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
+    ${moon ? '' : redPacketArt(theme, 'scene', 'rp20-scene')}${theme === 'christmas' && st !== 'claimed' ? redPacketArt(theme,'strip','rp-snow') : ''}${statusBar()}${top}<div class="scroll">${moon && !giftLayout ? moonPacketBrands() : ''}${body}
+    ${moon && !giftLayout ? `<div class="rp20-moon-campaign">
       <img class="rp20-moon-landscape" src="${moonPacketAssets}moonexe-malaysia.webp" alt="">
       <p>Explore Malaysia<br><strong>with MoonExe.</strong></p>
     </div>` : ''}</div></div>`;

@@ -46,6 +46,10 @@ The unopened packet floats up 5 px and tilts slightly, returning after 1.8 secon
 
 Windows headless Chrome, 28 December 2026. Checked the float and glint timing, seal feedback and simulated redemption through Activate, Reconnect and direct Open in both 3.4.0 variants with normal and reduced motion. All twelve paths passed.
 
+28 December 2026. The claimed welcome packet now uses the same campaign illustration as the unopened packet. The Malaysia banner appears before claim only. A non-interactive check replaces Open on the gold seal. The result retains the credited amount, wallet confirmation and recipient actions.
+
+Windows headless Chrome, 3.4.0, MoonExe welcome reward, Red Packet Delivered. Opened the chat packet and simulated a claim. Checked the 8.88 MYRT result at 440 x 928, 390 x 844 and 320 x 640. Confirmed the banner is absent after claim at all three sizes. Native checks remain open.
+
 On 28 December 2026 the requester selected Option C for the unopened MoonExe welcome packet. The same artwork and illustrated Malaysia banner appear before and after activation. The gold seal shows Activate, Reconnect or Open according to wallet state. Ready packets show the opening count and expiry. The banner opens Discover. The existing claim result and receipt remain separate.
 
 Browser QA on Windows, headless Chrome, 28 December 2026. Open Features → Moon Referral → Red Packet Delivered and tap the packet in chat. Direct Open → 8.88 MYRT received passed in 3.4.0 and 3.4.0 (Animation). In 3.4.0, checked the Open layout at 440 × 928, 390 × 844, 375 × 667 and 320 × 640 CSS px. Also exercised Wallet Inactive → Activate → Open, Report, close and reopen, the Reconnect label and the campaign banner → Discover. Native iOS and Android checks remain open.

@@ -327,6 +327,17 @@ const earningsHostIntro = progress => {
     if (role==='host') { body = bzHostBecome(); foot = btn('Become a Host','nav',{data:'data-to="becomeHost"'}); }
     else if (role==='elite') { if (shNot()) { body = bzJoin2('elite','Become an Elite','Join and work closely with the YouApp Team.'); foot = `<button class="btn btn-primary bz-cta" data-act="contactAdmin" data-k="Elite">${scen.sh==='pending'?'View my request':'Become Elite'}</button>`; }
       else { S._body = 1; body = V.superhost(); S._body = 0; cls = 'sp'; } }
+    else if (window.YouAppListings?.hasListings()) {
+      body = window.YouAppListings.hub();
+      const shop = window.YouAppListings.select();
+      if (shop?.id === 'own') {
+        S._m = OWN_SHOP(); S._own = 1; S._body = 1;
+        body += V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'<div class="hs-pad md-col bz-own">');
+        S._body = 0; S._own = 0; S._m = null; cls = 'md';
+      } else if (shop) {
+        body += `<div class="ml-summary"><h2>${esc(shop.name)}</h2><p>${esc(shop.address)}</p><div><span>${esc(shop.role)} access</span><b>${shop.rate ? esc(shop.rate)+'% cashback' : 'Cashback off'}</b></div></div>`;
+      }
+    }
     else { if (!isMerch()) { body = bzJoin2('merchant','Become Merchant',scen.mreq==='pending'?'Your merchant request is in review. We’ll reply within 48 hours.':'To register as a Merchant, please contact our admin. They’ll guide you through the requirements and next steps.'); foot = `<button class="btn ${scen.mreq==='pending'?'btn-secondary':'btn-primary'} bz-cta" data-act="mcApplyOpen" data-mode="self">${scen.mreq==='pending'?'View my request':'Create Merchant'}</button>`; }
       else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
     return `<div class="screen bz hs ${cls}">${statusBar()}${hsTabs()}${seg}<div class="scroll" style="padding-bottom:${foot?110:28}px">${body}</div>${foot?`<div class="w2foot">${foot}</div>`:''}</div>`; };
