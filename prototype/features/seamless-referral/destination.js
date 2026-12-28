@@ -25,7 +25,7 @@
     if (id === 'moonexe') return {id, kind:'campaign', title:'MoonExe', photo:'../features/moon-referral/moonexe-malaysia.webp'};
     return {id:'home', kind:'home', title:'YouApp', photo:gift};
   }
-  function welcome(owner, place) {
+  function welcome(owner, place, showVip) {
     const first = owner.name.split(' ')[0];
     const direct = owner.name === place.title;
     const [title, copy, action] = {
@@ -50,7 +50,7 @@
       <div class="sr-body">
         <div class="sr-inviter"><img src="${owner.photo}" alt="">Invited by ${esc(owner.name)}</div>
         <h1 id="sr-title">${esc(title)}</h1><p id="sr-copy">${esc(copy)}</p>
-        <div class="sr-benefit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 6 5.5 4.5L12 4l4.5 6.5L22 6l-2 11H4zM5 20h14"/></svg><span>Verify your identity to get <b>1 free month of VIP.</b></span></div>
+        ${showVip ? `<div class="sr-benefit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 6 5.5 4.5L12 4l4.5 6.5L22 6l-2 11H4zM5 20h14"/></svg><span>Verify your identity to get <b>1 free month of VIP.</b></span></div>` : ''}
         <button class="sr-primary" autofocus>${action}</button>
       </div></form>`;
     document.body.append(dialog);
@@ -83,7 +83,7 @@
       HOSTS[owner.id] = {name:owner.name,handle:'@'+owner.id,country:'MY',title:'YouApp member',av:'inviter-'+owner.id,host:false};
     },
     close() { document.querySelector('.sr-welcome')?.close(); },
-    open({owner, place, joined, preview, name, notice, confirmed}) {
+    open({owner, place, joined, preview, name, notice, confirmed, showVip = true}) {
       this.close();
       window.__open('discover', {name, kyc:joined && !preview ? 'none' : undefined});
       if (joined && !preview) {
@@ -98,7 +98,7 @@
         if (header) header.src = place.photo;
       }
       if (notice) referralNotice(notice, place);
-      else if (joined) welcome(owner, place);
+      else if (joined) welcome(owner, place, showVip);
       else if (confirmed) toast('You’re now linked to ' + owner.name + '.');
     },
   };

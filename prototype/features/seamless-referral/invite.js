@@ -9,8 +9,8 @@
   const logo = '../../design-system/assets/Logos/youapp-horizontal-gradient-mark-ink.svg';
   const scenarios = {
     inviteOwners: {AC3N9:'Personal QR', KOPI5:'Merchant QR', LUCAS:'Host · service', WALK:'Host · activity', SCAR88:'Elite · shops', JU4N7:'Connected user', MOONEXE:'MoonExe'},
-    inviteJourney: {scan:'Scan · installed', android:'Android · install', ios:'iOS · install', applied:'Referral applied', welcome:'Welcome preview', resume:'Resume signup'},
-    inviteAccounts: {returning:'No referrer · verified', unverified:'No referrer · KYC pending', linked:'Different referrer', same:'Same referrer', paid:'First payment made'},
+    inviteJourney: {scan:'Scan · installed', android:'Android · install', ios:'iOS · install', applied:'Referral applied', 'no-vip':'No VIP promo', welcome:'Welcome preview', resume:'Resume signup'},
+    inviteAccounts: {returning:'No referrer · verified', unverified:'No referrer · KYC pending', linked:'Different referrer', same:'Same referrer'},
     inviteRecovery: {lost:'Lost after install', invalid:'Invalid link', self:'Own code', repeat:'Scan twice', conflict:'Two different QRs', manual:'Manual code first', unavailable:'Unavailable destination', best:'Top service fallback', offline:'Offline · retry', denied:'Paste unavailable'},
   };
   // The sender and the new account are distinct people in this two-sided demo.
@@ -223,7 +223,7 @@
         <img class="si-avatar" src="${owner.photo}" alt="">
         <h1>Join YouApp</h1>
         <p class="si-by">Invited by <strong>${esc(owner.name)}</strong></p>
-        <div class="si-benefit">${ic('crown')}<span>Get <b>1 month of VIP free</b> after you verify your identity.</span></div>
+        ${vip.hasPromo() ? `<div class="si-benefit">${ic('crown')}<span>Get <b>1 month of VIP free</b> after you verify your identity.</span></div>` : ''}
         <label for="suEmail">Email address</label>
         <input id="suEmail" class="gs-in ${bad?'err':''}" type="email" inputmode="email" autocomplete="email" value="${esc(S.su.email)}" data-in="email" placeholder="name@example.com">
         ${bad?`<small class="gs-help err">Enter a valid email address.</small>`:''}
@@ -281,7 +281,6 @@
       ${btn(action,'inviteNext')}
       ${stage==='landing'?'<button class="si-alt" data-act="inviteInstalled">Already installed? Open YouApp</button>':''}
       ${stage==='paste'?'<button class="si-alt" data-act="inviteManual">Continue without pasting</button>':''}
-      <small>Prototype · ${ios?'iOS':'Android'} ${stage==='store'?'installation':'invitation'}</small>
     </div></div></div>`;
   };
   function start(invite) {
@@ -394,7 +393,7 @@
     o.refSt='ok';
     vip.signup(owner,code);
     saveScen();
-    land({...selected, preview:source.preview}, true, o.name);
+    land({...selected, preview:source.preview}, true, o.name, {showVip:vip.hasPromo()});
     return true;
   }
 
@@ -414,7 +413,7 @@
       return;
     }
     const invite = {...selection(), preview:true};
-    vip.scenario(['returning','linked','paid','same'].includes(key) ? 'invitation-verified' : 'invitation');
+    vip.scenario(['returning','linked','same'].includes(key) ? 'invitation-verified' : 'invitation', {noPromo:key==='no-vip'});
     if (['ios','android','offline','denied'].includes(key)) {
       install = {invite, platform:['ios','denied'].includes(key)?'ios':'android',
         stage:['offline','denied'].includes(key)?key:'landing'};
@@ -426,7 +425,6 @@
     if (key==='self') return recovery('You can’t use your own code. Enter a different code or skip this step.');
     if (key==='linked') vip.linked(referrerById('maul'), 'MAULYOUAPP', true, {silent:true});
     if (key==='same') vip.linked(referrerById(invite.owner.id), invite.code, true, {silent:true});
-    if (key==='paid') scen.paid='yes';
     if (Object.hasOwn(scenarios.inviteAccounts,key)) return signedIn(invite);
     if (key==='manual') {
       S.ob = null;
