@@ -330,7 +330,6 @@
       const referrer = moon.match(by.c) ? 'MoonExe' : by.n;
       return land(invite, false, '', same ? {} : {notice:{referrer}});
     }
-    if (scen.paid === 'yes') return land(invite, false, '', {notice:{closed:true}});
     if (invite.code === RF_ME.code && !invite.preview && moon.vipContext().id === fresh().su.email) {
       S.rfCode = '';
       S.rfErr = 'You can’t use your own code. Enter another referral code.';
@@ -350,7 +349,7 @@
   A.rfLink = () => {
     const invite = S.scannedInvitation;
     if (!invite || S.screen !== 'refCode') return linkFromSettings();
-    if (rfRefBy() || scen.paid === 'yes') return signedIn(invite);
+    if (rfRefBy()) return signedIn(invite);
     const owner = settingsOwner(S.rfCode);
     if (!owner || invite.code === 'MOONEXE') {
       if (owner || RF_CODES[canonical(S.rfCode)] || moon.match(S.rfCode)) delete S.scannedInvitation;

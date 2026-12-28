@@ -11,7 +11,7 @@ On 22 December 2026 Douglas requested a visible two-sided referral benefit for t
 ## Product definition
 
 - A valid referral gives the friend and the referrer one free month of VIP each. The referred friend's approved identity check is the only verification trigger. A pending or rejected check leaves the referral linked. A later approval completes it.
-- Accept one eligible referral during signup or in Settings before the first payment. If the friend is already verified when they link, apply both benefits immediately. Skipping, typing a code, or selecting a suggestion alone gives no benefit.
+- Accept one eligible referral during signup or in Settings whenever the account has no referrer. If the friend is already verified when they link, apply both benefits immediately. Skipping, typing a code, or selecting a suggestion alone gives no benefit.
 - A Free or expired member starts from the award time. For active VIP members, add one month to the current expiry, including paid time and previous rewards. Each distinct verified friend adds another month. No VIP claim, payment, wallet activation or referrer action is required.
 - Evaluate each recipient independently. Permanent SVIP remains unchanged. The other recipient still qualifies. If both already have SVIP, record both skips and close the event.
 - Existing referral commissions continue under their own rules. [MoonExe](moon-referral-3.4.0.md) receives the same VIP treatment. Chat participation and manual selection are independent of VIP.
@@ -19,13 +19,17 @@ On 22 December 2026 Douglas requested a visible two-sided referral benefit for t
 
 ## Design and implementation
 
+In Quick Scenario, choose **Referrer → Not referred yet** and open **You → Settings → Referral code**. Both **First payment → Not yet** and **Done** show **Who invited you?**. Correct invalid codes in place. Confirming a valid code opens the read-only record. Selecting **Not referred yet** again previews a separate unlinked account and preserves the saved referral.
+
+Chrome prototype checks on 3.4.0, 3.5.0 and 3.5.0 (changes) covered both payment states, switching referrers in Quick Scenario, confirming a code after payment and reopening the unlinked form.
+
 Open [3.4.0 → Features → Give VIP, Get VIP](../../3.4.0/?app=app30&jump=invite) or use You → Invite friends. The offer sits above the share code and QR. Earned months and expiry are separate from payment earnings. Settings → Referral code shows the benefit, a pending verification state, or the completed outcome. Settings → Membership shows the resulting tier and expiry.
 
 The selected unified Invite friends design in 3.4.0 combines the VIP offer, referral QR, code, copy action, Share QR and Share link in one lavender card. The referral summary below presents total earnings and the commission rate above the joined, verified and paying counts. The SVIP plan link and referred-friend filters remain available. The 3.4.0 Animation variant uses the same standard Invite friends layout.
 
 Open VIP Benefits from the YouPage tier badge or Settings → Membership. Directly below the expiry, display a gift icon and “Includes 1 free month from referrals” or “Includes 3 free months from referrals”. Use the actual number of months credited to the current uninterrupted VIP period. An on-time renewal preserves this count. A new period after expiry starts at zero until another award arrives. Hide the link for Free, SVIP and VIP without qualifying months. Tapping it closes the modal and opens Invite friends. Back returns to the source page. The expiry already includes these months.
 
-During [signup](../../3.4.0/?app=app30&jump=signup), search by username or code. Change the selection or skip before confirmation. Existing locked invite links stay locked. After confirmation, Back preserves the attribution. In [Settings](../../3.4.0/?app=app30&jump=settings), correct an invalid code in place. Block self-referrals, referrals to a direct invitee, changes after linking and new links after the first payment. Returning to a linked record is read-only.
+During [signup](../../3.4.0/?app=app30&jump=signup), search by username or code. Change the selection or skip before confirmation. Existing locked invite links stay locked. After confirmation, Back preserves the attribution. In [Settings](../../3.4.0/?app=app30&jump=settings), correct an invalid code in place. Block self-referrals, referrals to a direct invitee and changes after linking. Returning to a linked record is read-only.
 
 In Settings, “Who invited you?” asks for the code. Keep “Check code” disabled while empty. Resolve a recognized code inline and show the owner’s photo, display name, username and “Valid code”. Place the permanence reminder above the named confirmation button, for example “Use Scarlette’s code”. Clearing or editing the code removes the previous match immediately. Checking a code never links an account. Confirm only the owner shown and revalidate eligibility on submission. Explain when VIP starts based on the invited user's verification status.
 

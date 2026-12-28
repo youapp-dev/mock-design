@@ -2964,7 +2964,7 @@
     set(invite, 'small', window.__vipReferral?.invite().headline || `Earn ${T().ref}% when they pay`);
     bind(invite, 'nav', {to:'invite'});
     if (window.__vipReferral) set(referrer, 'b', 'Referral code');
-    set(referrer, '.sv', rfRefBy()?.n || (scen.paid === 'yes' ? 'Unavailable' : 'Add code'));
+    set(referrer, '.sv', rfRefBy()?.n || 'Add code');
     bind(referrer, 'nav', {to:'refCode'});
     bind(coupons, 'coupons');
     const [language, permissions, home, current] = group(3);

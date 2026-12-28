@@ -562,11 +562,10 @@ SHEETS.invLink = () => `<div class="grab"></div><div class="stack inv-sh">
     <div class="inv-hd">${img(INV.av, INV.n)}<span class="inv-code">${ic('link')}${INV.code}</span></div>
     <div style="text-align:center"><h2 class="t-title" style="margin:0 0 6px">Link ${INV.n} as your referrer?</h2>
       <p class="t-body muted" style="margin:0">You opened ${INV.n}’s invite link. Link ${INV.n} to say thanks. ${INV.n} earns a small share of the fees on your payments. It doesn’t cost you anything.</p></div>
-    <div class="hint">${ic('lock')}<span>You can link one referrer, before your first payment. It can’t be changed later.</span></div>
+    <div class="hint">${ic('lock')}<span>Once linked, your referrer can’t be changed.</span></div>
     ${btn('Link '+INV.n,'invLinkGo')}${btn('Not now','invLater',{kind:'btn-tertiary'})}</div>`;
 Object.assign(A, {
   invOpen: () => { if (rfRefBy()) { toast(`Opens ${INV.n}’s profile. You already have a referrer.`); return; }
-    if (scen.paid==='yes') { toast(`Opens ${INV.n}’s profile. Referrers can only be linked before your first payment.`); return; }
     S.sheet = 'invLink'; render(); },
   invLinkGo: () => { scen.ref = 'scarlette'; window.__vipReferral?.linked(referrerById('scarlette'), INV.code); saveScen(); S.sheet = null; render(); toast(`${INV.n} is now your referrer.`); },
   invLater: () => { S.sheet = null; render(); toast(`Opens ${INV.n}’s profile.`); },
@@ -576,9 +575,8 @@ Object.assign(A, {
 V.refCode = () => {
   const enterMoonCode = window.__moonReferral?.isSettingsEntryPreview();
   const by = enterMoonCode ? null : rfRefBy();
-  const paid = !enterMoonCode && scen.paid==='yes';
   const c = S.rfCode||''; const e = S.rfErr;
-  const entry = !by && !paid && window.__vipReferral?.codeEntry(c, enterMoonCode);
+  const entry = !by && window.__vipReferral?.codeEntry(c, enterMoonCode);
   const compact = window.__vipReferral?.compactCode;
   const linkedIntro = window.__vipReferral ? '<h1 class="t-title" style="margin:0">Your referral benefits</h1>'
     : '<div><h1 class="t-title" style="margin:0 0 6px">You are already linked</h1><p class="t-body muted" style="margin:0">You are linked with your referrer.</p></div>';
@@ -586,8 +584,7 @@ V.refCode = () => {
       ${window.__vipReferral?.status(by) || ''}
       ${window.__moonReferral?.settingsRecord() || ''}
       <div class="hint">${ic('lock')}<span>Linked to your account. It can’t be changed.</span></div>`
-    : paid ? `<div class="rc-empty"><span class="rc-ic">${ic('lock')}</span><b>Referral codes are closed</b><p>A referral code can only be added before your first payment. Your account has no referrer.</p></div>`
-    : `${entry?.intro || '<div><h1 class="t-title" style="margin:0 0 6px">Add a referral code</h1><p class="t-body muted" style="margin:0">Enter the code a friend shared with you. You can add one before your first payment.</p></div>'}
+    : `${entry?.intro || '<div><h1 class="t-title" style="margin:0 0 6px">Add a referral code</h1><p class="t-body muted" style="margin:0">Enter the code a friend shared with you.</p></div>'}
       <div class="field ${e?'err':''}"><label for="rcIn">Referral code</label>
         <div class="rc-input"><input id="rcIn" class="input" data-in="rfCode" value="${esc(c)}" placeholder="Enter referral code" autocapitalize="characters" autocomplete="off" spellcheck="false" ${e?'aria-invalid="true" aria-describedby="rcError"':''}>
           ${entry && c ? `<button class="rc-clear" data-act="clearReferralCode" aria-label="Clear referral code">${ic('xcircle')}</button>` : ''}</div>
@@ -595,12 +592,11 @@ V.refCode = () => {
         ${entry?.match || ''}<template data-demo-input>${enterMoonCode ? 'Use MOON or MOONEXE to preview Moon’s code.' : 'Use SCAR88 or JU4N7 to preview a friend’s code. Enter AC3N9 or CATH3 to test an error.'}</template></div>
       ${entry?.benefit || `<div class="hint">${ic('lock')}<span>Once linked, your referrer can’t be changed.</span></div>`}`;
   return `<div class="screen${entry?' rc-entry':''}${compact?' rc-compact':''}">${statusBar()}${topBar('Referral code')}<div class="scroll"><div class="pad16 stack" style="gap:16px; padding-top:8px">${body}</div></div>
-    ${by||paid ? '' : `<div class="w2foot">${entry?.footer || btn('Link referrer', c.trim()?'rfLink':'noop', {disabled:!c.trim()})}</div>`}</div>`; };
+    ${by ? '' : `<div class="w2foot">${entry?.footer || btn('Link referrer', c.trim()?'rfLink':'noop', {disabled:!c.trim()})}</div>`}</div>`; };
 Object.assign(META, { refCode:{name:'Referral code (Settings)', ph:1, rules:[
   'Opens from Settings › Wallet › Referral code. Settings opens from the gear at the top right of the You and Host pages.',
-  'Before the first payment, enter a code and confirm its owner. Errors include your own code, someone you referred and unknown codes. On success the page shows Referred by.',
-  'Referrer linked: read-only card with name and code. It can’t be changed.',
-  'No referrer and already paid: locked, “A referral code can only be added before your first payment.”']} });
+  'If no referrer is linked, enter a code and confirm its owner. Errors include your own code, someone you referred and unknown codes. On success the page shows Referred by.',
+  'Referrer linked: read-only card with name and code. It can’t be changed.']} });
 
 V.rewards = () => { const ok = kycOk(); const bal = rfBal(); const canW = bal >= 100; const f = S.rwf || 'all';
   if (!ok) return `<div class="screen">${statusBar()}${topBar('Rewards')}<div class="scroll">${stateBlock('lock','Verify to get rewards','Rewards from your referrals start once your identity is verified.',btn('Verify Now','kycStart',{cls:'btn-sm'}))}</div></div>`;

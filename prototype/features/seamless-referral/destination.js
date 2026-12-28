@@ -66,8 +66,8 @@
     const action = {merchant:'Explore merchant',service:'Explore service',activity:'Explore activity',profile:'View profile'}[place.kind] || 'Got it';
     dialog.innerHTML = `<form method="dialog" class="sr-body">
       <div class="sr-link-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="m9 15 6-6M7 12l-2 2a4 4 0 0 0 5.7 5.7l2.3-2.3M17 12l2-2a4 4 0 0 0-5.7-5.7L11 6.6"/></svg></div>
-      <h1 id="sr-title">${notice.referrer ? esc(notice.referrer) + ' is already your referrer' : 'Referral codes are closed'}</h1>
-      <p id="sr-copy">${notice.referrer ? 'Scanning another QR code won’t change your referrer.' : 'You can only add a referral code before your first payment.'} You can still explore ${esc(place.title)}.</p>
+      <h1 id="sr-title">${esc(notice.referrer) + ' is already your referrer'}</h1>
+      <p id="sr-copy">Scanning another QR code won’t change your referrer. You can still explore ${esc(place.title)}.</p>
       <button class="sr-primary">${action}</button></form>`;
     document.body.append(dialog);
     dialog.addEventListener('close', () => dialog.remove(), {once:true});
