@@ -21,7 +21,7 @@ On 23 December 2026, Product requested carrying the standard 3.4.0 artifact chan
 | [Nearby People](nearby-people-3.5.0.md) | Search → Nearby opens three concepts. Open a concept, compose a message, retry offline and return to Explore. |
 | [Trips · Locals](trip-locals-350-changes.md) | Use **Next Version → 3.5.0 (changes)** for the separate three-tab trip proposal. Try enrollment, daily picks, greetings and the Locals+ limit. |
 
-The [Tech Timeline](../../timeline/) lists 24 areas for prototype review. Add or claim a listing, the Christmas packet, direct referral rates and MYR top-ups are web simulations. The changes preview has a three-button bottom bar and a Trips, Locals and Rank header. The standard preview keeps its five bottom tabs and Nearby concepts.
+The [Tech Timeline](../../timeline/) lists 24 areas for prototype review. [Merchant applications and claims](merchant-listings.md), the Christmas packet, direct referral rates and MYR top-ups are web simulations. The changes preview has a three-button bottom bar and a Trips, Locals and Rank header. The standard preview keeps its five bottom tabs and Nearby concepts.
 
 The [3.4.0 release checklist](release-3.4.0-checklist.md) remains the shared feature reference. The standalone Feature Trip artifact and earlier release entry points are preserved.
 

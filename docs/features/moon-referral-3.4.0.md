@@ -28,6 +28,8 @@ Choose **Moon Referral → MoonExe Chat → Redpacket** in [3.4.0](../../3.4.0/?
 
 Before opening, show the MoonExe gift illustration with the Open seal, the sender's message, the opened count and the Kuala Lumpur travel banner. The travel banner is static. Only the Open seal is interactive in the gift area. Closing the unopened packet returns to the MoonExe conversation. The campaign artwork applies to selected recipients only.
 
+After the claim, the same illustrated packet shows a check mark in place of the Open button. The travel banner disappears. The recipient can view the amount, wallet confirmation and receipt on return.
+
 Opening reveals a simulated 5 MYRT credit and records a single demo receipt in the preview wallet. Reopening the card shows the same receipt. Reselecting the scenario starts a fresh preview. **Message Sent** returns to the ordinary conversation without a packet. This sample amount is specific to the recipient preview. MoonExe controls actual selection, delivery and amounts.
 
 ## Attribution and merchant review

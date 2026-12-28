@@ -56,11 +56,45 @@ def check_screen(page, phone, feature, name):
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()
         elif name == 'status':
-            assert phone.locator('.owner-status').count() and not phone.locator('#ownerForm').count()
+            phone.locator('.owner-status').wait_for()
+            assert 'In review' in text
         elif name in ('empty', 'search'):
-            assert phone.locator('.merchant-owner-entry').count()
+            assert phone.locator('.merchant-owner-entry').inner_text().strip() == 'Add merchant'
+            assert not phone.locator('[data-op="claim"]').count()
+            if name == 'search':
+                phone.locator('.mx-rm').first.click()
+                claim = phone.locator('.mx-info > button.ml-claim:last-child')
+                claim.wait_for(timeout=8000)
+                assert claim.inner_text().strip() == 'Claim this business'
+                assert claim.evaluate('b => b.offsetWidth === b.parentElement.clientWidth && b.offsetHeight >= 44')
+                claim.click(position={'x': 12, 'y': 22})
+                phone.locator('#ownerForm').wait_for()
         else:
-            assert phone.locator('button.owner-listing').count() > 0
+            assert phone.locator('#ownerForm').count()
+            assert 'Claim merchant' in text
+            # Claim one existing branch, then check both sides of the approval boundary.
+            form = phone.locator('#ownerForm')
+            for key, value in [('name', 'Elsa Lee'), ('email', 'demo@example.com'), ('phone', '+60123456789')]:
+                form.locator(f'[name="{key}"]').fill(value)
+            submit = phone.locator('button[form=ownerForm]')
+            submit.click()
+            form.locator('[name=method][value=document]').check()
+            submit.click()
+            phone.locator('[data-op=attach]').click()
+            submit.click()
+            form.locator('[name=consent]').check()
+            submit.click()
+            assert 'In review' in phone.inner_text()
+            phone.locator('[data-op=business]').click()
+            hub = page.frame_locator('iframe.on').locator('.ml-hub')
+            hub.wait_for()
+            assert hub.locator('[data-op=track]').count() == 1
+            assert not hub.locator('[data-op=select]').count()
+            page.locator('[data-owner-case=approved]').evaluate('button=>button.click()')
+            page.frame_locator('iframe.on').locator('[data-op=business]').click()
+            assert hub.locator('[data-op=select]').count() == 1
+            assert not hub.locator('[data-op=track]').count()
+
     elif feature == 'festive-red-packets':
         if name == 'complete':
             assert phone.locator('.rp-roster em').count() == 1

@@ -669,75 +669,10 @@
 
   const supportsMerchantListings = (prototypeRelease === '3.4.0' && !featureTrip) || prototypeRelease === '3.5.0';
   const listingAccess = () => supportsMerchantListings && S.feedSearch.tab === 0;
-  const ownerEntry = () => `<button type="button" class="merchant-owner-entry" data-act="merchantOwner">${ic('plus')} Add or claim a listing</button>`;
-  const ownerListings = () => MX.feedMerchants();
-  const requested = item => S.merchantRequests?.includes(item.id);
-  function listingRow(item, select) {
-    const name = `<span><b>${esc(item.name)}</b><small>${esc(item.full || item.addr || item.type)}</small></span>`;
-    const label = requested(item) ? 'In review' : 'Claim';
-    return select ? `<button class="owner-listing" data-act="claimListing" data-k="${esc(item.id)}">
-      ${img(item.img,'')}${name}<strong>${label}</strong></button>`
-      : `<div class="owner-listing">${img(item.img,'')}${name}</div>`;
-  }
-  function ownerResults() {
-    const q = S.ownerQuery.trim().toLowerCase();
-    const matches = ownerListings().filter(item => [item.name,item.full,item.addr].some(s => s?.toLowerCase().includes(q)));
-    return matches.length ? matches.map(item => listingRow(item,true)).join('') :
-      '<p class="owner-empty">No matching listings. Check the name or add your business below.</p>';
-  }
+  const ownerEntry = () => `<button type="button" class="merchant-owner-entry" data-act="merchantOwner">${ic('plus')} Add merchant</button>`;
   A.merchantOwner = () => {
-    if (isGuest()) return A.loginGuestSheet();
     S.feedSearch.offset = document.getElementById('feedMatches').scrollTop;
-    S.ownerQuery = S.feedSearch.query;
-    go('merchantOwner');
-  };
-  V.merchantOwner = () => `<div class="screen merchant-owner">${statusBar()}${topBar('Add or claim a listing')}
-    <div class="scroll"><h1>Find your business</h1><p>Search by name or address to claim an existing listing.</p>
-    <label class="feed-search-field">${ic('search')}<input type="search" id="ownerQuery" aria-label="Business name or address" placeholder="Business name or address" value="${esc(S.ownerQuery)}"></label>
-    <div id="ownerMatches" aria-live="polite">${ownerResults()}</div></div>
-    <div class="owner-footer"><p>Can’t find your business?</p>
-      <button type="button" class="btn btn-primary" data-act="addOwnBusiness">Add my business</button></div></div>`;
-  document.addEventListener('input', e => {
-    if (S.screen !== 'merchantOwner' || e.target.id !== 'ownerQuery') return;
-    S.ownerQuery = e.target.value;
-    document.getElementById('ownerMatches').innerHTML = ownerResults();
-  });
-  A.addOwnBusiness = () => window.parent.__openMerchantApplication();
-  if (weeklyReview) window.__previewListingReview = () => {
-    const listing = ownerListings()[0];
-    if (!listing || S.screen !== 'merchantOwner') return;
-    if (!requested(listing)) (S.merchantRequests ||= []).push(listing.id);
-    S.ownerListing = listing;
-    go('listingClaim');
-  };
-  A.claimListing = el => {
-    S.ownerListing = ownerListings().find(item => item.id === el.dataset.k);
-    if (S.ownerListing) go('listingClaim');
-  };
-  V.listingClaim = () => {
-    const item = S.ownerListing;
-    const pending = requested(item);
-    return `<div class="screen merchant-owner">${statusBar()}${topBar(pending ? 'Claim status' : 'Claim this listing')}
-      <div class="scroll">${listingRow(item,false)}
-      ${pending ? `<div class="owner-status" role="status">${ic('check')}<h1>Claim in review</h1>
-        <p>We’ll email you when we’ve checked your connection to this business. The listing stays unchanged during review.</p></div>` :
-      `<form id="ownerForm"><h1>Verify your connection</h1><p>We’ll use your work email to confirm that you can manage this business.</p>
-      <label class="owner-email">Work email<input class="input" type="email" autocomplete="email" placeholder="name@business.com" required></label>
-      <label class="owner-declare"><input type="checkbox" required> I own this business or have permission to manage its listing.</label>
-      <p role="alert" hidden>You're offline. Reconnect and submit again.</p></form>`}</div>
-      <div class="owner-footer">${pending ? '<button class="btn btn-primary" data-act="ownerDone">Done</button>' :
-      '<button class="btn btn-primary" type="submit" form="ownerForm">Submit for review</button>'}</div></div>`;
-  };
-  document.addEventListener('submit', e => {
-    if (S.screen !== 'listingClaim' || e.target.id !== 'ownerForm') return;
-    e.preventDefault();
-    if (scen.network === 'offline') { e.target.querySelector('[role="alert"]').hidden = false; return; }
-    if (!requested(S.ownerListing)) (S.merchantRequests ||= []).push(S.ownerListing.id);
-    render();
-  });
-  A.ownerDone = () => {
-    if (S.hist.at(-1) === 'merchantOwner') S.hist.pop();
-    back();
+    window.YouAppListings.add(S.feedSearch.query);
   };
 
   function searchResults() {

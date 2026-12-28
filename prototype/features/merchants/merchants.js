@@ -469,6 +469,7 @@ V.mer = () => { const p = placeById(S.mer) || PLACES[0]; if (MX.hiFor !== p.id) 
         <div class="mx-ir">${SV.pin}<span><span>${esc(p.full)}</span><small>${dist(p.m)} away</small></span><button class="mx-dir" data-act="mxDir" aria-label="Directions in Google Maps">${SV.nav}</button></div>
         <button class="mx-ir" data-act="mxHours" aria-expanded="${hoursOpen}">${SV.clock}<span><span>${p.open ? `<b class="mx-op on">Open</b>${p.close ? ` · Closes ${p.close}` : ''}` : `<b class="mx-op off">Closed</b>${p.opens ? ` · Opens ${p.opens}` : ''}`}</span>${hoursOpen ? `<span class="mx-hrs">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<span><em>${d}</em>${d === 'Sun' ? 'Closed' : `8 AM – ${p.close || '9 PM'}`}</span>`).join('')}</span>` : ''}</span><i class="mx-chev">${hoursOpen ? SV.chevu : SV.chevd}</i></button>
         <button class="mx-ir" data-act="mxCall" aria-label="Call ${esc(p.phone)}">${SV.phone}<span>${esc(p.phone)}</span></button>
+        ${window.YouAppListings?.businessRow(p) || ''}
       </div>
       <div class="mx-ci"><span><b>Check in here</b><small>${mine ? `${mine} check-in${mine === 1 ? '' : 's'}${rank ? ` · <b>#${rank}</b> here` : ''}` : 'Not checked in yet'}</small></span>
         <button data-act="mxCheckIn" ${wait ? 'aria-disabled="true"' : ''}>${wait ? `${SV.check}Next at ${nextAt}` : `${SV.pin}Check in`}</button></div>

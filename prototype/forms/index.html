@@ -237,7 +237,13 @@ html.wv .card{border:0;padding:4px 0 8px}
 .copy{background:var(--a-indigo-100);color:var(--violet)}
 .ref{border-color:var(--lilac)}
 </style>
-</head>
+<style>
+.listing-match:not([hidden]){margin:12px 0;padding:16px;border-radius:16px;background:#f5f0ff;color:#281755;display:grid;gap:10px;text-align:left}
+.listing-match button,.listing-match label{font:inherit;line-height:1.45;display:flex;align-items:center;gap:8px;text-align:left;min-height:44px}
+.listing-match button{border:1px solid #dfd6ee;border-radius:12px;background:white;padding:12px;color:#38168e;overflow-wrap:anywhere}
+.listing-match input{width:21px;height:21px;flex:none;accent-color:#38168e}
+#m2 .btn[data-sent]{width:100%;background:linear-gradient(105deg,#986db5,#38168e);color:white;min-height:48px;border-radius:32px;margin-top:14px}
+</style></head>
 <body>
 <div class="wrap">
   <header>
