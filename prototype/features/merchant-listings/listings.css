@@ -46,10 +46,10 @@
 .ml-flow p {color:#595065}
 .ml-flow label {display:block;font-size:14px;font-weight:600}
 .ml-flow input:not([type=checkbox],[type=radio]) {font:400 16px/1.4 Inter,sans-serif;padding:13px;margin-top:6px;width:100%;min-height:48px;border:1px solid #d7cfea;border-radius:13px;background:white;color:inherit}
-.ml-flow .ml-choice,.ml-flow .ml-check {display:flex;align-items:flex-start;gap:11px;min-height:44px}
+.ml-flow .ml-choice,.ml-flow .ml-check {display:flex;align-items:center;gap:11px;min-height:44px}
 .ml-flow .ml-choice {border:1px solid var(--ml-rule);padding:14px;border-radius:16px}
 .ml-flow .ml-choice:has(:checked) {border-color:var(--ml-primary);background:#f7f4ff}
-.ml-flow :is(input[type=checkbox],input[type=radio]) {margin:1px 0 0;flex:none;width:21px;height:21px;accent-color:var(--ml-primary)}
+.ml-flow :is(input[type=checkbox],input[type=radio]) {margin:0;flex:none;width:21px;height:21px;color-scheme:light;accent-color:var(--ml-primary)}
 .ml-flow .ml-check {font-weight:400}
 .ml-flow small,.ml-hub small,.ml-sheet small {font-size:13px;font-weight:400;color:var(--ml-muted);display:block;margin-top:3px}
 .ml-flow .ml-item {border:1px solid var(--ml-rule);border-radius:16px;padding:12px}
