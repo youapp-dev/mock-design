@@ -86,7 +86,7 @@
     setTimeout(() => { if (ready(to)) win(to).__open(screen, ctx||{}); status(); }, 0);
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
-  function jump(name) {
+  function jump(name, appContext = {}) {
     window.__dismissVipPush?.();
     win('a30').__inviteDestination?.close();
     win('w2').__invites?.leave();
@@ -113,9 +113,13 @@
       win('w2').__open('home', {kyc, wallet, host});
     }
     show('a30');
-    win('a30').__open(screen, {});
+    win('a30').__open(screen, appContext);
   }
-  document.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { if (ready('a30') && ready('w2')) { jump(b.dataset.j); closeP(); } }));
+  document.querySelectorAll('[data-j]').forEach(button => button.addEventListener('click', () => {
+    if (!ready('a30') || !ready('w2')) return;
+    jump(button.dataset.j, button.hasAttribute('data-packet-access') ? {kyc:'passed'} : {});
+    closeP();
+  }));
   document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
     if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
@@ -445,6 +449,7 @@
   const fundingModes = document.getElementById('fundingModes');
   const directRates = document.getElementById('directRates');
   const regularPacketCases = document.getElementById('regularPacketCases');
+  const packetAccessCases = document.getElementById('packetAccessCases');
   const merchantListingCases = document.getElementById('merchantListingCases');
   document.getElementById('openDirectRates')?.addEventListener('click', () => {
     jump('invite');
@@ -791,6 +796,9 @@
     checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
+    if (packetAccessCases) {
+      packetAccessCases.hidden = active !== 'a30' || st.screen !== 'aprecv' || Boolean(win('a30').__moonPacketContext?.());
+    }
     if (fundingModes) {
       fundingModes.hidden = active !== 'w2' || st.screen !== 'walletTopUp';
       const mode = win('w2').__fundingPreview?.mode();
