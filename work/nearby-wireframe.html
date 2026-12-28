@@ -1,0 +1,87 @@
+<div id="youapp-nearby-wireframe" class="viz-dotted-background">
+  <style>
+    #youapp-nearby-wireframe{padding:16px;display:grid;place-items:center;box-sizing:border-box}
+    #youapp-nearby-wireframe .phone{width:100%;max-width:365px;background:#fff;color:#19181b;border:1px solid #d8d4de;border-radius:28px;overflow:hidden;font:14px/1.45 Inter,system-ui,sans-serif}
+    #youapp-nearby-wireframe .phone *{box-sizing:border-box}
+    #youapp-nearby-wireframe .status{padding:10px 20px 0;display:flex;justify-content:space-between;font-weight:650;font-size:12px}
+    #youapp-nearby-wireframe .bar{padding:16px;display:flex;align-items:center;justify-content:space-between}
+    #youapp-nearby-wireframe h2{font-size:22px;margin:0;font-weight:700}
+    #youapp-nearby-wireframe .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #dedbe2}
+    #youapp-nearby-wireframe .tabs span{text-align:center;padding:10px 0;color:#615c67;font-size:13px}
+    #youapp-nearby-wireframe .tabs .selected{color:#38168e;border-bottom:2px solid #38168e;font-weight:700}
+    #youapp-nearby-wireframe .body{padding:16px}
+    #youapp-nearby-wireframe .location{display:flex;align-items:center;gap:8px;color:#38168e;font-size:13px;font-weight:600}
+    #youapp-nearby-wireframe .section-title{margin:20px 0 4px;font-size:18px}
+    #youapp-nearby-wireframe .sub{color:#66616b;font-size:13px;margin:0 0 12px}
+    #youapp-nearby-wireframe .person{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;padding:14px 0;border-bottom:1px solid #e5e4e7}
+    #youapp-nearby-wireframe .portrait{width:44px;height:44px;border-radius:50%;background:#efedf1;display:grid;place-items:center;color:#716a79}
+    #youapp-nearby-wireframe button{font:inherit;color:inherit;background:transparent;border:0;text-align:left;padding:0}
+    #youapp-nearby-wireframe .name{font-weight:700;min-height:28px;display:block}
+    #youapp-nearby-wireframe .meta{font-size:12px;color:#66616b}
+    #youapp-nearby-wireframe .interests{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+    #youapp-nearby-wireframe .tag{border:1px solid #dedbe2;border-radius:100px;padding:3px 7px;font-size:11px;white-space:nowrap;color:#514955}
+    #youapp-nearby-wireframe .hello{background:#f2edfc;color:#38168e;border-radius:10px;font-weight:650;min-height:44px;padding:8px 10px;font-size:12px;text-align:center}
+    #youapp-nearby-wireframe .nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #e5e4e7;padding:12px 0 16px;text-align:center;font-size:11px;color:#66616b}
+    #youapp-nearby-wireframe .nav i{display:block;margin:0 auto 3px}
+    #youapp-nearby-wireframe .nav .selected{color:#38168e;font-weight:700}
+    #youapp-nearby-wireframe .privacy{font-size:12px;color:#38168e;min-height:44px;display:flex;align-items:center;gap:6px}
+    #youapp-nearby-wireframe .detail{margin-top:12px;padding:14px;background:#f7f5fa;border-radius:12px}
+    #youapp-nearby-wireframe .detail h3{margin:0 0 5px;font-size:16px}
+    #youapp-nearby-wireframe .detail p{margin:0 0 10px;color:#66616b}
+    #youapp-nearby-wireframe .detail textarea{width:100%;border:1px solid #c9c3d1;border-radius:8px;padding:10px;font:inherit;resize:vertical}
+    #youapp-nearby-wireframe .primary{background:#38168e;color:white;min-height:44px;border-radius:10px;padding:8px 12px;margin-top:8px;display:block;width:100%;text-align:center;font-weight:650}
+    #youapp-nearby-wireframe [hidden]{display:none}
+  </style>
+  <div class="phone" aria-label="Nearby discovery wireframe">
+    <div class="status"><span>9:41</span><span>▮▮▮ ▰</span></div>
+    <header class="bar"><h2>Locals</h2><i data-lucide="search" aria-label="Search"></i></header>
+    <div class="tabs" aria-label="Locals sections"><span>All</span><span>Host</span><span>Group</span><span class="selected">Nearby</span></div>
+    <div class="body">
+      <div class="location"><i data-lucide="map-pin" aria-hidden="true"></i> Kuala Lumpur</div>
+      <h3 class="section-title">Meet locals near you</h3>
+      <p class="sub">People who share your interests</p>
+      <div class="person">
+        <div class="portrait"><i data-lucide="user-round" aria-hidden="true"></i></div>
+        <div><button class="name" data-profile="Aisha" type="button">Aisha Rahman</button><div class="meta">Kuala Lumpur · 2 shared interests</div><div class="interests"><span class="tag">Photography</span><span class="tag">Café hopping</span></div></div>
+        <button class="hello" data-person="Aisha" type="button">Say Hi</button>
+      </div>
+      <div class="person">
+        <div class="portrait"><i data-lucide="user-round" aria-hidden="true"></i></div>
+        <div><button class="name" data-profile="Daniel" type="button">Daniel Tan</button><div class="meta">Petaling Jaya · 1 shared interest</div><div class="interests"><span class="tag">Pickleball</span><span class="tag">Hiking</span></div></div>
+        <button class="hello" data-person="Daniel" type="button">Say Hi</button>
+      </div>
+      <div class="person">
+        <div class="portrait"><i data-lucide="user-round" aria-hidden="true"></i></div>
+        <div><button class="name" data-profile="Mei" type="button">Mei Lin</button><div class="meta">Kuala Lumpur · 1 shared interest</div><div class="interests"><span class="tag">Local food</span><span class="tag">Art</span></div></div>
+        <button class="hello" data-person="Mei" type="button">Say Hi</button>
+      </div>
+      <div class="detail" hidden id="nearby-detail" aria-live="polite"></div>
+      <button class="privacy" id="nearby-privacy" type="button"><i data-lucide="shield" aria-hidden="true"></i> Manage your Nearby visibility</button>
+    </div>
+    <div class="nav"><span><i data-lucide="compass"></i>Discover</span><span><i data-lucide="scan-line"></i>Scan</span><span class="selected"><i data-lucide="message-circle"></i>Locals</span></div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('youapp-nearby-wireframe');
+      const detail = root.querySelector('#nearby-detail');
+      function open(name) {
+        detail.hidden = false;
+        detail.innerHTML = '<h3>Say hi to '+name+'</h3><p>Send a friendly introduction.</p><textarea aria-label="Introduction" rows="2">Hi '+name+'! Looks like we share some interests.</textarea><button type="button" class="primary" data-send>Send message</button>';
+      }
+      root.addEventListener('click', event => {
+        const person = event.target.closest('[data-person]');
+        const profile = event.target.closest('[data-profile]');
+        if (person) open(person.dataset.person);
+        if (profile) {
+          detail.hidden = false;
+          detail.innerHTML = '<h3>'+profile.dataset.profile+' · Profile preview</h3><p>Explore shared interests and connect.</p><button class="primary" type="button" data-person="'+profile.dataset.profile+'">Say Hi</button>';
+        }
+        if (event.target.closest('[data-send]')) detail.innerHTML = '<h3>Message sent</h3><p>Wait for a reply to continue the conversation.</p>';
+        if (event.target.closest('#nearby-privacy')) {
+          detail.hidden = false;
+          detail.innerHTML = '<h3>Nearby visibility</h3><p>Show your profile in Nearby using your city.</p><label><input type="checkbox" checked> Discoverable by other locals</label>';
+        }
+      });
+    })();
+  </script>
+</div>

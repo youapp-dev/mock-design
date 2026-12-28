@@ -1351,7 +1351,7 @@ let ws;
       [['3.3.0 (App Store Adjustment)', true], ['3.4.0', false], ['3.4.0 (Animation)', false]]);
     assert.deepEqual(await versionGroups(), [
       ['Old', false, ['3.2.0']],
-      ['Next', false, ['Redesign Home', '3.5.0', '3.5.0 (Animation)', 'Feature Trip', 'Admin Panel']],
+      ['Next', false, ['Redesign Home', '3.5.0', '3.5.0 (Animation)', '3.5.0 (changes)', 'Feature Trip', 'Admin Panel']],
     ]);
     const summaries = '.version-links details:nth-child';
     await click(`${summaries}(1) > summary`, 'shell');
