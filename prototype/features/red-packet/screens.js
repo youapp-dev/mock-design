@@ -473,16 +473,43 @@ function apOpenResult(a, claim, sender) {
   </section>`;
 }
 
-function apReceivePanel(a, claim, walletAction) {
+function moonGiftPacket(packet, walletAction) {
+  const expires = packet.expiresAt && new Date(packet.expiresAt);
+  const opening = S.apOpening?.has(packet.token);
+  const action = walletAction || 'Open';
+  const deadline = expires && expires.toLocaleString('en-MY', {
+    day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:true
+  });
+  return `<div class="moon-gift">
+    ${moonPacketBrands()}
+    <header>
+      <h1><span aria-hidden="true">🎁</span>MoonExe sent you<br>a red packet!</h1>
+      <p>Welcome gift · ${C(packet.total)} MYRT</p>
+    </header>
+    <div class="moon-gift-art">
+      <img class="moon-gift-logo" src="${moonPacketAssets}moonexe-white.png" alt="">
+      <button type="button" class="moon-gift-seal" data-act="${walletAction ? 'moonWalletStart' : 'apOpenIt'}"
+        aria-label="${walletAction ? walletAction+' wallet' : 'Open red packet'}" aria-describedby="moon-gift-note"
+        ${opening ? 'disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : action}</button>
+    </div>
+    <div class="moon-gift-note" id="moon-gift-note">
+      <b>${ic('clock')}${walletAction ? walletAction+' your wallet to open' : `${packet.count-apLeft(packet)} of ${packet.count} opened`}</b>
+      ${expires ? `<time datetime="${expires.toISOString()}">${walletAction ? 'Reserved until' : 'Expires'} ${deadline}</time>` : ''}
+    </div>
+    <button type="button" class="moon-gift-trip" data-act="go" data-to="discover">
+      <span>Explore Malaysia<br>with <strong>MoonExe.</strong></span>${ic('back')}
+    </button>
+  </div>`;
+}
+
+function apReceivePanel(a, claim) {
   const sender = who(a.creator);
   const opening = S.apOpening?.has(a.token);
   if (festivePackets && !a.welcomeReward) return modernPacket(a, claim, sender, opening);
   const celebrate = Boolean(claim && S.apJust);
   const burst = celebrate ? apBurst.map(([type, x, y, turn, delay, size]) => `<span class="ap-burst-piece ap-burst-${type}" style="--x:${x}px;--y:${y}px;--turn:${turn}deg;--delay:${delay}ms;--size:${size}"></span>`).join('') : '';
   const expires = a.expiresAt ? new Date(a.expiresAt) : null;
-  const seal = walletAction
-    ? `<button type="button" class="rp20-open" data-act="moonWalletStart" aria-label="${walletAction} Wallet">${walletAction}</button>`
-    : `<button type="button" class="rp20-open" data-act="apOpenIt"${opening ? ' disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : a.theme === 'youapp' && !a.welcomeReward ? '<span class="rp20-open-brand"><img src="../../design-system/assets/Logos/youapp-mark.svg" alt="">Open</span>' : 'Open'}</button>`;
+  const seal = `<button type="button" class="rp20-open" data-act="apOpenIt"${opening ? ' disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : a.theme === 'youapp' && !a.welcomeReward ? '<span class="rp20-open-brand"><img src="../../design-system/assets/Logos/youapp-mark.svg" alt="">Open</span>' : 'Open'}</button>`;
   const stage = `<div class="rp20-scene-stage ${claim ? (celebrate ? 'is-celebrating' : 'is-open') : opening ? 'is-opening' : 'is-ready'}">
     ${a.welcomeReward ? moonPacketEnvelope() : redPacketArt(a.theme, claim ? 'opened' : opening ? 'opening' : 'packet', claim || opening ? 'rp20-opened' : 'rp20-closed')}
     ${burst ? `<div class="rp20-burst" aria-hidden="true">${burst}</div>` : ''}
@@ -491,8 +518,8 @@ function apReceivePanel(a, claim, walletAction) {
   if (claim) return stage + apOpenResult(a, claim, sender);
   return `<header class="rp20-sender">${a.welcomeReward ? '' : img(sender.av, '')}<h1>${a.welcomeReward ? 'MoonExe' : esc(sender.n)} sent you a red packet</h1>
     <p>${a.welcomeReward ? `Welcome gift · ${C(a.total)} MYRT` : apTypeDetails(a)}</p></header>${stage}
-    <p class="rp20-progress">${walletAction ? `${walletAction} your wallet to open` : isLucky(a) ? apAvailability(a) : `${a.count - apLeft(a)} of ${a.count} opened`}
-      ${expires ? `<time datetime="${expires.toISOString()}">${walletAction ? 'Reserved until' : 'Expires'} ${expires.toLocaleString('en-MY', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>` : ''}</p>`;
+    <p class="rp20-progress">${isLucky(a) ? apAvailability(a) : `${a.count - apLeft(a)} of ${a.count} opened`}
+      ${expires ? `<time datetime="${expires.toISOString()}">Expires ${expires.toLocaleString('en-MY', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>` : ''}</p>`;
 }
 
 V.aprecv = () => {
@@ -503,10 +530,12 @@ V.aprecv = () => {
   const top = `<div class="topbar"><button class="iconbtn" type="button" data-act="back" aria-label="Close">${ic('close')}</button><span class="t-headline" style="flex:1;text-align:center">${['ready','claimed','moonWallet'].includes(st) ? '' : 'Red packet'}</span>${a ? `<button class="iconbtn" type="button" data-act="apReport" aria-label="Report red packet">${ic('apFlag')}</button>` : ''}</div>`;
   const state = (title, detail, extra = '') => `<div class="rp20-state"><section class="rp20-state-card">
     ${a?.welcomeReward ? '' : redPacketArt(theme, 'packet')}<h2>${title}</h2><p>${detail}</p>${extra}</section></div>`;
+  const moon = a?.welcomeReward;
+  const showGift = moon && (st === 'ready' || st === 'moonWallet');
   let body;
-  if (st === 'moonWallet') {
-    const reconnect = moonCampaign().walletState() === 'reconnect';
-    body = apReceivePanel(a, null, reconnect ? 'Reconnect' : 'Activate');
+  if (showGift) {
+    const walletAction = st === 'moonWallet' ? (moonCampaign().walletState() === 'reconnect' ? 'Reconnect' : 'Activate') : null;
+    body = moonGiftPacket(a, walletAction);
   }
   else if (st === 'notfound') body = state('Red packet not found', 'Check that you have the full link or QR code.');
   else if (st === 'ended' && a.welcomeReward) body = state('Red packet expired', 'The 7-day claim period has ended. Stay tuned for our next MoonExe event.');
@@ -514,11 +543,10 @@ V.aprecv = () => {
   else if (st === 'own') body = state('This is your red packet', 'Share it so others can open it.', `<button class="rp20-primary" type="button" data-act="apDetail" data-tok="${esc(a.token)}">View details</button>`);
   else if (st === 'full') body = state('Red packet fully claimed', luckyLimitReached(a) ? 'This packet has reached its recipient limit.' : isLucky(a) ? (festivePackets ? 'All amounts have been claimed.' : 'All available prizes have been drawn.') : 'All packets have been opened.', claimList(a));
   else body = apReceivePanel(a, st === 'claimed' ? a.slots.find(slot => slot.by === 'me') : null);
-  const moon = a?.welcomeReward;
   const modern = festivePackets && !moon && ['ready','claimed'].includes(st);
-  return `<div class="screen rp20-receive${modern ? ' rp-modern' : ''}${theme === 'christmas' ? ' rp-christmas' : ''}${moon ? ' rp20-moon' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
-    ${moon ? '' : redPacketArt(theme, 'scene', 'rp20-scene')}${theme === 'christmas' && st !== 'claimed' ? redPacketArt(theme,'strip','rp-snow') : ''}${statusBar()}${top}<div class="scroll">${moon ? moonPacketBrands() : ''}${body}
-    ${moon ? `<div class="rp20-moon-campaign">
+  return `<div class="screen rp20-receive${modern ? ' rp-modern' : ''}${theme === 'christmas' ? ' rp-christmas' : ''}${moon ? ' rp20-moon' : ''}${showGift ? ' moon-unopened' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
+    ${moon ? '' : redPacketArt(theme, 'scene', 'rp20-scene')}${theme === 'christmas' && st !== 'claimed' ? redPacketArt(theme,'strip','rp-snow') : ''}${statusBar()}${top}<div class="scroll">${moon && !showGift ? moonPacketBrands() : ''}${body}
+    ${moon && !showGift ? `<div class="rp20-moon-campaign">
       <img class="rp20-moon-landscape" src="${moonPacketAssets}moonexe-malaysia.webp" alt="">
       <p>Explore Malaysia<br><strong>with MoonExe.</strong></p>
     </div>` : ''}</div></div>`;
@@ -635,7 +663,19 @@ msgHTML = function(m, c, idx){
     else if (a.status === 'CANCELLED') { st = 'Cancelled by sender'; dim = true; }
     else if (a.status === 'FULLY_CLAIMED') { st = 'Fully claimed'; dim = true; } }
   const p = c.group && !m.me && m.who ? GP(m.who) : null;
-  const bub = `<div class="bub apbub rp20-chat ${m.me?'me':''} ${dim?'apdim':''}" style="${redPacketThemeStyle(card?.theme)}" data-id="${m.id}">${p?`<b class="gwho">${esc(p.n)}</b>`:''}<button class="rp-chat-card" data-act="apTap" data-tok="${m.tok}"><span class="rp-chat-icon">${redPacketArt(card?.theme, 'packet')}</span><span class="rp-chat-copy"><b>${esc(card?.msg || 'Best wishes!')}</b><small>${st}</small></span></button><span class="apb-f">YouApp Red Packet</span><span class="bmeta">${m.at}${m.me?' ✓✓':''}</span></div>`;
+  const moon = card?.welcomeReward;
+  const preview = moon
+    ? `<img class="moon-gift-logo" src="${moonPacketAssets}moonexe-white.png" alt="">`
+    : redPacketArt(card?.theme, 'packet');
+  const title = moon ? `${C(card.total)} MYRT welcome gift` : esc(card?.msg || 'Best wishes!');
+  const bub = `<div class="bub apbub rp20-chat ${moon?'moon-gift-chat':''} ${m.me?'me':''} ${dim?'apdim':''}" style="${moon?'':redPacketThemeStyle(card?.theme)}" data-id="${m.id}">
+    ${p?`<b class="gwho">${esc(p.n)}</b>`:''}
+    <button class="rp-chat-card" data-act="apTap" data-tok="${esc(m.tok)}">
+      <span class="rp-chat-icon">${preview}</span>
+      <span class="rp-chat-copy"><b>${title}</b><small>${st}</small></span>
+    </button>
+    <span class="apb-f">${moon?'MoonExe':'YouApp'} Red Packet</span><span class="bmeta">${m.at}${m.me?' ✓✓':''}</span>
+  </div>`;
   return p ? `<div class="grow">${img(p.av, p.n, 'gmav')}${bub}</div>` : bub; };
 
 /* ---- overlays: attach row, chooser, chat/group picker, cancel dialog ---- */
@@ -843,7 +883,11 @@ Object.assign(A, {
   apCancelAsk: () => { S.dialog = 'apCancel'; render(); },
   apCancelOk: () => { const a = apGet(S.apTok); S.dialog = null; redPackets.close(a, 'CANCELLED'); render(); toast(`${MY_(a.refunded)} is back in your wallet.`); },
   moonWalletStart: () => {
-    if (moonCampaign()?.activatePreview()) { render(); return; }
+    if (moonCampaign()?.activatePreview()) {
+      render();
+      document.querySelector('.moon-gift-seal')?.classList.add('is-activated');
+      return;
+    }
     A.apGateGo();
   },
   apGateGo: () => { const resume = S.screen;

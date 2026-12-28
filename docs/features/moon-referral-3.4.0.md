@@ -1,4 +1,4 @@
-﻿# Merchant Referral and Welcome Red Packet
+# Merchant Referral and Welcome Red Packet
 
 Status **Implemented as a browser prototype in 3.4.0. Production integrations are open.**
 
@@ -41,6 +41,14 @@ The deadline is the account creation timestamp plus **168 hours**. A reply six d
 - The ledger uses integer cents and Web Locks where available. Production must serialize reservation and payout with persistent, auditable ledger entries and a unique reward identity across retries, devices, and manual group changes. Use a real settlement hash only after the distribution succeeds.
 
 ## Review and QA
+
+The unopened packet floats up 5 px and tilts slightly, returning after 1.8 seconds. A 0.6-second glint follows on the seal. The cycle repeats every five seconds. A press compresses the seal and release gives a 200 ms bounce. Reduced Motion keeps the pressed color change and skips the movement. The banner and deadline stay still.
+
+Windows headless Chrome, 28 December 2026. Checked the float and glint timing, seal feedback and simulated redemption through Activate, Reconnect and direct Open in both 3.4.0 variants with normal and reduced motion. All twelve paths passed.
+
+On 28 December 2026 the requester selected Option C for the unopened MoonExe welcome packet. The same artwork and illustrated Malaysia banner appear before and after activation. The gold seal shows Activate, Reconnect or Open according to wallet state. Ready packets show the opening count and expiry. The banner opens Discover. The existing claim result and receipt remain separate.
+
+Browser QA on Windows, headless Chrome, 28 December 2026. Open Features → Moon Referral → Red Packet Delivered and tap the packet in chat. Direct Open → 8.88 MYRT received passed in 3.4.0 and 3.4.0 (Animation). In 3.4.0, checked the Open layout at 440 × 928, 390 × 844, 375 × 667 and 320 × 640 CSS px. Also exercised Wallet Inactive → Activate → Open, Report, close and reopen, the Reconnect label and the campaign banner → Discover. Native iOS and Android checks remain open.
 
 **22 December 2026 · Windows Orca browser · 3.4.0 prototype.** Passed simulated signup from the Moon invite through demo OTP, chat reply, identity verification, wallet activation, return to the original packet, opening and re-opening. Repeated greetings produced one 8.88 MYRT history entry. The admin pool reserved 9.00 MYRT before activation and recorded one 9.00 MYRT deduction afterward. Settings linking and the scenario states below were checked in the browser. Run `node --test tools/moon-referral.test.cjs` for reply matching, eligibility, accounting, duplicate settlement, and the exact seven-day boundary. Native notifications, production settlement and store builds remain untested.
 
