@@ -230,6 +230,32 @@ const gateHTML = (title, why) => {
     <div class="pad16" style="padding-bottom:24px">${btn(cta, 'apGateGo', {cls:'btn-block'})}</div></div>`;
 };
 
+const illustratedClaimGate = ['3.4.0', '3.5.0'].includes(prototypeRelease);
+function claimGateHTML(state) {
+  const guest = state === 'guest';
+  const art = guest ? 'sign-in' : 'verify';
+  const heading = guest ? 'Sign in to open your Red Packet' : 'Verify your identity to claim';
+  const detail = guest
+    ? 'Sign in or create an account. We’ll bring you back to this packet when you’re done.'
+    : 'Complete Badge Verification and activate your YouWallet to claim this Red Packet.';
+  const action = guest ? 'Sign in or sign up' : 'Start Badge Verification';
+  return `<div class="screen rp20-receive" style="${redPacketThemeStyle('red')}">
+    ${redPacketArt('red', 'scene', 'rp20-scene')}${statusBar()}
+    <div class="topbar rp20-claim-top">
+      <button class="iconbtn" type="button" data-act="back" aria-label="Close">${ic('close')}</button>
+      <span class="t-headline rp20-title">Red packet</span>
+    </div>
+    <div class="scroll"><div class="rp20-state">
+      <section class="rp20-state-card rp20-claim-gate" aria-labelledby="rp-claim-gate-title">
+        <img src="../features/red-packet/art/claim-${art}.webp" alt="" width="480" height="480">
+        <h2 id="rp-claim-gate-title">${heading}</h2>
+        <p>${detail}</p>
+        <button class="rp20-primary" type="button" data-act="apGateGo">${action}</button>
+      </section>
+    </div></div>
+  </div>`;
+}
+
 /* ---- section 3: create form ---- */
 const DURS = [['1h','1 hour',1],['6h','6 hours',6],['24h','24 hours',24],['3d','3 days',72],['7d','7 days',168],['custom','Custom',0]];
 const apfNew = () => ({type:'lucky', amt:'', count:null, msg:'', theme:'red', expiryOpen:false, forever:true, dur:'24h', days:'', expUnit:'days', touched:{}});
@@ -526,7 +552,11 @@ V.aprecv = () => {
   const a = apGet(S.apTok);
   const theme = a?.theme || apMissingTestCards.get(S.apTok)?.theme;
   const st = apState(a);
-  if (st === 'guest' || st === 'kyc') return gateHTML('Red Packet', 'open this red packet');
+  if (st === 'guest' || st === 'kyc') {
+    return illustratedClaimGate && !a?.welcomeReward
+      ? claimGateHTML(st)
+      : gateHTML('Red Packet', 'open this red packet');
+  }
   const top = `<div class="topbar"><button class="iconbtn" type="button" data-act="back" aria-label="Close">${ic('close')}</button><span class="t-headline" style="flex:1;text-align:center">${['ready','claimed','moonWallet'].includes(st) ? '' : 'Red packet'}</span>${a ? `<button class="iconbtn" type="button" data-act="apReport" aria-label="Report red packet">${ic('apFlag')}</button>` : ''}</div>`;
   const state = (title, detail, extra = '') => `<div class="rp20-state"><section class="rp20-state-card">
     ${a?.welcomeReward ? '' : redPacketArt(theme, 'packet')}<h2>${title}</h2><p>${detail}</p>${extra}</section></div>`;

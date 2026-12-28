@@ -182,6 +182,14 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
+      <div class="jumps"><button type="button" data-j="apRecv:ready" data-packet-access>Red Packet access</button></div>
+      <section class="feature-scenarios" id="packetAccessCases" aria-labelledby="packetAccessTitle" hidden>
+        <h3 id="packetAccessTitle">Red Packet access scenarios</h3>
+        <div class="jumps">
+          <button type="button" data-j="apRecv:guest" data-packet-access>Signed out</button>
+          <button type="button" data-j="apRecv:kyc" data-packet-access>Verification required</button>
+        </div>
+      </section>
       <div class="jumps"><button type="button" id="openNotifications">Notifications</button></div>
       <section class="feature-scenarios" id="notificationScenarios" aria-labelledby="notificationScenariosTitle" hidden>
         <h3 id="notificationScenariosTitle">Notifications scenarios</h3>
@@ -590,7 +598,7 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>People · Liked Hosts</span><div class="seg" role="group" aria-label="Liked Hosts" style="grid-template-columns:repeat(2,1fr)"><button data-s="pplLiked" data-v="has">With people</button><button data-s="pplLiked" data-v="empty">Empty</button></div></div>
       <div class="ctl"><span>Group permissions (as member)</span><div class="seg" role="group" aria-label="Group permissions as member" style="grid-template-columns:repeat(3,1fr)"><button data-j="gPerm:off">Media off</button><button data-j="gPerm:doc">Documents only</button><button data-j="gPerm:voice">Voice off</button><button data-j="gPerm:none">Media and voice off</button><button data-j="gPerm:all" style="grid-column:span 2">Everything allowed</button></div></div>
       <div class="ctl"><span>Group creation</span><div class="seg" role="group" aria-label="Group creation" style="grid-template-columns:repeat(2,1fr)"><button data-j="localsGroup">Locals › Group</button><button data-j="gInvite">Invite link</button></div></div>
-      <div class="ctl"><span>Red Packet</span><div class="jumps" role="group" aria-label="Red Packet"><button data-j="apNew">Create</button><button data-j="apChat">Chat card</button><button data-j="apRecv:ready">Receive</button><button data-j="apRecv:full">Fully claimed</button><button data-j="apRecv:lucky">Lucky draw from Lara</button><button data-j="apHistory">My Red Packet</button><button data-j="apHistory:empty">Empty history</button></div></div>
+      <div class="ctl"><span>Red Packet</span><div class="jumps" role="group" aria-label="Red Packet"><button data-j="apNew">Create</button><button data-j="apChat">Chat card</button><button data-j="apRecv:ready" data-packet-access>Receive</button><button data-j="apRecv:full">Fully claimed</button><button data-j="apRecv:lucky">Lucky draw from Lara</button><button data-j="apHistory">My Red Packet</button><button data-j="apHistory:empty">Empty history</button></div></div>
       <details class="lucky-rates" id="luckyRateAdmin">
         <summary>Lucky draw rates</summary>
         <form id="luckyRateForm" novalidate>
@@ -629,7 +637,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
-<script src="prototype/shell.js?v=release-340-timeline"></script>
+<script src="prototype/shell.js?v=red-packet-access"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-chat"></script>
 <script src="prototype/features/trip-locals/shell.js?v=release-340-timeline"></script>

@@ -13,6 +13,14 @@ Source **Cing, November 19, 2026**, relaying Florence's request
 - **Luckiest** marks the largest claim so far. If two claims tie for the largest amount, the earlier claim gets the badge.
 - Random and Equal split still use a recipient count. All three modes support **Never expires**, presets, and **Custom** durations in hours or days.
 
+## Claim access screens in 3.4.0 and 3.5.0
+
+The regular Red Packet claim flow uses the packet scene and a dedicated illustration for each access requirement. The sign-in screen explains how the user returns to the same packet. The verification screen explains the Badge Verification and active YouWallet requirements. Both buttons use the existing recovery flow. Sending a packet and the MoonExe reward retain their own access screens.
+
+Open **Features → Red Packet access**, then select **Signed out** or **Verification required** while the packet is open. Each preview starts with an eligible demo account so completing the simulated step returns to the same unopened packet. For an actual wallet activation requirement, the app still opens the existing YouWallet activation flow.
+
+Chrome on Windows verified both previews and their return to the packet on 3.4.0 and 3.5.0, including Feature Trip and 3.5.0 Changes. The tested phone widths were 320 and 390 CSS px. A non-simulated profile with KYC unstarted reached the existing verification entry in both base releases. Native sign-in and verification were outside this prototype check.
+
 ## December 2 revision · Optional Lucky draw recipient limit
 
 Source **December 2 request and two Create packet reference screenshots.** Status **Implemented in the browser prototype.**
