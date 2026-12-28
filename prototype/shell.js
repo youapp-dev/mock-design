@@ -9,6 +9,20 @@
   const featureTrip = releaseParams.get('scenario') === 'feature-trip';
   const releaseVersion = releaseParams.get('version');
   const tripsTabEnabled = releaseParams.get('tripsTab') === '1';
+  const weeklyFeatures = document.getElementById('weeklyFeatures');
+  const requestedFeature = params.get('feature')?.trim().toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const focusLink = [...(weeklyFeatures?.querySelectorAll('a') || [])].find(link =>
+    new URL(link.href).searchParams.get('feature') === requestedFeature);
+  if (focusLink) {
+    focusLink.setAttribute('aria-current', 'page');
+    document.title = focusLink.firstChild.textContent + ' · 3.4.0';
+    for (const frame of Object.values(F)) {
+      const src = new URL(frame.dataset.src, document.baseURI);
+      src.searchParams.set('review', 'weekly-340');
+      frame.dataset.src = src.href;
+    }
+  }
   const animationRelease = releaseVersion === '3.4.0' && !featureTrip && params.get('scenario') === 'animation';
 
   document.getElementById('prototypeVersions').outerHTML = renderPrototypeVersionLinks(true);
@@ -483,9 +497,11 @@
   function openListingSearch(mode) {
     previewServiceFeed('search-entry');
     const doc = F.a30.contentDocument;
-    doc.querySelector('[data-act="feedSearch"][data-k="explore"]')?.click();
+    const entry = tripsTabEnabled ? '[data-act="feedSearch"][data-k="explore"]' : '.service-feed-header-search';
+    doc.querySelector(entry)?.click();
     if (mode === 'empty') win('a30').__feedSearchPreview(0,'empty');
-    if (mode === 'add' || mode === 'claim') doc.querySelector('.merchant-owner-entry')?.click();
+    if (['add','claim','status'].includes(mode)) doc.querySelector('.merchant-owner-entry')?.click();
+    if (mode === 'status') win('a30').__previewListingReview();
     if (mode === 'add') doc.querySelector('[data-act="addOwnBusiness"]')?.click();
     status();
   }
@@ -646,14 +662,116 @@
     status();
     closeFeatureDrawer();
   }));
+  const ownershipCases = document.getElementById('walletOwnershipCases');
+  function previewOwnership(mode) {
+    jump('home');
+    win('w2').__ownershipPreview.open(mode);
+    status();
+    closeFeatureDrawer();
+  }
+  ownershipCases?.addEventListener('click', event => {
+    const mode = event.target.closest('[data-owner-preview]')?.dataset.ownerPreview;
+    if (mode) previewOwnership(mode);
+  });
+
+  function activeWallet(entry, action) {
+    win('a30').__set('kyc', 'approved');
+    win('a30').__set('wallet', 'active');
+    jump(entry);
+    action?.();
+  }
+
+  function launchWeeklyFeature(name, scenario) {
+    const tap = (panel, key, value) => {
+      const buttons = [...panel.querySelectorAll('button')];
+      buttons.find(button => button.dataset[key] === value)?.click();
+    };
+    const app = F.a30.contentDocument;
+    const wallet = F.w2.contentDocument;
+    function openFunding(mode) {
+      activeWallet('topup');
+      win('w2').__fundingPreview.select(mode);
+    }
+    const launch = {
+      'direct-referral': () => {
+        activeWallet('invite');
+        tap(directRates, 'directTier', ['vip', 'svip'].includes(scenario) ? scenario : 'free');
+      },
+      'wallet-top-up': () => {
+        openFunding(scenario === 'multi' ? 'multi' : 'myr');
+        if (scenario === 'fpx') wallet.querySelector('#phone [data-method="fpx"]')?.click();
+      },
+      'merchant-listings': () => openListingSearch(['add','empty','search','status'].includes(scenario) ? scenario : 'claim'),
+      'festive-red-packets': () => {
+        const choice = [...regularPacketCases.querySelectorAll('[data-packet-preview]')]
+          .find(button => button.dataset.packetPreview === 'apRecv:festive-' + scenario);
+        jump(choice?.dataset.packetPreview || 'apRecv:festive-christmas');
+      },
+      'external-wallet-ownership': () => previewOwnership(['first','same'].includes(scenario) ? scenario : 'different'),
+      'seamless-referral': () => {
+        document.getElementById('openSeamless').click();
+        if (scenario) tap(invitationPanel, 'invitation', scenario);
+      },
+      'give-vip-get-vip': () => {
+        jump('invite');
+        if (['push','inbox'].includes(scenario)) {
+          const notice = params.get('notice') || 'earned';
+          if ([...vipNoticeCase.options].some(option => option.value === notice)) vipNoticeCase.value = notice;
+          tap(vipScenarios, 'vipChannel', scenario);
+        } else tap(vipScenarios, 'vipRef', scenario || 'earned');
+      },
+      'moonexe-welcome-reward': () => tap(moonReferralScenarios, 'moonPreview', scenario || 'chat'),
+      'locals-and-chat': () => {
+        jump('inbox');
+        if (scenario === 'empty') win('a30').__set('localsEmpty', 'all');
+        else if (['loading','error'].includes(scenario)) win('a30').__set('localsContent', scenario);
+        else app.querySelector('.locals-actions summary')?.click();
+      },
+      'duitnow-transfer': () => {
+        openFunding('myr');
+        if (scenario !== 'methods') wallet.querySelector('#phone [data-method="bank"]')?.click();
+      },
+    };
+    if (!Object.hasOwn(launch, name)) return;
+    launch[name]();
+    status();
+    const controls = {
+      'direct-referral':directRates, 'wallet-top-up':fundingModes, 'merchant-listings':merchantListingCases,
+      'festive-red-packets':regularPacketCases, 'external-wallet-ownership':ownershipCases,
+      'seamless-referral':invitationPanel, 'give-vip-get-vip':vipScenarios,
+      'moonexe-welcome-reward':moonReferralScenarios, 'locals-and-chat':localsChatScenarios,
+      'duitnow-transfer':fundingModes,
+    }[name];
+    // Keep controls within reach in both the desktop panel and mobile drawer.
+    const features = weeklyFeatures.closest('section');
+    features.querySelector('h2').after(controls);
+    if (!controls.hidden && matchMedia('(min-width:761px)').matches) {
+      controls.scrollIntoView({block:'nearest'});
+    }
+    controls.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const data = button.dataset;
+      let choice = data.directTier || data.funding || data.ownerCase || data.ownerPreview ||
+        data.moonPreview || data.vipChannel || data.vipRef || data.invitation || data.packetPreview?.split(':festive-')[1];
+      if (data.s === 'localsContent') choice = data.v;
+      if (data.s === 'localsEmpty') choice = data.v === 'all' ? 'empty' : 'normal';
+      if (!choice) return;
+      const url = new URL(location.href);
+      url.searchParams.set('scenario', choice);
+      if (data.vipChannel) url.searchParams.set('notice', vipNoticeCase.value);
+      else url.searchParams.delete('notice');
+      if (data.funding) {
+        url.searchParams.set('feature', 'wallet-top-up');
+        focusLink.removeAttribute('aria-current');
+        weeklyFeatures.querySelector('a[href$="feature=wallet-top-up"]').setAttribute('aria-current', 'page');
+      }
+      history.replaceState(null, '', url);
+    });
+  }
+
   function launchReleaseDemo(name) {
     const tapWallet = selector => F.w2.contentDocument.querySelector('#phone ' + selector)?.click();
-    function activeWallet(entry, action) {
-      win('a30').__set('kyc', 'approved');
-      win('a30').__set('wallet', 'active');
-      jump(entry);
-      action();
-    }
     function receiveDemo() {
       closeP();
       document.getElementById('openReceive').click();
@@ -799,7 +917,8 @@
     if (packetAccessCases) {
       packetAccessCases.hidden = active !== 'a30' || st.screen !== 'aprecv' || Boolean(win('a30').__moonPacketContext?.());
     }
-    if (fundingModes) {
+    if (ownershipCases) ownershipCases.hidden = active !== 'w2' || st.screen !== 'walletOwnership';
+    if (fundingModes && win('w2').__fundingPreview) {
       fundingModes.hidden = active !== 'w2' || st.screen !== 'walletTopUp';
       const mode = win('w2').__fundingPreview?.mode();
       fundingModes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(mode === b.dataset.funding)));
@@ -937,6 +1056,8 @@
       if (invitationPanel) win('w2').__invites.receive(params.get('ref'), params.get('to'));
       else win('w2').__moonReferral?.captureInvite(params.get('ref'));
       status();
+    } else if (focusLink) {
+      launchWeeklyFeature(requestedFeature, params.get('scenario'));
     } else if (invitationPanel && launchJump === 'seamless-referral') {
       document.getElementById('openSeamless').click();
     } else if (releaseParams.get('localsChanges') === '1' && params.get('feature') === 'trip-locals') {

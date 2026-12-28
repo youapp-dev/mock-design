@@ -14,6 +14,173 @@
       "active": "active"
     },
     {
+      "id": "local:release-3.4.0:seamless:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:seamless",
+      "title": "Preserve the inviter and merchant, service, activity or profile destination through signup. Check interrupted installation, conflicting codes and returning accounts."
+    },
+    {
+      "id": "local:release-3.4.0:vip:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:vip",
+      "title": "Grant one month to each participant after verification. Check earned months, inbox messages, simulated push and all 13 notification cases."
+    },
+    {
+      "id": "local:release-3.4.0:rates",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Direct referral earnings",
+      "weeklyFocus": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "direct-referral",
+          "label": "Free"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "direct-referral",
+          "label": "VIP",
+          "scenario": "vip"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "direct-referral",
+          "label": "SVIP",
+          "scenario": "svip"
+        }
+      ],
+      "previewChecked": true
+    },
+    {
+      "id": "local:release-3.4.0:fiat-topup",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Wallet top-up",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "wallet-top-up",
+          "label": "Default MYR"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "wallet-top-up",
+          "label": "Five currencies",
+          "scenario": "multi"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "wallet-top-up",
+          "label": "FPX",
+          "scenario": "fpx"
+        }
+      ],
+      "weeklyFocus": true
+    },
+    {
+      "id": "local:release-3.4.0:merchant-listings",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Merchant listings",
+      "weeklyFocus": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "merchant-listings",
+          "label": "Claim a listing"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "merchant-listings",
+          "scenario": "search",
+          "label": "Search entry"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "merchant-listings",
+          "label": "Register",
+          "scenario": "add"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "merchant-listings",
+          "label": "No match",
+          "scenario": "empty"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "merchant-listings",
+          "label": "In review",
+          "scenario": "status"
+        }
+      ],
+      "previewChecked": true
+    },
+    {
+      "id": "local:release-3.4.0:festive",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Festive Red Packets",
+      "weeklyFocus": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "festive-red-packets",
+          "label": "First QR scan"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "festive-red-packets",
+          "label": "Credited",
+          "scenario": "received"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "festive-red-packets",
+          "label": "Rankings",
+          "scenario": "complete"
+        }
+      ],
+      "previewChecked": true
+    },
+    {
+      "id": "local:release-3.4.0:wallet-owner",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "External wallet ownership",
+      "weeklyFocus": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "external-wallet-ownership",
+          "label": "Blocked preview"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "external-wallet-ownership",
+          "label": "First connection",
+          "scenario": "first"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "external-wallet-ownership",
+          "label": "Reconnect",
+          "scenario": "same"
+        }
+      ],
+      "pendingImplementation": true,
+      "previewChecked": true
+    },
+    {
       "id": "local:release-3.4.0:seamless",
       "kind": "feature",
       "local": true,
@@ -23,17 +190,29 @@
       "previews": [
         {
           "version": "3.4.0",
-          "demo": "seamless-referral",
+          "feature": "seamless-referral",
           "label": "Referral QR"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "seamless-referral",
+          "label": "Resume signup",
+          "scenario": "resume"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "seamless-referral",
+          "label": "Conflict",
+          "scenario": "conflict"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "seamless-referral",
+          "label": "Returning user",
+          "scenario": "returning"
         }
-      ]
-    },
-    {
-      "id": "local:release-3.4.0:seamless:story-1",
-      "kind": "story",
-      "local": true,
-      "parent": "local:release-3.4.0:seamless",
-      "title": "Scan a personal or listing QR, review the sender and destination, then continue after sign-up or installation."
+      ],
+      "weeklyFocus": true
     },
     {
       "id": "local:release-3.4.0:vip",
@@ -45,17 +224,119 @@
       "previews": [
         {
           "version": "3.4.0",
-          "demo": "vip-referral",
-          "label": "Invite friends"
+          "feature": "give-vip-get-vip",
+          "label": "Friend verified"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "give-vip-get-vip",
+          "label": "Benefits",
+          "scenario": "benefits"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "give-vip-get-vip",
+          "label": "Pending",
+          "scenario": "pending"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "give-vip-get-vip",
+          "label": "Notifications",
+          "scenario": "inbox"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "give-vip-get-vip",
+          "scenario": "push",
+          "label": "Push preview"
         }
-      ]
+      ],
+      "weeklyFocus": true
     },
     {
-      "id": "local:release-3.4.0:vip:story-1",
-      "kind": "story",
+      "id": "local:release-3.4.0:feature-3",
+      "kind": "feature",
       "local": true,
-      "parent": "local:release-3.4.0:vip",
-      "title": "Confirm one VIP month per verified friend for both members. Check three stacked months, duplicate approvals and the individual SVIP exception."
+      "parent": "local:release-3.4.0",
+      "title": "MoonExe welcome reward",
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "moonexe-welcome-reward",
+          "label": "Welcome chat"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "moonexe-welcome-reward",
+          "label": "Reconnect",
+          "scenario": "reconnect"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "moonexe-welcome-reward",
+          "label": "Reward",
+          "scenario": "packet"
+        }
+      ],
+      "previewChecked": true,
+      "weeklyFocus": true
+    },
+    {
+      "id": "local:release-3.4.0:locals",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Locals and Chat",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "locals-and-chat",
+          "label": "Open + menu"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "locals-and-chat",
+          "label": "Loading",
+          "scenario": "loading"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "locals-and-chat",
+          "label": "Retry",
+          "scenario": "error"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "locals-and-chat",
+          "label": "Empty",
+          "scenario": "empty"
+        }
+      ],
+      "weeklyFocus": true
+    },
+    {
+      "id": "local:release-3.4.0:duitnow",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Wallet · DuitNow Transfer",
+      "weeklyFocus": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "feature": "duitnow-transfer",
+          "label": "Transfer amount"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "duitnow-transfer",
+          "label": "Method order",
+          "scenario": "methods"
+        }
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:notifications",
@@ -80,26 +361,11 @@
       "title": "Filter unread alerts, open an update, and return to its row. Try the failure and recovery scenarios."
     },
     {
-      "id": "local:release-3.4.0:locals",
-      "kind": "feature",
-      "local": true,
-      "parent": "local:release-3.4.0",
-      "title": "Locals actions",
-      "previewChecked": true,
-      "previews": [
-        {
-          "version": "3.4.0",
-          "demo": "chat",
-          "label": "Locals"
-        }
-      ]
-    },
-    {
       "id": "local:release-3.4.0:locals:story-1",
       "kind": "story",
       "local": true,
       "parent": "local:release-3.4.0:locals",
-      "title": "Open the + menu from All, Host and Group. Try all five shortcuts and return to the same filter."
+      "title": "Open the five actions from every inbox tab. Return with the query and tab preserved. Check loading, error, retry and empty states."
     },
     {
       "id": "local:release-3.4.0:chat-voice",
@@ -212,26 +478,11 @@
       "title": "Review fixed and editable SGD amounts, the MYR conversion, fees and funding wallet before confirmation."
     },
     {
-      "id": "local:release-3.4.0:fiat-topup",
-      "kind": "feature",
-      "local": true,
-      "parent": "local:release-3.4.0",
-      "title": "MYR top-up & DuitNow Transfer",
-      "previewChecked": true,
-      "previews": [
-        {
-          "version": "3.4.0",
-          "demo": "topup",
-          "label": "Top up"
-        }
-      ]
-    },
-    {
       "id": "local:release-3.4.0:fiat-topup:story-1",
       "kind": "story",
       "local": true,
       "parent": "local:release-3.4.0:fiat-topup",
-      "title": "Choose the Malaysian ringgit top-up route and review DuitNow Transfer and other available payment methods."
+      "title": "Review automatic MYR and five currencies. Hide fee labels on the method list and review the payment total for FPX online banking."
     },
     {
       "id": "local:release-3.4.0:receipts",
@@ -464,26 +715,11 @@
       "status": "To Do"
     },
     {
-      "id": "local:release-3.4.0:feature-3",
-      "kind": "feature",
-      "local": true,
-      "parent": "local:release-3.4.0",
-      "title": "Moon Referral & Welcome Red Packet",
-      "previews": [
-        {
-          "version": "3.4.0",
-          "demo": "moon-referral",
-          "label": "Moon Referral Preview"
-        }
-      ],
-      "previewChecked": true
-    },
-    {
       "id": "local:release-3.4.0:feature-3:story-1",
       "kind": "story",
       "local": true,
       "parent": "local:release-3.4.0:feature-3",
-      "title": "Register with a Moon referral"
+      "title": "Start MoonExe chat through the referral invitation and send a qualifying greeting."
     },
     {
       "id": "local:release-3.4.0:feature-3:story-1:item-1",
@@ -6846,11 +7082,56 @@
       "parent": "plane:module-summary:2.5.3:plane-items:stories",
       "status": "Done",
       "missingFromPlane": false
+    },
+    {
+      "id": "local:release-3.4.0:rates:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:rates",
+      "title": "Compare Free at 0.05%, VIP at 0.2% and SVIP at 0.4%. RM90,000 in eligible payments earns RM45, RM180 and RM360 respectively."
+    },
+    {
+      "id": "local:release-3.4.0:merchant-listings:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:merchant-listings",
+      "title": "Register a new business or claim a search result. Reopen the same branch to see its review status and prevent duplicate claims."
+    },
+    {
+      "id": "local:release-3.4.0:festive:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:festive",
+      "title": "Open the Christmas packet from a first scan. Check wallet credit, recipient ranking, the thank-you draft and the return packet across six themes."
+    },
+    {
+      "id": "local:release-3.4.0:wallet-owner:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:wallet-owner",
+      "title": "Pending implementation. Bind a wallet permanently to the first KYC-verified identity. Disconnection keeps the binding. Only that identity may reconnect. Explain any blocked attempt."
+    },
+    {
+      "id": "local:release-3.4.0:duitnow:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:duitnow",
+      "title": "Verify that DuitNow Transfer appears first on the MYR list. Open the transfer amount and go back to the methods."
     }
   ],
   "overrides": {},
   "hidden": [],
   "history": [
+    {
+      "title": "Linked ten weekly priorities to 3.4.0",
+      "detail": "Added shareable scenario links for the current review. External wallet ownership is pending implementation. Engineering progress and dates retain their recorded values.",
+      "versions": [
+        "local:release-3.4.0"
+      ],
+      "reason": "Product confirmed this week’s review scope for 3.4.0.",
+      "actor": "Tech Timeline",
+      "at": "2026-12-28T10:00:00.000Z"
+    },
     {
       "title": "Synced 3.4.0 and 3.5.0 web prototypes",
       "detail": "Added 13 web flows to the existing 3.4.0 release and 24 features to the 3.5.0 review scope. These include referrals, chat, notifications, payments, business listings, service creation, Nearby and the separate Trips · Locals preview. Older Trips and admin scenarios still use Feature Trip.",

@@ -13,7 +13,7 @@ const AP_MESSAGES = [...(festivePackets ? ['Merry Christmas!', 'Happy Deepavali!
 const AP_MESSAGE_LIMIT = 50;
 const apPeople = n => `${n} ${n === 1 ? 'person' : 'people'}`;
 const apRecipientDetails = a => isLucky(a) && !a.count ? 'No people limit' : apPeople(a.count);
-const apTypeDetails = a => `${festivePackets && a.type === 'random' ? AP_TYPES.lucky : AP_TYPES[a.type]} · ${apRecipientDetails(a)}`;
+const apTypeDetails = a => `${AP_TYPES[a.type]} · ${apRecipientDetails(a)}`;
 const moonCampaign = () => new URLSearchParams(location.search).get('version') === '3.4.0'
   ? wallet2Frame()?.__moonReferral : null;
 const moonPacket = () => moonCampaign()?.packet();
@@ -409,6 +409,16 @@ const moonPacketEnvelope = () => `<div class="rp20-moon-envelope rp20-closed" ar
 </div>`;
 const moonPacketBrands = () => `<div class="rp20-moon-brands"><img src="${moonPacketAssets}youapp-white.png" alt="YouApp"><span aria-hidden="true">×</span><img src="${moonPacketAssets}moonexe-white.png" alt="MoonExe"></div>`;
 
+// A direct QR can be the recipient’s first interaction with this sender.
+function packetReplyChat(packet) {
+  const existing = apPersonChat(packet.creator);
+  if (existing || !festivePackets || packet.welcomeReward) return existing;
+  const person = who(packet.creator);
+  const chat = {id:'c-' + packet.creator, name:person.n, av:person.av, at:'Today', msgs:[]};
+  C6().convs.unshift(chat);
+  return chat;
+}
+
 // Regular packets use the shared receipt. Campaign packets keep their dedicated layout.
 const greetings = {christmas:'Merry Christmas!', raya:'Selamat Hari Raya', birthday:'Happy birthday!', deepavali:'Happy Deepavali!', red:'Best wishes!', youapp:'Best wishes!'};
 const packetGreeting = theme => greetings[theme] || 'Best wishes!';
@@ -453,14 +463,14 @@ function modernPacket(a, claim, sender, opening) {
   if (!claim) {
     const faces = got.slice(-3).reverse().map(x => img(who(x.by).av,'')).join('');
     const hurry = a.count && got.length >= a.count/2 && got.length < a.count;
-    return `<header class="rp20-sender">${img(sender.av,'')}<h1>${esc(sender.n)} sent you a red packet</h1><p>${apTypeDetails(a)}</p></header>
+    return `<header class="rp20-sender">${img(sender.av,'')}<h1>${esc(sender.n)} sent you a red packet</h1><p>${a.type === 'equal' ? AP_TYPES.equal : AP_TYPES.lucky} · ${apRecipientDetails(a)}</p></header>
       <div class="rp-present${opening ? ' unsealing' : ''}">${redPacketArt(a.theme,'packet','rp-gift')}</div>
       <button class="rp-unseal" type="button" data-act="apOpenIt"${opening ? ' disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : 'Open'}</button>
       <div class="rp-activity">${faces ? `<span class="rp20-openers">${faces}</span>` : ''}${apOpenedLabel(a)}${hurry ? ' · Be quick!' : !a.count ? ` · ${MY_(redPacketAmountLeft(a))} left` : ''}</div>
       ${a.expiresAt ? `<time class="rp-expiry">Expires ${new Date(a.expiresAt).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>` : ''}`;
   }
   const pending = settling.has(a);
-  const canReply = apConversation(S.apSource) || apPersonChat(a.creator);
+  const canReply = apConversation(S.apSource) || sender.n;
   return `<div class="rp-reveal${S.apJust ? ' animate' : ''}">
       <div class="rp-insert" aria-hidden="true"><b>RM</b></div>${redPacketArt(a.theme,'packet','rp-gift')}
       <span aria-hidden="true"><i>RM</i><i>RM</i><i>RM</i><i>RM</i></span></div>
@@ -472,7 +482,7 @@ function modernPacket(a, claim, sender, opening) {
       </div>
       <div class="rp20-result-actions">
         ${canReply ? `<button type="button" class="rp20-secondary" data-act="apThanks">${ic('chat')} Say thanks</button>` : ''}
-        ${apPersonChat(a.creator) ? `<button type="button" class="rp20-primary" data-act="apReturnGift">${ic('apGift')} Send one back</button>` : ''}
+        ${sender.n ? `<button type="button" class="rp20-primary" data-act="apReturnGift">${ic('apGift')} Send one back</button>` : ''}
       </div>
       ${recipientList(a,claim)}
       ${redPacketArt(a.theme,'strip','rp20-strip')}
@@ -798,12 +808,12 @@ Object.assign(A, {
   apFinishSend,
   apThanks: () => {
     const a = apGet(S.apTok);
-    const chat = a && (apConversation(S.apSource) || apPersonChat(a.creator));
+    const chat = a && (apConversation(S.apSource) || packetReplyChat(a));
     if (chat) apVisitChat(chat, 'Thank you for the red packet!');
   },
   apReturnGift: () => {
     const a = apGet(S.apTok);
-    const chat = a && apPersonChat(a.creator);
+    const chat = a && packetReplyChat(a);
     if (!chat) return;
     S.apCtx = chat.id;
     S.apf = {...apfNew(), theme:redPacketTheme(a.theme), msg:festivePackets ? packetGreeting(a.theme) : ''};
@@ -981,7 +991,9 @@ function apDemo(st){ apSeed(); S.apSim = null; S.apJust = false; S.apSource = nu
     const claimed = ['catherine','juan','daniel','fionna'];
     if (['adding','received','complete'].includes(mode)) claimed.push('me');
     if (mode === 'complete') claimed.push('kwang','maulaura');
-    const preview = redPackets.create({theme, creator:'lara', type:'random', total:1288, count:7, msg:packetGreeting(theme), claimed});
+    // The weekly QR preview starts without a conversation with this sender.
+    const creator = weeklyReview ? 'ismaul' : 'lara';
+    const preview = redPackets.create({theme, creator, type:'random', total:1288, count:7, msg:packetGreeting(theme), claimed});
     if (mode === 'adding') showWalletProgress(preview, 4200);
     S.apTok = preview.token;
     return 'aprecv';
@@ -1070,11 +1082,14 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
 
   function updateCreationControl(selector, change) {
     const scrollTop = document.getElementById('apScroll')?.scrollTop || 0;
+    const themesLeft = document.querySelector('.rp-theme-options')?.scrollLeft || 0;
     const focus = document.activeElement?.matches(':focus-visible');
     change();
     render();
     const scroll = document.getElementById('apScroll');
     if (scroll) scroll.scrollTop = scrollTop;
+    const themes = scroll?.querySelector('.rp-theme-options');
+    if (themes) themes.scrollLeft = themesLeft;
     if (focus) scroll?.querySelector(selector)?.focus({preventScroll:true});
   }
 
@@ -1159,8 +1174,13 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     apTheme: el => {
       const theme = redPacketTheme(el.dataset.v);
       if (theme === S.apf.theme) return;
-      updateCreationControl(`[data-act="apTheme"][data-v="${theme}"]`, () => { if (festivePackets && (!S.apf.msg.trim() || S.apf.msg === packetGreeting(S.apf.theme))) S.apf.msg = packetGreeting(theme);
-        S.apf.theme = theme; });
+      updateCreationControl(`[data-act="apTheme"][data-v="${theme}"]`, () => {
+        if (festivePackets && (!S.apf.msg.trim() || S.apf.msg === packetGreeting(S.apf.theme))) {
+          S.apf.msg = packetGreeting(theme);
+        }
+        S.apf.theme = theme;
+      });
+      document.querySelector('.rp-theme-options [aria-pressed="true"]')?.scrollIntoView({block:'nearest', inline:'nearest'});
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       document.querySelector('.rp20-preview .rp20-packet')?.animate(
         [{opacity:.35, scale:.94, translate:'0 6px'}, {opacity:1, scale:1, translate:'0 0'}],

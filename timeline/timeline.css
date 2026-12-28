@@ -106,6 +106,7 @@ summary { cursor: pointer; }
 .feature[open] .feature-name::before { transform: rotate(45deg); }
 .feature-date { display: grid; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .feature-date.deploy-date small { color: inherit; }
+.scope-group { margin: 22px 0 10px; font-size: 15px; }
 .feature-previews { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 15px; padding-inline-start: 17px; }
 .feature-previews a { color: var(--accent); font-weight: 600; font-size: 12px; text-underline-offset: 3px; }
 .group-actions { justify-content: flex-end; padding: 5px 12px; }
