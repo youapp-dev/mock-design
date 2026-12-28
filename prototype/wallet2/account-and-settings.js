@@ -352,7 +352,6 @@ V.settings = () => { const sw = (k,on) => `<button class="st-sw ${on?'on':''}" d
     ${r('userplus','Refer a friend','Invite friends, earn rewards, and grow together!',undefined,'nav','data-to="invite"')}
     ${(() => { const by = rfRefBy(); return by
       ? r('link','Referred by '+by.n,'Linked to your account. It can’t be changed.',`<span class="st-code">${by.c}</span>`,window.__vipReferral ? 'nav' : 'noop','data-to="refCode"')
-      : scen.paid==='yes' ? r('link','Referral code','Codes can only be added before your first payment.','','noop')
       : r('link','Referral code','Add the code a friend shared with you','<span class="link" style="font-size:13px">Add</span>','nav','data-to="refCode"'); })()}
     <h2 class="st-h">Security</h2>
     ${r('link','Connected account','Google account · Privy','<span class="tag act">Verified</span>','toast','data-msg="Signed in with Google through Privy."')}
@@ -722,7 +721,7 @@ Object.assign(META, {
   myQr:{name:'My QR (Get Paid)', ph:1, rules:['My Ethereum QR with address, copy and Share QR. ERC-20 USDT, USDC and MYRT accepted, YouApp fee 0%.']},
   txHist:{name:'Transaction History', ph:1, rules:['Transaction shows Total Balance and monthly spend. Rows are grouped by month and can be filtered by status. Empty history shows zero monthly spend and an empty message.','Earnings shows the host setup checklist for non-hosts and the earnings balance for hosts.']},
   txReceipt:{name:'Receipt', ph:1, rules:['Transaction details (reference, tx hash, type, timestamp, confirmations) and payment detail with total. Download and Share.']},
-  settings:{name:'Settings', ph:1, rules:['Referral code row: Add (no referrer, no payment yet), Referred by X (linked, read-only), or locked “Codes can only be added before your first payment.”','Invite link: a signed-up user with no referrer and no payment yet who opens a friend’s invite link gets “Link Scarlette as your referrer?” (Link / Not now). Already linked or already paid: the link just opens that person’s profile. Demo: panel action “Open Scarlette’s invite link”.','From the 3.0 Figma Settings. Account, Wallet (Transaction, PIN setting, Travel card, Limits, Payment threshold, Wallet address, Export Wallet, Refer a friend), Security, Privacy toggles, Preference, Support, Log out.','Rows not built in this prototype show a short message.']},
+  settings:{name:'Settings', ph:1, rules:['Referral code row: Add code if unlinked, or Referred by X if linked (read-only).','Invite link: a signed-up user with no referrer who opens a friend’s invite link gets “Link Scarlette as your referrer?” (Link / Not now). Already linked: the link just opens that person’s profile. Demo: panel action “Open Scarlette’s invite link”.','From the 3.0 Figma Settings. Account, Wallet (Transaction, PIN setting, Travel card, Limits, Payment threshold, Wallet address, Export Wallet, Refer a friend), Security, Privacy toggles, Preference, Support, Log out.','Rows not built in this prototype show a short message.']},
   pinCur:{name:'Change PIN', ph:1, rules:['Current PIN (000000 shows the wrong-PIN error), then new PIN, confirm, success. Forgot PIN sends an email OTP (demo 123456) and goes to new PIN.']},
   editProfile:{name:'Edit Profile', ph:1, rules:['Photos, Display Name, Username (locked for 30 days), Email, Mobile, Bio, Home City, Gender, Date of Birth, Languages, Passions. Save Changes.']},
   createExp:{name:'Create Experience (8 steps)', ph:1, rules:['1 category + subcategory · 2 title and description (required) · 3 photos (min 3) · 4 activities (max 5) · 5 map location · 6 schedule with sessions · 7 min / max participants · 8 price per pax (0 = FREE). Submitted for review.']},
@@ -858,7 +857,7 @@ function renderPanel(){ const m = META[S.screen] || META.home;
     ${segCtl('Scan payment outcome','scanResult',[['ok','Success'],['pending','Pending Next Attempt'],['fail','Fail Next Attempt']])}
     ${segCtl('Referral at sign-up','ref',[['scarlette','Scarlette'],['none','No code']])}
     ${segCtl('Referred friends','refs',[['has','Has friends'],['none','None yet']],'Refer a Friend empty state.')}
-    ${segCtl('First payment','paid',[['no','Not yet'],['yes','Done']],'A referrer can only be linked before the first payment. Use “Open Scarlette’s invite link” below.')}
+    ${segCtl('First payment','paid',[['no','Not yet'],['yes','Done']],'You can add a code before or after your first payment if you have no referrer.')}
     ${segCtl('Elite','sh',[['none','Not yet'],['pending','In review'],['active','Active'],['revoked','Ended']],'Not yet: apply with the webview form. In review: request sent, waiting up to 48 hours. Active also sets the free SVIP. Ended: back to the earlier tier.')}
     ${segCtl('Elite level','lvl',[['0','Elite'],['1','Elite 1'],['2','Elite 2'],['3','Elite 3']],'Elite 1-3 need Fee phase 2.')}
     ${segCtl('Elite check','elChk',[['first90','First 90 days'],['year','Yearly']],'First 90 days: RM100k. Yearly: RM300k for Elite, RM5m / RM25m / RM150m for Elite 1-3.')}

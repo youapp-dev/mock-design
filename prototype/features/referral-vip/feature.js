@@ -114,7 +114,7 @@
     return {
       intro:scanned
         ? '<div><h1 class="t-title">Confirm your referrer</h1><p class="t-body muted">We filled in the code from your invitation.</p></div>'
-        : '<div><h1 class="t-title">Who invited you?</h1><p class="t-body muted">Add a code before your first payment.</p></div>',
+        : '<div><h1 class="t-title">Who invited you?</h1><p class="t-body muted">Enter the code your friend shared with you.</p></div>',
       match, benefit,
       footer:note + btn(label, code ? 'rfLink' : 'noop', {
         disabled:!code, data:owner ? 'aria-describedby="rcNote"' : '',
@@ -240,6 +240,22 @@
     },
     isDemo:() => !!demo,
     hasPromo:() => !demo?.noPromo,
+    selectReferrer(value) {
+      // Switching the Quick Scenario persona must preserve the saved account’s referral.
+      if (!relation() && !demo?.referral && !moon()?.preview) return;
+      const approved = verified();
+      window.__moonReferral?.clearPreview();
+      if (!demo) {
+        saved = {scen, state:S, scenarioPreview};
+        scenarioPreview = true;
+        scen = {...scen};
+        S = {...S};
+      }
+      demo = {actor:'demo-friend', verified:approved, noPromo:demo?.noPromo};
+      S.rfCode = S.rfErr = '';
+      S.scannedInvitation = null;
+      if (value === 'scarlette') linked(referrerById('scarlette'), 'SCAR88', approved, {silent:true});
+    },
     attribution() {
       const entry = demo?.referral || relation();
       if (!entry) return null;

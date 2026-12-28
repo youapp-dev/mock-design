@@ -1167,6 +1167,7 @@ Object.assign(A, {
   /* panel */
   scen: el => {
     const {k, v} = el.dataset;
+    if (k === 'ref' && v !== scen.ref) window.__vipReferral?.selectReferrer(v);
     scen[k] = v;
     if (k === 'vipEnd' || k === 'tier') S.dismissedVipReminder = null;
     const vipDatePreview = k === 'vipEnd' && (v === 'soon' || v === 'expired');

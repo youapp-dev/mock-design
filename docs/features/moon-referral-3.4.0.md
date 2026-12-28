@@ -9,7 +9,7 @@ On 28 December 2026, Product shared MoonExe's updated campaign direction. The ca
 
 ## Product definition
 
-1. Accept **MOON** and **MOONEXE** at signup, through an invitation, or in Settings before the first payment when the account has no referrer. Preserve the first valid attribution, invalid-code recovery, and the separate [Give VIP, Get VIP](referral-vip-3.4.0.md) identity verification rules.
+1. Accept **MOON** and **MOONEXE** at signup, through an invitation, or in Settings whenever the account has no referrer. Preserve the first valid attribution, invalid-code recovery, and the separate [Give VIP, Get VIP](referral-vip-3.4.0.md) identity verification rules.
 2. Show the Malaysia welcome dialog once on a new account's first Home visit. After dismissal, show the MoonExe confirmation banner. An existing member sees the confirmation on successful linking in Settings. The banner says **Your referral is confirmed. Say hi!** with **Open chat** as its action.
 3. Open the same direct conversation from the notification, YouPage, Settings or the chat list. The welcome message invites a conversation about Malaysia. Any non-empty message counts as chat activity. Users can respond in their own language. Enter and Send use the same flow. Offline users keep their draft and can retry after reconnecting.
 4. MoonExe admins manually choose red packet recipients at random from referred accounts that have messaged MoonExe. A message only records chat participation. There is no automatic award, reservation, wallet activation prompt or claim countdown. The merchant review panel shows **Referral linked** or **Message received** per account. Admin selection and delivery occur separately.

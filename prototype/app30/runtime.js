@@ -4782,10 +4782,9 @@ V.settings = () => { const c = C6(); const p = c.prof; const act = wActive() && 
       ${act?sr7('export','Export Wallet','Export your private key','openExport'):''}
       ${sr7('pplus','Refer a friend','Invite friends, earn rewards, and grow together!','openRefer')}
       ${(() => { let w = {}; try { w = JSON.parse(localStorage.getItem('w2scen')||'{}'); } catch(e){}
-        const ref = w.ref || 'scarlette', paid = w.paid === 'yes';
+        const ref = w.ref || 'scarlette';
         const by = ref==='none' ? null : ref==='scarlette' ? ['Scarlette','SCAR88'] : [w.refName||'Juan', w.refCode||'JU4N7'];
         return by ? sr7('link','Referred by '+by[0],'Linked to your account. It can’t be changed.','openRefCode',`<span>${by[1]}</span>`)
-          : paid ? sr7('link','Referral code','Codes can only be added before your first payment.','openRefCode')
           : sr7('link','Referral code','Add the code a friend shared with you','openRefCode','<span class="link">Add</span>'); })()}`);
   return `<div class="screen">${statusBar()}${topBar('Settings')}<div class="scroll set7">
     ${sg7('Your account', `<button class="srow7 acc7" data-act="openProfEdit">${img(p.media[0].k,'You','av44')}<span class="st7"><b class="nm7">${esc(p.name)} ${identityBadges(isHost(), kyc()==='approved' ? vbadge() : '')}</b><small>@${esc(p.uname)}</small></span><span class="sr7">${ic('chev')}</span></button>`)}
