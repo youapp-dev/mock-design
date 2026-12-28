@@ -25,8 +25,12 @@ def review(browser):
         btn.click()
 
     visit("3.5.0/")
-    page.locator("#openDouglas").click()
-    expect(page.locator("#festivalTitle")).to_have_text("campaign-douglas ori")
+    expect(page.locator(".version-current a[href$='?scenario=campaign']")).to_have_count(1)
+    expect(page.locator("#openDouglas, #douglasAdmin")).to_have_count(0)
+    for renderer in (app, wallet):
+        assert renderer.locator("#phone").evaluate("() => Campaign350.design") == "douglas"
+    page.locator("#openCampaign").click()
+    expect(page.locator("#festivalTitle")).to_have_text("Campaign scenarios")
     expect(campaign.locator(".pop")).to_contain_text("RM88,888")
     expect(campaign.locator("#phone[data-art]")).to_have_count(0)
     expect(campaign.locator(".disc,.nav")).to_have_count(0)
@@ -77,9 +81,10 @@ def review(browser):
         expect(campaign.locator("#phone[data-screen]")).to_be_attached()
         assert campaign.locator("#scr").inner_text().strip(), key
     with context.expect_page() as popup:
-        page.locator("#douglasAdmin").click()
+        page.locator("#campaignAdmin").click()
     original_admin = popup.value
     original_admin.locator('[data-admin-scenario="campaigns"]').evaluate("b=>b.click()")
+    assert original_admin.evaluate("Campaign350.design") == "douglas"
     original_root = original_admin.locator("#admin-campaigns")
     original_root.locator('[data-act="go-cny"]').first.click()
     expect(original_root.frame_locator("iframe").first.locator("#phone[data-screen]")).to_be_attached()
@@ -91,7 +96,10 @@ def review(browser):
     expect(original_root.locator(".miniLog")).to_contain_text("YA-10350")
     original_admin.close()
     print("PASS Douglas original, opt-in, return, admin consent and sample scenarios")
-    page.locator("#openCampaign").click()
+    backup = page.locator(".version-links details").filter(has_text="Jade Pass")
+    backup.locator("summary").click()
+    backup.locator("a[href$='?scenario=campaign-jade']").click()
+    expect(page.locator("#festivalTitle")).to_have_text("Jade Pass · Backup")
     expect(campaign.locator("#phone[data-art=jade]")).to_be_attached()
     expect(campaign.locator(".pop")).to_contain_text("RM88,888")
     expect(app.locator(".cp-host > .status")).to_be_hidden()
@@ -138,6 +146,8 @@ def review(browser):
     with context.expect_page() as popup:
         page.locator("#campaignAdmin").click()
     admin = popup.value
+    admin.wait_for_load_state()
+    assert admin.evaluate("Campaign350.design") == "jade"
     admin.locator(".admin-scenarios > summary").click()
     admin.locator('[data-admin-scenario="overview"]').click()
     admin.locator('.sidebar-item[href="#campaigns"]').click()
@@ -213,13 +223,23 @@ def review(browser):
             expect(campaign.locator(".pop")).to_contain_text("RM100,000")
             scenario("cny")
     print("PASS post-join scenarios, calculator, location, simulated payment, sharing, receipt and results")
-    visit("3.5.0/?scenario=campaign")
+    visit("3.5.0/?scenario=campaign-jade")
     expect(campaign.locator(".pop")).to_be_visible()
     campaign.locator("[data-a=popin]").click()
     for width in (375, 320, 430):
         page.set_viewport_size({"width": width, "height": 760})
         expect(campaign.locator(".gd")).to_be_visible()
         assert campaign.locator(".gd").evaluate("e=>e.scrollWidth<=e.clientWidth+1"), width
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.locator(".version-current a[href$='?scenario=campaign']").click()
+    expect(app.locator(".cp-douglas")).to_contain_text("See your campaign")
+    expect(app.locator(".cp-pass")).to_have_count(0)
+    scenario("reset")
+    expect(campaign.locator(".pop")).to_contain_text("RM88,888")
+    visit("3.5.0/?scenario=campaign-douglas-ori")
+    expect(page.locator(".version-current [aria-current=page]")).to_have_text("3.5.0 (Campaign)")
+    expect(campaign.locator(".pop")).to_contain_text("RM88,888")
+    expect(app.locator(".cp-host")).to_have_attribute("data-design", "douglas")
     visit("3.4.0/")
     expect(page.locator("#openCampaign")).to_have_count(0)
     assert not errors, errors

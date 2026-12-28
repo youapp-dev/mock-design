@@ -114,5 +114,5 @@ function frame(container,options) {
 return {design,forDesign,key,ledger,payments:PAY,multiplierStart:from,read,save,update,reset,register,schedule,frame,artwork,defaults,originalTerms,esc};
 }
 const chosen=window.frameElement?.campaignOptions?.design || new URLSearchParams(window.location?.search).get('design');
-return forDesign(chosen==='douglas'?'douglas':'jade');
+return forDesign(chosen==='jade'?'jade':'douglas');
 })();

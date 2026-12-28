@@ -1,6 +1,6 @@
 const Z={...Campaign350.defaults('cny'),view:'guide',preview:!window.frameElement?.campaignOptions,...window.frameElement?.campaignOptions};
 // Both presentations use Douglas's original screen markup and calculations.
-const original = Z.design === 'douglas';
+const original = Campaign350.design === 'douglas';
 const integrated = original && !Z.preview;
 const signal = name => window.frameElement?.dispatchEvent(new CustomEvent(name));
 let persist=!!Z.member;

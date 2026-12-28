@@ -2,6 +2,7 @@ const renderPrototypeVersionLinks = (() => {
   const root = new URL('../', document.currentScript.src);
   const versions = {
     Current: [
+      ['3.5.0 (Campaign)', '3.5.0/?scenario=campaign'],
       ['3.4.0', '3.4.0/'],
       ['3.4.0 (Animation)', '3.4.0/?scenario=animation'],
     ],
@@ -13,11 +14,13 @@ const renderPrototypeVersionLinks = (() => {
     ],
     'Next Version': [
       ['3.5.0', '3.5.0/'],
-      ['3.5.0 (Campaign)', '3.5.0/?scenario=campaign'],
-      ['campaign-douglas ori', '3.5.0/?scenario=campaign-douglas-ori'],
       ['3.5.0 (Animation)', '3.5.0/?scenario=animation'],
       ['3.5.0 (changes)', '3.5.0-changes/'],
       ['Admin Panel', 'admin-panel/'],
+    ],
+    Backup: [
+      ['3.5.0 (Jade Pass)', '3.5.0/?scenario=campaign-jade'],
+      ['Jade Pass admin', 'admin-panel/?design=jade#campaigns'],
     ],
   };
   const groups = Object.entries(versions).map(([group, entries]) => [
@@ -27,11 +30,13 @@ const renderPrototypeVersionLinks = (() => {
   return (shell = false) => {
     const page = new URL(shell || window === window.top ? location.href : document.referrer || location.href);
     const pagePath = page.pathname.replace(/(?:index\.html)?\/?$/, '/');
+    const scenario = page.searchParams.get('scenario');
     const isSelected = ({url}) => url.pathname === pagePath &&
-      url.searchParams.get('scenario') === page.searchParams.get('scenario');
+      (url.searchParams.get('design') === 'jade') === (page.searchParams.get('design') === 'jade') &&
+      url.searchParams.get('scenario') === (scenario === 'campaign-douglas-ori' ? 'campaign' : scenario);
     const activeGroup = groups.find(([, entries]) => entries.some(isSelected))?.[0];
     const link = release =>
-      `<a href="${shell ? release.path : release.url.pathname + release.url.search}"${shell ? '' : ' target="_top"'}${isSelected(release) ? ' aria-current="page"' : ''}>${release.label}</a>`;
+      `<a href="${shell ? release.path : release.url.pathname + release.url.search + release.url.hash}"${shell ? '' : ' target="_top"'}${isSelected(release) ? ' aria-current="page"' : ''}>${release.label}</a>`;
 
     return `<div class="${shell ? 'grp' : 'pgroup'} version-picker"><h2>Version</h2>
       <nav class="version-links" aria-label="Prototype version">

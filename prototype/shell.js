@@ -191,8 +191,18 @@
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
   const openSwap = document.getElementById('openSwap');
   const campaignCases = document.getElementById('campaignCases');
+  const jadeBackup = campaignCases && params.get('scenario') === 'campaign-jade';
   if (campaignCases) {
-    // Both renderers share the current design. Closing a sheet must not switch it.
+    // Select the backup before either renderer reads its campaign data.
+    if (jadeBackup) {
+      for (const frame of Object.values(F)) {
+        const src = new URL(frame.dataset.src, document.baseURI);
+        src.searchParams.set('design', 'jade');
+        frame.dataset.src = src.href;
+      }
+      document.getElementById('openCampaign').textContent = 'Jade Pass (backup)';
+      document.getElementById('campaignAdmin').textContent = 'Jade admin ↗';
+    }
     window.__campaignHost = {
       nav: () => win('a30').__campaign.nav(),
       unverified: () => ctxOf('a30').kyc !== 'approved',
@@ -212,14 +222,11 @@
         status();
       }
     };
-    const launchCampaign = (mode, design = win(active).__campaign?.design() || 'jade') => {
+    const launchCampaign = mode => {
       if (!ready('w2') || !ready('a30')) return;
-      const original=design==='douglas';
+      const original = !jadeBackup;
       if (mode==='start') {
-        for (const f of ['a30','w2']) {
-          win(f).__campaign.close();
-          win(f).__campaign.select(design);
-        }
+        for (const f of ['a30','w2']) win(f).__campaign.restart();
       }
       if (mode==='start' || !win(active).__campaign?.active() ||
           (original && ['cny','ram','popup','new','registered','discover','reset'].includes(mode))) jump('discover');
@@ -233,10 +240,9 @@
       status();
       closeFeatureDrawer();
     };
-    document.getElementById('openCampaign').onclick = () => launchCampaign('start','jade');
-    document.getElementById('openDouglas').onclick = () => launchCampaign('start','douglas');
-    document.getElementById('douglasAdmin').onclick = () => window.open(new URL('admin-panel/?design=douglas#campaigns',document.baseURI),'_blank','noopener');
-    document.getElementById('campaignAdmin').onclick = () => window.open(new URL('admin-panel/#campaigns',document.baseURI),'_blank','noopener');
+    document.getElementById('openCampaign').onclick = () => launchCampaign('start');
+    const adminPath = jadeBackup ? 'admin-panel/?design=jade#campaigns' : 'admin-panel/#campaigns';
+    document.getElementById('campaignAdmin').onclick = () => window.open(new URL(adminPath,document.baseURI),'_blank','noopener');
     campaignCases.querySelectorAll('[data-campaign]').forEach(b => b.onclick = () => launchCampaign(b.dataset.campaign));
     document.getElementById('resetAll').addEventListener('click', () => win('w2').__campaign?.reset());
   }
@@ -1016,10 +1022,8 @@
       const design = campaign?.design();
       if (campaignCases.dataset.design !== (design || 'none')) {
         campaignCases.dataset.design = design || 'none';
-        document.getElementById('openDouglas').setAttribute('aria-pressed',design==='douglas');
-        document.getElementById('openCampaign').setAttribute('aria-pressed',design==='jade');
         document.getElementById('douglasCases').hidden = design!=='douglas';
-        document.getElementById('festivalTitle').textContent = design==='douglas' ? 'campaign-douglas ori' : 'Festival campaign';
+        document.getElementById('festivalTitle').textContent = design==='douglas' ? 'Campaign scenarios' : 'Jade Pass · Backup';
       }
     }
     if (ownershipCases) ownershipCases.hidden = active !== 'w2' || st.screen !== 'walletOwnership';
@@ -1172,11 +1176,8 @@
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();
-    if (campaignCases && params.get('scenario') === 'campaign-douglas-ori') {
-      document.title = '3.5.0 (campaign-douglas ori) · YouApp';
-      document.getElementById('openDouglas').click();
-    } else if (campaignCases && params.get('scenario') === 'campaign') {
-      document.title = '3.5.0 (Campaign) · YouApp';
+    if (campaignCases && (jadeBackup || ['campaign','campaign-douglas-ori'].includes(params.get('scenario')))) {
+      document.title = jadeBackup ? '3.5.0 (Jade Pass backup) · YouApp' : '3.5.0 (Campaign) · YouApp';
       document.getElementById('openCampaign').click();
     } else if (openMoonReferral && params.has('ref')) {
       jump('signup');

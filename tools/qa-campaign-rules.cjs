@@ -10,6 +10,10 @@ global.localStorage = {
 };
 require('../prototype/features/campaign/store.js');
 const C = window.Campaign350;
+assert.equal(C.design,'douglas');
+const backup = C.forDesign('jade');
+assert.notEqual(C.key,backup.key);
+backup.update(state=>{ state.prefs.cny.title = 'Backup only'; });
 const {cny,ram} = C.read().prefs;
 assert.equal(cny.prize,88888);
 assert.equal(ram.prize,100000);
@@ -42,5 +46,6 @@ assert.equal(members.ram.kyc,false);
 assert.equal(members.cny.kyc,true);
 C.reset();
 assert.deepEqual(C.read().members,{});
+assert.equal(backup.read().prefs.cny.title,'Backup only');
 assert.equal(C.read().prefs.cny.version,'1.0');
 console.log('PASS festival defaults, dates, frequency, consent snapshots, independent opt-ins and reset');

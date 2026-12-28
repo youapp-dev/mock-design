@@ -1,14 +1,14 @@
 (() => {
   if (prototypeRelease !== '3.5.0') return;
-  const C = window.Campaign350;
+  const store = window.Campaign350;
   const discover = typeof V !== 'undefined' && typeof V.discover === 'function';
   const source = discover ? 'Discover' : 'You page';
   const phone = () => document.getElementById('phone');
   const host = () => phone()?.parentElement.querySelector('.cp-host');
 
-  const douglas = C.forDesign('douglas');
+  const isDouglas = store.design === 'douglas';
   const assets = new URL('.',document.currentScript.src);
-  let store = C, joinedExample = false;
+  let joinedExample = false;
   const design = () => store.design;
 
   function banner() {
@@ -19,17 +19,17 @@
     const date = (iso,long=false) => new Date(iso+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:long?'long':'short'});
     const headline = member ? (member.m==='pre' ? 'You’re in. It starts on '+date(cfg.start,true) : 'You’re in') :
       cfg.banner || 'Share up to RM' + Number(cfg.prize).toLocaleString('en-MY');
-    const label = member ? 'See your campaign' : C.schedule(cfg).status==='soon' ? 'Opt-in opens soon' : 'Opt in now';
-    if (store === douglas) {
+    const label = member ? 'See your campaign' : store.schedule(cfg).status==='soon' ? 'Opt-in opens soon' : 'Opt in now';
+    if (isDouglas) {
       const art = new URL(cfg.type+'-discover.svg',assets);
       return `<button type="button" class="cp-placement cp-douglas ${cfg.type}" data-campaign-open>
-        <img src="${art}" alt=""><span><small>${C.esc(cfg.title)} · ${date(cfg.start)} to ${date(cfg.end)}</small>
-        <strong>${C.esc(headline)}</strong><em>${label}</em></span></button>`;
+        <img src="${art}" alt=""><span><small>${store.esc(cfg.title)} · ${date(cfg.start)} to ${date(cfg.end)}</small>
+        <strong>${store.esc(headline)}</strong><em>${label}</em></span></button>`;
     }
     return `<button type="button" class="cp-placement cp-pass ${cfg.type}" data-campaign-open>
-      ${C.artwork(cfg.type)}
-      <span><small>${C.esc(cfg.title)} · ${date(cfg.start)} to ${date(cfg.end)}</small>
-      <strong>${C.esc(headline)}</strong><em>${label} →</em></span></button>`;
+      ${store.artwork(cfg.type)}
+      <span><small>${store.esc(cfg.title)} · ${date(cfg.start)} to ${date(cfg.end)}</small>
+      <strong>${store.esc(headline)}</strong><em>${label} →</em></span></button>`;
   }
   if (discover) {
     const original = V.discover;
@@ -51,29 +51,27 @@
     }
     refresh();
   }
-  function select(value) {
-    store = value === 'douglas' ? douglas : C;
+  function restart() {
     joinedExample = false;
-    refresh();
+    close();
   }
   function preview(mode) {
-    const original = store === douglas;
     close();
     if (mode === 'reset') store.reset();
     if (['cny','ram'].includes(mode)) store.update(data => data.selected = mode);
     const {selected:id,prefs,members} = store.read();
     const cfg = prefs[id];
     const sampleJoined = joinedExample && mode === 'open';
-    joinedExample = original && mode === 'registered';
+    joinedExample = isDouglas && mode === 'registered';
     refresh();
-    if (mode === 'dismiss' || (original && ['discover','registered','wallet'].includes(mode))) return;
+    if (mode === 'dismiss' || (isDouglas && ['discover','registered','wallet'].includes(mode))) return;
     if (sampleJoined) mode = 'accepted';
     const entry = ['start','reset','cny','ram','open','receipt','day','mid','wallet','discover'].includes(mode);
     const member = entry && members[id];
     const phase = {day:'d1',mid:'mid'}[mode];
-    const schedule = C.schedule(cfg,phase);
-    if (original && mode==='start' && member) return;
-    if (original && entry && mode!=='open' && !member && !schedule.show) return;
+    const schedule = store.schedule(cfg,phase);
+    if (isDouglas && mode==='start' && member) return;
+    if (isDouglas && entry && mode!=='open' && !member && !schedule.show) return;
     const view = ['wallet','discover'].includes(mode) ? mode : entry ? (member || !schedule.show || mode === 'open' ? 'guide':'popup') : mode;
     const fixture = !entry && (!!members[id] || !['popup','guide','new','opt','newopt','retry'].includes(mode));
     const overlay = document.createElement('div');
@@ -87,11 +85,11 @@
     overlay.dataset.design = design();
     let keyboard=false;
     const frame = store.frame(overlay,{...cfg,source,
-      openSpending:mode==='receipt',unverified:original && window.parent.__campaignHost?.unverified(),
+      openSpending:mode==='receipt',unverified:isDouglas && window.parent.__campaignHost?.unverified(),
       id,member,view,phase,fixture,registration:entry ? schedule.status : 'open',disabled:entry && cfg.disabled});
     // Let the actual Discover status bar show through the translucent popup.
     overlay.insertAdjacentHTML('afterbegin', statusBar());
-    if (original) {
+    if (isDouglas) {
       const shell = window.parent.__campaignHost;
       overlay.insertAdjacentHTML('beforeend', shell.nav());
       const nav = overlay.querySelector('.bnav');
@@ -139,30 +137,30 @@
   });
 
   function payment(cfg,user,merchant,amount) {
-    const day=C.schedule(cfg,user.m).today;
+    const day=store.schedule(cfg,user.m).today;
     const shop=merchant.id==='festival-'+cfg.type ? 0 : merchant.id==='mydin' ? 20 : 10;
     return [day,shop,Number(amount),0,0,merchant.name];
   }
   // Keep the demo Wallet receipt on the same calendar day as My spending.
   function scanDate(merchant) {
-    if (store!==douglas || merchant.kind!=='merchant' || merchant.fx) return;
+    if (!isDouglas || merchant.kind!=='merchant' || merchant.fx) return;
     const {selected,prefs,members}=store.read(), cfg=prefs[selected], user=members[selected];
     if (!user?.kyc || !['d1','mid'].includes(user.m)) return;
     const date=new Date(cfg.start+'T12:00:00');
-    date.setDate(date.getDate()+C.schedule(cfg,user.m).today);
+    date.setDate(date.getDate()+store.schedule(cfg,user.m).today);
     const now=new Date();
     date.setHours(now.getHours(),now.getMinutes(),now.getSeconds(),now.getMilliseconds());
     return date;
   }
   function contribution(cfg,user,extra) {
-    const today=C.schedule(cfg,user.m).today;
+    const today=store.schedule(cfg,user.m).today;
     const campaign={pio:cfg.type==='cny',end:(Date.parse(cfg.end)-Date.parse(cfg.start))/86400000};
     const member=extra ? {...user,pays:[...user.pays,extra]} : user;
-    return C.ledger(member,campaign,today).raw.slice(-member.pays.length);
+    return store.ledger(member,campaign,today).raw.slice(-member.pays.length);
   }
   const amountText = n => 'RM'+n.toLocaleString('en-MY',{maximumFractionDigits:2});
   function paymentHint(merchant,value) {
-    if (store!==douglas || !value || merchant.fx) return '';
+    if (!isDouglas || !value || merchant.fx) return '';
     const {selected,prefs,members}=store.read(), cfg=prefs[selected], user=members[selected];
     if (merchant.kind!=='merchant') return 'Personal QR payments do not count.';
     if (!user) return 'Opt in to '+cfg.title+' to participate.';
@@ -185,16 +183,16 @@
   }
   function message(tx) {
     const {prefs,members,selected} = store.read(), cfg=prefs[selected], member=members[selected];
-    if (store===douglas && tx.id==='festival-sample') return cfg.title+' · RM250 added to My spending';
+    if (isDouglas && tx.id==='festival-sample') return cfg.title+' · RM250 added to My spending';
     const index=member?.txIds.indexOf(tx.id) ?? -1;
     if (index<0) return '';
-    if (store!==douglas) return cfg.title+' · View My spending for details.';
+    if (!isDouglas) return cfg.title+' · View My spending for details.';
     const item=contribution(cfg,member)[index];
     if (item.why==='Waiting for receipt') return cfg.title+' · Upload a receipt in My spending';
     return cfg.title+' · '+(item.why || amountText(item.n)+' added to My spending');
   }
   function scanOptions() {
-    if (store!==douglas) return [];
+    if (!isDouglas) return [];
     const {selected,prefs}=store.read();
     const type=prefs[selected].type;
     const id='festival-'+type;
@@ -203,7 +201,7 @@
     return [[id,'DuitNow QR · 10× shop',name+' · enter amount','scan']];
   }
   function verified() {
-    if (store!==douglas) return;
+    if (!isDouglas) return;
     store.update(({members,records,selected})=>{
       if (!members[selected]) return;
       members[selected].kyc=true;
@@ -223,21 +221,21 @@
     for (const digit of mode==='large'?'1160':'25') A.kp({dataset:{k:digit}});
   }
   function sampleReceipt() {
-    if (store!==douglas || S.txId!=='festival-sample') return;
+    if (!isDouglas || S.txId!=='festival-sample') return;
     const id=scanOptions()[0][0];
     return {id:S.txId,merchantId:id,merchant:MERCH[id].name,amount:25,fee:1.5,totalCents:2650,
       paidAt:new Date(),tier:TIERS.free.name,status:'Completed'};
   }
   window.__campaign = {
     paymentHint,scanDate,scanExample,sampleReceipt,verify:()=>A.kycGate({dataset:{from:'wallet'}}),
-    select,refresh,scanOptions,verified,
+    restart,refresh,scanOptions,verified,
     nav:()=>bottomNav(''),
     preview,close,banner,record,message,credit:() => 0,
-    receiptAction:tx => store===douglas && tx.id!=='festival-sample' && message(tx)
+    receiptAction:tx => isDouglas && tx.id!=='festival-sample' && message(tx)
       ? '<button type="button" class="btn btn-secondary cp-receipt" data-campaign-open>View My spending</button>' : '',
-    feedback:tx => message(tx) ? `<button class="cp-receipt" data-campaign-open>${C.esc(message(tx))}</button>` : '',
+    feedback:tx => message(tx) ? `<button class="cp-receipt" data-campaign-open>${store.esc(message(tx))}</button>` : '',
     design,
-    reset:() => { C.reset(); douglas.reset(); select('jade'); close(); },
+    reset:() => { store.reset(); restart(); },
     active:() => !!host() || !!phone()?.querySelector('.cp-placement')
   };
 })();
