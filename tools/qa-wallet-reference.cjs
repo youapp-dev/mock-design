@@ -179,12 +179,12 @@ let ws;
     fs.writeFileSync(path.join(temp, file), Buffer.from(data, 'base64'));
   };
   const checkTopUpLayout = async () => {
-    if (await wallet(`!!document.querySelector('.wr-funding-picker')`)) {
-      const rows = await wallet(`[...document.querySelectorAll('.wr-methods button')].map(row => ({
-        key:row.dataset.token || row.dataset.method,
+    if (await wallet(`!!document.querySelector('.wr-funding')`)) {
+      const rows = await wallet(`[...document.querySelectorAll('.wr-funding .mr')].map(row => ({
+        key:row.dataset.method,
         fits:row.scrollWidth <= row.clientWidth && row.offsetHeight >= 44,
       }))`);
-      assert.deepEqual(rows.map(row => row.key), ['MYRT','EURC','JPYC','TGBP','USDC','USDT','XSGD','bank','card','ewallet','fpx','other']);
+      assert.deepEqual(rows.map(row => row.key), ['card','ewallet','fpx']);
       assert.ok(rows.every(row => row.fits));
       return;
     }
@@ -2663,12 +2663,10 @@ let ws;
   await act('walletReferenceTopUp');
   await frame('topup');
   await checkTopUpLayout();
-  await act('walletTopUpMethod', '[data-token="EURC"]');
-  await frame('add');
-  assert.equal(await wallet(`document.querySelector('.wr-topup-options .cc.on').textContent.trim()`), 'EURC');
-  assert.match(await wallet(`document.querySelector('.wr-deposit-network').textContent`), /EURC/);
-  await act('walletTopUpToken', '[data-key="USDT"]');
-  assert.match(await wallet(`document.querySelector('.qrc small').textContent`), /USDT/);
+  await act('walletTopUpMethod', '[data-method="fpx"]');
+  await frame('topcard');
+  for (const key of '100') await act('walletTopUpKey', `[data-k="${key}"]`);
+  assert.match(await wallet(`document.querySelector('.paybtn').textContent`), /100\.10/);
   await act('back');
   await act('walletTopUpMethod', '[data-method="card"]');
   await frame('topcard');
