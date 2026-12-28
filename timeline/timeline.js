@@ -16,8 +16,14 @@
   const schedules = { eta: 'Tech Complete', qaStart: 'QA & Bugfix Start', qaEnd: 'QA & Bugfix End', deadline: 'Deploy Store' };
   const children = { version: 'feature', feature: 'story', story: 'task' };
   const expanded = new Set();
+  const currentRelease = '3.4.0';
+  const releaseOrder = new Intl.Collator('en', { numeric: true });
+  const releaseGroup = version => {
+    const order = releaseOrder.compare(version.title.trim(), currentRelease);
+    return order < 0 ? 'History' : order > 0 ? 'Next Version' : '';
+  };
   let selected = '';
-  let versionOpen = false;
+  let versionOpen = true;
   let view = 'Scope';
   let track = '';
   let versionFilter = 'all';
@@ -115,7 +121,11 @@
     }
     $('versions').setAttribute('aria-busy', 'false');
     const versions = under('version', undefined).filter(row => versionFilter === 'all' || row.active === 'active');
-    if (!versions.some(row => row.id === selected)) selected = versions[0]?.id || '';
+    if (!versions.some(row => row.id === selected)) {
+      const current = versions.find(row => row.title.trim() === currentRelease);
+      selected = current?.id || versions[0]?.id || '';
+      versionOpen = Boolean(current);
+    }
     const version = by(selected);
     const pending = syncing ? '<button class="primary" disabled>Syncing…</button>' : button('Sync Plane', 'sync', '', 'primary');
     $('top-actions').innerHTML = canEdit() ? button('Sync Settings', 'settings') + pending : '';
@@ -128,21 +138,44 @@
       '<option value="all"' + (versionFilter === 'all' ? ' selected' : '') + '>All Versions</option>' +
       '<option value="active"' + (versionFilter === 'active' ? ' selected' : '') + '>Active Only</option></select></label>' +
       (canEdit() ? button('+ Add Version', 'new', 'version') : '') + '</div>';
-    $('versions').innerHTML = versions.length ? '<div class="table"><div class="version-row headings"><span>Version</span><span>Health</span><span>Progress</span><span>Tech Complete</span><span>QA &amp; Bugfix</span><span class="deploy-date">Deploy Store</span></div>' +
-      versions.map(row => {
-        const data = summary(row);
-        const current = versionOpen && row.id === selected;
-        return '<div class="version-row ' + (current ? 'selected' : '') + '">' +
-          '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" aria-expanded="' + current + '"' +
-          (current ? ' aria-controls="detail"' : '') + '><strong><span aria-hidden="true" class="version-chevron"></span>' + escape(row.title) + '</strong>' +
-          (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') +
-          (row.phase === 'Deploy' ? pill(row.phase) : '') + '</button>' +
-          '<div data-label="Health">' + (data.health === 'Blocked' ? blockerButton(row.id, row.title, data.blocked) : pill(data.health)) + '</div><div data-label="Progress">' + progress(data) +
-          '</div>' + scheduleColumns(row).map(([label, date, style]) => '<div class="' + style + '" data-label="' + escape(label) + '">' +
-            escape(date) + '</div>').join('') + '</div>' +
-          (current ? '<section id="detail" aria-label="' + escape(row.title) + ' scope and schedule">' + detail(row) + '</section>' : '');
-      }).join('') + '</div>' : '<p class="empty">' + (versionFilter === 'active' ? 'No active versions. Switch to All Versions to see the full list.' :
-        hosting ? 'No versions published yet.' : 'No versions yet. Add a version or sync from Plane.') + '</p>';
+    function versionRow(row) {
+      const data = summary(row);
+      const checked = under('feature', row.id).filter(feature => feature.previewChecked).length;
+      const current = versionOpen && row.id === selected;
+      return '<div class="version-row ' + (current ? 'selected' : '') + '">' +
+        '<button class="version-link" data-action="select" data-id="' + escape(row.id) + '" aria-expanded="' + current + '"' +
+        (current ? ' aria-controls="detail"' : '') + '><strong><span aria-hidden="true" class="version-chevron"></span>' + escape(row.title) + '</strong>' +
+        (hosting ? (row.active === 'active' ? '<small>Active</small>' : '') : '<small>' + escape(row.owner || 'Unassigned') + (row.active === 'active' ? ' · Active' : '') + '</small>') +
+        (row.phase === 'Deploy' ? pill(row.phase) : '') + '</button>' +
+        '<div data-label="Health">' + (data.health === 'Blocked' ? blockerButton(row.id, row.title, data.blocked) : pill(data.health)) + '</div><div data-label="Progress">' +
+        (checked && !data.active ? '<span class="muted">Work items TBD</span>' : progress(data)) +
+        (checked ? '<small>' + checked + ' features previewed</small>' : '') +
+        '</div>' + scheduleColumns(row).map(([label, date, style]) => '<div class="' + style + '" data-label="' + escape(label) + '">' +
+          escape(date) + '</div>').join('') + '</div>' +
+        (current ? '<section id="detail" aria-label="' + escape(row.title) + ' scope and schedule">' + detail(row) + '</section>' : '');
+    }
+    const groups = { History: [], 'Next Version': [] };
+    const current = [];
+    for (const row of versions) {
+      const group = releaseGroup(row);
+      (group ? groups[group] : current).push(row);
+    }
+    const headings = '<div class="version-row headings"><span>Version</span><span>Health</span><span>Progress</span><span>Tech Complete</span><span>QA &amp; Bugfix</span><span class="deploy-date">Deploy Store</span></div>';
+    const versionTable = rows => '<div class="table">' + headings + rows.map(versionRow).join('') + '</div>';
+    const folded = Object.entries(groups).map(([label, rows]) => {
+      if (!rows.length) return '';
+      rows.sort((a, b) => releaseOrder.compare(a.title, b.title) * (label === 'History' ? -1 : 1));
+      const key = 'versions:' + label;
+      const open = expanded.has(key);
+      return '<details class="release-group" data-group="' + key + '"' + (open ? ' open' : '') + '>' +
+        '<summary><span class="version-chevron" aria-hidden="true"></span>' + label + '<small>' + rows.length + (rows.length === 1 ? ' version' : ' versions') + '</small></summary>' +
+        versionTable(rows) + '</details>';
+    }).join('');
+    const empty = versionFilter === 'active' ? 'No active versions. Switch to All Versions to see the full list.' :
+      hosting ? 'No versions published yet.' : 'No versions yet. Add a version or sync from Plane.';
+    $('versions').innerHTML = versions.length
+      ? folded + (current.length ? versionTable(current) : '')
+      : '<p class="empty">' + empty + '</p>';
     $('scenarios').innerHTML = state.mode === 'demo' && version && versionOpen && canEdit() ? '<details><summary>Prototype Scenarios</summary><div class="actions">' +
       button('Simulate Plane Update', 'simulate') + button('Fail Next Sync', 'fail') + button('Reset Sample Board', 'reset') + '</div></details>' : '';
   }
@@ -202,10 +235,12 @@
     const tabs = ['Scope', 'Timeline', 'Kanban', 'History'].map(label =>
       '<button type="button" data-action="view" data-id="' + label + '" aria-pressed="' + (view === label) + '">' + label + '</button>').join('');
     const content = { Scope: scope, Timeline: timeline, Kanban: kanban, History: history }[view](version);
+    const previewNote = version.previewDate ? '<p class="preview-note">Preview links checked on ' + escape(day(version.previewDate)) +
+      '. Engineering progress counts work items marked Done or Deploy.</p>' : '';
     const deploymentNote = phase === 'Deploy' && version.deploymentNote ? ' · ' + escape(version.deploymentNote) : '';
     return '<div class="section-head detail-head"><div><h2>' + escape(version.title) + '</h2><p>' + escape(phase) + deploymentNote + (data.slip > 0 ? ' · Forecast ends ' + data.slip + (data.slip === 1 ? ' day' : ' days') + ' after Deploy Store' : '') +
       '</p></div>' + (canEdit() ? button('Edit Version', 'edit', version.id) : '') + '</div>' +
-      '<nav class="tabs" aria-label="Version views">' + tabs + '</nav>' + content;
+      '<nav class="tabs" aria-label="Version views">' + tabs + '</nav>' + (view === 'Scope' ? previewNote : '') + content;
   }
   function editRow(row) {
     return canEdit() ? button('Edit', 'edit', row.id, 'quiet') : '';
@@ -232,25 +267,32 @@
       '<option value="' + option + '"' + (track === option ? ' selected' : '') + '>' + (option || 'All Tracks') + '</option>').join('') + '</select></label>';
   }
   const matches = row => !track || (row.track || 'Unassigned') === track;
+  function storyRow(story) {
+    const tasks = under('task', story.id);
+    const empty = tasks.length ? 'No matching work items.' : 'Engineering work items pending confirmation.';
+    return '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' +
+      editRow(story) + addChild(story) + '</div></div>' +
+      (tasks.filter(matches).map(taskRow).join('') || '<p class="empty">' + empty + '</p>') + '</div>';
+  }
   function scope(version) {
     const features = under('feature', version.id);
     return '<div class="view-actions">' + filters() + addChild(version) + '</div>' +
       (features.length ? features.map(feature => '<details class="feature" data-group="' + escape(feature.id) + '"' + (expanded.has(feature.id) ? ' open' : '') +
         '><summary><span class="feature-name"><strong>' + escape(hosting && feature.title === 'Plane Work Items' && feature.id.endsWith(':plane-items') ? 'Work Items' : feature.title) +
-        '</strong><small>' + under('story', feature.id).length + (under('story', feature.id).length === 1 ? ' story' : ' stories') + '</small>' +
+        '</strong><small>' + under('story', feature.id).length + (under('story', feature.id).length === 1 ? ' story' : ' stories') +
+        (feature.previewChecked ? ' &middot; Preview checked' : '') + '</small>' +
         (feature.phase === 'Deploy' ? pill(feature.phase) : '') + '</span>' +
         scheduleColumns(feature).map(([label, date, style]) => '<span class="feature-date ' + style + '"><small>' + escape(label) + '</small><span>' + escape(date) + '</span></span>').join('') +
         previewLinks(feature) + '</summary><div class="group-actions">' + editRow(feature) + addChild(feature) + '</div>' +
-        (under('story', feature.id).map(story => '<div class="story"><div class="story-head"><strong>' + escape(story.title) + '</strong><div class="actions">' + editRow(story) + addChild(story) +
-          '</div></div>' + (under('task', story.id).filter(matches).map(taskRow).join('') || '<p class="empty">No matching work items.</p>') + '</div>').join('') ||
+        (under('story', feature.id).map(storyRow).join('') ||
           '<p class="empty">No stories yet.</p>') + '</details>').join('') : '<p class="empty">' +
           (version.planeProgress ? 'No work item details yet.' : 'No features yet.') + '</p>');
   }
   function previewLinks(feature) {
     const links = (feature.previews || []).filter(item =>
-      ['3.3.0', '3.4.0'].includes(item.version) && /^[a-z0-9-]+$/.test(item.demo));
+      ['3.3.0', '3.4.0', '3.5.0', '3.5.0-changes', 'feature-trip'].includes(item.version) && /^[a-z0-9-]+$/.test(item.demo));
     return links.length ? '<span class="feature-previews">' + links.map(({ version, demo, label }) =>
-      '<a href="../' + (version === '3.4.0' ? 'feature-trip' : version) + '/?demo=' + demo + '" target="_blank" rel="noopener">' +
+      '<a href="../' + version + '/?demo=' + demo + '" target="_blank" rel="noopener">' +
       escape(label) + ' <span aria-hidden="true">↗</span></a>').join('') + '</span>' : '';
   }
   function kanban(version) {
@@ -383,6 +425,7 @@
       row ? diff.join(' · ') : fields.title, [versionOf(row), nextVersion], reason);
     save(next);
     selected = nextVersion || selected;
+    if (nextVersion) expanded.add('versions:' + releaseGroup(by(nextVersion)));
     versionOpen = Boolean(selected);
     if (kind === 'version' && fields.active !== 'active') versionFilter = 'all';
     if (kind === 'story') expanded.add(fields.parent);
@@ -416,7 +459,7 @@
   });
   document.addEventListener('toggle', event => {
     const id = event.target.dataset?.group;
-    if (id) {
+    if (id && event.target.isConnected) {
       if (event.target.open) expanded.add(id);
       else expanded.delete(id);
     }
@@ -430,6 +473,11 @@
     }
     if (event.target.id === 'version-filter') {
       versionFilter = event.target.value;
+      if (versionFilter === 'active') {
+        for (const row of under('version', undefined)) {
+          if (row.active === 'active') expanded.add('versions:' + releaseGroup(row));
+        }
+      }
       render();
       $('version-filter').focus();
       return;
@@ -497,6 +545,7 @@
     const { action, id } = target.dataset;
     if (action === 'calendar-event') {
       selected = id;
+      expanded.add('versions:' + releaseGroup(by(id)));
       versionOpen = true;
       versionFilter = 'all';
       view = 'Timeline';
@@ -531,6 +580,7 @@
       if (action === 'select') {
         versionOpen = selected !== id || !versionOpen;
         selected = id;
+        expanded.add('versions:' + releaseGroup(by(id)));
         view = 'Scope';
       } else view = id;
       render();
@@ -553,7 +603,7 @@
     if (action === 'reset' && confirm('Reset the sample board and discard its local changes?')) {
       save(initial());
       selected = '';
-      versionOpen = false;
+      versionOpen = true;
       message = '';
       sourceError = '';
       expanded.clear();

@@ -24,9 +24,4 @@
   });
   window.addEventListener('trip-locals-render', update);
   new MutationObserver(update).observe(frame,{attributes:true,attributeFilter:['class']});
-  if (new URLSearchParams(location.search).get('feature') === 'trip-locals') {
-    const ready = () => {if(get())window.__bridge('w2','tripLocals',{});};
-    if(get())ready();
-    else frame.addEventListener('load',ready,{once:true});
-  }
 })();

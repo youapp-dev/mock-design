@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../design-system/tokens.css">
   <link rel="stylesheet" href="login.css?v=dashboard">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../prototype/version-links.css">
   <link rel="stylesheet" href="dashboard.css?v=sidebar">
   <link rel="stylesheet" href="sidebar.css">
   <script src="login.js?v=dashboard" defer></script>
@@ -118,14 +119,9 @@
       <button type="button" data-admin-scenario="features">Features</button>
       <button type="button" data-admin-scenario="merchant-referral">Merchant Referral</button>
     </div>
-    <nav aria-label="Prototype versions">
-      <a href="../3.2.0/?scenario=redesign-home">Redesign Home</a>
-      <a href="../3.2.0/">3.2.0</a>
-      <a href="../3.3.0/">3.3.0</a>
-      <a href="../3.4.0/">3.4.0</a>
-      <a href="../feature-trip/">Feature Trip</a>
-      <a href="../3.5.0/">3.5.0</a>
-    </nav>
+    <div id="adminVersions"></div>
+    <script src="../prototype/version-links.js?v=release-340-timeline"></script>
+    <script>document.getElementById('adminVersions').outerHTML = renderPrototypeVersionLinks();</script>
   </details>
 </body>
 </html>

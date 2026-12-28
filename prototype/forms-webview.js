@@ -20,6 +20,7 @@ function installPrototypeForms({win, activeRenderer, status}) {
     try { if (wvLast) wvLast.focus(); } catch(e){}
     status();
   }
+  window.__openMerchantApplication = () => openForm('merchant');
   window.__yaFormClose = closeForm;
   window.__yaFormSubmitted = function(type){
     try {

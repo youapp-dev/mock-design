@@ -30,9 +30,11 @@ const pbar = (pct, cls='') => `<div class="pbar ${cls}"><i style="width:${Math.m
 const img = (k, alt='', st='') => `<img src="${IMG[k]||IMG.avatar}" alt="${esc(alt)}" style="${st}">`;
 
 /* ---------- product rules (deck v5 + Douglas feedback) ---------- */
+const prototypeVersion = new URLSearchParams(location.search).get('version');
+const prototypeRelease = new URLSearchParams(location.search).get('release') || prototypeVersion;
 const TIERS = {
-  free:{key:'free', name:'Free', price:'RM0', fee:2.00, floor:1.50, cb:35, ref:0.2, yApp:20, per:2500, mon:20000, yr:75000},
-  vip: {key:'vip',  name:'VIP',  price:'RM10 a month or RM120 a year', fee:1.85, floor:1.50, cb:40, ref:0.3, yApp:15, per:5000, mon:150000, yr:150000},
+  free:{key:'free', name:'Free', price:'RM0', fee:2.00, floor:1.50, cb:35, ref:prototypeRelease === '3.5.0' ? 0.05 : 0.2, yApp:20, per:2500, mon:20000, yr:75000},
+  vip: {key:'vip',  name:'VIP',  price:'RM10 a month or RM120 a year', fee:1.85, floor:1.50, cb:40, ref:prototypeRelease === '3.5.0' ? 0.2 : 0.3, yApp:15, per:5000, mon:150000, yr:150000},
   svip:{key:'svip', name:'SVIP', get price(){ return SVIP_RM()+' once'; }, fee:1.70, floor:0, cb:45, ref:0.4, yApp:10, per:50000, mon:2000000, yr:2000000},
 };
 const NEXT = {free:'vip', vip:'svip', svip:null};
@@ -40,8 +42,6 @@ const NEXT = {free:'vip', vip:'svip', svip:null};
 const SVIP_P = () => scen.svipP==='late' ? 8888 : 1888;
 const SVIP_RM = () => 'RM'+SVIP_P().toLocaleString('en-MY');
 const REFS = [{n:'Ali Rahman', v:true, spent:2100, av:'avLucas'}, {n:'Mei Lin', v:true, spent:800, av:'avEmma'}, {n:'Jun Hao', v:false, spent:0, av:'fh2'}];
-const prototypeVersion = new URLSearchParams(location.search).get('version');
-const prototypeRelease = new URLSearchParams(location.search).get('release') || prototypeVersion;
 const sharedYouPageHeader = new URLSearchParams(location.search).get('localsChanges') === '1';
 const merchantUsernamesEnabled = ['3.3.0','3.4.0','3.5.0'].includes(prototypeVersion);
 const recipientTypeLabelsEnabled = prototypeRelease === '3.5.0';

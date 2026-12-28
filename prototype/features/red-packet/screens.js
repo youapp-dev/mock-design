@@ -7,13 +7,13 @@ SVG.apFlag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const C = n => fmt2(n/100);                       /* cents → "12.34" */
 const MY_ = n => `RM${C(n)}`;   /* 26 Nov: red packet amounts show in RM */
 const NOW = () => Date.now();
-const AP_TYPES = {lucky:'Lucky draw', random:'Random', equal:'Equal split'};
+const AP_TYPES = festivePackets ? {lucky:'Random amounts', random:'Random split', equal:'Equal split'} : {lucky:'Lucky draw', random:'Random', equal:'Equal split'};
 const AP_CREATE_TITLE = 'Create packet';
-const AP_MESSAGES = ['Best wishes!', '恭喜发财', 'Selamat Hari Raya', 'Happy birthday!', 'Thank you!'];
+const AP_MESSAGES = [...(festivePackets ? ['Merry Christmas!', 'Happy Deepavali!'] : []), 'Best wishes!', '恭喜发财', 'Selamat Hari Raya', 'Happy birthday!', 'Thank you!'];
 const AP_MESSAGE_LIMIT = 50;
 const apPeople = n => `${n} ${n === 1 ? 'person' : 'people'}`;
 const apRecipientDetails = a => isLucky(a) && !a.count ? 'No people limit' : apPeople(a.count);
-const apTypeDetails = a => `${AP_TYPES[a.type]} · ${apRecipientDetails(a)}`;
+const apTypeDetails = a => `${festivePackets && a.type === 'random' ? AP_TYPES.lucky : AP_TYPES[a.type]} · ${apRecipientDetails(a)}`;
 const moonCampaign = () => new URLSearchParams(location.search).get('version') === '3.4.0'
   ? wallet2Frame()?.__moonReferral : null;
 const moonPacket = () => moonCampaign()?.packet();
@@ -114,10 +114,10 @@ function apTestingGroup() {
   const who = 'lara';
   const msgs = [];
   const cases = [
-    {label:'Lucky draw · claim', type:'lucky', total:10000},
+    {label:AP_TYPES.lucky + ' · claim', type:'lucky', total:10000},
     {label:'Random · claim', type:'random', total:800, count:3},
     {label:'Equal split · last slot', count:1},
-    {label:'Lucky draw · small remainder', type:'lucky', total:120},
+    {label:AP_TYPES.lucky + ' · small remainder', type:'lucky', total:120},
     {label:'Already opened', claimed:['me']},
     {label:'Fully claimed', count:2, claimed:['catherine','daniel']},
     {label:'Expired', expiresAt:NOW() - 1000, expLbl:'1 hour'},
@@ -156,13 +156,14 @@ function apTestingGroup() {
 function apSeed(){
   if (apHistorySamples) return;
   const first = redPackets.packets.length;
+  if (festivePackets) redPackets.create({token:'apChristmas', creator:'lara', type:'random', theme:'christmas', total:1288, count:7, msg:'Merry Christmas!', claimed:['catherine','juan','daniel','fionna']});
   redPackets.create({token:'apCatherine', creator:'catherine', type:'random', total:5000, count:5, msg:'Thanks for the photo walk!', claimed:['fionna','daniel']});
   redPackets.create({token:'apSeraWelcome', creator:'maulguy', type:'equal', per:500, count:6, msg:'Welcome to Sera.cx', claimed:['maulaura','ismaul','maulbucin','maulana','kwang','juan']});
   const ex = redPackets.create({token:'apSeraKopi', creator:'ismaul', type:'random', total:3000, count:6, msg:'Kopi money', claimed:['maulaura','maulana'], expiresAt:NOW()-3600e3, expLbl:'24 hours'}); redPackets.settle(ex);
   redPackets.create({token:'apSeraFriday', creator:'maulaura', type:'random', total:8800, count:8, msg:'Happy Friday!', claimed:['me','maulguy','ismaul','kwang']});
   redPackets.create({token:'apSeraGong', creator:'maulana', type:'random', total:2000, count:5, msg:'Gong Xi Fa Cai', claimed:['juan']});
   redPackets.create({token:'apLaraReady', creator:'lara', type:'random', total:5000, count:5, msg:'For our next adventure!'});
-  redPackets.create({token:'apLaraLucky', creator:'lara', type:'lucky', total:10000, msg:'Try your luck!', luckyRates:YouAppLuckyDraw.baseline});
+  redPackets.create({token:'apLaraLucky', creator:'lara', type:'lucky', total:10000, msg:festivePackets ? 'A little something for you!' : 'Try your luck!', luckyRates:YouAppLuckyDraw.baseline});
   redPackets.create({token:'apLaraOpened', theme:'raya', creator:'lara', type:'equal', per:500, count:4, msg:'Coffee is on me ☕', claimed:['me']});
   redPackets.create({token:'apLaraFull', theme:'deepavali', creator:'lara', type:'equal', per:300, count:3, msg:'All claimed!', claimed:['catherine','daniel','fionna']});
   const laraExpired = redPackets.create({token:'apLaraExpired', theme:'birthday', creator:'lara', type:'random', total:2400, count:4, msg:'Weekend treat', expiresAt:NOW()-3600e3, expLbl:'24 hours'}); redPackets.settle(laraExpired);
@@ -187,6 +188,7 @@ C6 = function(){ const c = _C6ap(); apSeed();
     if (v.id === 'c-cat') { v.apSeed = true; v.msgs.push({id:'apm-c1', t:'angpao', tok:'apCatherine', at:'15:02'}); }
     if (v.id === 'c-lara' && !v.apShowcaseV1) { v.apSeed = true; v.apShowcaseV1 = true; v.draft = ''; v.at = 'Now'; v.msgs.push(
       {id:'aps-label-in', t:'text', text:'Received from Lara', at:'16:00'},
+      ...(festivePackets ? [{id:'aps-christmas', t:'angpao', tok:'apChristmas', at:'16:00'}] : []),
       {id:'aps-r1', t:'angpao', tok:'apLaraReady', at:'16:01'},
       {id:'aps-r2', t:'angpao', tok:'apLaraOpened', at:'16:02'},
       {id:'aps-r3', t:'angpao', tok:'apLaraFull', at:'16:03'},
@@ -297,7 +299,7 @@ V.apdone = () => { const a = apGet(S.apTok); const cx = S.apCtx && C6().convs.fi
       </div>
       ${cx ? `<button class="apd-b apd-b1 full" data-act="apSendCtx">${ic('send')}Send to ${esc(cx.name)}</button>` : ''}
       <div class="apd-two"><button class="apd-b ${cx?'apd-b2':'apd-b1'}" data-act="apPickChat">${ic('chat')}Send to chat</button><button class="apd-b apd-b2" data-act="apPickGroup">${ic('chat')}Send to group</button></div>
-      <p class="apd-note">${a.sentTo.length ? `Sent to ${a.sentTo.map(esc).join(', ')}. You can send the same red packet to more chats.` : isLucky(a) ? 'Everyone uses the same budget. Each person gets one draw while funds last.' : 'Share as many times as you like. It’s the same red packet, first come first served.'}</p>
+      <p class="apd-note">${a.sentTo.length ? `Sent to ${a.sentTo.map(esc).join(', ')}. You can send the same red packet to more chats.` : isLucky(a) ? (festivePackets ? 'Each person receives one random amount from the shared budget.' : 'Everyone uses the same budget. Each person gets one draw while funds last.') : 'Share as many times as you like. It’s the same red packet, first come first served.'}</p>
       <button class="apd-det" data-act="apDetail" data-tok="${a.token}">View details${ic('chev')}</button>
     </div></div></div>`; };
 
@@ -332,7 +334,7 @@ const PDI = {
 const PDL = {luck:'Luckiest'};
 function apTitles(a){ const got = a.slots.filter(s => s.by).sort((x, y) => (x.ord||0) - (y.ord||0)); const t = {};
   if (!got.length) return {t, got};
-  if (a.type !== 'equal') t.luck = got.reduce((m, x) => x.amt > (m?.amt || 0) ? x : m, null);
+  if (a.type !== 'equal' && (!festivePackets || a.status === 'FULLY_CLAIMED')) t.luck = got.reduce((m, x) => x.amt > (m?.amt || 0) ? x : m, null);
   return {t, got}; }
 const claimList = (a, opt={}) => { const {t, got} = apTitles(a);
   const active = a.status === 'ACTIVE';
@@ -353,7 +355,7 @@ const claimList = (a, opt={}) => { const {t, got} = apTitles(a);
     return `<section class="apboard apdetail-activity"><h2>Recipients</h2>${stats}${meter}<div class="apw-list">${rows}</div></section>`;
   }
   const exp = active ? (a.expiresAt ? `Runs until ${new Date(a.expiresAt).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}` : '')
-    : a.status==='FULLY_CLAIMED' ? (isLucky(a) ? 'All available prizes drawn' : 'All packets opened') : a.status==='EXPIRED' ? 'Expired' : 'Cancelled by the sender';
+    : a.status==='FULLY_CLAIMED' ? (isLucky(a) ? (festivePackets ? 'All amounts claimed' : 'All available prizes drawn') : 'All packets opened') : a.status==='EXPIRED' ? 'Expired' : 'Cancelled by the sender';
   return `<div class="apboard">${stats}<div class="apw-list">${rows}</div>${exp ? `<p class="apw-exp">${exp}</p>` : ''}</div>`; };
 const apBurst = [
   ['coin', -104, -50, -27, 46, 1.02], ['coin', -38, -99, 19, 0, 1.14], ['coin', 47, -96, -21, 80, 1.02],
@@ -381,6 +383,76 @@ const moonPacketEnvelope = () => `<div class="rp20-moon-envelope rp20-closed" ar
 </div>`;
 const moonPacketBrands = () => `<div class="rp20-moon-brands"><img src="${moonPacketAssets}youapp-white.png" alt="YouApp"><span aria-hidden="true">×</span><img src="${moonPacketAssets}moonexe-white.png" alt="MoonExe"></div>`;
 
+// Regular packets use the shared receipt. Campaign packets keep their dedicated layout.
+const greetings = {christmas:'Merry Christmas!', raya:'Selamat Hari Raya', birthday:'Happy birthday!', deepavali:'Happy Deepavali!', red:'Best wishes!', youapp:'Best wishes!'};
+const packetGreeting = theme => greetings[theme] || 'Best wishes!';
+const settling = new Set();
+function showWalletProgress(packet, delay) {
+  settling.add(packet);
+  setTimeout(() => {
+    settling.delete(packet);
+    if (S.screen !== 'aprecv' || S.apTok !== packet.token) return;
+    const state = document.querySelector('.rp-credit');
+    if (state) {
+      state.classList.remove('pending');
+      state.textContent = '✓ Added to YouWallet';
+    }
+  }, delay);
+}
+function recipientList(a, claim) {
+  const {got,t} = apTitles(a);
+  const complete = a.status === 'FULLY_CLAIMED';
+  const people = [claim, ...got.filter(x => x !== claim).reverse()];
+  const winner = complete && t.luck;
+  const extra = winner && !people.slice(0,3).includes(winner);
+  if (extra) people.splice(1,0,...people.splice(people.indexOf(winner),1));
+  const rows = people.map((slot,i) => {
+    const person = who(slot.by);
+    return `<li class="${i === 0 ? 'is-you' : ''}">${img(person.av,'')}
+      <div><b>${esc(person.n)}</b><small>${slot.at === 'Now' ? 'Just now' : esc(slot.at)}</small></div>
+      ${slot === winner ? '<em>Luckiest</em>' : ''}<strong>${MY_(slot.amt)}</strong></li>`;
+  });
+  const left = a.status === 'ACTIVE' ? redPacketAmountLeft(a) : 0;
+  const progress = a.count ? got.length / a.count : 1 - left / a.total;
+  return `<div class="rp-register">
+    <div class="rp-track"><span><i style="width:${complete ? 100 : 100*progress}%"></i></span>
+      <b>${apOpenedLabel(a)}</b>${left ? ` · ${MY_(left)} left` : ''}</div>
+    <div class="rp-roster"><ul>${rows.slice(0,3).join('')}</ul>
+    ${rows.length > 3 ? `<details><summary><span>See all ${rows.length}</span><span>Show less</span></summary><ul>${rows.slice(3).join('')}</ul></details>` : ''}</div>
+    ${!complete && a.type !== 'equal' ? `<small>Luckiest appears once ${isLucky(a) ? 'the packet is complete' : `all ${a.count} people open it`}.</small>` : ''}
+    </div>`;
+}
+function modernPacket(a, claim, sender, opening) {
+  const {got} = apTitles(a);
+  if (!claim) {
+    const faces = got.slice(-3).reverse().map(x => img(who(x.by).av,'')).join('');
+    const hurry = a.count && got.length >= a.count/2 && got.length < a.count;
+    return `<header class="rp20-sender">${img(sender.av,'')}<h1>${esc(sender.n)} sent you a red packet</h1><p>${apTypeDetails(a)}</p></header>
+      <div class="rp-present${opening ? ' unsealing' : ''}">${redPacketArt(a.theme,'packet','rp-gift')}</div>
+      <button class="rp-unseal" type="button" data-act="apOpenIt"${opening ? ' disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : 'Open'}</button>
+      <div class="rp-activity">${faces ? `<span class="rp20-openers">${faces}</span>` : ''}${apOpenedLabel(a)}${hurry ? ' · Be quick!' : !a.count ? ` · ${MY_(redPacketAmountLeft(a))} left` : ''}</div>
+      ${a.expiresAt ? `<time class="rp-expiry">Expires ${new Date(a.expiresAt).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>` : ''}`;
+  }
+  const pending = settling.has(a);
+  const canReply = apConversation(S.apSource) || apPersonChat(a.creator);
+  return `<div class="rp-reveal${S.apJust ? ' animate' : ''}">
+      <div class="rp-insert" aria-hidden="true"><b>RM</b></div>${redPacketArt(a.theme,'packet','rp-gift')}
+      <span aria-hidden="true"><i>RM</i><i>RM</i><i>RM</i><i>RM</i></span></div>
+    <section class="rp20-result${S.apJust ? ' is-new' : ''}">
+      <header class="rp20-sender-chip">${img(sender.av, '')}<span>${esc(sender.n)} · “${esc(a.msg || packetGreeting(a.theme))}”</span></header>
+      <div class="apreceive-result" tabindex="-1"><small>You got</small>
+        <strong><span class="rp20-cur">RM</span>${C(claim.amt)}</strong>
+        <span class="rp-credit${pending ? ' pending' : ''}" role="status">${pending ? 'Adding to YouWallet…' : '✓ Added to YouWallet'}</span>
+      </div>
+      <div class="rp20-result-actions">
+        ${canReply ? `<button type="button" class="rp20-secondary" data-act="apThanks">${ic('chat')} Say thanks</button>` : ''}
+        ${apPersonChat(a.creator) ? `<button type="button" class="rp20-primary" data-act="apReturnGift">${ic('apGift')} Send one back</button>` : ''}
+      </div>
+      ${recipientList(a,claim)}
+      ${redPacketArt(a.theme,'strip','rp20-strip')}
+    </section>`;
+}
+
 function apOpenResult(a, claim, sender) {
   const {got} = apTitles(a);
   const source = apConversation(S.apSource) || apPersonChat(a.creator);
@@ -404,6 +476,7 @@ function apOpenResult(a, claim, sender) {
 function apReceivePanel(a, claim, walletAction) {
   const sender = who(a.creator);
   const opening = S.apOpening?.has(a.token);
+  if (festivePackets && !a.welcomeReward) return modernPacket(a, claim, sender, opening);
   const celebrate = Boolean(claim && S.apJust);
   const burst = celebrate ? apBurst.map(([type, x, y, turn, delay, size]) => `<span class="ap-burst-piece ap-burst-${type}" style="--x:${x}px;--y:${y}px;--turn:${turn}deg;--delay:${delay}ms;--size:${size}"></span>`).join('') : '';
   const expires = a.expiresAt ? new Date(a.expiresAt) : null;
@@ -439,11 +512,12 @@ V.aprecv = () => {
   else if (st === 'ended' && a.welcomeReward) body = state('Red packet expired', 'The 7-day claim period has ended. Stay tuned for our next MoonExe event.');
   else if (st === 'ended') body = state(a.status === 'CANCELLED' ? 'Red packet cancelled' : 'Red packet expired', a.status === 'CANCELLED' ? 'The sender cancelled this red packet.' : 'The time to open this red packet has ended.', claimList(a));
   else if (st === 'own') body = state('This is your red packet', 'Share it so others can open it.', `<button class="rp20-primary" type="button" data-act="apDetail" data-tok="${esc(a.token)}">View details</button>`);
-  else if (st === 'full') body = state('Red packet fully claimed', luckyLimitReached(a) ? 'This packet has reached its recipient limit.' : isLucky(a) ? 'All available prizes have been drawn.' : 'All packets have been opened.', claimList(a));
+  else if (st === 'full') body = state('Red packet fully claimed', luckyLimitReached(a) ? 'This packet has reached its recipient limit.' : isLucky(a) ? (festivePackets ? 'All amounts have been claimed.' : 'All available prizes have been drawn.') : 'All packets have been opened.', claimList(a));
   else body = apReceivePanel(a, st === 'claimed' ? a.slots.find(slot => slot.by === 'me') : null);
   const moon = a?.welcomeReward;
-  return `<div class="screen rp20-receive${moon ? ' rp20-moon' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
-    ${moon ? '' : redPacketArt(theme, 'scene', 'rp20-scene')}${statusBar()}${top}<div class="scroll">${moon ? moonPacketBrands() : ''}${body}
+  const modern = festivePackets && !moon && ['ready','claimed'].includes(st);
+  return `<div class="screen rp20-receive${modern ? ' rp-modern' : ''}${theme === 'christmas' ? ' rp-christmas' : ''}${moon ? ' rp20-moon' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
+    ${moon ? '' : redPacketArt(theme, 'scene', 'rp20-scene')}${theme === 'christmas' && st !== 'claimed' ? redPacketArt(theme,'strip','rp-snow') : ''}${statusBar()}${top}<div class="scroll">${moon ? moonPacketBrands() : ''}${body}
     ${moon ? `<div class="rp20-moon-campaign">
       <img class="rp20-moon-landscape" src="${moonPacketAssets}moonexe-malaysia.webp" alt="">
       <p>Explore Malaysia<br><strong>with MoonExe.</strong></p>
@@ -662,7 +736,7 @@ Object.assign(A, {
     const chat = a && apPersonChat(a.creator);
     if (!chat) return;
     S.apCtx = chat.id;
-    S.apf = {...apfNew(), theme:redPacketTheme(a.theme)};
+    S.apf = {...apfNew(), theme:redPacketTheme(a.theme), msg:festivePackets ? packetGreeting(a.theme) : ''};
     S.apSim = null;
     go('apform');
   },
@@ -718,7 +792,7 @@ Object.assign(A, {
         const f = form, r = apCalc(), x = expOf();
         if (!apReady() || !r.ok) { S.apBusy = false; render(); toast('Check the balance and red packet details, then try again.','err'); return; }
         apSeed();
-        const a = redPackets.send({type:f.type, total:r.total, per:f.type==='equal'?r.a:0, count:r.n, fee:r.fee, msg:f.msg.trim(), expiresAt:x.at, expLbl:x.lbl, theme:f.theme}, key);
+        const a = redPackets.send({type:f.type, total:r.total, per:f.type==='equal'?r.a:0, count:r.n, fee:r.fee, msg:f.msg.trim() || (festivePackets ? packetGreeting(f.theme) : ''), expiresAt:x.at, expLbl:x.lbl, theme:f.theme}, key);
         apShowSend(a); }, 700);
     }); },
   apDoneX: () => { if (S.apCtx && C6().convs.find(v => v.id === S.apCtx)) { S.conv = S.apCtx; go('chat', {replace:true}); setTimeout(scrollChat, 20); return; } back(); },
@@ -754,6 +828,7 @@ Object.assign(A, {
       const opened = a.welcomeReward ? await moonCampaign()?.openPacket(a.token) : redPackets.claim(a, 'me');
       pending.delete(a.token);
       if (!opened) { if (viewingPacket()) render(); return; }
+      if (festivePackets && !a.welcomeReward) showWalletProgress(a, 2100);
       if (viewingPacket()) {
         S.apJust = true;
         render();
@@ -826,6 +901,17 @@ document.addEventListener('keydown', e => {
 
 /* demo entry points (shell Quick scenario / internal panel) */
 function apDemo(st){ apSeed(); S.apSim = null; S.apJust = false; S.apSource = null; S.apShowOpeners = false;
+  if (festivePackets && st.startsWith('festive-')) {
+    const mode = st.slice('festive-'.length);
+    const theme = redPacketTheme(Object.hasOwn(redPacketThemes,mode) ? mode : 'christmas');
+    const claimed = ['catherine','juan','daniel','fionna'];
+    if (['adding','received','complete'].includes(mode)) claimed.push('me');
+    if (mode === 'complete') claimed.push('kwang','maulaura');
+    const preview = redPackets.create({theme, creator:'lara', type:'random', total:1288, count:7, msg:packetGreeting(theme), claimed});
+    if (mode === 'adding') showWalletProgress(preview, 4200);
+    S.apTok = preview.token;
+    return 'aprecv';
+  }
   if (st === 'guest' || st === 'kyc') { S.apSim = st; S.apTok = 'apCatherine'; return 'aprecv'; }
   if (st === 'notfound') { S.apTok = 'zzNotARealToken'; return 'aprecv'; }
   if (st === 'ended') { S.apTok = 'apSeraKopi'; return 'aprecv'; }
@@ -900,7 +986,7 @@ const _rpAp = renderPanel;
 renderPanel = function(){ _rpAp(); const p = document.getElementById('panel'); if (!p) return;
   const sc = [...p.querySelectorAll('.pgroup h2')].find(x=>x.textContent==='Scenario'); const later = sc && sc.parentElement.querySelector('.later:last-child');
   if (later && !p.querySelector('[data-k="apLim"]')) later.insertAdjacentHTML('beforebegin', `${segCtl('Red Packet · monthly limit','apLim',[['ok','Plenty left'],['near','RM30 left']],'RM30 left: bigger red packet disable Continue and show Upgrade. Tier and balance come from the Wallet 2.0 scenario (Tier, Balance).')}
-    <div class="ctl"><span class="lab">Red Packet · demo</span><div class="segp" role="group" aria-label="Red Packet demo">${[['ready','Ready'],['guest','Not logged in'],['kyc','KYC not done'],['notfound','Not found'],['ended','Ended'],['own','Own'],['claimed','Claimed'],['full','Fully claimed'],['lucky','Lucky draw']].map(([v,t])=>`<button data-act="apDemoGo" data-v="${v}">${t}</button>`).join('')}</div><button class="pbtn" style="margin-top:6px" data-act="apExpireNow">Expire my latest active red packet now</button></div>`); };
+    <div class="ctl"><span class="lab">Red Packet · demo</span><div class="segp" role="group" aria-label="Red Packet demo">${[['ready','Ready'],['guest','Not logged in'],['kyc','KYC not done'],['notfound','Not found'],['ended','Ended'],['own','Own'],['claimed','Claimed'],['full','Fully claimed'],['lucky',AP_TYPES.lucky]].map(([v,t])=>`<button data-act="apDemoGo" data-v="${v}">${t}</button>`).join('')}</div><button class="pbtn" style="margin-top:6px" data-act="apExpireNow">Expire my latest active red packet now</button></div>`); };
 A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist = S.screen === t ? S.hist : [...S.hist, S.screen]; S.screen = t; S.sheet = null; S.dialog = null; render(); };
 
 /* ===== V2 · Send Red Packet, simplified (no fee, no confirm screen, PIN shows the summary) ===== */
@@ -945,10 +1031,10 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     const lucky = isLucky(f);
     const recipients = Math.min(r.n, r.maxPeople);
     const groupCount = r.needsCount && recipients > 0 && (lucky || r.groupPeople !== null) ? `<span class="rp20-recipient-count">${r.n > r.maxPeople ? 'Up to ' : ''}${recipients} recipient${recipients === 1 ? '' : 's'}</span>` : '';
-    const copy = lucky ? 'Each person gets one draw while funds last.'
+    const copy = lucky ? (festivePackets ? 'Each person gets one random amount while funds last.' : 'Each person gets one draw while funds last.')
       : f.type === 'random' ? 'Each person gets a random share of the total.'
       : r.n && r.a ? `Total ${MY_(r.total)} · ${MY_(r.a)} × ${apPeople(r.n)}` : 'Everyone receives the same amount.';
-    const previewArt = theme === 'red' || theme === 'raya' ? 'preview' : 'scene';
+    const previewArt = theme === 'red' || theme === 'raya' ? 'preview' : theme === 'christmas' ? 'strip' : 'scene';
     const amountHelp = r.e.amt || r.e.lim;
     const canSend = r.ok && !S.apBusy;
     const action = r.total && !r.e.amt && !r.e.count && (lucky || r.n) ? `Send ${MY_(r.total)}` : 'Send';
@@ -957,10 +1043,10 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
         <button type="button" class="iconbtn" data-act="apList" aria-label="My red packets">${ic('apList')}</button></div>
       <div class="scroll" id="apScroll"><div class="rp20-fields">
         <div class="rp20-preview" aria-hidden="true">${redPacketArt(theme, previewArt, 'rp20-preview-background' + (previewArt === 'scene' ? ' rp20-preview-crop' : ''))}${redPacketArt(theme, 'packet', 'rp20-packet')}</div>
-        <div class="rp20-themes" role="group" aria-label="Packet design">
+        <div class="rp20-themes${festivePackets ? ' rp-theme-options' : ''}" role="group" aria-label="Packet design">
           ${Object.entries(redPacketThemes).map(([key, design]) => `<button type="button" class="rp20-theme" data-act="apTheme" data-v="${key}" aria-pressed="${theme === key}">${redPacketArt(key,'packet')}<span>${design.name}</span></button>`).join('')}
         </div>
-        <div class="apseg ap-modes" role="group" aria-label="Red Packet type">${Object.entries(AP_TYPES).map(([v,t]) => `<button type="button" aria-pressed="${f.type===v}" data-act="apType" data-v="${v}">${t}</button>`).join('')}</div>
+        <div class="apseg ap-modes${festivePackets ? ' rp-splits' : ''}" role="group" aria-label="Red Packet type">${Object.entries(AP_TYPES).map(([v,t]) => `<button type="button" aria-pressed="${f.type===v}" data-act="apType" data-v="${v}">${t}</button>`).join('')}</div>
         <section class="rp20-box rp20-amount-box">
           <label for="apAmt">${f.type === 'equal' ? 'Each person gets' : 'Total'}</label>
           <div class="rp20-amount-line"><span id="apAmtCurrency">RM</span><div class="rp20-amount-field"><input id="apAmt" data-apf="amt" value="${esc(f.amt)}" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-invalid="${Boolean(amountHelp || r.e.bal)}" aria-describedby="apAmtCurrency apAmtH${r.e.bal ? ' apAmtBalance' : ''}">
@@ -999,7 +1085,8 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     apTheme: el => {
       const theme = redPacketTheme(el.dataset.v);
       if (theme === S.apf.theme) return;
-      updateCreationControl(`[data-act="apTheme"][data-v="${theme}"]`, () => { S.apf.theme = theme; });
+      updateCreationControl(`[data-act="apTheme"][data-v="${theme}"]`, () => { if (festivePackets && (!S.apf.msg.trim() || S.apf.msg === packetGreeting(S.apf.theme))) S.apf.msg = packetGreeting(theme);
+        S.apf.theme = theme; });
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       document.querySelector('.rp20-preview .rp20-packet')?.animate(
         [{opacity:.35, scale:.94, translate:'0 6px'}, {opacity:1, scale:1, translate:'0 0'}],
@@ -1059,7 +1146,15 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
   auth = function(reason, ok, opts){ if (reason === 'Send angpao' && S.apAuthSum) reason = S.apAuthSum; return _authAp(reason, ok, opts); };
   if (typeof META === 'object') {
     if (META.apform) META.apform.rules = ['Gate: logged in, KYC approved, wallet active; otherwise onboarding, then back to this form','Random: Total ≥ people × RM1, people ≤ floor(total). Equal: amount per person ≥ RM1. Both allow up to 100 people','Lucky draw: set an RM budget and optionally limit recipients. Each person gets one draw while funds last and the cap has not been reached.','Message ≤ 50 characters, empty uses “Best wishes!”','Expiry: Never expires, presets from 1 hour to 7 days, or Custom using 1–168 hours / 1–365 days. Unclaimed RM returns on expiry or cancellation','No fee: you pay exactly the red packet total','Send {total} opens PIN with the summary (no separate confirm screen). Double tap never charges twice'];
-    if (META.aprecv) META.aprecv.rules = ['An eligible recipient can open each packet once. The sender can only view details','Lucky draw uses the prize rates saved when the packet is created and draws from prizes the budget can afford','Luckiest marks the largest positive claim so far for Random and Lucky draw'];
+    if (festivePackets && META.apform) META.apform.rules = [
+      'Random amounts gives each person one amount while the budget lasts, with an optional recipient cap.',
+      'Random split and Equal split require a recipient count. The minimum is RM1 per person.',
+      'An empty message uses the selected theme’s greeting. A custom note is preserved when switching themes.'
+    ];
+    if (META.aprecv) META.aprecv.rules = festivePackets ? [
+      'Open once. The wallet update changes in place without issuing a second credit.',
+      'Expand the recipient list to see all amounts. Luckiest is shown only after a non-equal packet is fully claimed.'
+    ] : ['An eligible recipient can open each packet once. The sender can only view details','Lucky draw uses the prize rates saved when the packet is created and draws from prizes the budget can afford','Luckiest marks the largest positive claim so far for Random and Lucky draw'];
     if (META.apconf) META.apconf.rules = ['Not used in the main flow any more: Send on the form goes straight to PIN'];
     if (META.apdet) META.apdet.rules = (META.apdet.rules || []).map(x => x.replace('Status, total, fee, validity', 'Status, total, validity').replace(', fee not refunded', ''));
   }

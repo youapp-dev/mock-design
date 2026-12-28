@@ -1333,7 +1333,7 @@ let ws;
     ])`);
     await cdp('Emulation.setDeviceMetricsOverride', {width:390, height:844, deviceScaleFactor:1, mobile:true});
     await cdp('Page.navigate', {url:address});
-    await ready('3.3.0');
+    await ready('3.4.0');
     await appState('welcome');
     await click('#fab', 'shell');
     await until(() => evaluate('getComputedStyle(document.getElementById("panel")).transform === "none"'), 'mobile scenario panel');
@@ -1344,25 +1344,25 @@ let ws;
     })()`), 'Version groups fit in the mobile scenario panel');
     await cdp('Emulation.clearDeviceMetricsOverride');
     await cdp('Page.navigate', {url:address + '?app=app30&jump=discover#versions'});
-    await ready('3.3.0');
+    await ready('3.4.0');
     await appState('discover');
     assert.equal(await evaluate('location.search + location.hash'), '?app=app30&jump=discover#versions');
     assert.deepEqual(await evaluate('[...document.querySelectorAll(".version-current a")].map(link => [link.textContent, link.hasAttribute("aria-current")])'),
-      [['3.3.0 (App Store Adjustment)', true], ['3.4.0', false], ['3.4.0 (Animation)', false]]);
+      [['3.4.0', true], ['3.4.0 (Animation)', false]]);
     assert.deepEqual(await versionGroups(), [
-      ['Old', false, ['3.2.0']],
-      ['Next', false, ['Redesign Home', '3.5.0', '3.5.0 (Animation)', '3.5.0 (changes)', 'Feature Trip', 'Admin Panel']],
+      ['History', false, ['3.3.0 (App Store Adjustment)', '3.2.0', 'Redesign Home', 'Feature Trip']],
+      ['Next Version', false, ['3.5.0', '3.5.0 (Animation)', '3.5.0 (changes)', 'Admin Panel']],
     ]);
     const summaries = '.version-links details:nth-child';
-    await click(`${summaries}(1) > summary`, 'shell');
+    await click(`${summaries}(2) > summary`, 'shell');
     await click(`${summaries}(3) > summary`, 'shell');
     assert.deepEqual((await versionGroups()).map(group => group[1]), [true, true]);
-    await click(`${summaries}(1) > summary`, 'shell');
+    await click(`${summaries}(2) > summary`, 'shell');
     assert.deepEqual((await versionGroups()).map(group => group[1]), [false, true]);
     await selectVersion('3.2.0/?scenario=redesign-home');
     await ready('3.2.0');
     assert.equal(await evaluate('document.querySelector(".version-links [aria-current=page]").textContent'), 'Redesign Home');
-    assert.deepEqual((await versionGroups()).map(group => group[1]), [false, true]);
+    assert.deepEqual((await versionGroups()).map(group => group[1]), [true, false]);
     await cdp('Page.navigate', {url:address + '3.2.0/?app=app30&jump=discover'});
     await ready('3.2.0');
     await appState('discover');

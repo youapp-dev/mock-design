@@ -9,7 +9,295 @@
       "deadline": "",
       "eta": "",
       "qaStart": "",
-      "qaEnd": ""
+      "qaEnd": "",
+      "previewDate": "2026-12-28",
+      "active": "active"
+    },
+    {
+      "id": "local:release-3.4.0:seamless",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Seamless Referral",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "seamless-referral",
+          "label": "Referral QR"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:seamless:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:seamless",
+      "title": "Scan a personal or listing QR, review the sender and destination, then continue after sign-up or installation."
+    },
+    {
+      "id": "local:release-3.4.0:vip",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Give VIP, Get VIP",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "vip-referral",
+          "label": "Invite friends"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:vip:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:vip",
+      "title": "Confirm one VIP month per verified friend for both members. Check three stacked months, duplicate approvals and the individual SVIP exception."
+    },
+    {
+      "id": "local:release-3.4.0:notifications",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Notifications & VIP updates",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "notifications",
+          "label": "Notifications"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:notifications:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:notifications",
+      "title": "Filter unread alerts, open an update, and return to its row. Try the failure and recovery scenarios."
+    },
+    {
+      "id": "local:release-3.4.0:locals",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Locals actions",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "chat",
+          "label": "Locals"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:locals:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:locals",
+      "title": "Open the + menu from All, Host and Group. Try all five shortcuts and return to the same filter."
+    },
+    {
+      "id": "local:release-3.4.0:chat-voice",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Voice notes & chat connection",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "voice",
+          "label": "Group chat"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:chat-voice:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:chat-voice",
+      "title": "Play and pause a voice note, then check a draft while switching between offline, reconnecting and online."
+    },
+    {
+      "id": "local:release-3.4.0:discover",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Discover Feed & booking",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "discover-feed",
+          "label": "Discover"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:discover:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:discover",
+      "title": "Browse posts, save a listing, and use Book Now to open its schedule."
+    },
+    {
+      "id": "local:release-3.4.0:feed-search",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Search by host and country",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "search",
+          "label": "Search"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:feed-search:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:feed-search",
+      "title": "Search merchants, services and activities. Expand a host in local or worldwide results, then return to the query."
+    },
+    {
+      "id": "local:release-3.4.0:profile",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Host profiles & Feed sharing",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "feed-post",
+          "label": "Service post"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:profile:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:profile",
+      "title": "Open the host’s profile from the service post. Check the compact header, inspect the Feed tab and share a listing from the action row."
+    },
+    {
+      "id": "local:release-3.4.0:paynow",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Scan to Pay & Singapore PayNow",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "paynow",
+          "label": "PayNow quote"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:paynow:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:paynow",
+      "title": "Review fixed and editable SGD amounts, the MYR conversion, fees and funding wallet before confirmation."
+    },
+    {
+      "id": "local:release-3.4.0:fiat-topup",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "MYR top-up & DuitNow Transfer",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "topup",
+          "label": "Top up"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:fiat-topup:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:fiat-topup",
+      "title": "Choose the Malaysian ringgit top-up route and review DuitNow Transfer and other available payment methods."
+    },
+    {
+      "id": "local:release-3.4.0:receipts",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Transaction receipts & sharing",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "transactions",
+          "label": "Scan history"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:receipts:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:receipts",
+      "title": "Open transaction history, review a receipt and preview sharing the payment details."
+    },
+    {
+      "id": "local:release-3.4.0:business",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Business overview for hosts",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "business",
+          "label": "Host dashboard"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:business:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:business",
+      "title": "Hide and reveal Host earnings. Open the full bookings list and service listings from the Host dashboard."
+    },
+    {
+      "id": "local:release-3.4.0:animation",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.4.0",
+      "title": "Animation & reduced motion",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.4.0",
+          "demo": "animation",
+          "label": "Motion examples"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.4.0:animation:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.4.0:animation",
+      "title": "Compare all nine motion examples, enable Reduce Motion and repeat the transitions."
     },
     {
       "id": "local:release-3.4.0:feature-1",
@@ -19,11 +307,12 @@
       "title": "Trips, Leaderboard & Inbox",
       "previews": [
         {
-          "version": "3.4.0",
+          "version": "feature-trip",
           "demo": "trips",
-          "label": "Trips Preview"
+          "label": "Archived Trips"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-1:story-1",
@@ -110,9 +399,10 @@
         {
           "version": "3.4.0",
           "demo": "receive",
-          "label": "Receive Preview"
+          "label": "Receive preview"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-2:story-1",
@@ -185,7 +475,8 @@
           "demo": "moon-referral",
           "label": "Moon Referral Preview"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-3:story-1",
@@ -263,11 +554,12 @@
       "title": "Merchant Referral Admin",
       "previews": [
         {
-          "version": "3.4.0",
+          "version": "feature-trip",
           "demo": "referral-admin",
-          "label": "Referral Admin Preview"
+          "label": "Referral Admin"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-4:story-1",
@@ -331,7 +623,8 @@
           "demo": "swap",
           "label": "Swap Quote Preview"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-5:story-1",
@@ -404,7 +697,8 @@
           "demo": "fiat-wallet",
           "label": "Fiat Wallet Preview"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-6:story-1",
@@ -468,7 +762,8 @@
           "demo": "red-packet",
           "label": "Lucky Draw Preview"
         }
-      ]
+      ],
+      "previewChecked": true
     },
     {
       "id": "local:release-3.4.0:feature-7:story-1",
@@ -494,6 +789,551 @@
       "title": "Verify claim limits and settlement are enforced across repeat claims",
       "track": "BE",
       "status": "To Do"
+    },
+    {
+      "id": "local:release-3.5.0",
+      "kind": "version",
+      "local": true,
+      "title": "3.5.0",
+      "phase": "Planned",
+      "deadline": "",
+      "eta": "",
+      "qaStart": "",
+      "qaEnd": "",
+      "previewDate": "2026-12-28"
+    },
+    {
+      "id": "local:release-3.5.0:navigation",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Five-tab navigation & Trips",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "trips",
+          "label": "Trips"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:navigation:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:navigation",
+      "title": "Switch between Discover, Search, Scan, Trips and Chat. Open the leaderboard and return to the trip list."
+    },
+    {
+      "id": "local:release-3.5.0:gallery",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Search gallery & results",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "search",
+          "label": "Search gallery"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:gallery:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:gallery",
+      "title": "Browse the two-column Explore gallery. Select a post or search merchants, services and activities."
+    },
+    {
+      "id": "local:release-3.5.0:nearby",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Nearby People · three concepts",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "nearby",
+          "label": "Nearby"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:nearby:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:nearby",
+      "title": "Compare shared interests, group ideas and suggested matches. Draft an introduction or share an idea."
+    },
+    {
+      "id": "local:release-3.5.0:feed",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Feed booking & listing management",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "feed-post",
+          "label": "Service post"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:feed:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:feed",
+      "title": "Tap Book Now on a service post to open Schedule. Use your own listings to review management actions and check the release-specific share link."
+    },
+    {
+      "id": "local:release-3.5.0:host",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Host application & service creation",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "become-host",
+          "label": "Host checklist"
+        },
+        {
+          "version": "3.5.0",
+          "demo": "create-service",
+          "label": "Create service"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:host:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:host",
+      "title": "Select Become a Host to start the five-step application. Use Create Service to inspect the separate service editor for approved hosts."
+    },
+    {
+      "id": "local:release-3.5.0:booking",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Host earnings & booking balance",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "business",
+          "label": "Bookings"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:booking:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:booking",
+      "title": "Open a booking from the Host dashboard. Compare the paid amount and remaining balance, then return to Upcoming."
+    },
+    {
+      "id": "local:release-3.5.0:wallet",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Scan to Pay recipient labels",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "scan-pay",
+          "label": "Scan to Pay"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:wallet:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:wallet",
+      "title": "Review the recipient name, payment type and total for the simulated business payment. Compare recipient labels with the previous release."
+    },
+    {
+      "id": "local:release-3.5.0:seamless",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Seamless Referral & QR destinations",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "seamless-referral",
+          "label": "Referral QR"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:seamless:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:seamless",
+      "title": "Share a personal invitation and a listing QR. Check that both retain the 3.5.0 release through sign-up."
+    },
+    {
+      "id": "local:release-3.5.0:chat",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Chat actions",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "chat",
+          "label": "Chat"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:chat:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:chat",
+      "title": "Open the + menu in All, Host and Group. Check Scan to Chat, Share My QR, Find Hosts, Create Group and Follows."
+    },
+    {
+      "id": "local:release-3.5.0:notifications",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Chat notifications & trip updates",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "notifications",
+          "label": "Notifications"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:notifications:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:notifications",
+      "title": "Open an update from the bell, check unread filters and follow the trip invitation back to Trips."
+    },
+    {
+      "id": "local:release-3.5.0:animation",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Animation & reduced motion",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "animation",
+          "label": "Motion examples"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:animation:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:animation",
+      "title": "Compare all nine motion examples, enable Reduce Motion and repeat the transitions."
+    },
+    {
+      "id": "local:release-3.5.0:upcoming",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Upcoming bookings & payment confirmation",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "bookings",
+          "label": "Upcoming"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:upcoming:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:upcoming",
+      "title": "Open an upcoming service or activity from YouPage. Check booking details, directions, payment states and the empty list."
+    },
+    {
+      "id": "local:release-3.5.0:vip",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Give VIP, Get VIP",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "vip-referral",
+          "label": "VIP invite"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:vip:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:vip",
+      "title": "Confirm that the verification reward is visible in chat and the notification inbox. Compare a repeated approval with a new approval."
+    },
+    {
+      "id": "local:release-3.5.0:moon",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Moon Referral & welcome packet",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "moon-referral",
+          "label": "Moon Referral"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:moon:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:moon",
+      "title": "Link the referral at signup, try a greeting in the welcome conversation and claim the one-time packet before the seven-day deadline."
+    },
+    {
+      "id": "local:release-3.5.0:fiat",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Fiat Wallet & top-up methods",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "fiat-wallet",
+          "label": "Fiat Wallet"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:fiat:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:fiat",
+      "title": "Review activation, retry, available wallet balances, deposits and transaction history."
+    },
+    {
+      "id": "local:release-3.5.0:swap",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "SWAP & payment shortfall",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "swap",
+          "label": "SWAP quote"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:swap:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:swap",
+      "title": "Review the quoted conversion, insufficient balance and retry states before confirming a simulated swap."
+    },
+    {
+      "id": "local:release-3.5.0:merchant-listing",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Add or claim a business listing",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "merchant-owner",
+          "label": "Find a business"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:merchant-listing:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:merchant-listing",
+      "title": "Search by business name or address. Claim an existing listing or start a merchant application. Check validation, offline recovery and the pending state."
+    },
+    {
+      "id": "local:release-3.5.0:festive",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Christmas Red Packet & claim history",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "festive-packet",
+          "label": "Christmas packet"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:festive:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:festive",
+      "title": "Open the Christmas packet, inspect the simulated credit and check the list of recipients. Compare the opening, credited and fully claimed presets."
+    },
+    {
+      "id": "local:release-3.5.0:funding",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Top Up in MYR & currency selection",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "topup",
+          "label": "Top Up"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:funding:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:funding",
+      "title": "Compare automatic MYR with the currency picker. Review e-wallet and online banking methods and return to the pending amount."
+    },
+    {
+      "id": "local:release-3.5.0:direct-referral",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Direct referral rates by plan",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0",
+          "demo": "vip-referral",
+          "label": "Referral rates"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:direct-referral:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:direct-referral",
+      "title": "Switch Free, VIP and SVIP in the Direct referral rewards scenarios. Confirm the simulated payment reward changes from 0.05% to 0.2% to 0.4%."
+    },
+    {
+      "id": "local:release-3.5.0:trip-locals",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Trips · Locals discovery",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0-changes",
+          "demo": "trip-locals",
+          "label": "Locals preview"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:trip-locals:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:trip-locals",
+      "title": "Start the three-step Locals Card in the changes preview. Review identity, location and profile visibility before browsing."
+    },
+    {
+      "id": "local:release-3.5.0:locals-matching",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Locals filters, profiles & favorites",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0-changes",
+          "demo": "locals-picks",
+          "label": "Daily picks"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:locals-matching:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:locals-matching",
+      "title": "In the changes preview, review daily picks, apply filters, star a profile and review the resulting follow relationship. Check Report and Block."
+    },
+    {
+      "id": "local:release-3.5.0:locals-social",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Greetings, chat & Meet",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0-changes",
+          "demo": "locals-inbox",
+          "label": "Greetings"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:locals-social:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:locals-social",
+      "title": "Accept an incoming greeting in the changes preview to see the match confirmation. Open chat and review a shared Meet."
+    },
+    {
+      "id": "local:release-3.5.0:locals-plus",
+      "kind": "feature",
+      "local": true,
+      "parent": "local:release-3.5.0",
+      "title": "Locals+ directory & checkout",
+      "previewChecked": true,
+      "previews": [
+        {
+          "version": "3.5.0-changes",
+          "demo": "locals-plus",
+          "label": "Locals+ offer"
+        }
+      ]
+    },
+    {
+      "id": "local:release-3.5.0:locals-plus:story-1",
+      "kind": "story",
+      "local": true,
+      "parent": "local:release-3.5.0:locals-plus",
+      "title": "Review the yearly total, payment methods and simulated subscription. Check the directory and Host filter after activation."
     },
     {
       "id": "local:release-3.3.0",
@@ -6011,6 +6851,17 @@
   "overrides": {},
   "hidden": [],
   "history": [
+    {
+      "title": "Synced 3.4.0 and 3.5.0 web prototypes",
+      "detail": "Added 13 web flows to the existing 3.4.0 release and 24 features to the 3.5.0 review scope. These include referrals, chat, notifications, payments, business listings, service creation, Nearby and the separate Trips · Locals preview. Older Trips and admin scenarios still use Feature Trip.",
+      "versions": [
+        "local:release-3.4.0",
+        "local:release-3.5.0"
+      ],
+      "reason": "Product requested 3.4.0 as the default release and a review of the latest scope. Preview checks cover entry screens. Engineering work item status and store dates await separate confirmation.",
+      "actor": "Tech Timeline",
+      "at": "2026-12-28T07:32:49.000Z"
+    },
     {
       "title": "Moved 68 work items to Deploy",
       "detail": "In Review → Deploy for all 68 work items. Release progress: 0/68 → 68/68.",

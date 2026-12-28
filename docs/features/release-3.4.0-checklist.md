@@ -1,6 +1,6 @@
 # YouApp 3.4.0 release checklist
 
-Status — Proposed engineering scope from the previous 3.4.0 prototype
+Status — Current web prototype and proposed engineering scope
 Decision owner — Engineering release owner, name pending
 
 ## Schedule
@@ -9,7 +9,7 @@ Deploy Store, Tech Complete, QA & Bugfix start, and QA & Bugfix end are all TBD.
 
 ## Scope
 
-The manual [Tech Timeline](../../timeline/) entry contains seven features, 14 user stories, and 32 FE or BE work items. [Feature Trip](../../feature-trip/) preserves the previous 3.4.0 artifact and is the behavior reference for this checklist. The current [3.4.0 prototype](../../3.4.0/) uses the 3.3.0 artifact as its baseline.
+The [Tech Timeline](../../timeline/) now lists 20 features. The original seven engineering features retain their 14 user stories and 32 FE or BE work items. The 13 additional prototype flows have review stories and preview links. Engineering will confirm the work item breakdown. [Feature Trip](../../feature-trip/) preserves the previous 3.4.0 artifact and is the behavior reference for this checklist. The current [3.4.0 prototype](../../3.4.0/) uses the 3.3.0 artifact as its baseline.
 
 | Feature | Entry point and scope |
 | --- | --- |
@@ -25,7 +25,7 @@ The manual [Tech Timeline](../../timeline/) entry contains seven features, 14 us
 | Red Packet Lucky Draw | Inbox → Group → Packet Testing. Verify claim limits, claim and fully claimed states, and history. [Lucky Draw spec](red-packet-lucky-draw.md) |
 | Feed booking shortcut | [3.4.0 → Features → Feed · Book Now opens Schedule](../../3.4.0/?app=app30&jump=discover&post=s-pb1). For an eligible signed-in viewer, tapping Book Now on a service post opens Schedule for that service directly. |
 
-The checklist includes three prominent feature entries plus the supporting admin and carried-over QA flows above. Release-specific City Feed work is tracked in the [3.5.0 Feed spec](feed-3.5.0.md).
+The checklist covers the current preview and the two archived entry points. Release-specific City Feed work is tracked in the [3.5.0 Feed spec](feed-3.5.0.md).
 
 ## Verification
 

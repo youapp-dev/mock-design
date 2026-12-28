@@ -317,7 +317,7 @@
   function referralUpsell(row) {
     if (!row) return;
     if (T().key === 'svip') { row.remove(); return; }
-    set(row, 'div b', T().key === 'free' ? 'Earn 2x on referrals' : 'Earn more on referrals');
+    set(row, 'div b', T().key === 'free' ? `Earn ${TIERS.svip.ref / T().ref}x on referrals` : 'Earn more on referrals');
     set(row, 'div small', `SVIP: ${TIERS.svip.ref}% instead of ${T().ref}%`);
     click(row, 'a', 'walletReferencePlan', {key:'svip'});
   }
@@ -1616,10 +1616,13 @@
   Object.assign(RATE, {JPYC:RATE.GYEN, TGBP:RATE.GBPT});
   Object.assign(TOKN, {JPYC:'Japanese yen', TGBP:'British pound'});
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
+  const funding350 = prototypeRelease === '3.5.0';
+  let showFundingCurrencies = !funding350;
   const methods = [
     ['bank', 'DuitNow Transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
     ['card', 'Debit or credit card', n => n * .02, '2%'],
-    ['ewallet', 'Fiat Wallet', n => n * .025, '2.5%'],
+    ['ewallet', funding350 ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%'],
+    ...(funding350 ? [['fpx', 'Online banking', n => n > 0 ? .10 : 0, 'RM0.10']] : []),
     ['other', 'Other ways', n => n * .025, '2.5%'],
     ['stable', 'Stablecoins', () => 0, 'Free'],
   ];
@@ -2272,18 +2275,50 @@
     if (restoreFocus) document.querySelector(`[data-act="${act}"][data-key="${key}"]`)?.focus({preventScroll:true});
   }
 
+  if (funding350) window.__fundingPreview = {
+    mode: () => showFundingCurrencies ? 'multi' : 'myr',
+    select(mode) {
+      if (S.screen !== 'walletTopUp' || !['myr','multi'].includes(mode)) return;
+      showFundingCurrencies = mode === 'multi';
+      topUp().currency = 'MYR';
+      render();
+    }
+  };
+
   V.walletTopUp = () => {
     if (!kycOk()) return `<div class="screen">${statusBar()}${topBar('Top up')}<div class="scroll">${stateBlock('lock', 'Activate your wallet', 'Top up opens when your YouApp Wallet is active.', btn('Continue', 'kycStart', {cls:'btn-sm'}))}</div></div>`;
     const frame = reference('topup');
     backButton(frame);
     const t = topUp();
     const currencyTitle = $(frame, '.tq').textContent.trim();
-    topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', currencyTitle);
+    // Keep a specific foreign funding request from My Money or Swap & Pay visible.
+    if (funding350 && t.currency !== 'MYR') showFundingCurrencies = true;
+    if (showFundingCurrencies) {
+      if (funding350) set(frame, '.tq', 'Choose a currency');
+      topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', funding350 ? 'Choose a currency' : currencyTitle);
+    } else {
+      $(frame, '.tq').remove();
+      $(frame, '.ccs').remove();
+      set(frame, '.ttl', 'Top up in MYR');
+    }
+    if (funding350) {
+      frame.classList.add('wr-funding');
+      const rows = $$(frame, '.mr');
+      // Reuse the existing bank row for FPX, keeping the other methods intact.
+      rows[3].before(rows[0].cloneNode(true));
+    }
     $$(frame, '.mr').forEach((row, index) => {
       const [method, label] = methods[index];
       if (t.currency !== 'MYR' && !['card', 'stable'].includes(method)) row.remove();
       else {
         set(row, 'b', label);
+        if (funding350) {
+          $(row, '.fee')?.remove();
+          if (method === 'ewallet') set(row, 'small', 'DuitNow QR, Boost, Touch ’n Go, ShopeePay');
+          if (method === 'fpx') {
+            set(row, 'small', 'FPX, FPX B2B');
+          }
+        }
         bind(row, 'walletTopUpMethod', {method});
       }
     });

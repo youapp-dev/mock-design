@@ -1593,3 +1593,10 @@
 .hs-overview .hs-rvh b { font-size: 13px; }
 .hs-overview .hs-rvh small, .hs-overview .hs-rv > small { font-size: 11px; }
 .hs-overview .hs-rv p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; }
+
+.wallet-reference .wr-funding :is(.ttl,.tq,.cc,.mr b,.mr small) { font-family:Inter,sans-serif; }
+.wallet-reference .wr-funding .mr { min-height:70px; gap:12px; padding:14px; }
+.wallet-reference .wr-funding .mr b { font-size:15px; line-height:20px; }
+.wallet-reference .wr-funding .mr small { margin-top:3px; line-height:17px; color:var(--a-ink-2); }
+.wallet-reference .wr-funding .mr:active { background:var(--lav); }
+.wallet-reference .wr-funding .ccs { background:transparent; }

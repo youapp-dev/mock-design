@@ -442,6 +442,53 @@
   }
   openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
   openFeedSearch?.addEventListener('click', () => previewServiceFeed('search-entry'));
+  const fundingModes = document.getElementById('fundingModes');
+  const directRates = document.getElementById('directRates');
+  const regularPacketCases = document.getElementById('regularPacketCases');
+  const merchantListingCases = document.getElementById('merchantListingCases');
+  document.getElementById('openDirectRates')?.addEventListener('click', () => {
+    jump('invite');
+    status();
+    closeFeatureDrawer();
+  });
+  regularPacketCases?.addEventListener('click', e => {
+    const entry = e.target.closest('[data-packet-preview]')?.dataset.packetPreview;
+    if (!entry) return;
+    jump(entry);
+    status();
+    closeFeatureDrawer();
+  });
+  fundingModes?.addEventListener('click', e => {
+    const mode = e.target.closest('[data-funding]')?.dataset.funding;
+    if (!mode) return;
+    win('w2').__fundingPreview.select(mode);
+    status();
+    closeFeatureDrawer();
+  });
+  directRates?.addEventListener('click', e => {
+    const tier = e.target.closest('[data-direct-tier]')?.dataset.directTier;
+    if (!tier) return;
+    const wallet = win('w2');
+    wallet.__set('sh','none');
+    wallet.__set('vipEnd','far');
+    wallet.__set('tier',tier);
+    status();
+    closeFeatureDrawer();
+  });
+  function openListingSearch(mode) {
+    previewServiceFeed('search-entry');
+    const doc = F.a30.contentDocument;
+    doc.querySelector('[data-act="feedSearch"][data-k="explore"]')?.click();
+    if (mode === 'empty') win('a30').__feedSearchPreview(0,'empty');
+    if (mode === 'add' || mode === 'claim') doc.querySelector('.merchant-owner-entry')?.click();
+    if (mode === 'add') doc.querySelector('[data-act="addOwnBusiness"]')?.click();
+    status();
+  }
+  document.getElementById('openMerchantOwner')?.addEventListener('click', () => openListingSearch());
+  merchantListingCases?.addEventListener('click', e => {
+    const mode = e.target.closest('[data-owner-case]')?.dataset.ownerCase;
+    if (mode) openListingSearch(mode);
+  });
   const openNearbyOptions = document.getElementById('openNearbyOptions');
   const nearbyOptions = document.getElementById('nearbyOptions');
   function previewNearby(option) {
@@ -671,6 +718,49 @@
     }
     if (tripsTabEnabled) Object.assign(actions, demos['3.4.0']);
     if (openNotifications) actions.notifications = () => previewNotifications(params.get('notification'));
+    if (releaseVersion === '3.4.0' && !featureTrip) {
+      actions.paynow = () => activeWallet('scan', () => {
+        tapWallet('[data-s="scanSim"]');
+        tapWallet('[data-act="scanAs"][data-k="sgd"]');
+      });
+      actions.business = () => activeWallet('home', () => win('w2').__open('business'));
+      if (openFeedSearch) actions.search = () => {
+        openFeedSearch.click();
+        if (!tripsTabEnabled) F.a30.contentDocument.querySelector('.service-feed-header-search')?.click();
+      };
+      if (openServiceFeed) actions['feed-post'] = () => {
+        openServiceFeed.click();
+        win('a30').__serviceFeedOpenPost('s-pb1');
+      };
+      actions.chat = () => jump('inbox');
+      actions['vip-referral'] = () => jump('invite');
+      actions.topup = () => jump('topup');
+      actions.transactions = () => activeWallet('home', () => win('w2').__open('scanHistory'));
+      actions.voice = () => jump('products');
+      if (invitationPanel) actions['seamless-referral'] = () => document.getElementById('openSeamless').click();
+      if (openAnimation) actions.animation = () => openAnimation.click();
+      if (openServiceFeed) actions['discover-feed'] = () => openServiceFeed.click();
+      if (openUpcomingBookings) actions.bookings = () => openUpcomingBookings.click();
+      if (merchantListingCases) actions['merchant-owner'] = () => openListingSearch('claim');
+      if (regularPacketCases) actions['festive-packet'] = () => jump('apRecv:festive-christmas');
+      if (openNearbyOptions) {
+        actions.nearby = () => openNearbyOptions.click();
+        actions['create-service'] = () => jump('actNewSvc');
+        actions['become-host'] = () => {
+          win('a30').__set('host', 'no');
+          jump('host');
+        };
+      }
+      if (releaseParams.get('localsChanges') === '1') {
+        const locals = localsPlusScenario => window.__bridge('w2', 'tripLocals', {localsPlusScenario});
+        actions['trip-locals'] = () => locals('first');
+        actions['locals-picks'] = () => locals('picks');
+        actions['locals-inbox'] = () => locals('inbox');
+        actions['locals-plus'] = () => locals('limit');
+      }
+      if (!tripsTabEnabled && openSwap) actions.swap = demos['3.4.0'].swap;
+      if (!tripsTabEnabled && openFiatWallet) actions['fiat-wallet'] = demos['3.4.0']['fiat-wallet'];
+    }
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
     status();
@@ -701,6 +791,15 @@
     checkReceive?.();
     updateDemoInputs();
     const st = ctxOf(active);
+    if (fundingModes) {
+      fundingModes.hidden = active !== 'w2' || st.screen !== 'walletTopUp';
+      const mode = win('w2').__fundingPreview?.mode();
+      fundingModes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(mode === b.dataset.funding)));
+      directRates.hidden = active !== 'w2' || !['invite','rewards','tiers'].includes(st.screen);
+      directRates.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(st.tier === b.dataset.directTier)));
+      regularPacketCases.hidden = active !== 'a30' || !['aprecv','apform','apdet','aplist'].includes(st.screen) || Boolean(win('a30').__moonPacketContext?.());
+      merchantListingCases.hidden = active !== 'a30' || !['feedSearch','merchantOwner','listingClaim'].includes(st.screen);
+    }
     if (expiredVipScenarios) {
       const expired = st.tier === 'free' && st.vipEnd === 'expired';
       const visible = active === 'w2' && st.screen === 'settings' && (membershipPreviewOpen || expired);
@@ -832,6 +931,8 @@
       status();
     } else if (invitationPanel && launchJump === 'seamless-referral') {
       document.getElementById('openSeamless').click();
+    } else if (releaseParams.get('localsChanges') === '1' && params.get('feature') === 'trip-locals') {
+      launchReleaseDemo('trip-locals');
     } else if (!(params.has('demo') && launchReleaseDemo(params.get('demo'))) && launchJump) {
       jump(launchJump);
       if (launchJump === 'discover' && serviceFeedScenarios && params.has('post')) {

@@ -753,9 +753,9 @@ V.subscribe = () => { const s = S.sub; const cur = T().key;
   const cmp = (k, better, v) => k!==cur && better ? `Current ${v}` : '';
   const card = k => { const t = TIERS[k]; const tg = tag(k);
     const K = v => v>=1e6 ? 'RM'+(v/1e6)+'M' : 'RM'+(v/1000)+'K';
-    const R = k==='free' ? [[1,'2.00% payment fee'],[1,'Limits up to RM20,000'],[1,'Direct Referrals 0.2%'],[1,'Merchant Cashback basic']]
-      : k==='vip' ? [...(s.plan==='y'?[[1,'Earn RM20 after payment']]:[]),[1,'1.85% payment fee'],[1,'Limits up to RM150,000'],[1,'Direct Referrals 0.3%'],[1,'Merchant Cashback +12.5% more']]
-      : [[1,'1.70% payment fee'],[1,'Highest limit'],[1,'Direct Referrals 0.4%'],[1,'Merchant Cashback +22.22% more']];
+    const R = k==='free' ? [[1,'2.00% payment fee'],[1,'Limits up to RM20,000'],[1,`Direct Referrals ${TIERS.free.ref}%`],[1,'Merchant Cashback basic']]
+      : k==='vip' ? [...(s.plan==='y'?[[1,'Earn RM20 after payment']]:[]),[1,'1.85% payment fee'],[1,'Limits up to RM150,000'],[1,`Direct Referrals ${TIERS.vip.ref}%`],[1,'Merchant Cashback +12.5% more']]
+      : [[1,'1.70% payment fee'],[1,'Highest limit'],[1,`Direct Referrals ${TIERS.svip.ref}%`],[1,'Merchant Cashback +22.22% more']];
     const pr = (old, now, a, b) => `<div class="pc3-price">${old?`<s class="pc3-old">${old}</s>`:''}<b>${now}</b><span><em>${a}</em><small>${b}</small></span></div>`;
     const desc = {free:'The basics for paying any DuitNow QR.', vip:'Less on fees. More for you.', svip:'Unlock our best benefits with a one-time upgrade.'}[k];
     const price = (k==='free' ? pr('', 'RM0', '/ forever', 'No payment needed')

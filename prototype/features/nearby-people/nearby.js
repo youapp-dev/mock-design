@@ -1,5 +1,5 @@
 (() => {
-  if (prototypeRelease !== '3.5.0' || !tripsTabEnabled) return;
+  if (prototypeRelease !== '3.5.0' || !fiveItemNav) return;
 
   const options = ['interests', 'ideas', 'match'];
   const interests = [

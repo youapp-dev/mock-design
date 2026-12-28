@@ -18,6 +18,10 @@ On 23 December 2026, Product requested carrying the standard 3.4.0 artifact chan
 | [Host Application](host-application-3.5.0.md) | Discover → shortcuts → Create Service → Become a Host opens the 3.5.0 application for eligible non-hosts. |
 | [Wallet](wallet-19nov.md) | Shared Scan and Pay, SWAP, Fiat Wallet, receipt and referral flows retain 3.5.0 recipient labels. Wallet routes preserve the release's existing product behavior. |
 | [Trips](trips.md) | Dedicated Trips tab and Leaderboard. There is no separate Inbox shortcut in the Trips header. Chat remains a separate tab. |
+| [Nearby People](nearby-people-3.5.0.md) | Search → Nearby opens three concepts. Open a concept, compose a message, retry offline and return to Explore. |
+| [Trips · Locals](trip-locals-350-changes.md) | Use **Next Version → 3.5.0 (changes)** for the separate three-tab trip proposal. Try enrollment, daily picks, greetings and the Locals+ limit. |
+
+The [Tech Timeline](../../timeline/) lists 24 areas for prototype review. Add or claim a listing, the Christmas packet, direct referral rates and MYR top-ups are web simulations. The changes preview has a three-button bottom bar and a Trips, Locals and Rank header. The standard preview keeps its five bottom tabs and Nearby concepts.
 
 The [3.4.0 release checklist](release-3.4.0-checklist.md) remains the shared feature reference. The standalone Feature Trip artifact and earlier release entry points are preserved.
 
