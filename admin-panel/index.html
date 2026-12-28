@@ -16,6 +16,9 @@
   <script src="sidebar.js" defer></script>
   <link rel="stylesheet" href="operations.css">
   <script src="operations.js" defer></script>
+  <link rel="stylesheet" href="campaign.css">
+  <script src="../prototype/features/campaign/store.js" defer></script>
+  <script src="campaign.js" defer></script>
 </head>
 <body>
   <main class="login" aria-labelledby="login-title">
@@ -98,8 +101,10 @@
         </section>
       </div>
       <div id="admin-broadcast" hidden></div>
+      <div id="admin-campaigns" hidden></div>
       <div id="admin-badge-verification" hidden></div>
       <div id="admin-features" hidden>
+        <a class="admin-card" href="#campaigns"><strong>3.5.0 (Campaign)</strong><span>Manage spending campaigns and rewards</span></a>
         <a class="admin-card" href="#merchant-referral"><strong>Merchant Referral</strong><span>Review merchant pools and Red Packet distributions</span></a>
       </div>
       <div id="admin-merchant-referral" hidden>
@@ -114,6 +119,7 @@
     <div>
       <button type="button" data-admin-scenario="login">Login</button>
       <button type="button" data-admin-scenario="overview">Dashboard</button>
+      <button type="button" data-admin-scenario="campaigns">3.5.0 (Campaign)</button>
       <button type="button" data-admin-scenario="broadcast">Broadcast Notification</button>
       <button type="button" data-admin-scenario="badge-verification">Badge Verification</button>
       <button type="button" data-admin-scenario="features">Features</button>

@@ -1,0 +1,38 @@
+#admin-campaigns{font:14px/1.5 var(--font-sans);padding-bottom:48px;overflow-wrap:anywhere}
+#admin-campaigns .operation-table table{min-width:780px}
+#admin-campaigns .operation-table td{max-width:240px}
+#admin-campaigns .operation-table small{display:block;color:#617287;font-weight:400;margin-top:4px;font-size:12px}
+#admin-campaigns .operation-table button{font-weight:600;text-align:left;min-height:36px}
+#admin-campaigns .operation-table td:first-child button{padding-left:0}
+#admin-campaigns .operation-table button:hover,#admin-campaigns a:hover{text-decoration:underline}
+#admin-campaigns .operation-submit,.ca-btn,#ca-role{padding:9px 14px;cursor:pointer}
+#admin-campaigns .operations-breadcrumb{align-items:center;margin-bottom:16px}
+#admin-campaigns .operations-breadcrumb button{padding:0;border:0;background:none;color:#225dea}
+.ca-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
+.ca-grid .operation-panel{display:flex;flex-direction:column}
+.ca-grid .operation-surface{flex:1}
+.ca-grid dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}
+.ca-grid dt,.ca-help{color:#526378}
+.ca-grid dd{margin:0;font-weight:600}
+.ca-fields{display:grid;gap:14px}
+.ca-fields input,.ca-fields select{min-width:0}
+.ca-copy{white-space:pre-line;line-height:1.65}
+.ca-btn,#ca-role{border-radius:8px;background:white;border:1px solid #cbd3de;color:#314155;font-weight:500}
+.ca-bar,.ca-actions,.ca-bar>div:last-child,.ca-bar nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ca-bar{justify-content:space-between;margin-bottom:20px}
+.ca-bar>div:first-child{min-width:0}
+.ca-bar nav{gap:4px;border-bottom:1px solid #dfe4eb}
+.ca-bar nav button{background:none;border:0;border-bottom:3px solid transparent;font-weight:600;font-size:14px;color:#526378;padding:12px 8px}
+.ca-bar nav .ca-selected{color:#225dea;border-bottom-color:#2460ee}
+.ca-actions{justify-content:flex-end}
+.ca-actions a{color:#225dea;text-decoration:none;font-weight:600;margin-right:6px}
+.ca-note:not(:empty){background:#eaf3ff;color:#0949a9;padding:12px 16px;border-radius:8px;margin:12px 0}
+.ca-empty{padding:24px;color:#526378;text-align:center}
+#admin-campaigns .ca-error{color:#ae2341;margin:0}
+#admin-campaigns .ca-btn:hover{background:#f0f5fc}
+#admin-campaigns .operation-submit:hover{background:#164dcc}
+#admin-campaigns .operation-dialog h2{margin:0;font-size:20px}
+#admin-campaigns .operation-dialog{width:420px}
+#admin-campaigns .operation-dialog::backdrop{background:#101c2e66}
+@media(max-width:1150px){#admin-campaigns .badge-summary{grid-template-columns:1fr 1fr;gap:12px}}
+@media(max-width:560px){#admin-campaigns .badge-stat strong{font-size:22px}#admin-campaigns .badge-stat>span{padding:10px}#admin-campaigns .badge-stat small{padding:10px;display:block}.ca-bar nav button{font-size:13px;padding:10px 6px}}

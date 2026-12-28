@@ -189,6 +189,20 @@
   const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
   const closeP = () => { panel.classList.remove('open'); scrim.classList.remove('open'); };
   const openSwap = document.getElementById('openSwap');
+  const campaignCases = document.getElementById('campaignCases');
+  if (campaignCases) {
+    const launchCampaign = mode => {
+      if (!ready('w2') || !ready('a30')) return;
+      if (mode === 'start' || active !== 'w2') jump('home');
+      win('w2').__campaign?.preview(mode);
+      status();
+      closeFeatureDrawer();
+    };
+    document.getElementById('openCampaign').onclick = () => launchCampaign('start');
+    document.getElementById('campaignAdmin').onclick = () => window.open(new URL('admin-panel/#campaigns',document.baseURI),'_blank','noopener');
+    campaignCases.querySelectorAll('[data-campaign]').forEach(b => b.onclick = () => launchCampaign(b.dataset.campaign));
+    document.getElementById('resetAll').addEventListener('click', () => win('w2').__campaign?.reset());
+  }
   const openMyMoney = document.getElementById('openMyMoney');
   const myMoneyScenarios = document.getElementById('myMoneyScenarios');
   const moneyButtons = [...(myMoneyScenarios?.querySelectorAll('[data-money-preview]') || [])];
@@ -958,6 +972,7 @@
     if (packetAccessCases) {
       packetAccessCases.hidden = active !== 'a30' || st.screen !== 'aprecv' || Boolean(win('a30').__moonPacketContext?.());
     }
+    if (campaignCases) campaignCases.hidden = active !== 'w2' || !win('w2').__campaign?.active();
     if (ownershipCases) ownershipCases.hidden = active !== 'w2' || st.screen !== 'walletOwnership';
     if (fundingModes && win('w2').__fundingPreview) {
       fundingModes.hidden = active !== 'w2' || st.screen !== 'walletTopUp';
@@ -1108,7 +1123,10 @@
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();
-    if (openMoonReferral && params.has('ref')) {
+    if (campaignCases && params.get('scenario') === 'campaign') {
+      document.title = '3.5.0 (Campaign) · YouApp';
+      document.getElementById('openCampaign').click();
+    } else if (openMoonReferral && params.has('ref')) {
       jump('signup');
       if (invitationPanel) win('w2').__invites.receive(params.get('ref'), params.get('to'));
       else win('w2').__moonReferral?.captureInvite(params.get('ref'));

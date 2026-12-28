@@ -7,6 +7,7 @@ const title = document.getElementById('workspace-title');
 const scenarios = document.querySelector('.admin-scenarios');
 const views = {overview:'Dashboard Overview', broadcast:'Broadcast Notification', 'badge-verification':'Badge Verification', features:'Features', 'merchant-referral':'Merchant Referral'};
 const session = 'youapp-admin-demo-session';
+views.campaigns = 'Spending campaigns';
 
 function render(focus = false) {
   const route = location.hash.slice(1);
@@ -52,7 +53,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   password.value = '';
   setPasswordVisibility(false);
-  openScenario('overview');
+  openScenario(location.hash === '#campaigns' ? 'campaigns' : 'overview');
 });
 
 document.querySelectorAll('[data-admin-scenario]').forEach(button => {

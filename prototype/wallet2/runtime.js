@@ -95,7 +95,7 @@ const walletCashBaseCents = () => {
   const seed = scen.bal === 'zero' ? 0 : scen.bal === 'enough' ? 124050 : 1240;
   const reserved = (S.scanPayments || []).reduce((sum, tx) =>
     sum + (tx.status === 'Failed' || tx.funding ? 0 : tx.totalCents), 0);
-  return seed + (S.scanTopUpCents || 0) + (S.walletRewardCents || 0) - reserved;
+  return seed + (S.scanTopUpCents || 0) + (S.walletRewardCents || 0) + (window.__campaign?.credit() || 0) - reserved;
 };
 const bal = () => {
   let redPacketDelta = 0;

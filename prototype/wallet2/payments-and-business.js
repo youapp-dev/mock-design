@@ -1310,6 +1310,7 @@ function spProceed(){
     S.scanTopUpCents = (S.scanTopUpCents || 0) + topUpCents;
     (S.scanPayments ||= []).unshift(tx);
     if (status === 'Completed') settleWalletScan(tx);
+    else window.__campaign?.record(tx);
     S.busy = false;
     S.tp = null;
     if (S.screen === 'home') render();
@@ -1321,6 +1322,7 @@ function spProceed(){
 }
 function settleWalletScan(tx){
   tx.status = 'Completed';
+  window.__campaign?.record(tx);
   if (scen.paid !== 'yes') { scen.paid = 'yes'; saveScen(); }
 }
 function walletRequiresPin(totalRm) { return Math.round(totalRm * 100) >= 10_000; }

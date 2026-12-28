@@ -251,6 +251,21 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
+      <div class="jumps"><button type="button" id="openCampaign">Campaign</button><button type="button" id="campaignAdmin">Campaign admin ↗</button></div>
+      <section class="feature-scenarios" id="campaignCases" hidden>
+        <h3>Campaign · simulated payments</h3>
+        <div class="jumps">
+          <button data-campaign="start">View offers</button><button data-campaign="join">Opt-in popup</button>
+          <button data-campaign="progress">Six payments</button><button data-campaign="complete">Qualify</button>
+          <button data-campaign="valid">Pay RM88</button><button data-campaign="low">Pay RM87.99</button>
+          <button data-campaign="personal">Personal QR</button><button data-campaign="refund">Refund last</button>
+          <button data-campaign="pending">Pending payment</button><button data-campaign="settle">Confirm pending</button>
+          <button data-campaign="failed">Payment failed</button><button data-campaign="paid">Reward paid</button>
+          <button data-campaign="food">F&amp;B demo</button><button data-campaign="grocery">Supermarket</button>
+          <button data-campaign="fresh">New demo user</button><button data-campaign="reset">Reset campaign demo</button>
+        </div>
+        <p class="hint">Opt in to one offer before testing payments. F&amp;B has separate progress. Reset restores all samples and removes custom campaigns in this browser.</p>
+      </section>
       <p><a href="timeline/">Tech Timeline</a></p>
       <div class="jumps"><button type="button" data-j="apRecv:ready" data-packet-access>Red Packet access</button></div>
       <section class="feature-scenarios" id="packetAccessCases" aria-labelledby="packetAccessTitle" hidden>

@@ -9,7 +9,7 @@
     ['Service Management', [['Service Categories','tree'],['Host Management','user-star'],['Featured Host','coins'],['Service Management','box'],['Reported Service','warning'],['Booking Management','calendar'],['Reported Review','star'],['Meet Setting','settings']]],
     ['Experience Management', [['Experience Categories','tree'],['Experience Management','sparkles'],['Reported Experience','warning'],['Booking Management','calendar'],['Reported Review','star'],['Experience Setting','settings']]],
     ['Venue', [['Venue Categories','tag'],['Venue List','location']]],
-    ['Retentions', [['Banner Promotions','megaphone'],['In-app Banner','gift'],['Promo Code','tag']]],
+    ['Retentions', [['Campaigns','gift','#campaigns'],['Banner Promotions','megaphone'],['In-app Banner','gift'],['Promo Code','tag']]],
     ['Finance Management', [['Profit Overview','trend'],['Scan Pay & Gas','qr'],['User Wallets & Top-up','wallet'],['Merchant Cashback','coins'],['Elite & Membership','crown'],['Purchase List','bag'],['Withdrawal List','withdraw'],['User Live Asset Holding','bank'],['Payment Method Fee','card'],['Setting','wallet-settings']]],
     ['Tier Management', [['Subscriptions','diamond'],['SVIP Applications','checklist'],['Tier & Fee Settings','crown']]],
     ['Elite Management', [['Elite List','crown'],['Elite Levels','star'],['Elite Applications','checklist']]],

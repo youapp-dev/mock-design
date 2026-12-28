@@ -43,7 +43,7 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
       if (S.screen === 'scanReceipt' && S.scanReceiptChecked !== tx.id) return;
       return result('payment', `Paid ${scanAmount(tx.fx, tx.amount)}!`, {
         description:`${tx.merchant} received the payment.`,
-        note:tx.cashback ? `+${RM(tx.cashback)} cashback to Rewards` : '',
+        note:[tx.cashback ? `+${RM(tx.cashback)} cashback to Rewards` : '', window.__campaign?.message(tx)].filter(Boolean).join(' · '),
         actions:[action('Done', S.screen === 'done' ? 'walletScanReceipt' : 'txShowDetails')],
       });
     }

@@ -403,6 +403,7 @@
     carousel.append(balance);
     nav(frame, '.scanbtn', 'scan');
     renderHomeActions(frame);
+    if (window.__campaign) $(frame, '.wr-quick-actions').insertAdjacentHTML('afterend', window.__campaign.banner());
     const refs = referralState();
     const referral = $(frame, '.invc');
     referral.classList.add('wr-home-referral');
@@ -1613,6 +1614,7 @@
     const frame = reference('celeb');
     setHTML(frame, '.camt', `<span>${tx.fx?.currency || 'RM'}</span>${format(tx.fx?.amount ?? tx.amount)}`);
     set(frame, '.cto', `to ${tx.merchant}`);
+    if (window.__campaign) $(frame, '.cto').insertAdjacentHTML('afterend', window.__campaign.feedback(tx));
     click(frame, '.cbtn', 'walletScanReceipt');
     return screen(frame);
   };
@@ -1636,7 +1638,7 @@
       amount:format(tx.fx?.amount ?? tx.amount), subtitle:`to ${tx.merchant} · ${tx.paymentNetwork || 'DuitNow'} QR`,
       back:paid ? 'walletScanClose' : 'back',
       notice:pending ? 'Your payment is still processing. Check its status before paying again.'
-        : paid ? '' : 'The payment did not go through. The payment amount and fee were not debited.',
+        : paid ? window.__campaign?.message(tx) || '' : 'The payment did not go through. The payment amount and fee were not debited.',
       payment:[
         [paid ? 'Recipient gets' : 'Requested amount', tx.fx ? `${tx.fx.currency} ${format(tx.fx.amount)}` : RM(tx.amount)],
         tx.fx && ['Exchange rate', `1 ${tx.fx.currency} = RM${tx.fx.rate.toFixed(4)}`],
