@@ -667,7 +667,8 @@
     return {heading:area.nearby && local.length >= limit ? 'Nearby merchants' : 'Suggested merchants', results};
   }
 
-  const listingAccess = () => (weeklyReview || prototypeRelease === '3.5.0') && S.feedSearch.tab === 0;
+  const supportsMerchantListings = (prototypeRelease === '3.4.0' && !featureTrip) || prototypeRelease === '3.5.0';
+  const listingAccess = () => supportsMerchantListings && S.feedSearch.tab === 0;
   const ownerEntry = () => `<button type="button" class="merchant-owner-entry" data-act="merchantOwner">${ic('plus')} Add or claim a listing</button>`;
   const ownerListings = () => MX.feedMerchants();
   const requested = item => S.merchantRequests?.includes(item.id);
