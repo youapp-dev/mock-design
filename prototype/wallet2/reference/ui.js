@@ -3,6 +3,7 @@
   const original = {...V};
   const release = new URLSearchParams(location.search).get('version');
   const featureTrip = new URLSearchParams(location.search).get('scenario') === 'feature-trip';
+  const unifiedInviteEnabled = release === '3.4.0' && !featureTrip && (new URLSearchParams(location.search).get('release') || release) === '3.4.0';
   const uses330Baseline = release === '3.3.0' || (release === '3.4.0' && !featureTrip);
   const convertEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
   const walletHistoryEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(release);
@@ -380,16 +381,17 @@
     }
     click(frame, '.tabs div:nth-child(2)', 'hostTab');
     const balance = $(frame, '.bal');
-    set(balance, '.lbl0', 'YouWallet Balance');
+    const mainWallet = wMain();
+    set(balance, '.lbl0', mainWallet?.id === 'ya' || !mainWallet ? 'YouWallet Balance' : `${moneyWalletName(mainWallet)} Balance`);
     statusTier(balance);
-    set(balance, '.amt b', amount(allBalance()));
+    set(balance, '.amt b', amount(mainWallet ? wRM(mainWallet) : 0));
     const eye = $(balance, '.amt > svg');
     const toggle = document.createElement('span');
     eye.before(toggle);
     toggle.append(eye);
     if (S.balHide) toggle.innerHTML = ic('eyeoff');
     bind(toggle, 'balEye', {}, S.balHide ? 'Show balances' : 'Hide balances');
-    const money = currencies(wList());
+    const money = currencies(mainWallet ? [mainWallet] : []);
     setHTML(balance, '.st', money.slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join(''));
     set(balance, '.stl', `${money.length} ${money.length === 1 ? 'currency' : 'currencies'}`);
     click(balance, '.wr-currency-stack', 'walletMoneyOpen', {}, 'See all currencies');
@@ -397,18 +399,8 @@
     carousel.className = 'wr-balance-carousel';
     carousel.setAttribute('role', 'group');
     carousel.setAttribute('aria-label', 'Wallet balances');
-    const booking = balance.cloneNode(true);
-    booking.classList.add('wr-booking');
-    set(booking, '.lbl0', 'Booking Balance');
-    set(booking, '.amt b', amount(0));
-    $(booking, '.tier').remove();
-    set(booking, '.stl', 'MYRT');
-    $(booking, '.st').remove();
-    set(booking, '.wr-currency-stack a', 'Details ›');
-    click(booking, '.wr-currency-stack', 'walletBooking', {}, 'Open Booking Balance');
-    click(booking, '.amt [role="button"]', 'walletBookingBalanceEye');
     balance.before(carousel);
-    carousel.append(balance, booking);
+    carousel.append(balance);
     nav(frame, '.scanbtn', 'scan');
     renderHomeActions(frame);
     const refs = referralState();
@@ -562,7 +554,8 @@
     $(frame, '.wsec a')?.remove();
     $(frame, '.conn')?.remove();
     $(rail, '.wcs').insertAdjacentHTML('beforeend',
-      `<button type="button" class="wc wr-connect-wallet" data-act="nav" data-to="walletConnect">${ic('plus')}<b>Connect other wallet</b></button>`);
+      `<button type="button" class="wc" data-act="nav" data-to="walletBooking">${ic('cal')}<span><b>Booking Balance</b>${S.balHide ? '••••' : ringgit(bookingBalance())}</span></button>
+      <button type="button" class="wc wr-connect-wallet" data-act="nav" data-to="walletConnect">${ic('plus')}<b>Connect other wallet</b></button>`);
     const list = $(frame, '.lst');
     list.innerHTML = `<div class="grp">${single ? 'In YouApp Wallet' : 'Currencies'} · ${groups.length}</div>${groups.map(currencyRow).join('') || note('No balance in this wallet yet.', 'wr-empty')}`;
     $$(list, '.cr').forEach((el, index) => bind(el, 'walletCurrencyOpen', {key:groups[index].key}));
@@ -1164,11 +1157,6 @@
       clearMoneyBreakdown();
       if (!wasPressed) el.setAttribute('aria-pressed', 'true');
     },
-    walletBookingBalanceEye: () => {
-      A.balEye();
-      const carousel = document.querySelector('.wr-balance-carousel');
-      if (carousel) carousel.scrollLeft = carousel.scrollWidth;
-    },
     walletMoneyFilter: el => {
       const {id} = el.dataset;
       const restoreFocus = document.activeElement === el;
@@ -1629,7 +1617,7 @@
   Object.assign(TOKN, {JPYC:'Japanese yen', TGBP:'British pound'});
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
   const methods = [
-    ['bank', 'DuitNow transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
+    ['bank', 'DuitNow Transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
     ['card', 'Debit or credit card', n => n * .02, '2%'],
     ['ewallet', 'Fiat Wallet', n => n * .025, '2.5%'],
     ['other', 'Other ways', n => n * .025, '2.5%'],
@@ -2293,7 +2281,7 @@
     topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', currencyTitle);
     $$(frame, '.mr').forEach((row, index) => {
       const [method, label] = methods[index];
-      if (method === 'bank' || (t.currency !== 'MYR' && !['card', 'stable'].includes(method))) row.remove();
+      if (t.currency !== 'MYR' && !['card', 'stable'].includes(method)) row.remove();
       else {
         set(row, 'b', label);
         bind(row, 'walletTopUpMethod', {method});
@@ -2649,6 +2637,53 @@
     click(frame, '.rbot .b1, .rbt .w', 'walletReferenceShare', {value:inviteLink(), title:'Invite friends to YouApp'});
   }
 
+  function unifiedInviteCard(frame) {
+    frame.classList.add('wr-invite-unified');
+    const offer = $(frame, '.rfh');
+    const qr = $(frame, '.rfq2');
+    const heading = $(offer, 'b');
+    $(offer, 'img')?.remove();
+    const title = document.createElement('div');
+    title.className = 'wr-invite-title';
+    title.innerHTML = `<i>${ic('gift')}</i>`;
+    heading.before(title);
+    title.append(heading);
+    if (T().key !== 'svip') set(offer, ':scope > span', 'Get 1 free month of VIP each when your friend verifies. More verified friends, more months.');
+
+    const card = document.createElement('section');
+    card.className = 'wr-invite-card';
+    offer.before(card);
+    card.append(offer, qr);
+    const code = $(qr, '.cdp');
+    setHTML(code, '.cpb', ic('copy'));
+    setHTML(qr, '.rbt .g', `${ic('qr')} Share QR`);
+    setHTML(qr, '.rbt .w', `${ic('share')} Share link`);
+    const codePanel = document.createElement('div');
+    codePanel.className = 'wr-invite-code';
+    codePanel.innerHTML = '<small>Your referral code</small>';
+    const qrRow = document.createElement('div');
+    qrRow.className = 'wr-invite-code-row';
+    const qrImage = $(qr, '.qrw2');
+    qrImage.before(qrRow);
+    codePanel.append(code);
+    qrRow.append(qrImage, codePanel);
+
+    const stats = $(frame, '.rfs');
+    stats.insertAdjacentHTML('beforebegin', `<div class="wr-invite-tracking"><b>Your referrals</b><button type="button" data-act="rewards">View earnings ${ic('chev')}</button></div>`);
+    const earned = $(stats, '.earn');
+    set(earned, 'small', 'Total earned');
+    earned.setAttribute('aria-label', `View earnings, ${$(earned, 'b').textContent}`);
+    earned.insertAdjacentHTML('beforeend', `<span class="wr-invite-rate-pill">${T().ref}% per payment</span>`);
+    set(frame, '.ref-vip-rate', 'Friends pay nothing extra.');
+    const upsell = $(frame, '.adrow');
+    if (upsell) {
+      set(upsell, 'div b', 'Earn more with SVIP');
+      set(upsell, 'div small', `${TIERS.svip.ref}% instead of ${T().ref}%`);
+      $(frame, '.sec').before(upsell);
+    }
+    set(frame, '.sec b', 'Referred friends');
+  }
+
   V.rewards = () => {
     if (!kycOk() || shActive() || shPast()) return original.rewards();
     const referral = referralState();
@@ -2750,6 +2785,7 @@
     }
     if (!shown.length) rows[0].insertAdjacentHTML('beforebegin', note('No friends in this category yet.', 'wr-empty'));
     rows.forEach(row => row.remove());
+    if (unifiedInviteEnabled && vip) unifiedInviteCard(frame);
     return screen(frame);
   };
 

@@ -57,7 +57,7 @@ def check_flow(page, version):
         parsed_qr = urlparse(decode())
         assert parsed_qr.path == f"/{version}/"
         assert parse_qs(parsed_qr.query)["ref"] == [code]
-        tap("invitePreview")
+        scenario("scan")
         signup()
         screen(expected)
         if code == "MOONEXE":

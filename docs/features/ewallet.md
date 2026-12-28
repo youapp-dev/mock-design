@@ -129,3 +129,5 @@ Measure activation starts and completions by paid versus free eligibility, drop-
 ## Payment methods (23 Nov 2026, app-wide)
 
 Apple Pay, DuitNow Transfer and Online Banking (FPX) are removed as payment and top-up methods in both renderers. Bank and card methods are **Debit or Credit Card** only. Stablecoins stay. E-wallet and Other ways stay on the Top up screen, and E-wallet stays on booking checkout, pending confirmation. DuitNow QR (Scan to Pay) and DuitNow receiving into the Fiat Wallet are rails, not payment methods, and stay.
+
+The Wallet Top up screen lists **DuitNow Transfer** first for MYR, ahead of Debit or Credit Card. It is not offered for other currencies or at payment checkout.

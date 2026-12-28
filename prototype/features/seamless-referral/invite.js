@@ -15,7 +15,7 @@
   };
   // The sender and the new account are distinct people in this two-sided demo.
   const profiles = {
-    AC3N9:{id:'elsaa', name:RF_ME.name, username:'elsaa', avatar:RF_ME.av, destinations:['home']},
+    AC3N9:{id:'elsaa', name:RF_ME.name, username:'elsaa', avatar:RF_ME.av, destinations:['home','px-kopi','px-dimsum','s-photo','e-art','e-pet','elsa']},
     KOPI5:{id:'kopi', name:'Kedai Kopi Lima', username:'kedaikopilima', city:'Merchant', image:'mx_cafe', destinations:['px-kopi']},
     LUCAS:{id:'lucas', name:'Lucas Martin', username:'lucasm', image:'avLucas', destinations:['s-pb1','s-pb2','lucas']},
     WALK:{id:'ismaul', name:'Ismaul Hadi', username:'ismaulhadi', image:'s3', destinations:['e-batu','ismaul']},
@@ -44,6 +44,13 @@
   }
   let sender = RF_ME.code;
   const chosen = {};
+  let senderDestinations = ['home'];
+  function personalDestinations() {
+    if (shActive()) return scen.merch === 'none' ? ['elsa'] : ['px-kopi','px-dimsum','elsa'];
+    if (parent.document.getElementById('a30').contentWindow.__state().host === 'yes') return ['s-photo','e-art','e-pet','elsa'];
+    return ['home'];
+  }
+  const personalInvite = () => resolve(RF_ME.code, personalDestinations()[0]);
   const selection = () => resolve(sender, chosen[sender]);
   let active = null;
   let destinationOpen = false;
@@ -85,14 +92,31 @@
     page.innerHTML = html;
     const card = page.content.querySelector('.rfq2, .rf-qr');
     if (!card) return html;
-    const invite = resolve(RF_ME.code);
+    const invite = personalInvite();
+    // Keep the selected unified card and connect its controls to the generated invitation.
+    if (card.closest('.wr-invite-card')) {
+      const qrButton = document.createElement('button');
+      qrButton.type = 'button';
+      qrButton.className = 'qrw2 si-unified-qr';
+      qrButton.dataset.act = 'walletReferenceReferralQr';
+      qrButton.setAttribute('aria-label', 'View referral QR');
+      qrButton.innerHTML = `${qrImage(invite)}<span>View QR</span>`;
+      card.querySelector('.qrw2').replaceWith(qrButton);
+      const copy = card.querySelector('.cpb');
+      Object.assign(copy.dataset, {act:'inviteCopy', code:invite.code});
+      card.querySelector('.rbt .g').dataset.act = 'inviteShareQr';
+      card.querySelector('.rbt .w').dataset.act = 'inviteShareLink';
+      return page.innerHTML;
+    }
     card.className = 'si-mini';
     card.innerHTML = `<button class="si-enlarge" data-act="walletReferenceReferralQr">${qrImage(invite)}<span>View referral QR ${ic('chev')}</span></button>
       ${copyButton(invite.code)}${actions}`;
     return page.innerHTML;
   };
-  function showQr(code = RF_ME.code) {
-    sender = code;
+  function showQr(code) {
+    sender = code || RF_ME.code;
+    senderDestinations = code ? (code === RF_ME.code ? ['home'] : profiles[code].destinations) : personalDestinations();
+    if (!senderDestinations.includes(chosen[sender]) || !code || code === RF_ME.code) chosen[sender] = senderDestinations[0];
     if (S.screen === 'invitationQr') render();
     else go('invitationQr');
   }
@@ -100,7 +124,7 @@
     const invite = selection();
     const {owner, code, place} = invite;
     const business = (place.kind === 'merchant' && owner.name === place.title) || place.kind === 'campaign';
-    const editable = profiles[code].destinations.length > 1;
+    const editable = senderDestinations.length > 1;
     return `<div class="screen si-qr">${statusBar()}${topBar('Referral QR')}
       <div class="scroll"><div class="si-wrap"><div class="si-ticket">
         <img class="si-avatar" src="${owner.photo}" alt="">
@@ -110,19 +134,21 @@
       </div>
       ${place.kind === 'home' && !editable ? '' : `<button class="si-choice" data-act="${editable?'inviteChoose':'noop'}" ${editable?'':'disabled'}>
         <img src="${place.photo}" alt=""><span><small>After signup</small><b>${place.kind==='home'?'YouApp Home':esc(place.title)}</b></span>${editable?ic('chev'):''}</button>`}
-      ${actions}
-      <div class="si-links"><button data-act="inviteSave">Save image</button><button data-act="invitePreview">Preview invite</button></div>
-      </div></div></div>`;
+      </div></div>
+      <div class="si-qr-footer">
+        <button class="si-share-primary" data-act="inviteShareLink">${ic('share')} Share link</button>
+        <div class="si-share-secondary"><button data-act="inviteShareQr">${ic('qr')} Share QR</button><button data-act="inviteSave">${ic('download')} Save image</button></div>
+      </div></div>`;
   };
   SHEETS.invitationDestinations = () => `<div class="grab"></div><div class="si-options"><h2>After signup</h2>
     <p>Choose where this invite opens. You’ll still get the referral.</p>
-    ${profiles[sender].destinations.map(id => {
+    ${senderDestinations.map(id => {
       const item = app().describe(id);
       const label = item.kind==='home' ? 'YouApp Home' : item.kind==='profile' ? 'My profile' : item.title;
       return `<button class="si-choice" data-act="invitePick" data-id="${id}" aria-pressed="${id===selection().to}">
         <img src="${item.photo}" alt=""><span><b>${esc(label)}</b></span>${id===selection().to ? ic('check'):''}</button>`;
     }).join('')}</div>`;
-  const sharing = () => S.screen === 'invitationQr' ? selection() : resolve(RF_ME.code);
+  const sharing = () => S.screen === 'invitationQr' ? selection() : personalInvite();
   async function copy(value, message) {
     try { await navigator.clipboard.writeText(value); toast(message); }
     catch { window.prompt('Copy this invitation', value); }
@@ -152,7 +178,6 @@
       catch (error) { if (error.name === 'AbortError') return; }
       copy(url, 'Invite link copied');
     },
-    invitePreview: () => scenario('scan'),
   });
 
   function forget() {
@@ -283,7 +308,7 @@
   function land(invite, joined, name, options = {}) {
     destinationOpen = true;
     let place = invite.place.kind === 'campaign' ? app().describe('home') : invite.place;
-    if (!joined && invite.code === RF_ME.code) place = app().describe('elsa');
+    if (!joined && invite.code === RF_ME.code && place.kind === 'home') place = app().describe('elsa');
     parent.__bridge('w2','inviteDestination',{owner:invite.owner,place,joined,preview:invite.preview,name,...options});
   }
   function signedIn(invite) {
@@ -433,8 +458,8 @@
   }
   window.__invites = {
     scenarios, showQr, scenario, receive, complete, returning, settingsOwner, owner:() => sender,
-    personalLink:() => link(RF_ME.code),
-    personalQr:() => poster(resolve(RF_ME.code)).src,
+    personalLink:() => { const invite = personalInvite(); return link(invite.code, invite.to); },
+    personalQr:() => poster(personalInvite()).src,
     visible(renderer, screen) {
       if (renderer==='a30') return destinationOpen && ['discover','svc','exp','profile','mer'].includes(screen);
       return ['invitationQr','invite','invitationInstall'].includes(screen) || (screen==='refCode' && !!S.scannedInvitation) ||

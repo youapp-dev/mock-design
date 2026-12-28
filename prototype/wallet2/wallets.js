@@ -15,6 +15,10 @@ const W_ALL = {
 const wIds = () => String(scen.wl||'ya').split(',').filter(k=>W_ALL[k]);
 const wList = () => wIds().map(k=>W_ALL[k]);
 const wMain = () => { const l = wList(); return l.find(w=>w.id===scen.mainW) || l[0]; };
+const bookingBalance = () => {
+  try { return window.parent.YouAppPrototypeWallet?.bookingBalance() ?? 0; }
+  catch { return 0; }
+};
 const wHasYa = () => wIds().includes('ya');
 const wRM = w => wToks(w).reduce((t,[k,v])=>t+v*(RATE[k]||1),0);
 const wToks = w => {

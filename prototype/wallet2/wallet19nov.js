@@ -65,7 +65,7 @@
   };
 
   V.walletBooking = () => `<div class="screen">${statusBar()}${topBar('Booking Balance')}
-    <div class="scroll wp19-content"><section class="wp19-balance"><strong>${S.balHide ? '••••' : '0.00 MYRT'}</strong></section>
+    <div class="scroll wp19-content"><section class="wp19-balance"><strong>${S.balHide ? '••••' : RM(bookingBalance())}</strong></section>
     <p class="wp19-muted">Booking Balance holds what you pay for bookings until the session is done. It isn’t used for Scan to Pay.</p></div></div>`;
 
   V.scan = () => {

@@ -75,6 +75,30 @@
 #phone .rc-entry .w2foot { border-top: 0; }
 #phone .rc-entry .btn-primary { font-weight: 650; letter-spacing: -.01em; }
 
+/* Referral code — compact layout for the 3.4.0 concept. */
+#phone .rc-compact .scroll > .stack { padding: 14px 18px 24px !important; gap: 18px !important; }
+#phone .rc-compact h1 { font-size: 25px; line-height: 1.25; letter-spacing: -.025em; color: var(--a-deep, #1e1050); }
+#phone .rc-compact .field { margin-top: 8px; gap: 8px; }
+#phone .rc-compact .input { height: 50px; font-size: 17px; }
+#phone .rc-compact .field:not(.err):has(.rc-owner) .input { border-color: var(--a-indigo); color: var(--a-indigo); }
+#phone .rc-compact .rc-owner { border: 1px solid var(--a-line); border-radius: 14px; padding: 12px; margin-top: 4px; }
+#phone .rc-compact .rc-owner img,#phone .rc-compact .rc-card img { width: 44px; height: 44px; flex: none; }
+#phone .rc-compact .rc-match { font-size: 11px; white-space: nowrap; }
+#phone .rc-compact .rc-card { padding: 12px; border-radius: 14px; }
+#phone .rc-compact .rc-card .inv-code { border: 0; border-radius: 8px; background: var(--a-indigo-100); padding: 5px 8px; }
+#phone .rc-compact .rc-card .inv-code .ico { display: none; }
+#phone .rc-compact .ref-vip { padding: 14px; background: var(--a-indigo-100); border-radius: 16px; }
+#phone .rc-compact .ref-vip-icon { background: #e7dcfb; color: var(--a-indigo); flex-basis: 40px; height: 40px; }
+#phone .rc-compact .ref-vip p { font-size: 13px; line-height: 1.5; }
+#phone .rc-compact .ref-vip.granted { background: #edf8f3; color: #155c44; }
+#phone .rc-compact .ref-vip.granted .ref-vip-icon { background: #127455; color: #fff; border-radius: 50%; }
+#phone .rc-compact .ref-vip.granted p { color: #376c59; }
+#phone .rc-compact .rc-expiry { display: block; margin-top: 10px; font-size: 13px; }
+#phone .rc-compact .hint { background: transparent; padding: 0; }
+#phone .rc-compact .w2foot { padding-inline: 18px; }
+#phone .rc-compact .rc-note { justify-content: flex-start; text-align: left; font-size: 12px; }
+#phone .rc-compact .w2foot .btn { min-height: 48px; }
+
 #phone .tmc.vip:has(.tm-referral) { overflow-y: auto; }
 #phone .tm-hd:has(.tm-referral) { margin-bottom: 10px; }
 #phone .tm-hd:has(.tm-referral) .tm-crown { width: 52px; height: 52px; margin-bottom: 2px; }
