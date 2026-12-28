@@ -26,7 +26,7 @@ Start at **Features → Moon Referral** in [3.4.0](../../3.4.0/?demo=moon-referr
 
 Choose **Moon Referral → MoonExe Chat → Redpacket** in [3.4.0](../../3.4.0/?demo=moon-referral&scenario=packet) or [3.5.0](../../3.5.0/?demo=moon-referral&scenario=packet). The preview starts after a referred member has sent a message and a MoonExe administrator has separately selected them and delivered a packet. The chat shows the reply followed by a card titled **MoonExe - Red Packet**. Keep the value hidden until the recipient taps **Open**. Closing before opening leaves it available in chat.
 
-Before opening, show the MoonExe gift illustration with the Open seal, the sender's message, the opened count and the Kuala Lumpur travel banner. The banner opens Discover. Closing the unopened packet returns to the MoonExe conversation. The campaign artwork applies to selected recipients only.
+Before opening, show the MoonExe gift illustration with the Open seal, the sender's message, the opened count and the Kuala Lumpur travel banner. The travel banner is static. Only the Open seal is interactive in the gift area. Closing the unopened packet returns to the MoonExe conversation. The campaign artwork applies to selected recipients only.
 
 Opening reveals a simulated 5 MYRT credit and records a single demo receipt in the preview wallet. Reopening the card shows the same receipt. Reselecting the scenario starts a fresh preview. **Message Sent** returns to the ordinary conversation without a packet. This sample amount is specific to the recipient preview. MoonExe controls actual selection, delivery and amounts.
 

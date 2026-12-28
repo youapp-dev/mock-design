@@ -313,8 +313,8 @@
 .moon-gift-note .ico { width:18px; height:18px; }
 .moon-gift-trip {
   position:relative; isolation:isolate; width:100%; height:calc(41 * var(--unit) + env(safe-area-inset-bottom));
-  display:flex; align-items:center; justify-content:space-between; padding:0 12px env(safe-area-inset-bottom) 7%;
-  color:#101255; text-align:left; border:0; background:transparent;
+  display:flex; align-items:center; padding:0 12px env(safe-area-inset-bottom) 7%;
+  color:#101255; text-align:left;
   font:800 clamp(18px,5.7cqw,25px)/1.25 Inter,sans-serif; letter-spacing:-.035em;
 }
 .moon-gift-trip::before {
@@ -322,13 +322,6 @@
   transform:rotate(-4deg); background:#ffe9d6 url('../moon-referral/moonexe-kl.png') center/cover;
 }
 .moon-gift-trip strong { color:#481cba; }
-.moon-gift-trip .ico {
-  display:grid; place-items:center; width:clamp(46px,13cqw,56px); aspect-ratio:1; height:auto;
-  border-radius:50%; background:linear-gradient(135deg,#6241ff,#3411c6); color:white;
-  box-shadow:0 4px 10px #29147140; translate:0 45%;
-}
-.moon-gift-trip .ico svg { width:62%; height:auto; transform:rotate(180deg); }
-.moon-gift-trip:active .ico { scale:.94; }
 .moon-unopened button:focus-visible { outline:3px solid white; outline-offset:-4px; }
 @container (aspect-ratio > 0.54) {
   .moon-gift-art {
@@ -341,7 +334,6 @@
   .moon-gift h1 { font-size:clamp(19px,3.5cqh,24px); }
   .moon-gift header p { margin-top:8px; padding-block:6px; }
   .moon-gift-note { padding-block:9px; }
-  .moon-gift-trip .ico { translate:0 25%; }
 }
 .rp20-moon .rp20-state { flex:none; }
 .rp20-moon .rp20-result { flex:none; padding-bottom:24px; }

@@ -522,9 +522,9 @@ function moonGiftPacket(packet) {
     <div class="moon-gift-note" id="moon-gift-note">
       <b>${ic('clock')}${packet.count-apLeft(packet)} of ${packet.count} opened</b>
     </div>
-    <button type="button" class="moon-gift-trip" data-act="go" data-to="discover">
-      <span>Explore Malaysia<br>with <strong>MoonExe.</strong></span>${ic('back')}
-    </button>
+    <div class="moon-gift-trip">
+      <span>Explore Malaysia<br>with <strong>MoonExe.</strong></span>
+    </div>
   </div>`;
 }
 

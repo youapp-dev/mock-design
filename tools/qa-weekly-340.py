@@ -99,6 +99,9 @@ def check_screen(page, phone, feature, name):
             assert 'MoonExe' in gift.inner_text() and '5.00' not in gift.inner_text()
             assert 'moonexe-gift.png' in gift.locator('.moon-gift-art').evaluate("el => getComputedStyle(el).backgroundImage")
             assert 'moonexe-kl.png' in gift.locator('.moon-gift-trip').evaluate("el => getComputedStyle(el, '::before').backgroundImage")
+            assert gift.locator('button, a, [data-act], [tabindex]').count() == 1
+            gift.locator('.moon-gift-trip').click(position={'x': 20, 'y': 60})
+            assert gift.is_visible()
             gift.get_by_role('button', name='Open red packet').click()
             receipt = phone.locator('[data-ap-payout="500"]')
             receipt.wait_for()
