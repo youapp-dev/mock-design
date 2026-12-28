@@ -515,7 +515,7 @@
       status();
       return;
     }
-    if (['approved','changes','declined','timeout','revoked','notice','ownerInbox'].includes(mode)) {
+    if (['approved','changes','declined','revoked','notice'].includes(mode)) {
       win(active).YouAppListings.scenario(mode);
       status();
       return;
@@ -527,8 +527,8 @@
     if (mode === 'empty') win('a30').__feedSearchPreview(0,'empty');
     if (mode === 'add') doc.querySelector('.merchant-owner-entry')?.click();
     if (['detail','claim','managed','status'].includes(mode)) {
-      const item = app.places()[mode === 'managed' ? 1 : 0];
-      app.openPlace(item.id);
+      const item = app.places()[0];
+      app.openPlace(item.id,mode);
       if (mode === 'status') app.reviewExample(item);
       if (mode === 'claim') app.claim(item.id);
     }
@@ -730,7 +730,7 @@
         openFunding(scenario === 'multi' ? 'multi' : 'myr');
         if (scenario === 'fpx') wallet.querySelector('#phone [data-method="fpx"]')?.click();
       },
-      'merchant-listings': () => openListingSearch(['add','empty','search','status'].includes(scenario) ? scenario : 'claim'),
+      'merchant-listings': () => openListingSearch(['add','empty','search','status','detail','managed'].includes(scenario) ? scenario : 'claim'),
       'festive-red-packets': () => {
         const choice = [...regularPacketCases.querySelectorAll('[data-packet-preview]')]
           .find(button => button.dataset.packetPreview === 'apRecv:festive-' + scenario);
@@ -960,7 +960,7 @@
       if (visible) {
         const request = listings.current();
         const states = {approved:['pending','waiting'], changes:['pending'], declined:['pending','waiting'],
-          timeout:['waiting'], ownerInbox:['waiting'], revoked:['approved']};
+          revoked:['approved']};
         for (const el of merchantListingCases.querySelectorAll('[data-owner-case]')) {
           if (el.dataset.ownerCase==='expired') { el.hidden=listings.step()!=='code'; continue; }
           if (el.dataset.ownerCase==='notice') {el.hidden=!request;continue}

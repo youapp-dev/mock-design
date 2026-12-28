@@ -10,7 +10,7 @@
     id:p.id, name:p.name, address:p.full || p.addr || p.type, image:IMG[p.img], rate:p.cb || 0
   });
   const labels = {pending:'In review', approved:'Approved', changes:'Needs changes', declined:'Declined',
-    waiting:'Awaiting owner', timeout:'No response', withdrawn:'Cancelled', revoked:'Access removed'};
+    withdrawn:'Cancelled', revoked:'Access removed'};
   const button = (action,label,key='',style='ml-link') =>
     `<button type="button" class="${style}" data-act="merchantAction" data-op="${action}" data-key="${esc(key)}">${label}</button>`;
   const card = (item,subtitle,op,key=item.id,active=false) => {
@@ -20,9 +20,6 @@
   };
   const input = (key,title,type='text',attrs='',required=true) =>
     `<label>${title}<input name="${key}" type="${type}" value="${esc(flow.data[key] || '')}" ${required?'required':''} ${attrs}></label>`;
-  const radio = (key,value,title,desc) =>
-    `<label class="ml-choice"><input type="radio" name="${key}" value="${value}" ${flow.data[key]===value?'checked':''} required>
-      <span><b>${title}</b><small>${desc}</small></span></label>`;
   const note = text => `<div class="ml-note">${text}</div>`;
   const line = (title,value) => `<div class="ml-line"><span>${title}</span><b>${esc(value)}</b></div>`;
   const primary = (op,title,key) => button(op,title,key,'btn btn-primary');
@@ -44,9 +41,9 @@
   function open(item,mode) {
     const req = session().requests.get(item.id);
     const request = req && (mode==='status' || !['withdrawn','revoked'].includes(req.status)) ? req : null;
-    const kind = request?.kind || (isManaged(item)?'Access':'Claim');
-    flow = {item,kind,request,data:{access:'Manager',...(kind==='Claim'?claimDefaults:{}),...request?.data},steps:[]};
-    flow.page = mode || (request?'status':kind==='Access'?'access':'details');
+    const kind = request?.kind || 'Claim';
+    flow = {item,kind,request,data:{...(kind==='Claim'?claimDefaults:{}),...request?.data},steps:[]};
+    flow.page = mode || (request?'status':'details');
     if(request)session().latest=item.id;
     if (S.screen==='listingClaim') render();
     else go('listingClaim');
@@ -77,6 +74,7 @@
     const req = session().requests.get(p.id);
     const mine = session().stores.has(p.id);
     const pending = req && !['withdrawn','revoked'].includes(req.status);
+    if (!mine && isManaged(p)) return '';
     let label = 'Claim this business';
     let state = '';
     if (mine) {
@@ -84,9 +82,6 @@
     } else if (pending) {
       label = 'View request';
       state = labels[req.status];
-    } else if (isManaged(p)) {
-      label = 'Request access';
-      state = 'Already managed';
     }
     const content = `${storefront}<span>${label}${state ? `<small>${state}</small>` : ''}</span>${ic('chev')}`;
     return button('claim',content,p.id,'mx-ir ml-claim');
@@ -124,19 +119,17 @@
     }
     const desc = {
       pending:'We’ll let you know in the app and by email when your review is complete.',
-      waiting:'We asked the current owner for access. If they don’t respond in 3 days, you can request a manual review.',
       approved:'You can now manage this location in Business. The listing and its reviews stay together.',
-      changes:r.data.transfer?'The owner agreed to your request. Confirm your ownership with a current business document before we transfer access.':kind==='Application'?'Please include the unit number in your business address.':'Please provide a current document that shows this branch’s name and full address.',
+      changes:kind==='Application'?'Please include the unit number in your business address.':'Please provide a current document that shows this branch’s name and full address.',
       declined:'We couldn’t confirm your authority to manage this location. You can ask for a manual review with more evidence.',
-      timeout:'The owner hasn’t replied. You can ask YouApp to check your evidence.',
       withdrawn:'We stopped reviewing your request. You can start a new one later.',
       revoked:'You no longer have access to this branch. Contact support if you believe this is a mistake.'
     };
     return `<div class="owner-status"><h1>${kind} ${labels[status].toLowerCase()}</h1><p>${desc[status]}</p></div>
       ${card(item,item.address)}${line('Reference',ref)}${line('Status',labels[status])}
-      ${kind==='Claim'?'':line('Role',r.data.accessRole || r.data.role || 'Owner')}
+      ${kind==='Claim'?'':line('Role',r.data.role || 'Owner')}
       ${status==='changes'?primary('revise','Update details'):''}
-      ${['declined','timeout'].includes(status)?primary('appeal','Request a review'):''}
+      ${status==='declined'?primary('appeal','Request a review'):''}
       ${['declined','revoked'].includes(status)?button('help','Contact support'):''}`;
   }
   // Match the signed-in demo profile in forms/index.html.
@@ -223,19 +216,12 @@
   function screen() {
     const {item,page,data:d,kind,request:r} = flow;
     const summary = card(item,item.address);
-    const title = kind==='Access'?'Request access':kind==='Application'?'Merchant application':'Claim merchant';
+    const title = kind==='Application'?'Merchant application':'Claim merchant';
     const consent = text=>`<label class="ml-check"><input type="checkbox" name="consent" required ${d.consent?'checked':''}>${text}</label>`;
     let body='',cta='',second='';
     switch (page) {
       case 'notice':
         body='<h1>Notifications</h1>'+card(item,kind+' · '+labels[r.status]+' · Just now','track');
-        break;
-      case 'ownerInbox':
-        body=note('Preview · Current owner')+summary+`<h1>${esc(d.name)} requested access</h1>
-          <p>${esc(d.message)}</p>`+line('Requested role',d.access)+
-          note(d.access==='Manager'?'Managers can update this listing and reply to reviews. You keep ownership.':
-          'YouApp will verify ownership before transferring this listing. Until then, your access stays active.');
-        second=primary('allow',d.access==='Owner'?'Allow verification':'Approve access')+button('deny','Decline request');
         break;
       case 'history':
         body = '<h1>Request history</h1>'+[...session().requests.values()].reverse().map(x=>card(x.item,x.ref+' · '+labels[x.status],'track')).join('');
@@ -245,16 +231,6 @@
         body=summary+claimDetails(d)+consent('<span>I agree to the <a href="https://youapp.ai/en-us/terms-of-service" target="_blank" rel="noopener">Merchant terms</a> and the <a href="https://youapp.ai/en-us/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>');
         if (page==='details') cta='Continue';
         break;
-      case 'access':
-        body=summary+`<h1>Ask the current owner</h1><p>Choose the access you need for this branch.</p>
-            ${radio('access','Manager','Manager','Manage the listing and reply to customers.')}
-            ${radio('access','Owner','Owner','Request ownership transfer with additional verification.')}` +
-          input('name','Full name','text','autocomplete="name" minlength="2" maxlength="80"')+
-          input('email','Work email','email','autocomplete="email" placeholder="name@business.com"')+
-          input('phone','Phone number','tel','autocomplete="tel" minlength="8" maxlength="24" pattern="[+0-9][0-9 \\-]{7,23}"');
-        body+=input('message','Message to owner','text','maxlength="180"')+
-          consent('Share my name, role and message with the current owner. I’m authorised to request access.');
-        cta='Send request';break;
       case 'proof':
       case 'appeal':
         body=summary+`<h1>${page==='appeal'?'Request a review':'Show proof of management'}</h1>
@@ -269,7 +245,7 @@
               line('Cashback',d.cashback+'%')+(d.sales?line('Monthly sales',salesRanges[d.sales]):'')+
               line('Your name',d.name)+line('YouApp account',d.account)+line('Email',d.email)+line('Phone (WhatsApp)','+60 '+d.phone)+
               (d.referrer?line('Referred by',d.referrer):'')
-            : line('Role',d.accessRole||d.role)+line('Full name',d.name)+line('Email',d.email)+line('Phone',d.phone))+line('Verification',d.method==='document'?'Document attached':'Email verified')+
+            : line('Role',d.role)+line('Full name',d.name)+line('Email',d.email)+line('Phone',d.phone))+line('Verification',d.method==='document'?'Document attached':'Email verified')+
           (d.reason?line('Additional details',d.reason):'')+
           (kind==='Claim' && d.consent?'':consent('I’m authorised to manage this branch and agree to the merchant terms.'))+
           note('Track this request in Business → Merchant. Access starts after approval.');
@@ -277,7 +253,7 @@
       case 'status':
         body=requestStatus(r);
         second=hubLink();
-        if (['pending','waiting','changes','timeout'].includes(r.status)) {
+        if (['pending','changes'].includes(r.status)) {
           second+=button('withdraw','Cancel request','','ml-link ml-cancel');
         }
         break;
@@ -320,12 +296,11 @@
     if ((!restarting && existing!==(request ?? undefined)) || session().stores.has(item.id)) {
       return open(item);
     }
-    if (status!=='withdrawn' && request && !['changes','declined','timeout'].includes(request.status)) return open(item);
+    if (status!=='withdrawn' && request && !['changes','declined'].includes(request.status)) return open(item);
     const ref=request?.ref || 'CL-'+ session().serial++;
-    const role = kind==='Access'?data.access:'Owner';
     // Persist the review summary only. One-time codes and consent stay in the form.
     const {otp,expires,resendAt,consent,...details}=data;
-    const r = {kind,item,ref,status,data:{...details,accessRole:role}};
+    const r = {kind,item,ref,status,data:details};
     session().requests.set(item.id,r);
     session().latest=item.id;
     delete data.consent;
@@ -397,9 +372,6 @@
         if (d.referrer && !/^@?[a-z0-9._]{3,30}$/i.test(d.referrer)) return invalid(fields.referrer,'Enter a valid YouApp handle.');
         return startEmailVerification();
       }
-      case 'access':
-        if (!d.name.trim() || d.phone.replace(/\D/g,'').length<8) return fail('Check your name and phone number.');
-        return d.message.trim()?submit('waiting'):fail('Enter a message for the owner.');
       case 'code':
         if (Date.now()>=d.expires) return expireCode();
         if (d.otp!==DEMO_OTP) {
@@ -431,17 +403,15 @@
         S.merchantPicker=false;
         return startAdd();
       case 'claim':{
-        if(isGuest())return openSheet('loginGuest');
         const place=MX.feedPlace(key);
         if(!place)return toast('This location is unavailable.');
+        if(!db.stores.has(key) && isManaged(place))return;
+        if(isGuest())return openSheet('loginGuest');
         if(db.stores.has(key)){db.active=key;return toBusiness()}
         if(kyc()!=='approved' && !db.requests.has(key))return A.kycGate({dataset:{from:'merchant'}});
         return open(record(place));
       }
       case 'track':return db.requests.has(key) ? open(db.requests.get(key).item,'status') : toBusiness();
-      case 'allow':case 'deny':
-        if(flow.request.status!=='waiting')return open(flow.item);
-        return scenario(op==='allow'?'approved':'declined');
       case 'business':return toBusiness();
       case 'switch':S.merchantPicker=true;
         render();
@@ -530,15 +500,10 @@
     if(!item || !db.requests.has(item.id))return toast('Open a request first.');
     const r=db.requests.get(item.id);
     if (mode==='notice')return open(item,'notice');
-    if (mode==='ownerInbox' && r.status==='waiting')return open(item,'ownerInbox');
     if (!Object.hasOwn(labels,mode))return;
-    if(mode==='approved' && r.status==='waiting' && r.data.access==='Owner'){
-      r.status='changes';r.data.role='Owner';r.data.transfer=true;
-    }else{
-      r.status=mode;
-    }
+    r.status=mode;
     if(r.status==='approved'){
-      db.stores.set(item.id,{...item,role:r.data.accessRole || 'Owner'});
+      db.stores.set(item.id,{...item,role:'Owner'});
       db.active ||= item.id;
     }
     if(mode==='revoked'){
@@ -571,7 +536,10 @@
       open(item,'status');
     },
     claim(id){A.merchantAction({dataset:{op:'claim',key:id}})},
-    openPlace(id){A.mxOpen({dataset:{id}})},
+    openPlace(id,preview){
+      if (preview) session().managed=preview==='managed'?id:null;
+      A.mxOpen({dataset:{id}});
+    },
     search(){A.feedMerchants()},
     hubOpen(){S.bizRole='merchant'; S.merchantPicker=false; render()}
   };

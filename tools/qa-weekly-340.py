@@ -72,6 +72,12 @@ def check_screen(page, phone, feature, name):
                 assert claim.evaluate('b => b.offsetWidth === b.parentElement.clientWidth && b.offsetHeight >= 44')
                 claim.click(position={'x': 12, 'y': 22})
                 phone.locator('#ownerForm').wait_for()
+                page.locator('[data-owner-case=managed]').first.evaluate('el => el.click()')
+                phone.locator('.mx-info').wait_for()
+                assert not phone.locator('.ml-claim, [data-op=claim], [name=access]').count()
+                assert 'Request access' not in phone.inner_text()
+                page.locator('[data-owner-case=detail]').first.evaluate('el => el.click()')
+                assert claim.inner_text().strip() == 'Claim this business'
         else:
             assert phone.locator('#ownerForm').count()
             assert 'Claim merchant' in text
