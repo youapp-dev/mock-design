@@ -22,7 +22,7 @@ def review(page, root):
     page.locator("#detail .feature").first.wait_for()
     assert "(10)" in page.locator(".scope-group").first.inner_text()
     links = page.locator('#detail .feature-previews a[href*="feature="]').evaluate_all("links => links.map(a => a.href)")
-    assert len(links) == len(set(links)) == 35
+    assert len(links) == len(set(links)) == 36
     for url in links:
         query = parse_qs(urlsplit(url).query)
         feature = query["feature"][0]
@@ -85,6 +85,26 @@ def check_screen(page, phone, feature, name):
         assert page.locator('#vipNoticeCase option').count() == 13
     elif feature == 'moonexe-welcome-reward':
         assert 'MoonExe' in text and '8.88' not in text
+        if name == 'packet':
+            card = phone.locator('.rp-chat-card')
+            assert page.locator('#moonReferralScenarios [data-moon-preview="packet"]').inner_text() == 'Redpacket'
+            assert card.is_visible() and not phone.locator('.apbub.me .rp-chat-card').count()
+            assert 'Tap to open' in card.inner_text()
+            assert '5.00' not in card.inner_text()
+            wallet = page.locator('#w2')
+            assert wallet.evaluate("el => el.contentWindow.__moonReferral.transfers().length") == 0
+            card.click()
+            phone.locator('.rp20-open').click()
+            receipt = phone.locator('[data-ap-payout="500"]')
+            receipt.wait_for()
+            phone.locator('[aria-label="Close"]').first.click()
+            assert 'Opened' in card.inner_text()
+            card.click()
+            receipt.wait_for()
+            assert not phone.locator('.rp20-open').count()
+            transfers = wallet.evaluate("el => el.contentWindow.__moonReferral.transfers()")
+            assert len(transfers) == 1 and transfers[0]["units"] == 5
+            return
         assert 'red packet' not in text.lower()
         if name == 'notice':
             assert phone.locator('.moon-chat-notice').is_visible()

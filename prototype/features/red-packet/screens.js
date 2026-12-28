@@ -25,7 +25,7 @@ const who = k => {
     const campaign = moonCampaign();
     if (campaign) {
       IMG.moonMerchant = campaign.avatar;
-      return {n:k, av:'moonMerchant'};
+      return {n:'MoonExe', av:'moonMerchant'};
     }
   }
   return k==='me' ? {n:'You', av:ME_AV()} : (GP(k) || {n:k, av:'avatar'});
@@ -331,7 +331,7 @@ V.apdone = () => { const a = apGet(S.apTok); const cx = S.apCtx && C6().convs.fi
 /* ---- section 6: receive ---- */
 function apState(a){
   if (S.apSim === 'guest' || S.session !== 'user') return 'guest';
-  if (a?.welcomeReward) return 'claimed';
+  if (a?.welcomeReward) return a.txHash ? 'claimed' : 'ready';
   if (S.apSim === 'kyc' || !apReady()) return 'kyc';
   return redPackets.receiveState(a, 'me');
 }
@@ -520,7 +520,7 @@ function apReceivePanel(a, claim) {
   </div>`;
   if (claim) return stage + apOpenResult(a, claim, sender);
   return `<header class="rp20-sender">${a.welcomeReward ? '' : img(sender.av, '')}<h1>${a.welcomeReward ? 'MoonExe' : esc(sender.n)} sent you a red packet</h1>
-    <p>${a.welcomeReward ? `Received · ${C(a.total)} MYRT` : apTypeDetails(a)}</p></header>${stage}
+    <p>${a.welcomeReward ? esc(a.msg) : apTypeDetails(a)}</p></header>${stage}
     <p class="rp20-progress">${isLucky(a) ? apAvailability(a) : `${a.count - apLeft(a)} of ${a.count} opened`}
       ${expires ? `<time datetime="${expires.toISOString()}">Expires ${expires.toLocaleString('en-MY', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>` : ''}</p>`;
 }
@@ -664,7 +664,10 @@ msgHTML = function(m, c, idx){
     else if (a.status === 'CANCELLED') { st = 'Cancelled by sender'; dim = true; }
     else if (a.status === 'FULLY_CLAIMED') { st = 'Fully claimed'; dim = true; } }
   const p = c.group && !m.me && m.who ? GP(m.who) : null;
-  const bub = `<div class="bub apbub rp20-chat ${m.me?'me':''} ${dim?'apdim':''}" style="${redPacketThemeStyle(card?.theme)}" data-id="${m.id}">${p?`<b class="gwho">${esc(p.n)}</b>`:''}<button class="rp-chat-card" data-act="apTap" data-tok="${m.tok}"><span class="rp-chat-icon">${redPacketArt(card?.theme, 'packet')}</span><span class="rp-chat-copy"><b>${esc(card?.msg || 'Best wishes!')}</b><small>${st}</small></span></button><span class="apb-f">YouApp Red Packet</span><span class="bmeta">${m.at}${m.me?' ✓✓':''}</span></div>`;
+  const icon = card?.welcomeReward
+    ? '<img src="../features/moon-referral/moonexe-white.png" alt="">'
+    : redPacketArt(card?.theme, 'packet');
+  const bub = `<div class="bub apbub rp20-chat ${card?.welcomeReward ? 'moon-recipient' : ''} ${m.me?'me':''} ${dim?'apdim':''}" style="${redPacketThemeStyle(card?.theme)}" data-id="${m.id}">${p?`<b class="gwho">${esc(p.n)}</b>`:''}<button class="rp-chat-card" data-act="apTap" data-tok="${m.tok}"><span class="rp-chat-icon">${icon}</span><span class="rp-chat-copy"><b>${esc(card?.msg || 'Best wishes!')}</b><small>${st}</small></span></button><span class="apb-f">YouApp Red Packet</span><span class="bmeta">${m.at}${m.me?' ✓✓':''}</span></div>`;
   return p ? `<div class="grow">${img(p.av, p.n, 'gmav')}${bub}</div>` : bub; };
 
 /* ---- overlays: attach row, chooser, chat/group picker, cancel dialog ---- */
@@ -854,7 +857,9 @@ Object.assign(A, {
     setTimeout(() => {
       if (S !== session) return;
       if (apState(a) !== 'ready') { pending.delete(a.token); if (viewingPacket()) render(); return; }
-      const opened = redPackets.claim(a, 'me');
+      const opened = a.welcomeReward
+        ? moonCampaign()?.openPreviewPacket(a.token)
+        : redPackets.claim(a, 'me');
       pending.delete(a.token);
       if (!opened) { if (viewingPacket()) render(); return; }
       if (festivePackets && !a.welcomeReward) showWalletProgress(a, 2100);

@@ -277,6 +277,12 @@
           "feature": "moonexe-welcome-reward",
           "label": "Message sent",
           "scenario": "replied"
+        },
+        {
+          "version": "3.4.0",
+          "feature": "moonexe-welcome-reward",
+          "label": "Redpacket",
+          "scenario": "packet"
         }
       ],
       "previewChecked": true,

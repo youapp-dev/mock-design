@@ -22,6 +22,12 @@ Start at **Features → Moon Referral** in [3.4.0](../../3.4.0/?demo=moon-referr
 - The **3.4.0 and 3.5.0** invite flow accepts Moon and prefills a locked referral during new signup. The prototype keeps the first valid attribution captured during signup. A later different referral does not replace it. Either Moon alias resolves to the same attribution. Returning accounts preserve their existing status. Deferred installation is simulated.
 - A newly created account with confirmed MoonExe attribution sees **Explore Malaysia with MoonExe.** on its first Home visit. Both campaign aliases and a valid Moon invite qualify. The white YouApp × MoonExe logos sit in the upper left of the campaign illustration. **Start Explore** dismisses the modal and leaves the user on Home. The prototype records the presentation once per account in the browser. Returning accounts, skipped referrals, and other referrals do not open it.
 
+### Selected recipient preview
+
+Choose **Moon Referral → MoonExe Chat → Redpacket** in [3.4.0](../../3.4.0/?demo=moon-referral&scenario=packet) or [3.5.0](../../3.5.0/?demo=moon-referral&scenario=packet). The preview starts after a referred member has sent a message and a MoonExe administrator has separately selected them and delivered a packet. The chat shows the reply followed by a personal packet. Keep the value hidden until the recipient taps **Open**. Closing before opening leaves it available in chat.
+
+Opening reveals a simulated 5 MYRT credit and records a single demo receipt in the preview wallet. Reopening the card shows the same receipt. Reselecting the scenario starts a fresh preview. **Message Sent** returns to the ordinary conversation without a packet. This sample amount is specific to the recipient preview. MoonExe controls actual selection, delivery and amounts.
+
 ## Attribution and merchant review
 
 The wallet frame stores account attribution and chat messages in the simulated merchant ledger. The app frame renders the same thread in Locals. The admin lists referral groups and whether each account has sent a message. Successive replies retain one user entry. Group reassignment preserves the original campaign. Preview scenarios run in an isolated fixture. The Merchant Referral Admin panel reads the persistent browser ledger. Funding controls remain available for merchant reconciliation. Browser state does not send a payment or contact MoonExe's production systems.
@@ -37,6 +43,7 @@ The wallet frame stores account attribution and chat messages in the simulated m
 | Existing data | Test totals with an unsettled offer and a completed transfer. Only settled entries affect historical distribution. | Node.js, simulated ledger | Pass |
 | Notification catalog | Select Rewards, Cashback, and Referral. Open the MoonExe confirmation and the new-message example. | Windows Chrome, 3.4.0 and 3.5.0 | Pass |
 | Layout | Check the confirmation banner at 320, 393 and 430 CSS px. It fits with the avatar and Open chat action visible. | Windows Chrome, 3.4.0 and 3.5.0 | Pass |
+| Selected recipient | Choose Redpacket. Close before claiming, reopen, tap Open, return to chat and view the same receipt again. Check the preview wallet for one credit. Switch to Message Sent to clear the delivery. | Windows Chrome, 3.4.0 and 3.5.0, simulated delivery | Pass |
 | Native delivery | Confirm real push delivery, app link handoff and production administrator access. | iOS, Android and merchant systems | Untested |
 
 ## Decisions and open questions

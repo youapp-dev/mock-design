@@ -89,7 +89,12 @@
     for (const reply of user.replies || []) {
       list.push({t:'text', text:reply.text, at:reply.at, me:true});
     }
-    return {key:'chat/' + actor() + '/' + linked, list};
+    if (preview?.delivery) {
+      const gift = preview.delivery;
+      list.push({t:'angpao', tok:gift.token, text:'Red Packet from MoonExe', at:gift.issuedAt});
+      list.sort((a, b) => a.at - b.at);
+    }
+    return {key:'chat/' + actor() + '/' + (preview?.delivery?.token || linked), list};
   }
 
   function chatNotice() {
@@ -111,15 +116,16 @@
   }
 
   function packet() {
-    // Keep completed transfers accessible from wallet history.
-    const entry = current()?.packet;
-    if (!entry?.txHash) return null;
+    // Only the selected recipient preview can expose an unopened packet.
+    const entry = preview?.delivery || current()?.packet;
+    if (!entry || (!entry.txHash && entry !== preview?.delivery)) return null;
     const cents = historicalAmount(entry);
+    const claimed = Boolean(entry.txHash);
     return {
       token:entry.token, creator:entry.merchantId, type:'equal', theme:'youapp', count:1, per:cents,
-      total:cents, fee:0, msg:'', createdAt:entry.issuedAt, expiresAt:null,
-      historical:true, status:'FULLY_CLAIMED',
-      slots:[{amt:cents, by:'me', at:new Date(entry.openedAt).toLocaleTimeString('en-MY'), ord:entry.openedAt}],
+      total:cents, fee:0, msg:entry.msg || '', createdAt:entry.issuedAt, expiresAt:null,
+      historical:true, status:claimed ? 'FULLY_CLAIMED' : 'ACTIVE',
+      slots:[{amt:cents, by:claimed ? 'me' : null, at:claimed ? new Date(entry.openedAt).toLocaleTimeString('en-MY') : null, ord:entry.openedAt}],
       sentTo:[], welcomeReward:true, txHash:entry.txHash, openedAt:entry.openedAt, wallet:entry.wallet,
     };
   }
@@ -303,6 +309,15 @@
     },
     settingsRecord:chatNotice,
     packet,
+    openPreviewPacket(token) {
+      const gift = preview?.delivery;
+      if (!gift || gift.token !== token || gift.txHash) return false;
+      const wallet = wMain()?.id;
+      if (!wallet) return false;
+      Object.assign(gift, {wallet, openedAt:Date.now(), txHash:demoHash()});
+      current().packet = gift;
+      return true;
+    },
     avatar,
     viewPacket: () => crossToApp('moonPacket'),
     transfers() {
@@ -359,7 +374,11 @@
         const ledger = preview.ledger;
         createReferral(ledger, demoUser, 'MOONEXE', false);
         window.__vipReferral?.linked(merchant, 'MOONEXE', undefined, {silent:true});
-        if (name === 'replied') recordReply(ledger.users[demoUser], 'I would love to visit Penang!');
+        if (name === 'replied' || name === 'packet') recordReply(ledger.users[demoUser], 'I would love to visit Penang!');
+        if (name === 'packet') {
+          // Simulate a separate admin delivery to an eligible member in this preview only.
+          preview.delivery = {...newPacket(merchant.id), deduction:500, msg:'Enjoy your trip to Penang!'};
+        }
       }
       if (vipNotice || ['settings-code','settings-linked','link-already-linked'].includes(name)) {
         preview.settingsEntry = name === 'settings-code';

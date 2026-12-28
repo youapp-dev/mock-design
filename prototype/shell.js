@@ -720,7 +720,7 @@
           tap(vipScenarios, 'vipChannel', scenario);
         } else tap(vipScenarios, 'vipRef', scenario || 'earned');
       },
-      'moonexe-welcome-reward': () => tap(moonReferralScenarios, 'moonPreview', ['notice','replied'].includes(scenario) ? scenario : 'chat'),
+      'moonexe-welcome-reward': () => tap(moonReferralScenarios, 'moonPreview', ['notice','replied','packet'].includes(scenario) ? scenario : 'chat'),
       'locals-and-chat': () => {
         jump('inbox');
         if (scenario === 'empty') win('a30').__set('localsEmpty', 'all');
@@ -810,7 +810,7 @@
         trips: () => jump('trips'),
         'moon-referral': () => {
           openMoonReferral.click();
-          win('w2').__moonReferral.scenario('moon');
+          win('w2').__moonReferral.scenario(params.get('scenario') === 'packet' ? 'packet' : 'moon');
         },
         'referral-admin': () => {
           jump('discover');
