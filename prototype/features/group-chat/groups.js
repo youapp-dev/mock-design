@@ -63,7 +63,7 @@ function merchantGroupText(message) {
     if (!filename.endsWith('.html') || !Object.hasOwn(catalog.items, filename.slice(0, -5))) continue;
     const destination = new URL(filename, localBase);
     const version = url.searchParams.get('version');
-    destination.searchParams.set('version', ['3.2.0', '3.3.0', '3.4.0', '3.5.0'].includes(version) ? version : prototypeVersion);
+    destination.searchParams.set('version', ['3.2.0', '3.3.0', '3.4.0', '3.5.0'].includes(version) ? version : prototypeRelease);
     html += esc(text.slice(offset, match.index));
     html += '<a class="merchant-chat-link" href="' + esc(destination.href) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate) + '</a>';
     offset = match.index + candidate.length;
@@ -126,14 +126,15 @@ V.chats = () => { const c = gStore();
   let h; try { h = _chatsV(); } finally { S.ctab = was; c.convs = saved; }
   const tabs = `<div class="ctabs" role="tablist">${[['all','msg','All'],['host','person','Host'],['group','group','Group']].map(([k,i,t])=>`<button role="tab" aria-selected="${tab===k}" data-act="ctab" data-k="${k}">${ic(i)}${t}</button>`).join('')}</div>`;
   h = h.replace(/<div class="ctabs" role="tablist">[\s\S]*?<\/div><\/div>/, tabs + '</div>');
-  const gl = S.localsEmpty === 'group' ? [] : hide ? groups().filter(x=>x.id!=='g-sera') : groups();
+  if (localsActionsEnabled && ['loading','error'].includes(localsListState())) return finishLocalsActions(h);
+  const gl = S.localsEmpty === 'group' || (localsActionsEnabled && localsListState() === 'empty') ? [] : hide ? groups().filter(x=>x.id!=='g-sera') : groups();
   if (tab==='all') h = h.replace(/<span class="hb" aria-label="Host">H<\/span>/g, '');
-  if (localsChatEnabled && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || scen.content === 'empty')) {
+  if (localsChatEnabled && tab === 'all' && !S.cq?.trim() && (S.localsEmpty === 'all' || localsListState() === 'empty')) {
     const body = localsEmptyState(groupEmptyArt(), 'No chats yet', 'nav', 'Find locals', 'compass', 'data-to="discover"');
     h = h.replace(/<div class="scroll" style="padding-bottom:96px">[\s\S]*<\/div>\s*<button class="cfab"/, `<div class="scroll" style="padding-bottom:96px">${body}</div>\n  <button class="cfab"`);
   }
   if (tab==='all') gl.forEach(g => { const i = h.indexOf(`data-act="openConv" data-id="${g.id}"`); if (i<0) return; const a = h.lastIndexOf('<button', i); const b = h.indexOf('</button>', i) + 9; h = h.slice(0,a) + gRow(g) + h.slice(b); });
-  if (tab==='host') { const q = (S.cq||'').trim().toLowerCase(); const bks = S.localsEmpty === 'host' ? [] : D.bookings.filter(b=>!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
+  if (tab==='host') { const q = (S.cq||'').trim().toLowerCase(); const bks = S.localsEmpty === 'host' || (localsActionsEnabled && localsListState() === 'empty') ? [] : D.bookings.filter(b=>!q || HOSTS[b.host].name.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
     const body = !bks.length && !q && localsChatEnabled
       ? localsEmptyState(groupEmptyArt(), 'No host chats yet', 'findHosts', 'Find hosts', 'compass')
       : `<div class="pad16">${bks.map(b=>{ const ho = HOSTS[b.host]; const last = b.msgs[b.msgs.length-1]; return `<button class="clrow" data-act="openBkChat2" data-id="${b.id}">${img(ho.av,ho.name,'av44')}<span class="cm"><b>${esc(ho.name)} ${identityBadges(ho.host, vbadge() + hbadge())}</b><small><span class="ichip sm">${esc(b.title)}</span> ${preview(last)}</small></span><span class="cr"><span class="stchip ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></span></button>`; }).join('')}${!bks.length ? stateBlock('emptycal','No host chats yet','Chats about services and experiences you book show up here.') : ''}</div>`;
@@ -145,7 +146,46 @@ V.chats = () => { const c = gStore();
   if (tab==='group') h = h.replace(/<button class="cfab" data-act="addPeople" aria-label="Add people">[\s\S]*?<\/button>/, gl.length ? `<button class="cfab" data-act="gNew" aria-label="Create group">${ic('userplus')}</button>` : '');
   /* Host tab (26 Nov): the floating button finds hosts: Discover › Locals › Hosts, with a discover (compass) icon */
   if (tab==='host') h = h.replace(/<button class="cfab" data-act="addPeople" aria-label="Add people">[\s\S]*?<\/button>/, `<button class="cfab" data-act="findHosts" aria-label="Find hosts on Discover">${ic('compass')}</button>`);
-  return h; };
+  return localsActionsEnabled ? finishLocalsActions(h) : h; };
+function finishLocalsActions(html) {
+  if (S.screen === 'chats' && S.localsActionsReturn && !S.sheet && !S.dialog) {
+    const offset = S.localsActionsReturn.offset;
+    S.localsActionsReturn = null;
+    queueMicrotask(() => {
+      if (S.screen !== 'chats') return;
+      const scroll = document.querySelector('#phone .scroll');
+      if (scroll) scroll.scrollTop = offset;
+      document.querySelector('.locals-actions summary')?.focus({preventScroll:true});
+    });
+  }
+  return html.replace(/<button class="cfab"[^>]*>[\s\S]*?<\/button>/, '').replace('style="padding-bottom:96px"', 'style="padding-bottom:16px"');
+}
+A.localsRetry = () => { S.localsContent = 'normal'; A.retry(); };
+A.localsMenuAction = guard(el => {
+  const actions = {
+    scan: () => A.pplOpen({dataset:{tab:'scan'}}),
+    qr: () => A.pplMyQr(),
+    hosts: () => A.findHosts(),
+    group: () => A.gNew(),
+    follows: () => A.pplOpen(),
+  };
+  const action = actions[el.dataset.k];
+  if (!localsActionsEnabled || !action) return;
+  S.localsActionsReturn = {offset: document.querySelector('#phone .scroll')?.scrollTop || 0};
+  action();
+});
+document.addEventListener('pointerdown', e => {
+  const menu = document.querySelector('.locals-actions[open]');
+  if (menu && !menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const menu = document.querySelector('.locals-actions[open]');
+  if (!menu) return;
+  e.preventDefault();
+  menu.open = false;
+  menu.querySelector('summary').focus({preventScroll:true});
+});
 A.findHosts = () => { S.hist = []; S.htab = 'discover'; S.seg = 'locals'; go('discover', {replace:true}); document.querySelector('.scroll')?.scrollTo(0, 0); };
 const gFix = g => { const o = g.mem.find(m=>m.k!=='me'); g.msgs.forEach(m=>{ if (!m.me && !m.who && !m.gsys && !m.sys && m.t!=='ginvite' && o) m.who = o.k; }); };
 function gRow(g){ gFix(g); const last = [...g.msgs].reverse().find(m=>!m.gsys && !m.sys) || g.msgs[g.msgs.length-1] || {};

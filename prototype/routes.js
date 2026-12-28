@@ -32,6 +32,8 @@ const YouAppPrototypeRoutes = (() => {
       return {renderer:'a30', screen:appAliases.get(name) ?? name};
     },
     label(screen, tripsEnabled) {
+      if (screen === 'nearbyPeople') return 'Search · Nearby';
+      if (screen === 'nearbyComposer') return 'Nearby · Introduction';
       if (screen === 'chats' && tripsEnabled === false) return 'Locals';
       if (screen === 'walletConvert') return 'Swap';
       if (screen === 'walletConvertReceipt') return 'Swap receipt';

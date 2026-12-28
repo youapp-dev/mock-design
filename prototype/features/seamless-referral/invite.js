@@ -1,5 +1,5 @@
 (() => {
-  // 3.5.0 and Feature Trip share the 3.4.0 renderer. Only the 3.4.0 shell opts in.
+  // The standard 3.4.0 and 3.5.0 shells opt in through their feature control.
   if (new URLSearchParams(location.search).get('version') !== '3.4.0' || !parent.document.getElementById('openSeamless')) return;
   const app = () => parent.document.getElementById('a30').contentWindow.__inviteDestination;
   const moon = window.__moonReferral;

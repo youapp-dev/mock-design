@@ -395,7 +395,7 @@
     const title = post.merchant ? listing.name : listing.title;
     const available = current().mode !== 'unavailable' || post !== posts[0];
     const id = listing.id;
-    const modernFeed = prototypeVersion === '3.5.0';
+    const modernFeed = prototypeRelease === '3.5.0';
     const ownListing = modernFeed && ownsFeedListing(post);
     const bookingLabel = ownListing ? (post.service ? 'Manage Service' : 'Manage Activity') :
       modernFeed && post.experience ? 'Request to Join' : 'Book Now';
@@ -717,8 +717,7 @@
     document.getElementById('feedQuery')?.focus();
   }
   A.feedSearch = el => openFeedSearch(el.dataset.k);
-  V.feedSearchExplore = () => `<div class="screen feed-search-explore">${statusBar()}
-    <header class="feed-search-head feed-search-explore-head">
+  const searchExploreHeader = () => `<header class="feed-search-head feed-search-explore-head">
       <button type="button" class="iconbtn feed-search-profile" data-act="youpage" aria-label="Open YouPage">
         ${isGuest() ? ic('person') : img(C6().prof.media[0]?.k || 'avatar')}
       </button>
@@ -726,7 +725,11 @@
         ${ic('search')}<span>Search merchants, services, activities</span>
       </button>
       <button type="button" class="iconbtn" data-act="feedSearchSaved" aria-label="Saved posts">${postIcon('save')}</button>
-    </header>
+    </header>`;
+  window.__feedSearchExploreHeader = searchExploreHeader;
+  V.feedSearchExplore = () => `<div class="screen feed-search-explore">${statusBar()}
+    ${searchExploreHeader()}
+    ${window.YouAppNearby?.tabs('explore') || ''}
     <main class="scroll" aria-label="Explore posts">
       <div class="feed-search-explore-grid">
         ${searchExplorePosts.map(post => {
@@ -955,14 +958,14 @@
     if (scroll && S.screen === 'discover') current().offset = scroll.scrollTop;
   }
 
-  function selectView(key, focus, fromAroundYou = false) {
+  function selectView(key, focus, fromAroundYou = false, preserveHistory = false) {
     keepFeedPosition();
     S.discoverView = key;
     S.discoverFromAroundYou = fromAroundYou;
     S.htab = key === 'feed' ? 'serviceFeed' : 'discover';
     if (key !== 'feed') S.seg = key;
-    S.hist = [];
-    go('discover', {replace:true});
+    if (!preserveHistory) S.hist = [];
+    go('discover', {replace:!preserveHistory});
     if (focus) document.querySelector(focus)?.focus({preventScroll:true});
   }
 
@@ -976,6 +979,7 @@
     }
   };
   A.discoverHostsHome = () => selectView('locals','.service-feed-home');
+  if (localsActionsEnabled) A.findHosts = () => selectView('locals', '.service-feed-home', false, true);
 
   const navigate = A.nav;
   A.nav = button => {
@@ -1238,7 +1242,7 @@
   A.serviceFeedReportMenu = button => {
     const {k:postId,comment:commentId} = button.dataset;
     const post = findPost(postId);
-    if (!post || (commentId ? S.screen !== 'serviceFeedDetail' : prototypeVersion === '3.5.0' && ownsFeedListing(post))) return;
+    if (!post || (commentId ? S.screen !== 'serviceFeedDetail' : prototypeRelease === '3.5.0' && ownsFeedListing(post))) return;
     if (button.getAttribute('aria-expanded') === 'true') {
       document.querySelector('.service-feed-report-popover:popover-open')?.hidePopover();
       return;
@@ -1324,7 +1328,7 @@
     const post = findPost(button.dataset.k);
     if (!post) return;
     keepFeedPosition();
-    const url = new URL(`../../${prototypeVersion}/`,location.href);
+    const url = new URL(`../../${prototypeRelease}/`,location.href);
     url.search = new URLSearchParams({app:'app30',jump:'discover',post:post.listing.id});
     A.shareFeedPost({
       id:post.listing.id,
@@ -1455,7 +1459,7 @@
     const post = findPost(button.dataset.k);
     if (!post || post.merchant) return;
     keepFeedPosition();
-    if (prototypeVersion === '3.5.0' && ownsFeedListing(post)) {
+    if (prototypeRelease === '3.5.0' && ownsFeedListing(post)) {
       if (post.experience) return A.actManageOwn({dataset:{id:post.experience}});
       const service = H().listings.find(listing => listing.svcId === post.service);
       return service ? A.editSvc({dataset:{id:service.id}}) : A.openHset();
@@ -1519,6 +1523,7 @@
     S.hist = [];
     go('discover', {replace:true});
     if (mode === 'search-entry') {
+      if (tripsTabEnabled) { openFeedSearch('nav'); return; }
       const rail = document.querySelector('.service-feed-categories');
       rail.scrollLeft = rail.scrollWidth;
       return;

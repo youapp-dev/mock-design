@@ -33,7 +33,7 @@
   const merchantPreview = key => {
     const catalog = window.YouAppMerchantPreviews;
     const supportedKey = Object.hasOwn(catalog.items, key) ? key : 'invalid';
-    const version = prototypeVersion;
+    const version = prototypeRelease;
     const local = new URL(`../../share/merchant/${supportedKey}.html`, location.href);
     const external = new URL(`${supportedKey}.html`, catalog.publicBase);
     for (const link of [local, external]) link.searchParams.set('version', version);
@@ -43,7 +43,7 @@
 
   function externalShareDraft(post, channel) {
     const intro = channelIntro[channel];
-    const shareUrl = new URL(`https://youapp-dev.github.io/mock-design/${prototypeVersion}/`);
+    const shareUrl = new URL(`https://youapp-dev.github.io/mock-design/${prototypeRelease}/`);
     shareUrl.search = new URL(post.url).search;
     const context = [post.host, post.location].filter(Boolean).join(' · ');
     const text = [`${intro} → ${post.title}`, context, channel === 'x' ? '' : post.caption].filter(Boolean).join('\n');

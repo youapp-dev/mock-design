@@ -67,6 +67,7 @@ Figma: Group chat flow (Create Group, Chat Group, Group as Owner, Group as Admin
 **A. Create a group (KYC approved)**
 
 - Locals (Chat) > Group tab > tap the create group button.
+- For standard 3.4.0 and 3.5.0, open Locals or Chat > + > Create Group from any inbox tab. See the [Locals actions spec](../locals-actions-3.4.0.md).
 - If the user has a friend list: select members (optional), then Continue. If not: the empty state offers Continue to the form.
 - The user must have approved KYC to continue. Otherwise, the KYC gate opens.
 - Fill Group Name (required), Description (optional), photo (optional), and optional group permissions, then tap Create.
@@ -104,7 +105,7 @@ Figma: Group chat flow (Create Group, Chat Group, Group as Owner, Group as Admin
 - All shows every chat, including group chats. Host shows chats with hosts (as a buyer) and chats as a host with users. Group shows group chats only.
 - The search field searches by name inside the selected tab.
 - A group row shows: avatar (photo or initials), group name, last message preview, date, and unread badge. The prototype does not sort group rows by latest activity.
-- The Group tab shows a create-group floating button when the list is non-empty. The button is not gated by Host or Elite status.
+- In earlier versions, the Group tab shows a create-group floating button when the list is non-empty. Standard 3.4.0 and 3.5.0 place Create Group in the Locals + menu across all tabs. Group creation is available regardless of Host or Elite status.
 - Empty state: “You have no group chat yet” and “Create new group chat”.
 - The Locals tab Badge Verification reminder works as in the Locals Chat Additions PRD.
 
@@ -116,7 +117,7 @@ Figma: Group chat flow (Create Group, Chat Group, Group as Owner, Group as Admin
 
 ### 6.3 Create Group Flow
 
-- Entry: the floating button on the Group tab, or the “Create new group chat” button in the empty state.
+- Entry: the Locals + menu in standard 3.4.0 and 3.5.0, the Group tab floating button in earlier versions, or the “Create new group chat” button in the empty state.
 - User with a friend list:
   - The member picker has search, Recent chats, and YouApp Friends sections.
   - Selected friends appear as avatars and can be removed.

@@ -253,7 +253,7 @@ button{font:inherit; color:inherit; cursor:pointer}
       <p><a href="timeline/">Tech Timeline</a></p>
       <p><a href="3.4.0/?app=app30&amp;jump=discover&amp;post=s-pb1">Feed · Book Now opens Schedule</a>. Tap <strong>Book Now</strong> on Pickleball Fundamentals Clinic to open the Schedule page directly.</p>
       <div class="jumps"><button type="button" data-j="invite">Give VIP, Get VIP</button><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
-      <div class="jumps"><button type="button" id="openSeamless">Seamless Referral</button></div>
+      <div class="jumps"><button type="button" id="openSeamless">Seamless Referral</button><button type="button" id="openLocalsChat" data-j="inbox">Locals actions</button></div>
       <section class="feature-scenarios" id="seamlessScenarios" aria-labelledby="seamlessTitle" hidden>
         <h3 id="seamlessTitle">Seamless Referral scenarios</h3>
         <p>Choose who shares the QR, then preview their invite or jump to the welcome.</p>
@@ -341,7 +341,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         </ul>
       </details>
       <!-- Keep these commands available to the shared scenario and deep-link handlers. -->
-      <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openLocalsChat" data-j="inbox">Locals</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
+      <div hidden><button type="button" id="openSwap">SWAP</button><button type="button" id="openMyMoney">My money</button><button type="button" id="openReceive">Receive</button><button type="button" id="openServiceFeed">Discover</button><button type="button" id="openFeedSearch">Discover Search</button><button type="button" id="openUpcomingBookings">Upcoming</button><button type="button" id="openVoiceNotes" data-j="products">Voice notes</button></div>
       <section class="feature-scenarios" id="upcomingBookingScenarios" aria-labelledby="upcomingBookingScenariosTitle" hidden>
         <h3 id="upcomingBookingScenariosTitle">Upcoming booking scenarios</h3>
         <fieldset><legend>Bookings on YouPage</legend><div class="jumps">
@@ -358,6 +358,11 @@ button{font:inherit; color:inherit; cursor:pointer}
           <button type="button" data-s="chatConnection" data-v="online">Online</button>
           <button type="button" data-s="chatConnection" data-v="reconnecting">Reconnecting</button>
           <button type="button" data-s="chatConnection" data-v="offline">Offline</button>
+        </div></fieldset>
+        <fieldset id="localsContentScenarios"><legend>Chat list</legend><div class="jumps">
+          <button type="button" data-s="localsContent" data-v="normal">Loaded</button>
+          <button type="button" data-s="localsContent" data-v="loading">Loading</button>
+          <button type="button" data-s="localsContent" data-v="error">Load error</button>
         </div></fieldset>
         <fieldset><legend>Inbox</legend><div class="jumps">
           <button type="button" data-s="localsEmpty" data-v="normal">Normal</button>
@@ -708,7 +713,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=animation-current"></script>
-<script src="prototype/shell.js?v=seamless-referral"></script>
+<script src="prototype/shell.js?v=locals-actions-340"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-chat"></script>
 </body>

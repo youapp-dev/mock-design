@@ -10,7 +10,7 @@ Members need a place to recover updates after dismissing or missing a push. Loca
 
 ## Product definition
 
-- **Locals → Notifications** is the primary entry. The bell sits beside People and stays visible across the All, Host, and Group tabs, including when chats are empty. Announcements appear in the same inbox.
+- **Locals → Notifications** is the primary entry. The bell sits beside the [Locals + menu](locals-actions-3.4.0.md) and stays visible across the All, Host, and Group tabs, including when chats are empty. Announcements appear in the same inbox.
 - From 3.4.0 onward, entering from Locals opens **All**. **Unread** shows only unread updates. Switching filters preserves read state. Both filters use white rows with the date beside the title and the category below the message. Bold titles and a dot on the icon identify unread updates.
 - Opening an update marks it read. Back preserves the filter and scroll position. In All, focus returns to the same update. In Unread, the opened row disappears and focus moves to the next row or the previous one at the end. When no unread updates remain, select All to review earlier updates. Leaving the inbox restores the Locals scroll position and bell focus.
 - **Notification Settings** is available from the inbox and **YouPage → Settings → Preference**. The switches represent category-level push preferences. The inbox retains updates when a push category is off. Ordinary chat unread counts and mute settings retain their chat behavior.
@@ -27,7 +27,7 @@ Members need a place to recover updates after dismissing or missing a push. Loca
 | Host Applications and Listings | Application or listing status with the Host Dashboard action |
 | Direct, Group, and Booking Chat | Direct, group, or booking conversation, seeded mention and reply anchors, missed call, invitation, and access-removed recovery |
 | Discover Feed and People | Post and comment, follower profile, or People screen |
-| Trips, Plans, and Leaderboard | Feature Trip availability recovery in standard 3.4.0 |
+| Trips, Plans, and Leaderboard | Feature Trip availability recovery in standard 3.4.0. In 3.5.0, trip updates offer the dedicated Trips destination. |
 | Scan & Pay | Pending, successful, failed, cancelled, expired, reversed, and refunded receipt examples. Expired attempts can open Scan to Pay again. |
 | Wallet Top-Up and Fiat Wallet | Top-up receipt, Paydibs outcome, Fiat Wallet activation status, and fee reversal |
 | SWAP and Convert & Pay | Swap receipt, refresh quote, and continue to the scanner from an action-required update |
@@ -55,7 +55,7 @@ Try [a direct link to an expired booking example](../../3.4.0/?demo=notification
 
 | ID | Preconditions and steps | Expected result | Environment | Result |
 | --- | --- | --- | --- | --- |
-| AC-01 | Start in Discover, enter Locals, and tap the bell. Go back from the inbox. | Bell is beside People. Both controls have 44 px targets on a 320 px viewport. Back returns focus to the bell. | Orca Chromium on Windows | Pass |
+| AC-01 | Start in Discover, enter Locals, and tap the bell. Go back from the inbox. | Bell is beside the Locals + menu. Both controls have 44 px targets on a 320 px viewport. Back returns focus to the bell. | Orca Chromium on Windows | Pass |
 | AC-02 | Open Booking rescheduled and go back. | Opens the Photography Course booking at 2:00 PM. Back focuses the same unread item after it becomes read. | Orca Chromium on Windows | Pass |
 | Filter | Open Locals → bell → Unread, open the first update, then go back. Switch to All. | Unread drops from 11 to 10. All retains 14 updates. | Chrome on Windows, 3.4.0 and 3.5.0, 390 px | Pass |
 | Empty Unread | In the expired scenario, open the only unread item and return. Choose All. | The empty message appears. All shows the read item. | Chrome on Windows, 3.4.0 and 3.5.0, 390 px | Pass |

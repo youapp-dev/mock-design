@@ -204,6 +204,8 @@ Recipient identity follows the scanned QR type across Scan and Pay, merchant det
 
 In 3.5.0, these recipient labels use text color `#6B6785`.
 
+The payment confirmation in 3.5.0 also identifies the payment network and merchant partnership. A YouApp partner shows **YouApp Merchant**, an external merchant shows its network followed by Merchant, and the local-payment fixture shows **Payment via DuitNow**. Merchant details and insights retain their Business account label. Cross-border confirmation shows Payment via PayNow.
+
 The Touch 'n Go row is a prototype fixture for checking the local-payment label and uses the existing simulated Pay flow. It does not represent live Touch 'n Go QR scanning or settlement. Website links and other unsupported QR data remain errors. This wording change is scoped to 3.5.0; earlier releases keep their existing labels.
 
 **Prototype QA passed.** Local headless Windows Chrome at 1440 × 1024 checked the `#6B6785` recipient label color on merchant Pay, local-payment Pay, YouApp Send, Merchant Detail, and Merchant Insight. It also checked the merchant and local QR text, the QR icon, and the YouApp handle. A 3.4.0 check confirmed its existing merchant username label remains unchanged. The Scan to Pay regression passed at 390, 375, and 320 px for its logos, footer actions, sample-photo recovery, Show QR, and Pay entry. Native iOS and Android behavior and live local-payment provider integration remain untested.

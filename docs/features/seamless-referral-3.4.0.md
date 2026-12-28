@@ -11,6 +11,7 @@ On 4 and 22 December 2026 Douglas asked how QR and copied codes could simplify r
 ## Product definition
 
 - Open [3.4.0 → Features → Seamless Referral](../../3.4.0/?app=app30&jump=seamless-referral), or use You → Referral QR or [Invite friends](../../3.4.0/?app=app30&jump=invite) → View referral QR. People → My QR also shares the personal invitation. Payment QR behavior stays separate.
+- The same flow is available in [3.5.0 → Features → Seamless Referral](../../3.5.0/?app=app30&jump=seamless-referral). Generated QR and invitation URLs use the selected artifact's release path. The automated browser suite exercises both releases.
 - Share QR and Share link encode the same URL. Save image downloads a PNG. Copy code copies the short code. A code on its own identifies the referrer and uses their default destination. The URL also preserves a specific destination chosen before sharing.
 - Use **Preview invite** to play the recipient in the same browser. The scenario panel switches sender personas. Opening a generated URL in a fresh session starts the actual browser signup flow. A localhost URL works only where that server is accessible.
 - Keep the first valid pending invitation during signup. Back and OTP edits preserve it. A second link cannot override it. A confirmed referral is permanent. A different destination never transfers referral credit. Scanning alone does not award VIP, book a service, follow a host or enroll the visitor in a loyalty program.

@@ -1,6 +1,6 @@
 // First-service application. Approved hosts keep the separate service editor.
 (() => {
-  if ((prototypeParams.get('release') || prototypeVersion) !== '3.5.0') return;
+  if (prototypeRelease !== '3.5.0') return;
 
   const names = ['About you','Availability','Category','Host profile','Service','Credentials','Location'];
   const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];

@@ -225,24 +225,20 @@ let ws;
     await until(() => evaluate(`document.getElementById('a30').classList.contains('on') &&
       document.getElementById('a30').contentWindow.__state?.().serviceFeedContext`), 'Feed feature entry');
     await app(`window.__set('kyc','approved')`);
-    const setFeedMenu = value => evaluate(`document.querySelector(
-      '#serviceFeedScenarios [data-feed-locals-menu="${value}"]').click()`);
     const menuLabels = () => app(`Array.from(document.querySelectorAll(
       '.service-feed-host-actions .service-feed-audience-options > button'),
       button => button.textContent.trim())`);
-    const assertMenu = async (role, extended, expected) => {
+    const assertMenu = async role => {
       await app(`window.__set('host',${JSON.stringify(role)})`);
-      await setFeedMenu(extended);
       await click('details.service-feed-host-actions summary', 'app');
-      assert.deepEqual(await menuLabels(), expected, `${role} host, Extended Feed menu ${extended}`);
+      assert.deepEqual(await menuLabels(), ['Host Settings', 'Create Service', 'Create Experience'], `${role} host`);
       await click('details.service-feed-host-actions summary', 'app');
     };
-    await assertMenu('yes', 'false', ['Host Settings', 'Create Activity']);
-    await assertMenu('yes', 'true', ['Locals', 'Host Settings', 'Create Activity', 'Manage Activities']);
-    await assertMenu('no', 'false', ['Apply as Host', 'Host Settings', 'Create Activity']);
-    await assertMenu('no', 'true', ['Locals', 'Apply as Host', 'Host Settings', 'Create Activity', 'Manage Activities']);
+    await assertMenu('yes');
+    await assertMenu('no');
+    assert.ok(await app(`!!document.querySelector('.bnav [data-act="feedSearch"][data-k="nav"]')`));
     assert.deepEqual(errors, []);
-    console.log('PASS 3.5.0 Feed menu across Host/Non-Host × True/False; Plans and Create Service absent in all combinations.', temp);
+    console.log('PASS 3.5.0 Feed menu across Host/Non-Host, with Search in bottom navigation.', temp);
     return;
   }
   if (process.argv.includes('--recipient-labels')) {
@@ -257,7 +253,7 @@ let ws;
     await wallet(`Promise.allSettled(document.querySelector('[data-act="scanAs"]').closest('.sheet')?.getAnimations().map(animation => animation.finished) || [])`);
     await act('scanAs', '[data-k="duit"]');
     await state('confirm');
-    assert.equal(await wallet(`document.querySelector('.mer2 small').textContent`), 'Business account');
+    assert.equal(await wallet(`document.querySelector('.mer2 small').textContent`), 'YouApp Merchant');
     assert.equal(await wallet(`getComputedStyle(document.querySelector('.mer2 .recipient-type-label')).color`), 'rgb(107, 103, 133)');
 
     await act('back');
@@ -265,7 +261,7 @@ let ws;
     await click('.sbtm .sb2');
     await act('scanAs', '[data-k="local"]');
     await state('confirm');
-    assert.equal(await wallet(`document.querySelector('.mer2 small').textContent`), 'Local payment');
+    assert.equal(await wallet(`document.querySelector('.mer2 small').textContent`), 'Payment via DuitNow');
     assert.equal(await wallet(`getComputedStyle(document.querySelector('.mer2 .recipient-type-label')).color`), 'rgb(107, 103, 133)');
     assert.ok(await wallet(`document.querySelector('.mer2 .ico svg')`));
     assert.equal(await wallet('S.pay.id'), 'tng');
@@ -1354,7 +1350,7 @@ let ws;
       [['3.3.0 (App Store Adjustment)', true], ['3.4.0', false], ['3.4.0 (Animation)', false]]);
     assert.deepEqual(await versionGroups(), [
       ['Old', false, ['3.2.0']],
-      ['Next', false, ['Redesign Home', '3.5.0', 'Feature Trip', 'Admin Panel']],
+      ['Next', false, ['Redesign Home', '3.5.0', '3.5.0 (Animation)', 'Feature Trip', 'Admin Panel']],
     ]);
     const summaries = '.version-links details:nth-child';
     await click(`${summaries}(1) > summary`, 'shell');

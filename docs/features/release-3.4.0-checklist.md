@@ -13,6 +13,7 @@ The manual [Tech Timeline](../../timeline/) entry contains seven features, 14 us
 
 | Feature | Entry point and scope |
 | --- | --- |
+| Locals actions | Features → Locals actions. Open the + menu in All, Host, and Group, including empty, loading, and error states. Verify each route and return. [Flow and QA](locals-actions-3.4.0.md) |
 | Seamless Referral | Features → Seamless Referral. Check the seven QR owners, install simulations, welcome destinations, signed-in confirmation, existing-referrer notices and payment eligibility. [Flow and QA](seamless-referral-3.4.0.md) |
 | Trips, Leaderboard & Inbox | Features → Trips. Verify Trips, Plans, Leaderboard, and Inbox entry and return. [Trips decisions](trips.md) |
 | Crypto Receive Notice | Features → Receive. Verify YouApp Wallet, MetaMask, and OKX notices, lifecycle recovery, and duplicate handling. [Receive spec](crypto-receive-notice.md) |

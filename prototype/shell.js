@@ -8,7 +8,8 @@
   const releaseParams = new URL(F.a30.dataset.src, document.baseURI).searchParams;
   const featureTrip = releaseParams.get('scenario') === 'feature-trip';
   const releaseVersion = releaseParams.get('version');
-  const animationRelease = releaseVersion === '3.4.0' && params.get('scenario') === 'animation';
+  const tripsTabEnabled = releaseParams.get('tripsTab') === '1';
+  const animationRelease = releaseVersion === '3.4.0' && !featureTrip && params.get('scenario') === 'animation';
 
   document.getElementById('prototypeVersions').outerHTML = renderPrototypeVersionLinks(true);
   if (animationRelease) {
@@ -118,7 +119,7 @@
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
     if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
-    if (k==='localsEmpty') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
+    if (k==='localsEmpty' || k==='localsContent') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
     if (k==='chatConnection') { win('a30').__set(k, v); status(); closeFeatureDrawer(); return; }
     if (k==='pplScanLayout') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
     if (['tpList', 'tpLb', 'actMine', 'mxLb', 'pplLiked', 'pplFollowed', 'pplMine', 'pplScannedMe'].includes(k)) { win('a30').__set(k, v); show('a30'); status(); return; }
@@ -440,6 +441,20 @@
   }
   openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
   openFeedSearch?.addEventListener('click', () => previewServiceFeed('search-entry'));
+  const openNearbyOptions = document.getElementById('openNearbyOptions');
+  const nearbyOptions = document.getElementById('nearbyOptions');
+  function previewNearby(option) {
+    if (!ready('a30') || !win('a30').YouAppNearby) return;
+    show('a30');
+    win('a30').YouAppNearby.preview(option);
+    status();
+    closeFeatureDrawer();
+  }
+  openNearbyOptions?.addEventListener('click', () => previewNearby('interests'));
+  nearbyOptions?.addEventListener('click', event => {
+    const option = event.target.closest('[data-nearby-option]')?.dataset.nearbyOption;
+    if (option) previewNearby(option);
+  });
   serviceFeedScenarios?.querySelectorAll('[data-feed-preview]').forEach(button => {
     button.addEventListener('click', () => previewServiceFeed(button.dataset.feedPreview));
   });
@@ -653,6 +668,7 @@
       actions['moon-referral'] = demos['3.4.0']['moon-referral'];
       actions['referral-admin'] = demos['3.4.0']['referral-admin'];
     }
+    if (tripsTabEnabled) Object.assign(actions, demos['3.4.0']);
     if (openNotifications) actions.notifications = () => previewNotifications(params.get('notification'));
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
@@ -703,6 +719,14 @@
       if (!visible && feedSearchScenarios.contains(document.activeElement)) openFeedSearch.focus();
       feedSearchScenarios.hidden = !visible;
     }
+    if (nearbyOptions) {
+      const nearby = active === 'a30' ? win('a30').YouAppNearby : null;
+      const visible = Boolean(nearby?.active());
+      nearbyOptions.hidden = !visible;
+      nearbyOptions.querySelectorAll('[data-nearby-option]').forEach(button => {
+        button.setAttribute('aria-pressed', String(visible && button.dataset.nearbyOption === nearby.selected()));
+      });
+    }
     if (notificationScenarios) {
       const notifications = win('a30').YouAppNotifications;
       const visible = active === 'a30' && Boolean(notifications?.active());
@@ -724,6 +748,8 @@
       const visible = active === 'a30' && ['chats','chat','bchat','gpick','gform','ginfo','people','peopleScanned','peopleFollowList'].includes(st.screen);
       if (!visible && localsChatScenarios.contains(document.activeElement)) document.getElementById('openLocalsChat')?.focus();
       localsChatScenarios.hidden = !visible;
+      const listScenarios = document.getElementById('localsContentScenarios');
+      if (listScenarios) listScenarios.hidden = !visible || st.screen !== 'chats';
     }
     if (chatConnectionScenarios) chatConnectionScenarios.hidden = active !== 'a30' || !['chat','bchat'].includes(st.screen);
     if (upcomingBookingScenarios) {
@@ -768,7 +794,7 @@
     document.querySelector('.stage').classList.toggle('has-preview-dock', active==='w2' || st.screen==='apform' || st.screen==='activate' || Boolean(invitationPanel && !invitationPanel.hidden));
     document.getElementById('nowTag').textContent = active==='a30' ? '3.0' : 'Wallet 2.0';
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
-    document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
+    document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : st.screen === 'chats' && tripsTabEnabled ? 'Chat' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
     const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewMarket:w.ewMarket||'eligible', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     cur.pplLiked = a.pplLiked || 'live';
@@ -776,6 +802,7 @@
     cur.pplFollowed = a.pplFollowed || 'has';
     cur.upcomingBookings = a.upcomingBookings || 'empty';
     cur.localsEmpty = a.localsEmpty || 'normal';
+    cur.localsContent = a.localsContent || 'normal';
     cur.chatConnection = a.chatConnection || 'online';
     for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));

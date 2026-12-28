@@ -296,7 +296,7 @@
     S.prof = k; S.profTab = 'profil'; toast(`You scanned ${HOSTS[k].name}.`); go('profile');
   };
   Object.assign(A, {
-    pplOpen: guard(() => { S.pplTab = 'liked'; S.pplQuery = ''; go('people'); }),
+    pplOpen: guard(el => { S.pplTab = el?.dataset?.tab === 'scan' ? 'scan' : 'liked'; S.pplQuery = ''; go('people'); }),
     pplTab: el => { S.pplTab = el.dataset.k; S.pplQuery = ''; render(); },
     pplSeeScans: el => {
       S.pplOverviewScroll = el.closest('.pp-body').scrollTop;
@@ -480,7 +480,7 @@
 
   const followLabel = discoverFeedEnabled ? 'Follows' : 'Liked Hosts';
   META.people = {name:`People (Scan QR, Scanned, ${followLabel})`, group:'Chat', figma:`Live app › Scan QR / Scanned / ${followLabel} (27 Nov, restyled)`,
-    rules:[`Opens from the heart in the Locals header, on ${followLabel}.`, 'Scan QR: tap the camera or upload a photo; the person is added to Who I scanned and their profile opens. My QR shows your profile QR.',
+    rules:[localsActionsEnabled ? `Opens from Locals actions: Follows opens ${followLabel}, and Scan to Chat opens Scan QR.` : `Opens from the heart in the Locals header, on ${followLabel}.`, 'Scan QR: tap the camera or upload a photo; the person is added to Who I scanned and their profile opens. My QR shows your profile QR.',
       'Scanned: Who I scanned and Who scanned you. Following: hosts followed by the signed-in user; host accounts also see their followers under Followers.',
       'Following and Followers show up to five profiles with See all for longer lists. See all opens a searchable, sortable list; Followers is available to hosts only.',
       'Card opens the profile; Chat opens the chat with that person (no identity check).', 'Each list has its own empty state with a next step. Followed profiles are simulated prototype data.']};

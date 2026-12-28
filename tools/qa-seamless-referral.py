@@ -1,4 +1,4 @@
-"""Browser checks for 3.4.0. Start tools/preview-server.cjs and install Playwright, Pillow and zxing-cpp."""
+"""Browser checks for 3.4.0 and 3.5.0. Start tools/preview-server.cjs and install Playwright, Pillow and zxing-cpp."""
 from io import BytesIO
 from urllib.parse import parse_qs, urlparse
 
@@ -7,14 +7,15 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 
-URL = "http://127.0.0.1:8080/3.4.0/"
+BASE = "http://127.0.0.1:8080/"
 DESTINATIONS = {
     "KOPI5": "mer", "LUCAS": "svc", "WALK": "exp", "SCAR88": "mer",
     "JU4N7": "mer", "AC3N9": "discover", "MOONEXE": "home",
 }
 
 
-def check_flow(page):
+def check_flow(page, version):
+    url = BASE + version + "/"
     errors = []
     page.on("pageerror", lambda error: errors.append(error))
     page.set_default_timeout(6000)
@@ -48,12 +49,14 @@ def check_flow(page):
         tap("obSkip")
         tap("obRefGo")
 
-    visit(URL + "?app=app30&jump=home")
+    visit(url + "?app=app30&jump=home")
     tap("walletReferenceReferralQr")
     screen("invitationQr")
     for code, expected in DESTINATIONS.items():
         scenario(code)
-        assert parse_qs(urlparse(decode()).query)["ref"] == [code]
+        parsed_qr = urlparse(decode())
+        assert parsed_qr.path == f"/{version}/"
+        assert parse_qs(parsed_qr.query)["ref"] == [code]
         tap("invitePreview")
         signup()
         screen(expected)
@@ -114,28 +117,31 @@ def check_flow(page):
     wallet.locator('[data-id="px-dimsum"]').click()
     invite = decode()
     visit(invite)
-    visit(URL + "?ref=LUCAS")
+    visit(url + "?ref=LUCAS")
     signup()
     screen("mer")
     assert attribution()["c"] == "SCAR88"
     app.locator("#phone").get_by_text("Dim Sum Garden", exact=True).first.wait_for(state="attached")
-    visit(URL + "?ref=LUCAS")
+    visit(url + "?ref=LUCAS")
     screen("svc")
     assert "Scarlette" in app.locator(".sr-notice").inner_text()
     visit(invite)
     screen("mer")
     assert not app.locator(".sr-welcome[open]").count()
-    for version in ["3.3.0", "3.5.0", "feature-trip"]:
-        visit(URL.replace("3.4.0", version) + "?app=app30&jump=invite")
+    for earlier_version in ["3.3.0", "feature-trip"]:
+        visit(BASE + earlier_version + "/?app=app30&jump=invite")
         screen("invite")
         assert not page.locator("#w2").evaluate("el => !!el.contentWindow.__invites")
         assert not page.locator("#a30").evaluate("el => !!el.contentWindow.__inviteDestination")
     assert not errors, errors
-    print("Install, recovery, cancel, conflict, re-open, destination and release isolation checks passed")
+    print(f"{version}: Install, recovery, cancel, conflict, re-open, destination and release isolation checks passed")
 
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome")
-        check_flow(browser.new_page(viewport={"width": 1360, "height": 950}))
+        for version in ["3.4.0", "3.5.0"]:
+            page = browser.new_page(viewport={"width": 1360, "height": 950})
+            check_flow(page, version)
+            page.close()
         browser.close()
