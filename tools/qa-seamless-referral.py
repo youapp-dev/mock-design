@@ -122,14 +122,15 @@ def check_flow(page, version):
     scenario("AC3N9")
     scenario("no-vip")
     screen("obRef")
-    assert not wallet.locator(".si-benefit").count()
+    assert not wallet.locator(".si-review .ref-vip").count()
     tap("obRefGo")
     screen("discover")
     assert attribution()["c"] == "AC3N9"
+    app.locator(".sr-welcome[open]").wait_for()
     assert not app.locator(".sr-welcome .sr-benefit").count()
     app.locator(".sr-primary").click()
     scenario("applied")
-    wallet.locator(".si-benefit").wait_for()
+    wallet.locator(".si-review .ref-vip").wait_for()
 
     scenario("LUCAS")
     for key, steps in [("ios", 3), ("android", 2), ("offline", 1), ("denied", 1)]:
