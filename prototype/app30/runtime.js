@@ -3,6 +3,7 @@ const SVG = {"flag_en": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30
 const prototypeParams = new URLSearchParams(location.search);
 const prototypeVersion = prototypeParams.get('version') || '3.4.0';
 const prototypeRelease = prototypeParams.get('release') || prototypeVersion;
+const weeklyReview = prototypeParams.get('review') === 'weekly-340';
 const featureTrip = prototypeParams.get('scenario') === 'feature-trip';
 const uses330Baseline = prototypeVersion === '3.3.0' || (prototypeVersion === '3.4.0' && !featureTrip);
 const discoverFeedEnabled = uses330Baseline || prototypeVersion === '3.5.0';

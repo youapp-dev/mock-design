@@ -1111,6 +1111,53 @@
     toast(`${wallet.name} disconnected.`);
   };
 
+  // A single sample address with two simulated, verified identities. No provider calls.
+  if (weeklyReview) {
+    let owner = null;
+    let identity = 'A';
+    let connected = false;
+    let blocked = false;
+    window.__ownershipPreview = {
+      open(mode) {
+        owner = mode === 'first' ? null : 'A';
+        identity = mode === 'different' ? 'B' : 'A';
+        connected = false;
+        blocked = identity !== owner && owner !== null;
+        window.__open('walletOwnership');
+      }
+    };
+    V.walletOwnership = () => {
+      const title = blocked ? 'Wallet linked to another identity' : connected ? 'Wallet connected' : owner ? 'Reconnect wallet' : 'Connect wallet';
+      const message = blocked
+        ? 'This wallet is permanently linked to the first KYC-verified identity that connected it. Sign in with that identity to reconnect, or choose another wallet.'
+        : connected ? 'Disconnecting removes access from this account. The wallet stays linked to your verified identity.'
+        : owner ? 'Only the verified identity that first connected this wallet can reconnect it.'
+        : 'Connecting this wallet links it permanently to your verified identity, even after you disconnect.';
+      return `<div class="screen">${statusBar()}${topBar('External wallet')}
+        <div class="scroll"><div class="stack" style="padding:20px">
+          <p class="t-body muted">Design preview · Pending implementation</p>
+          <div>${walletBadge(W_ALL.mm, 44)}</div>
+          <h2 class="t-title" role="status">${title}</h2>
+          <p class="t-body">MetaMask · ${esc(xsShort(W_ALL.mm.addr))}</p>
+          <p class="t-body">${message}</p>
+          ${blocked ? btn('Use original identity', 'ownershipOriginal') : btn(connected ? 'Disconnect wallet' : owner ? 'Reconnect wallet' : 'Connect wallet', 'ownershipToggle')}
+          ${blocked ? btn('Choose another wallet', 'nav', {data:'data-to="walletConnect"', kind:'btn-secondary'}) : ''}
+          <p class="t-body muted">KYC-verified identity ${identity} · Sample wallet</p>
+          ${!connected && owner && !blocked ? btn('Try a different identity', 'ownershipOther', {kind:'btn-secondary'}) : ''}
+        </div></div></div>`;
+    };
+    A.ownershipToggle = () => {
+      if (owner && owner !== identity) blocked = true;
+      else {
+        owner ||= identity;
+        connected = !connected;
+      }
+      render();
+    };
+    A.ownershipOriginal = () => { identity = owner; blocked = false; render(); };
+    A.ownershipOther = () => { identity = 'B'; A.ownershipToggle(); };
+  }
+
   V.walletConnect = () => {
     const frame = reference('connect');
     backButton(frame);
@@ -1616,13 +1663,14 @@
   Object.assign(RATE, {JPYC:RATE.GYEN, TGBP:RATE.GBPT});
   Object.assign(TOKN, {JPYC:'Japanese yen', TGBP:'British pound'});
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
-  const funding350 = prototypeRelease === '3.5.0';
-  let showFundingCurrencies = !funding350;
+  const modernFunding = weeklyReview || prototypeRelease === '3.5.0';
+  let showFundingCurrencies = !modernFunding;
+  const bankFee = n => n > 0 ? .10 : 0;
   const methods = [
-    ['bank', 'DuitNow Transfer', n => n > 0 ? .10 : 0, 'RM0.10'],
+    ['bank', 'DuitNow Transfer', bankFee, 'RM0.10'],
     ['card', 'Debit or credit card', n => n * .02, '2%'],
-    ['ewallet', funding350 ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%'],
-    ...(funding350 ? [['fpx', 'Online banking', n => n > 0 ? .10 : 0, 'RM0.10']] : []),
+    ['ewallet', modernFunding ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%'],
+    ...(modernFunding ? [['fpx', 'Online banking', bankFee, 'RM0.10']] : []),
     ['other', 'Other ways', n => n * .025, '2.5%'],
     ['stable', 'Stablecoins', () => 0, 'Free'],
   ];
@@ -2275,8 +2323,8 @@
     if (restoreFocus) document.querySelector(`[data-act="${act}"][data-key="${key}"]`)?.focus({preventScroll:true});
   }
 
-  if (funding350) window.__fundingPreview = {
-    mode: () => showFundingCurrencies ? 'multi' : 'myr',
+  if (modernFunding) window.__fundingPreview = {
+    mode: () => showFundingCurrencies || (S.walletTopUp && S.walletTopUp.currency !== 'MYR') ? 'multi' : 'myr',
     select(mode) {
       if (S.screen !== 'walletTopUp' || !['myr','multi'].includes(mode)) return;
       showFundingCurrencies = mode === 'multi';
@@ -2292,16 +2340,15 @@
     const t = topUp();
     const currencyTitle = $(frame, '.tq').textContent.trim();
     // Keep a specific foreign funding request from My Money or Swap & Pay visible.
-    if (funding350 && t.currency !== 'MYR') showFundingCurrencies = true;
-    if (showFundingCurrencies) {
-      if (funding350) set(frame, '.tq', 'Choose a currency');
-      topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', funding350 ? 'Choose a currency' : currencyTitle);
+    if (showFundingCurrencies || t.currency !== 'MYR') {
+      if (modernFunding) set(frame, '.tq', 'Choose a currency');
+      topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', modernFunding ? 'Choose a currency' : currencyTitle);
     } else {
       $(frame, '.tq').remove();
       $(frame, '.ccs').remove();
       set(frame, '.ttl', 'Top up in MYR');
     }
-    if (funding350) {
+    if (modernFunding) {
       frame.classList.add('wr-funding');
       const rows = $$(frame, '.mr');
       // Reuse the existing bank row for FPX, keeping the other methods intact.
@@ -2312,7 +2359,7 @@
       if (t.currency !== 'MYR' && !['card', 'stable'].includes(method)) row.remove();
       else {
         set(row, 'b', label);
-        if (funding350) {
+        if (modernFunding) {
           $(row, '.fee')?.remove();
           if (method === 'ewallet') set(row, 'small', 'DuitNow QR, Boost, Touch ’n Go, ShopeePay');
           if (method === 'fpx') {
@@ -2821,6 +2868,10 @@
     if (!shown.length) rows[0].insertAdjacentHTML('beforebegin', note('No friends in this category yet.', 'wr-empty'));
     rows.forEach(row => row.remove());
     if (unifiedInviteEnabled && vip) unifiedInviteCard(frame);
+    if (weeklyReview && vip) {
+      const exampleVolume = 90000;
+      set(frame, '.ref-vip-rate', `${T().name} · ${T().ref}% of RM${exampleVolume.toLocaleString('en-MY')} in eligible payments earns you ${ringgit(exampleVolume * T().ref / 100)}.`);
+    }
     return screen(frame);
   };
 

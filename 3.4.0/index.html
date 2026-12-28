@@ -79,6 +79,11 @@ button{font:inherit; color:inherit; cursor:pointer}
 .jumps a{color:inherit; text-decoration:none}
 .jumps :is(button,a) small{color:var(--text-3); font-size:11px}
 .jumps :is(button,a):hover{border-color:var(--accent)}
+#weeklyTitle,.other-features{font-size:13px;margin:12px 0 8px}
+#weeklyFeatures{margin-bottom:14px}
+#weeklyFeatures a,#fundingModes a{min-height:44px;justify-content:center;overflow-wrap:anywhere}
+#weeklyFeatures a[aria-current]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.feature-controls button[hidden]{display:none}
 .feature-controls button{min-height:44px; justify-content:center}
 .feature-controls button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .feature-controls button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
@@ -251,9 +256,50 @@ button{font:inherit; color:inherit; cursor:pointer}
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
       <p><a href="timeline/">Tech Timeline</a></p>
+      <h3 id="weeklyTitle">This week in 3.4.0</h3>
+      <div class="jumps" id="weeklyFeatures" aria-labelledby="weeklyTitle">
+        <a href="3.4.0/?feature=direct-referral">Direct referral earnings</a>
+        <a href="3.4.0/?feature=wallet-top-up">Wallet top-up</a>
+        <a href="3.4.0/?feature=merchant-listings">Merchant listings</a>
+        <a href="3.4.0/?feature=festive-red-packets">Festive Red Packets</a>
+        <a href="3.4.0/?feature=external-wallet-ownership">External wallet ownership<small>Pending implementation</small></a>
+        <a href="3.4.0/?feature=seamless-referral">Seamless Referral</a>
+        <a href="3.4.0/?feature=give-vip-get-vip">Give VIP, Get VIP</a>
+        <a href="3.4.0/?feature=moonexe-welcome-reward">MoonExe welcome reward</a>
+        <a href="3.4.0/?feature=locals-and-chat">Locals and Chat</a>
+        <a href="3.4.0/?feature=duitnow-transfer">DuitNow Transfer</a>
+      </div>
+      <section class="feature-scenarios" id="walletOwnershipCases" hidden>
+        <h3>External wallet ownership</h3>
+        <p>Pending implementation. This preview uses one sample wallet and two verified identities.</p>
+        <div class="jumps"><button data-owner-preview="first">First connection</button><button data-owner-preview="same">Same identity</button><button data-owner-preview="different">Different identity</button></div>
+      </section>
+      <section class="feature-scenarios" id="fundingModes" hidden>
+        <h3>Top Up scenarios</h3>
+        <div class="jumps"><button data-funding="myr">Default MYR</button><button data-funding="multi">Five currencies</button>
+          <a href="3.4.0/?feature=wallet-top-up&amp;scenario=fpx">Online banking · FPX</a>
+          <a href="3.4.0/?feature=duitnow-transfer">DuitNow Transfer</a></div>
+      </section>
+      <section class="feature-scenarios" id="directRates" hidden>
+        <h3>Direct referral earnings</h3>
+        <div class="jumps"><button data-direct-tier="free">Free · 0.05%</button><button data-direct-tier="vip">VIP · 0.2%</button><button data-direct-tier="svip">SVIP · 0.4%</button></div>
+      </section>
+      <section class="feature-scenarios" id="merchantListingCases" hidden>
+        <h3>Merchant listings</h3>
+        <div class="jumps"><button data-owner-case="search">Search results</button><button data-owner-case="add">Add my business</button><button data-owner-case="claim">Claim a listing</button><button data-owner-case="empty">No match</button><button data-owner-case="status">In review</button></div>
+      </section>
+      <section class="feature-scenarios" id="regularPacketCases" hidden>
+        <h3>Red Packet scenarios</h3>
+        <div class="jumps"><button type="button" data-packet-preview="apNew">Create packet</button><button type="button" data-packet-preview="apChat">Lara’s chat</button>
+          <button type="button" data-packet-preview="apRecv:festive-christmas">First QR scan</button><button type="button" data-packet-preview="apRecv:festive-adding">Adding to wallet</button>
+          <button type="button" data-packet-preview="apRecv:festive-received">Opened</button><button type="button" data-packet-preview="apRecv:festive-complete">All opened</button></div>
+        <h3>Other themes</h3>
+        <div class="jumps"><button type="button" data-packet-preview="apRecv:festive-red">Red</button><button type="button" data-packet-preview="apRecv:festive-raya">Raya</button><button type="button" data-packet-preview="apRecv:festive-deepavali">Deepavali</button><button type="button" data-packet-preview="apRecv:festive-birthday">Birthday</button><button type="button" data-packet-preview="apRecv:festive-youapp">YouApp</button></div>
+      </section>
+      <h3 class="other-features">Other previews</h3>
       <p><a href="3.4.0/?app=app30&amp;jump=discover&amp;post=s-pb1">Feed · Book Now opens Schedule</a>. Tap <strong>Book Now</strong> on Pickleball Fundamentals Clinic to open the Schedule page directly.</p>
-      <div class="jumps"><button type="button" data-j="invite">Give VIP, Get VIP</button><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
-      <div class="jumps"><button type="button" id="openSeamless">Seamless Referral</button><button type="button" id="openLocalsChat" data-j="inbox">Locals actions</button></div>
+      <div class="jumps"><button type="button" id="openMoonReferral" hidden>Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
+      <div hidden><button type="button" id="openSeamless">Seamless Referral</button><button type="button" id="openLocalsChat" data-j="inbox">Locals actions</button></div>
       <section class="feature-scenarios" id="seamlessScenarios" aria-labelledby="seamlessTitle" hidden>
         <h3 id="seamlessTitle">Seamless Referral scenarios</h3>
         <p>Choose who shares the QR, then preview their invite or jump to the welcome.</p>
@@ -713,7 +759,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
-<script src="prototype/shell.js?v=release-340-timeline"></script>
+<script src="prototype/shell.js?v=weekly-340"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-chat"></script>
 </body>

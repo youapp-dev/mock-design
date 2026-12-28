@@ -1,4 +1,4 @@
-const festivePackets = typeof location !== 'undefined' && (new URLSearchParams(location.search).get('release') || new URLSearchParams(location.search).get('version')) === '3.5.0';
+const festivePackets = weeklyReview || prototypeRelease === '3.5.0';
 const redPacketThemes = Object.freeze({
   ...(festivePackets ? {christmas: {name:'Christmas', preview:'#a80e18,#bd1823', scene:'#7e0610,#d8222c,#7e0610', sheet:'#fff6f1,#fdedee', card:'#e83443,#b5121b'}} : {}),
   red: {name:'Red', preview:'#fff0ec,#ffe3e6', scene:'#770b1a,#bf1d2b,#790c1d', sheet:'#fff6f0,#ffe4e6', card:'#e83443,#b5122b'},

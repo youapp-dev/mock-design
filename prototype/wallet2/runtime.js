@@ -32,9 +32,11 @@ const img = (k, alt='', st='') => `<img src="${IMG[k]||IMG.avatar}" alt="${esc(a
 /* ---------- product rules (deck v5 + Douglas feedback) ---------- */
 const prototypeVersion = new URLSearchParams(location.search).get('version');
 const prototypeRelease = new URLSearchParams(location.search).get('release') || prototypeVersion;
+const weeklyReview = new URLSearchParams(location.search).get('review') === 'weekly-340';
+const updatedDirectRates = weeklyReview || prototypeRelease === '3.5.0';
 const TIERS = {
-  free:{key:'free', name:'Free', price:'RM0', fee:2.00, floor:1.50, cb:35, ref:prototypeRelease === '3.5.0' ? 0.05 : 0.2, yApp:20, per:2500, mon:20000, yr:75000},
-  vip: {key:'vip',  name:'VIP',  price:'RM10 a month or RM120 a year', fee:1.85, floor:1.50, cb:40, ref:prototypeRelease === '3.5.0' ? 0.2 : 0.3, yApp:15, per:5000, mon:150000, yr:150000},
+  free:{key:'free', name:'Free', price:'RM0', fee:2.00, floor:1.50, cb:35, ref:updatedDirectRates ? 0.05 : 0.2, yApp:20, per:2500, mon:20000, yr:75000},
+  vip: {key:'vip',  name:'VIP',  price:'RM10 a month or RM120 a year', fee:1.85, floor:1.50, cb:40, ref:updatedDirectRates ? 0.2 : 0.3, yApp:15, per:5000, mon:150000, yr:150000},
   svip:{key:'svip', name:'SVIP', get price(){ return SVIP_RM()+' once'; }, fee:1.70, floor:0, cb:45, ref:0.4, yApp:10, per:50000, mon:2000000, yr:2000000},
 };
 const NEXT = {free:'vip', vip:'svip', svip:null};

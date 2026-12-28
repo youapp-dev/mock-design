@@ -1,0 +1,109 @@
+'''Check the 3.4.0 weekly review in Chrome against a Pages build or tools/preview-server.cjs.'''
+
+import sys
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+def review(page, root):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # The local server uses a sample workspace. Embed the real scope before initialization.
+    if urlsplit(root).hostname in {"127.0.0.1", "localhost"}:
+        html = Path("timeline/index.html").read_text(encoding="utf8")
+        data = Path("timeline/published.json").read_text(encoding="utf8")
+        snapshot = '<script type="application/json" id="published-data">' + data.replace("<", r"\u003c") + "</script>"
+        html = html.replace("<!-- timeline:published-data -->", snapshot)
+        page.route("**/timeline/", lambda route: route.fulfill(content_type="text/html", body=html))
+
+    page.goto(root + "timeline/", wait_until="domcontentloaded")
+    page.locator("#detail .feature").first.wait_for()
+    assert "(10)" in page.locator(".scope-group").first.inner_text()
+    links = page.locator('#detail .feature-previews a[href*="feature="]').evaluate_all("links => links.map(a => a.href)")
+    assert len(links) == len(set(links)) == 35
+    for url in links:
+        query = parse_qs(urlsplit(url).query)
+        feature = query["feature"][0]
+        scenario = query.get("scenario", [""])[0]
+        print(feature, scenario, flush=True)
+        page.goto(url, wait_until="domcontentloaded")
+        page.locator("#loading").wait_for(state="detached", timeout=30000)
+        phone = page.frame_locator("iframe.on").locator("#phone")
+        assert page.locator("#weeklyFeatures a[aria-current]").count() == 1
+        assert page.locator("#nowName").inner_text() not in ("", "Splash"), url
+        check_screen(page, phone, feature, scenario)
+        assert not errors, (url, errors)
+    print(f"PASS {len(links)} weekly entry points")
+
+
+def check_screen(page, phone, feature, name):
+    text = phone.inner_text()
+    if feature == 'direct-referral':
+        expected = {'': '45', 'vip': '180', 'svip': '360'}[name]
+        assert f"RM{expected}.00" in phone.locator('.ref-vip-rate').inner_text()
+        assert f"RM{expected}.00" in phone.locator('.rfs .earn').inner_text()
+    elif feature == 'wallet-top-up':
+        if name == 'multi':
+            assert phone.locator('.ccs button').count() == 5
+        elif name == 'fpx':
+            assert 'Online banking' in text
+        else:
+            assert phone.locator('.mr .fee').count() == 0
+            assert phone.locator('.mr').first.locator('b').inner_text() == 'DuitNow Transfer'
+    elif feature == 'merchant-listings':
+        if name == 'add':
+            assert page.locator('#wvOv.on iframe').count()
+        elif name == 'status':
+            assert phone.locator('.owner-status').count() and not phone.locator('#ownerForm').count()
+        elif name in ('empty', 'search'):
+            assert phone.locator('.merchant-owner-entry').count()
+        else:
+            assert phone.locator('button.owner-listing').count() > 0
+    elif feature == 'festive-red-packets':
+        if name == 'complete':
+            assert phone.locator('.rp-roster em').count() == 1
+        elif name == 'received':
+            assert phone.locator('.rp-credit').count()
+        else:
+            phone.locator('.rp-unseal').click()
+            phone.locator('[data-act=apThanks]').click()
+            assert phone.locator('[data-model="ctext"]').first.input_value()
+    elif feature == 'external-wallet-ownership':
+        if name == 'first':
+            for act in ['ownershipToggle', 'ownershipToggle', 'ownershipOther', 'ownershipOriginal', 'ownershipToggle']:
+                phone.locator(f'[data-act="{act}"]').click()
+            assert 'Wallet connected' in phone.inner_text()
+        elif name == 'same':
+            assert 'Reconnect wallet' in text
+        else:
+            assert phone.locator('[data-act=ownershipOriginal]').count() and 'another identity' in text
+    elif feature == 'seamless-referral':
+        assert text.strip() and not page.locator('#seamlessScenarios').is_hidden()
+    elif feature == 'give-vip-get-vip':
+        assert page.locator('#vipNoticeCase option').count() == 13
+    elif feature == 'moonexe-welcome-reward':
+        assert '8.88' in text
+    elif feature == 'duitnow-transfer':
+        if name == 'methods':
+            assert phone.locator('[data-method=bank]').first.is_visible()
+        else:
+            assert 'DuitNow Transfer' in text
+    elif feature == 'locals-and-chat':
+        if not name:
+            assert phone.locator('.locals-actions[open] [data-act=localsMenuAction]').count() == 5
+        elif name == 'error':
+            assert 'try again' in text.lower()
+        elif name == 'empty':
+            assert 'No chats yet' in text
+
+
+if __name__ == "__main__":
+    url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8080"
+    with sync_playwright() as playwright:
+        chrome = playwright.chromium.launch(channel="chrome")
+        tab = chrome.new_page(viewport={"width": 1440, "height": 960}, reduced_motion="reduce")
+        tab.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+        review(tab, url.rstrip("/") + "/")
+        chrome.close()

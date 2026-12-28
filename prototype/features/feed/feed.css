@@ -607,3 +607,10 @@
 
 button.owner-listing:active, .merchant-owner-entry:active { background:var(--a-indigo-100); }
 .merchant-owner :is(button,input):focus-visible, .merchant-owner-entry:focus-visible { outline:2px solid var(--a-indigo); outline-offset:-2px; }
+
+#feedMatches:has(.merchant-owner-line) .mx-ri { grid-template-columns:minmax(0,1fr); }
+#feedMatches:has(.merchant-owner-line) .mx-ad span { white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:350px) {
+  #feedMatches:has(.merchant-owner-line) .mx-ph { width:76px; height:94px; }
+  .merchant-owner-line .feed-search-count, .merchant-owner-entry { font-size:12px; }
+}

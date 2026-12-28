@@ -9,7 +9,41 @@ Deploy Store, Tech Complete, QA & Bugfix start, and QA & Bugfix end are all TBD.
 
 ## Scope
 
-The [Tech Timeline](../../timeline/) now lists 20 features. The original seven engineering features retain their 14 user stories and 32 FE or BE work items. The 13 additional prototype flows have review stories and preview links. Engineering will confirm the work item breakdown. [Feature Trip](../../feature-trip/) preserves the previous 3.4.0 artifact and is the behavior reference for this checklist. The current [3.4.0 prototype](../../3.4.0/) uses the 3.3.0 artifact as its baseline.
+The [Tech Timeline](../../timeline/) lists 25 features. This week’s ten priorities open directly in the [3.4.0 Features panel](../../3.4.0/). Product selected this review scope on 28 December 2026. The original seven engineering features retain their 14 user stories and 32 FE or BE work items. Prototype links do not change engineering progress or store dates. [Feature Trip](../../feature-trip/) preserves the previous 3.4.0 artifact and is the behavior reference for this checklist. The current [3.4.0 prototype](../../3.4.0/) uses the 3.3.0 artifact as its baseline.
+
+### Weekly review
+
+Open a feature from the timeline or Features panel. The prototype selects the feature and places its scenarios above the weekly list. Each feature link works on a fresh visit. Select a scenario and copy the address bar to share it. The regular 3.4.0 entry and saved demo links keep their existing baseline. Review links reuse the updated earnings, funding, merchant and packet screens shared with 3.5.0.
+
+| Priority | Review links | Expected behavior |
+| --- | --- | --- |
+| Direct referral earnings | [Free](../../3.4.0/?feature=direct-referral) · [VIP](../../3.4.0/?feature=direct-referral&scenario=vip) · [SVIP](../../3.4.0/?feature=direct-referral&scenario=svip) | Compare Free at 0.05%, VIP at 0.2% and SVIP at 0.4%. RM90,000 in eligible payments earns RM45, RM180 and RM360 respectively. |
+| Wallet top-up | [Default MYR](../../3.4.0/?feature=wallet-top-up) · [Five currencies](../../3.4.0/?feature=wallet-top-up&scenario=multi) · [FPX](../../3.4.0/?feature=wallet-top-up&scenario=fpx) | Review automatic MYR and five currencies. Hide fee labels on the method list and review the payment total for FPX online banking. |
+| Merchant listings | [Claim a listing](../../3.4.0/?feature=merchant-listings) · [Search entry](../../3.4.0/?feature=merchant-listings&scenario=search) · [Register](../../3.4.0/?feature=merchant-listings&scenario=add) · [No match](../../3.4.0/?feature=merchant-listings&scenario=empty) · [In review](../../3.4.0/?feature=merchant-listings&scenario=status) | Register a new business or claim a search result. Reopen the same branch to see its review status and prevent duplicate claims. |
+| Festive Red Packets | [First QR scan](../../3.4.0/?feature=festive-red-packets) · [Credited](../../3.4.0/?feature=festive-red-packets&scenario=received) · [Rankings](../../3.4.0/?feature=festive-red-packets&scenario=complete) | Open the Christmas packet from a first scan. Check wallet credit, recipient ranking, the thank-you draft and the return packet across six themes. |
+| External wallet ownership | [Blocked preview](../../3.4.0/?feature=external-wallet-ownership) · [First connection](../../3.4.0/?feature=external-wallet-ownership&scenario=first) · [Reconnect](../../3.4.0/?feature=external-wallet-ownership&scenario=same) | Pending implementation. Bind a wallet permanently to the first KYC-verified identity. Disconnection keeps the binding. Only that identity may reconnect. Explain any blocked attempt. |
+| Seamless Referral | [Referral QR](../../3.4.0/?feature=seamless-referral) · [Resume signup](../../3.4.0/?feature=seamless-referral&scenario=resume) · [Conflict](../../3.4.0/?feature=seamless-referral&scenario=conflict) · [Returning user](../../3.4.0/?feature=seamless-referral&scenario=returning) | Preserve the inviter and merchant, service, activity or profile destination through signup. Check interrupted installation, conflicting codes and returning accounts. |
+| Give VIP, Get VIP | [Friend verified](../../3.4.0/?feature=give-vip-get-vip) · [Benefits](../../3.4.0/?feature=give-vip-get-vip&scenario=benefits) · [Pending](../../3.4.0/?feature=give-vip-get-vip&scenario=pending) · [Notifications](../../3.4.0/?feature=give-vip-get-vip&scenario=inbox) · [Push preview](../../3.4.0/?feature=give-vip-get-vip&scenario=push) | Grant one month to each participant after verification. Check earned months, inbox messages, simulated push and all 13 notification cases. |
+| MoonExe welcome reward | [Welcome chat](../../3.4.0/?feature=moonexe-welcome-reward) · [Reconnect](../../3.4.0/?feature=moonexe-welcome-reward&scenario=reconnect) · [Reward](../../3.4.0/?feature=moonexe-welcome-reward&scenario=packet) | Start MoonExe chat through the referral invitation and send a qualifying greeting. |
+| Locals and Chat | [Open + menu](../../3.4.0/?feature=locals-and-chat) · [Loading](../../3.4.0/?feature=locals-and-chat&scenario=loading) · [Retry](../../3.4.0/?feature=locals-and-chat&scenario=error) · [Empty](../../3.4.0/?feature=locals-and-chat&scenario=empty) | Open the five actions from every inbox tab. Return with the query and tab preserved. Check loading, error, retry and empty states. |
+| Wallet · DuitNow Transfer | [Transfer amount](../../3.4.0/?feature=duitnow-transfer) · [Method order](../../3.4.0/?feature=duitnow-transfer&scenario=methods) | Verify that DuitNow Transfer appears first on the MYR list. Open the transfer amount and go back to the methods. |
+
+The wallet ownership review is a browser-only simulation with a sample address and two KYC-verified identities. Use First connection, connect, disconnect, try the other identity and return to the original one. The second identity is blocked and can choose another wallet. Reloading recreates the selected sample. Permanent server-side ownership enforcement is pending.
+
+For a first QR interaction, open a Christmas packet, wait for wallet credit, and use Say thanks or Send one back. The prototype creates a conversation with the sender only when needed. It leaves a draft for the recipient to confirm. For listings, the In review case uses a seeded claim. A second request for the same branch must show its review status. Payment, referral, campaign and notification outcomes are simulated.
+
+### Weekly browser checks
+
+Run `python tools/qa-weekly-340.py` from the project root with the preview server on port 8080. Pass the Pages site root as the first argument to check a published build. The test loads the release snapshot locally and reports browser errors for each scenario.
+
+| Environment | Action | Result |
+| --- | --- | --- |
+| Windows Chrome, local staged Pages build, 1440 × 960 | Open all 35 timeline URLs, check membership rates and amounts, currency count, funding methods, listing states, QR packet replies, ownership decisions, referrals, campaign and Locals states. | Passed on 28 December 2026. The pending ownership flow is simulated. |
+| Windows Chrome, 390 × 844 | Open the timeline on a narrow viewport and the direct referral preview. Change to VIP in the drawer, copy the link and reload. | Passed. The board fits and the VIP example reopens at RM180. |
+| Windows Chrome, 1366 × 768 | From Features, select the festive packet, open it and send one back. | Passed. The creator opens with the Christmas theme selected. |
+| Native iOS and Android | Verify device routing, notification delivery, payment settlement and permanent ownership checks. | Untested. |
+
+### Release coverage
 
 | Feature | Entry point and scope |
 | --- | --- |

@@ -667,7 +667,7 @@
     return {heading:area.nearby && local.length >= limit ? 'Nearby merchants' : 'Suggested merchants', results};
   }
 
-  const listingAccess = () => prototypeRelease === '3.5.0' && S.feedSearch.tab === 0;
+  const listingAccess = () => (weeklyReview || prototypeRelease === '3.5.0') && S.feedSearch.tab === 0;
   const ownerEntry = () => `<button type="button" class="merchant-owner-entry" data-act="merchantOwner">${ic('plus')} Add or claim a listing</button>`;
   const ownerListings = () => MX.feedMerchants();
   const requested = item => S.merchantRequests?.includes(item.id);
@@ -702,6 +702,13 @@
     document.getElementById('ownerMatches').innerHTML = ownerResults();
   });
   A.addOwnBusiness = () => window.parent.__openMerchantApplication();
+  if (weeklyReview) window.__previewListingReview = () => {
+    const listing = ownerListings()[0];
+    if (!listing || S.screen !== 'merchantOwner') return;
+    if (!requested(listing)) (S.merchantRequests ||= []).push(listing.id);
+    S.ownerListing = listing;
+    go('listingClaim');
+  };
   A.claimListing = el => {
     S.ownerListing = ownerListings().find(item => item.id === el.dataset.k);
     if (S.ownerListing) go('listingClaim');
