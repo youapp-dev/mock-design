@@ -48,16 +48,19 @@ def check_screen(page, phone, feature, name):
         if name == 'multi':
             assert phone.locator('.ccs button').count() == 5
         elif name == 'fpx':
-            assert 'Online banking' in text
+            assert 'Online Banking' in text
         else:
-            assert phone.locator('.mr .fee').count() == 0
-            assert phone.locator('.mr').first.locator('b').inner_text() == 'DuitNow Transfer'
+            assert phone.locator('.wr-coin b').all_inner_texts() == ['MYRT', 'EURC', 'JPYC', 'TGBP', 'USDC', 'USDT', 'XSGD']
+            assert phone.locator('.mr b').all_inner_texts() == ['DuitNow Transfer', 'Card', 'E-wallet', 'Online Banking', 'Other ways']
+            assert phone.locator('[data-method=bank] img').get_attribute('src') == 'assets/scan-duitnow.png'
+            assert 'GrabPay' in text and 'PromptPay' in text
+            assert all(fee not in text for fee in ['%', 'Free', 'RM0.10'])
     elif feature == 'merchant-listings':
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()
         elif name == 'status':
-            phone.locator('.owner-status').wait_for()
-            assert 'In review' in text
+            phone.locator('.ml-review-state').wait_for()
+            assert 'Claim in review' in text
         elif name in ('empty', 'search'):
             assert phone.locator('.merchant-owner-entry').inner_text().strip() == 'Add merchant'
             assert not phone.locator('[data-op="claim"]').count()
@@ -74,17 +77,36 @@ def check_screen(page, phone, feature, name):
             assert 'Claim merchant' in text
             # Claim one existing branch, then check both sides of the approval boundary.
             form = phone.locator('#ownerForm')
+            assert form.locator('[name=role]').count() == 0
+            assert form.locator('input[readonly]').input_value().startswith('@')
+            form.locator('[name=cashback]').fill('5.5')
+            form.locator('[name=consent]').check()
             for key, value in [('name', 'Elsa Lee'), ('email', 'demo@example.com'), ('phone', '+60123456789')]:
                 form.locator(f'[name="{key}"]').fill(value)
             submit = phone.locator('button[form=ownerForm]')
             submit.click()
-            form.locator('[name=method][value=document]').check()
+            assert form.locator('.boxes .box').count() == 6
+            assert not phone.locator('.scrim, [role=dialog], [name=cashback]').count()
+            phone.locator('.ml-flow [aria-label=Back]').click()
+            assert form.locator('[name=cashback]').input_value() == '5.5'
             submit.click()
-            phone.locator('[data-op=attach]').click()
+            assert not phone.locator('[data-op=evidence], [name=method]').count()
+            assert form.locator('[data-op=resend]').is_disabled()
+            form.get_by_role('button', name='Cancel').click()
+            assert form.locator('[name=cashback]').input_value() == '5.5'
             submit.click()
-            form.locator('[name=consent]').check()
+            form.locator('[name=otp]').fill('000000')
+            assert form.locator('.boxes.err').count() == 1
+            for digit in '123456':
+                form.locator(f'[data-key="{digit}"]').click()
+            assert '5.5%' in form.inner_text()
             submit.click()
-            assert 'In review' in phone.inner_text()
+            assert 'Claim in review' in phone.inner_text()
+            footer = phone.locator('.ml-foot')
+            assert footer.locator('button').all_inner_texts() == ['View my merchants', 'Cancel request']
+            footer.locator('[data-op=withdraw]').click()
+            footer.locator('[data-op=previous]').click()
+            assert 'Claim in review' in phone.inner_text()
             phone.locator('[data-op=business]').click()
             hub = page.frame_locator('iframe.on').locator('.ml-hub')
             hub.wait_for()
