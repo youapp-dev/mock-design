@@ -82,7 +82,10 @@ function installPrototypeForms({win, activeRenderer, status}) {
           const ref=field('mRefNo').textContent;
           const fields = Object.fromEntries(Array.from(form.querySelectorAll('input[id],select[id]'))
             .filter(el=>['text','select-one','tel','email','number'].includes(el.type)).map(el=>[el.id,el.value]));
-          const request=listings.apply({fields,name:field('mName').value.trim(),address:field('mAddr').value.trim(),city:field('mCity').value,rate,ref},previous);
+          const category=field('mCat').selectedOptions[0].textContent;
+          const salesLabel=field('mSales').value ? field('mSales').selectedOptions[0].textContent : '';
+          const qr=field('mQr').files[0]?.name;
+          const request=listings.apply({fields,category,salesLabel,qr,name:field('mName').value.trim(),address:field('mAddr').value.trim(),city:field('mCity').value,rate,ref},previous);
           field('mRefNo').textContent=request.ref;
           win(activeRenderer()).__refresh();
           status();

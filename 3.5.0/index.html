@@ -286,7 +286,7 @@ button{font:inherit; color:inherit; cursor:pointer}
           <button data-owner-case="managed">Already managed</button><button data-owner-case="empty">No match</button>
           <button data-owner-case="hub">My merchants</button><button data-owner-case="multiple">Switch merchants</button>
           <button data-owner-case="expired">Expired code</button><button data-owner-case="status">In review</button><button data-owner-case="approved">Approved</button>
-          <button data-owner-case="changes">Needs changes</button><button data-owner-case="declined">Declined</button>
+          <button data-owner-case="changes">Needs changes</button><button data-owner-case="declined">Rejected</button>
           <button data-owner-case="notice">Notification</button>
           <button data-owner-case="revoked">Remove access</button>
           <button data-owner-case="reset">Reset merchants</button>
@@ -724,6 +724,16 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="ctl"><span>Elite check</span><div class="seg" role="group" aria-label="Elite check" style="grid-template-columns:repeat(2,1fr)"><button data-s="elChk" data-v="first90">First 90 days</button><button data-s="elChk" data-v="year">Yearly</button></div></div>
       <div class="ctl"><span>Elite target</span><div class="seg" role="group" aria-label="Elite target" style="grid-template-columns:repeat(2,1fr)"><button data-s="criteria" data-v="partial">Behind</button><button data-s="criteria" data-v="met">On track</button></div></div>
       <div class="ctl"><span>Business role</span><div class="seg" role="group" aria-label="Business role" style="grid-template-columns:repeat(2,1fr)"><button data-s="biz" data-v="off">None</button><button data-s="biz" data-v="merchant">Merchant</button></div></div>
+      <div class="ctl" id="merchantCount"><span>Merchant count</span>
+        <div class="seg" role="group" aria-label="Merchant count" style="grid-template-columns:repeat(3,1fr)">
+          <button data-s="merchantCount" data-v="1">1</button><button data-s="merchantCount" data-v="2">2</button><button data-s="merchantCount" data-v="3">3</button>
+        </div>
+      </div>
+      <div class="ctl" id="merchantMix"><span>Merchant status</span>
+        <div class="seg" role="group" aria-label="Merchant status" style="grid-template-columns:repeat(2,1fr)">
+          <button data-s="merchantMix" data-v="active">All active</button><button data-s="merchantMix" data-v="mixed">Mixed</button>
+        </div>
+      </div>
       <div class="ctl"><span>Merchant request</span><div class="seg" role="group" aria-label="Merchant request" style="grid-template-columns:repeat(2,1fr)"><button data-s="mreq" data-v="none">Not sent</button><button data-s="mreq" data-v="pending">In review</button></div></div>
       <div class="ctl"><span>Elite merchants</span><div class="seg" role="group" aria-label="Elite merchants" style="grid-template-columns:repeat(2,1fr)"><button data-s="merch" data-v="has">Has merchants</button><button data-s="merch" data-v="none">Empty</button></div></div>
       <div class="ctl"><span>Merchant leaderboard</span><div class="seg" role="group" aria-label="Merchant leaderboard" style="grid-template-columns:repeat(3,1fr)"><button data-s="mxLb" data-v="has">Has check-ins</button><button data-s="mxLb" data-v="none30">None in 30 days</button><button data-s="mxLb" data-v="none">None yet</button></div></div>

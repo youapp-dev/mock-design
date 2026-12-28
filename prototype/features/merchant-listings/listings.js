@@ -7,25 +7,22 @@
     stores:new Map(), requests:new Map(), active:null, serial:1001
   };
   const record = p => ({
-    id:p.id, name:p.name, address:p.full || p.addr || p.type, image:IMG[p.img], rate:p.cb || 0
+    id:p.id, name:p.name, address:p.full || p.addr || p.type, category:p.type, phone:p.phone, image:IMG[p.img], rate:p.cb || 0
   });
-  const labels = {pending:'In review', approved:'Approved', changes:'Needs changes', declined:'Declined',
+  const labels = {pending:'In review', approved:'Approved', changes:'Needs changes', declined:'Rejected',
     withdrawn:'Cancelled', revoked:'Access removed'};
   const button = (action,label,key='',style='ml-link') =>
     `<button type="button" class="${style}" data-act="merchantAction" data-op="${action}" data-key="${esc(key)}">${label}</button>`;
-  const card = (item,subtitle,op,key=item.id,active=false) => {
+  const card = (item,subtitle,op,status) => {
     const image = item.image ? `<img src="${esc(item.image)}" alt="">` : `<i>${ic('store')}</i>`;
-    const html = `${image}<span><b>${esc(item.name)}</b><small>${esc(subtitle)}</small></span>${active?'<em>Active</em>':''}`;
-    return op ? button(op,html+ic('chev'),key,'ml-item') : `<div class="ml-item">${html}</div>`;
+    const html = `${image}<span><b>${esc(item.name)}</b><small>${esc(subtitle)}</small></span>${status?`<em class="ml-badge ml-${status}">${status==='active'?'Active':labels[status]}</em>`:''}`;
+    return op ? button(op,html+ic('chev'),item.id,'ml-item') : `<div class="ml-item">${html}</div>`;
   };
   const input = (key,title,type='text',attrs='',required=true) =>
     `<label>${title}<input name="${key}" type="${type}" value="${esc(flow.data[key] || '')}" ${required?'required':''} ${attrs}></label>`;
   const note = text => `<div class="ml-note">${text}</div>`;
   const line = (title,value) => `<div class="ml-line"><span>${title}</span><b>${esc(value)}</b></div>`;
   const primary = (op,title,key) => button(op,title,key,'btn btn-primary');
-  const fieldFile = (key,title) => flow.data[key]
-    ? note(`${title} attached · ${button('remove','Remove',key)}`)
-    : button('attach',ic('plus')+' Add sample '+title.toLowerCase(),key,'btn btn-secondary');
   const hubLink = () => primary('business','View my merchants');
   const myStores = () => {
     const list = [...session().stores.values()];
@@ -33,7 +30,7 @@
       const shop = OWN_SHOP();
       list.unshift({id:'own',name:shop.name,image:HS_IMG[shop.img],address:shop.reg,role:'Owner'});
     }
-    return list;
+    return session().previewLimit ? list.slice(0,session().previewLimit) : list;
   };
   const isManaged = item => item.id === 'px-noodle' || session().managed === item.id;
   const fetchPlaces = () => MX.feedMerchants().map(record);
@@ -88,40 +85,42 @@
   }
   function hub() {
     const stores = myStores();
-    const requests = [...session().requests.values()].filter(r=>!['approved','revoked','withdrawn'].includes(r.status));
-    const active = stores.find(x=>x.id===session().active) || stores[0];
-    if (active) session().active=active.id;
-    const rows = stores.map(x=>card(x,x.role+' · '+x.address,'select',x.id,x===active)).join('');
-    const title = `<div class="ml-head"><h2>My merchants${stores.length?' ('+stores.length+')':''}</h2>${button('new',ic('plus')+' Add merchant')}</div>`;
-    const actions = `<div class="ml-head"><h3>Requests</h3>${button('history','History')}</div>`;
-    const pending = requests.map(r=>card(r.item,r.kind+' · '+labels[r.status],'track')).join('');
-    const picker = active ? card(active,active.role+' · Switch merchant','switch') : '';
-    const switcher = S.merchantPicker ? `<div class="ml-shade" data-act="merchantAction" data-op="cancelSwitch"></div>
-      <div class="ml-sheet" role="dialog" aria-modal="true" aria-label="Switch merchant">
-        <div class="ml-head"><h2>Switch merchant</h2>${button('cancelSwitch','Done')}</div>${rows}${button('new',ic('plus')+' Add merchant','','btn btn-secondary')}
-      </div>` : '';
+    const history = session().requests;
+    const requests = [...history.values()].filter(r=>!['approved','revoked','withdrawn'].includes(r.status));
+    if (!stores.some(x=>x.id===session().active)) session().active=stores[0]?.id;
+    const rows = stores.map(store=>{
+      const location = store.id==='own'?'Registered in '+store.address:store.address;
+      return card(store,location,'select','active');
+    }).join('');
+    const title = `<div class="ml-head"><h2>My merchants</h2>${button('new',ic('plus')+' Add merchant')}</div>`;
+    const actions = history.size ? `<div class="ml-head"><h3>Requests</h3>${button('history','History')}</div>` : '';
+    const pending = requests.map(r=>card(r.item,r.kind+' · '+r.ref,'track',r.status)).join('');
     const empty = !stores.length && !requests.length;
     const body = empty ? `<div class="ml-empty"><div>${ic('store')}</div><h2>Add your first merchant</h2>
-      <p>Register a new business or find your existing listing to request access.</p></div>${primary('new','Add merchant')}` :
-      `${picker}${title}${rows || note('Approved merchants will appear here.')}${actions}${pending || '<small>No open requests.</small>'}`;
-    return `<div class="ml-hub">${body}${empty && session().requests.size ? button('history','Request history'):''}</div>${switcher}`;
+      <p>Register a new business or claim an unclaimed listing from Search.</p></div>${primary('new','Add merchant')}` :
+      `${title}${rows || note('Approved merchants will appear here.')}${actions}${actions && (pending || '<small>No open requests.</small>')}`;
+    return `<div class="ml-hub">${body}${empty && session().requests.size ? button('history','Request history'):''}</div>`;
   }
 
   function requestStatus(r) {
     const {item,kind,status,ref} = r;
-    if (kind==='Claim' && status==='pending') {
-      return `<section class="ml-review-state">
-        <div class="ml-review-symbol">${ic('clock')}</div>
-        <h1>Claim in review</h1>
-        <p>We’ll notify you in the app and by email when the review is complete.</p>
+    if (status==='pending' || status==='declined') {
+      const pending=status==='pending';
+      const message=pending
+        ? 'We’ll notify you in the app and by email when the review is complete.'
+        : 'We couldn’t verify this location. Check your business and contact details, then request another review.';
+      return `<section class="ml-review-state" aria-labelledby="ml-review-title">
+        <div class="ml-review-art" aria-hidden="true">
+          ${ic('doc')}<span class="ml-review-badge ml-review-${status}">${ic(pending?'clock':'close')}</span>
+        </div>
+        <h1 id="ml-review-title">${kind} ${labels[status].toLowerCase()}</h1>
+        <p>${message}</p>
         <div class="ml-review-card">${card(item,item.address)}${line('Reference',ref)}</div>
       </section>`;
     }
     const desc = {
-      pending:'We’ll let you know in the app and by email when your review is complete.',
       approved:'You can now manage this location in Business. The listing and its reviews stay together.',
-      changes:kind==='Application'?'Please include the unit number in your business address.':'Please provide a current document that shows this branch’s name and full address.',
-      declined:'We couldn’t confirm your authority to manage this location. You can ask for a manual review with more evidence.',
+      changes:kind==='Application'?'Please include the unit number in your business address.':'Please check your business registration number and contact details.',
       withdrawn:'We stopped reviewing your request. You can start a new one later.',
       revoked:'You no longer have access to this branch. Contact support if you believe this is a mistake.'
     };
@@ -129,8 +128,7 @@
       ${card(item,item.address)}${line('Reference',ref)}${line('Status',labels[status])}
       ${kind==='Claim'?'':line('Role',r.data.role || 'Owner')}
       ${status==='changes'?primary('revise','Update details'):''}
-      ${status==='declined'?primary('appeal','Request a review'):''}
-      ${['declined','revoked'].includes(status)?button('help','Contact support'):''}`;
+      ${status==='revoked'?button('help','Contact support'):''}`;
   }
   // Match the signed-in demo profile in forms/index.html.
   const claimDefaults = {cashback:'5',name:'Elsa Japasal',email:'elsa.j@gmail.com',phone:'12-345 6789',account:'@elsaa'};
@@ -158,6 +156,26 @@
       ${input('referrer','Elite who referred you <small>Optional</small>','text','placeholder="@handle"',false)}`;
   }
 
+  function submissionDetails(item,kind,d) {
+    const application=kind==='Application';
+    const f=d.fields || {};
+    const info=application ? {
+      ssm:f.mSsm, cashback:item.rate, sales:d.salesLabel, name:f.cName, account:f.cAcc,
+      email:f.cMail, phone:f.cPhone, referrer:f.cRef, qr:d.qr
+    } : {...d,sales:salesRanges[d.sales]};
+    const row=(label,value)=>value ? line(label,value) : '';
+    return `<h2>The business</h2>
+      ${application?line('Business name',item.name)+row('Category',d.category)+line('Business address',d.address)+line('City',d.city):''}
+      ${row('SSM number',info.ssm)}${row('DuitNow QR',info.qr)}
+      ${line('Cashback',info.cashback+'%')}${row('Monthly sales',info.sales)}
+      <h2>Contact</h2>
+      ${row('Your name',info.name)}${row('YouApp account',info.account)}
+      ${row('Email',info.email)}${info.phone?line('Phone (WhatsApp)','+60 '+info.phone):''}
+      ${row('Referred by',info.referrer)}`;
+  }
+
+  // Business and Search run in separate frames. Only Search defines DEMO_OTP.
+  const claimCode = wallet ? '123456' : DEMO_OTP;
   let resendTimer;
   function startEmailVerification() {
     const d=flow.data;
@@ -203,7 +221,7 @@
             <p class="t-caption subtle">If you have not received the OTP, try checking your spam/junk folder</p>
           </div>
           ${button('previous','Cancel','','btn btn-secondary')}
-          <template data-demo-input>Email OTP: ${DEMO_OTP}</template>
+          <template data-demo-input>Email OTP: ${claimCode}</template>
         </div>
         <div class="pad" role="group" aria-label="Number pad">
           ${keys.map(([n,letters])=>digit(n,letters)).join('')}
@@ -231,30 +249,22 @@
         body=summary+claimDetails(d)+consent('<span>I agree to the <a href="https://youapp.ai/en-us/terms-of-service" target="_blank" rel="noopener">Merchant terms</a> and the <a href="https://youapp.ai/en-us/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>');
         if (page==='details') cta='Continue';
         break;
-      case 'proof':
-      case 'appeal':
-        body=summary+`<h1>${page==='appeal'?'Request a review':'Show proof of management'}</h1>
-          <p>Use a current business licence, registration record or lease showing this business name and branch address. Hide unrelated personal and payment details.</p>
-          ${fieldFile('proof','Business document')}<small>Demo attachment · No files are sent.</small>`+
-          (page==='appeal'?input('reason','What should we review?','text','maxlength="200"'):'');
-        cta='Review request';break;
+      case 'submitted':
+        body='<h1>Submitted details</h1>'+summary+line('Reference',r.ref)+submissionDetails(item,kind,r.data);
+        break;
       case 'review':
-        body='<h1>Review request</h1>'+summary+
-          (kind==='Claim'
-            ? (d.ssm?line('SSM number',d.ssm):'')+(d.qr?line('DuitNow QR',d.qr):'')+
-              line('Cashback',d.cashback+'%')+(d.sales?line('Monthly sales',salesRanges[d.sales]):'')+
-              line('Your name',d.name)+line('YouApp account',d.account)+line('Email',d.email)+line('Phone (WhatsApp)','+60 '+d.phone)+
-              (d.referrer?line('Referred by',d.referrer):'')
-            : line('Role',d.role)+line('Full name',d.name)+line('Email',d.email)+line('Phone',d.phone))+line('Verification',d.method==='document'?'Document attached':'Email verified')+
-          (d.reason?line('Additional details',d.reason):'')+
-          (kind==='Claim' && d.consent?'':consent('I’m authorised to manage this branch and agree to the merchant terms.'))+
+        body='<h1>Review request</h1>'+summary+submissionDetails(item,kind,d)+line('Verification','Email verified')+
           note('Track this request in Business → Merchant. Access starts after approval.');
         cta='Submit for review';break;
       case 'status':
         body=requestStatus(r);
-        second=hubLink();
-        if (['pending','changes'].includes(r.status)) {
-          second+=button('withdraw','Cancel request','','ml-link ml-cancel');
+        if (r.status==='declined') {
+          second=primary('appeal','Request a review')+button('help','Contact support');
+        } else {
+          second=r.status==='pending'?primary('submitted','View submitted details'):hubLink();
+          if (['pending','changes'].includes(r.status)) {
+            second+=button('withdraw','Cancel request','','ml-link ml-cancel');
+          }
         }
         break;
       case 'withdraw':
@@ -374,7 +384,7 @@
       }
       case 'code':
         if (Date.now()>=d.expires) return expireCode();
-        if (d.otp!==DEMO_OTP) {
+        if (d.otp!==claimCode) {
           e.target.elements.otp.value='';
           e.target.elements.otp.dispatchEvent(new Event('input',{bubbles:true}));
           e.target.elements.otp.focus();
@@ -384,10 +394,6 @@
         d.otp='';
         flow.page='review';
         return render();
-      case 'appeal':case 'proof':
-        if (!d.proof) return fail('Attach a business document.');
-        if (flow.page==='appeal'&&!d.reason.trim()) return fail('Explain what we should review.');
-        d.method='document';return next('review');
       case 'review':return submit('pending');
       case 'withdraw':return submit('withdrawn');
       case 'help':return next('sent');
@@ -400,7 +406,6 @@
     switch(op){
       case 'new':
         if(wallet && kgState()!=='ok'){ S.kgFor='merchant'; S.sheet='kycGate'; return render(); }
-        S.merchantPicker=false;
         return startAdd();
       case 'claim':{
         const place=MX.feedPlace(key);
@@ -413,14 +418,11 @@
       }
       case 'track':return db.requests.has(key) ? open(db.requests.get(key).item,'status') : toBusiness();
       case 'business':return toBusiness();
-      case 'switch':S.merchantPicker=true;
-        render();
-        document.querySelector('.ml-sheet button')?.focus({preventScroll:true});
-        return;
-      case 'cancelSwitch':S.merchantPicker=false;return render();
       case 'select':
         if(!myStores().some(x=>x.id===key))return toast('This location is no longer available.');
-        db.active=key;S.merchantPicker=false;S.mdP='all';render();document.querySelector('#phone .scroll')?.scrollTo(0,0);return;
+        db.active=key;
+        S.mdP='all';
+        return go('merchantBranch');
       case 'history':return open({id:'history'},'history');
       case 'previous':
         if(flow.page==='history')return back();
@@ -433,9 +435,13 @@
           return render();
         }
         return back();
-      case 'attach':case 'remove':{
-        const offset=document.querySelector('#ownerForm').scrollTop;
-        flow.data[key]=op==='attach';render();document.querySelector('#ownerForm').scrollTop=offset;return;
+      case 'remove':{
+        const form=document.querySelector('#ownerForm');
+        const offset=form.scrollTop;
+        delete flow.data.qr;
+        render();
+        document.querySelector('#ownerForm').scrollTop=offset;
+        return;
       }
       case 'digit':{
         const input=el.form.elements.otp;
@@ -452,26 +458,46 @@
       case 'appeal':case 'revise':
         flow.data.consent=false;
         if(flow.kind==='Application')return window.parent.__openMerchantApplication('',flow.request);
-        flow.data.proof=false;
-        flow.data.method='document';
-        return next(op==='appeal'?'appeal':'proof');
+        return next('details');
+      case 'submitted':
       case 'withdraw':case 'help':return next(op);
     }
   };
   V.listingClaim=screen;
-  document.addEventListener('keydown',e=>{
-    if (S.screen==='business' && S.merchantPicker && e.key==='Escape') {
-      S.merchantPicker=false;
-      render();
-      document.querySelector('.ml-hub [data-op="switch"]')?.focus();
-    }
-  });
   const oldBack=A.back;
   A.back=el=>{
     if(S.screen==='listingClaim'&&flow?.steps.length)return A.merchantAction({dataset:{op:'previous'}});
-    if(S.screen==='business'&&S.merchantPicker){S.merchantPicker=false;return render()}
     oldBack(el);
   };
+  function sampleClaim(db,item,status='pending',sample=false) {
+    const data={...claimDefaults,method:'email'};
+    db.requests.set(item.id,{kind:'Claim',item,ref:'CL-'+db.serial++,status,data,sample});
+    db.latest=item.id;
+  }
+  const previewSize=()=>myStores().length + [...session().requests.values()].filter(r=>r.sample).length;
+  function previewCount(count, mix='mixed') {
+    const db=session();
+    for (const [id,store] of db.stores) {
+      if (store.sample) db.stores.delete(id);
+    }
+    for (const [id,request] of db.requests) {
+      if (request.sample) db.requests.delete(id);
+    }
+    if (!db.requests.has(db.latest)) db.latest=[...db.requests.keys()].pop();
+    db.previewMix=mix;
+    // Never remove approved locations when previewing a smaller portfolio.
+    const target=mix==='mixed' && count ? 1 : count;
+    db.previewLimit=target;
+    if (!count) return;
+    const places=window.parent.document.getElementById('a30').contentWindow.YouAppListings.places();
+    for (const item of places) {
+      const shown=previewSize();
+      if (shown>=count) break;
+      if (isManaged(item) || db.stores.has(item.id) || db.requests.has(item.id)) continue;
+      if (shown<target) db.stores.set(item.id,{...item,role:'Owner',sample:true,profile:shown});
+      else sampleClaim(db,item,shown===1?'pending':'declined',true);
+    }
+  }
   function scenario(mode) {
     const db=session();
     if (mode==='expired' && flow?.page==='code') {
@@ -480,18 +506,18 @@
     if (mode==='reset') {
       flow=null;
       delete window.parent.__merchantSession;
-      if (wallet) S.merchantPicker=false;
       return;
     }
     if (mode==='hub') {
-      S.bizRole='merchant';S.merchantPicker=false;
+      S.bizRole='merchant';
       return render();
     }
     if (mode==='multiple') {
-      const places=window.parent.document.getElementById('a30').contentWindow.YouAppListings.places();
-      for (const item of places) {
-        if (db.stores.size>=2) break;
-        if (!db.stores.has(item.id) && !db.requests.has(item.id)) db.stores.set(item.id,{...item,role:'Owner'});
+      const places=window.parent.document.getElementById('a30').contentWindow.YouAppListings.places().filter(item=>!isManaged(item));
+      previewCount(2,'active');
+      if (![...db.requests.values()].some(r=>r.status==='pending')) {
+        const branch=places.find(place=>!db.stores.has(place.id) && !db.requests.has(place.id));
+        if (branch) sampleClaim(db,branch,'pending',true);
       }
       return toBusiness();
     }
@@ -502,7 +528,9 @@
     if (mode==='notice')return open(item,'notice');
     if (!Object.hasOwn(labels,mode))return;
     r.status=mode;
+    if (['approved','revoked'].includes(mode)) delete r.sample;
     if(r.status==='approved'){
+      db.previewLimit=null;
       db.stores.set(item.id,{...item,role:'Owner'});
       db.active ||= item.id;
     }
@@ -515,24 +543,24 @@
   if (wallet) window.__merchantTabActive = () => S.bizRole==='merchant';
   window.YouAppListings = {
     businessRow, hub, scenario, places:fetchPlaces,
+    previewCount, count:previewSize, mix:()=>session().previewMix || 'mixed',
     hasListings: () => myStores().length > 0 || session().requests.size > 0,
     view:id=>open(session().requests.get(id).item),
     add:startAdd,
     step:()=>S.screen==='listingClaim'?flow?.page:'',
     current:()=>S.screen==='listingClaim'?flow?.request:session().requests.get(session().latest),
-    select:()=>myStores().find(x=>x.id===session().active)||myStores()[0],
-    apply({fields,name,address,city,rate,ref},previous){
+    selected:()=>myStores().find(x=>x.id===session().active),
+    apply({fields,name,address,city,rate,ref,category,salesLabel,qr},previous){
       const db=session();
       const item={id:previous?.item.id || 'new-'+db.serial++,name,address:address+', '+city,rate};
-      const r={item,kind:'Application',status:'pending',ref:previous?.ref||ref,data:{role:'Owner',city,address,fields}};
+      const r={item,kind:'Application',status:'pending',ref:previous?.ref||ref,data:{role:'Owner',city,address,fields,category,salesLabel,qr}};
       db.requests.set(item.id,r);db.latest=item.id;
       return r;
     },
     reviewExample(item) {
       const db=session();
       db.stores.delete(item.id);
-      const data={...claimDefaults,method:'email'};
-      db.requests.set(item.id,{kind:'Claim',item,ref:'CL-'+db.serial++,status:'pending',data});
+      sampleClaim(db,item);
       open(item,'status');
     },
     claim(id){A.merchantAction({dataset:{op:'claim',key:id}})},
@@ -541,7 +569,7 @@
       A.mxOpen({dataset:{id}});
     },
     search(){A.feedMerchants()},
-    hubOpen(){S.bizRole='merchant'; S.merchantPicker=false; render()}
+    hubOpen(){S.bizRole='merchant';  render()}
   };
 })();
 

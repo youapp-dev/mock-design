@@ -109,11 +109,17 @@ def check_screen(page, phone, feature, name):
             submit.click()
             assert 'Claim in review' in phone.inner_text()
             footer = phone.locator('.ml-foot')
-            assert footer.locator('button').all_inner_texts() == ['View my merchants', 'Cancel request']
+            assert footer.locator('button').all_inner_texts() == ['View submitted details', 'Cancel request']
+            footer.locator('[data-op=submitted]').click()
+            assert 'Submitted details' in form.inner_text()
+            assert '5.5%' in form.inner_text() and 'demo@example.com' in form.inner_text()
+            assert not form.locator('input, select, textarea').count()
+            phone.locator('[data-op=previous]').first.click()
             footer.locator('[data-op=withdraw]').click()
             footer.locator('[data-op=previous]').click()
             assert 'Claim in review' in phone.inner_text()
-            phone.locator('[data-op=business]').click()
+            phone.locator('[data-op=previous]').first.click()
+            page.locator('[data-owner-case=hub]').first.evaluate('el=>el.click()')
             hub = page.frame_locator('iframe.on').locator('.ml-hub')
             hub.wait_for()
             assert hub.locator('[data-op=track]').count() == 1
@@ -122,6 +128,49 @@ def check_screen(page, phone, feature, name):
             page.frame_locator('iframe.on').locator('[data-op=business]').click()
             assert hub.locator('[data-op=select]').count() == 1
             assert not hub.locator('[data-op=track]').count()
+            page.locator('[data-owner-case=multiple]').first.evaluate('el=>el.click()')
+            stores = hub.locator('[data-op=select]')
+            assert stores.count() >= 2
+            assert hub.locator('[data-op=track]').count() == 1
+            assert not hub.locator('[data-op=switch]').count()
+            for i in range(stores.count()):
+                name = stores.nth(i).locator('b').inner_text()
+                stores.nth(i).click()
+                phone = page.frame_locator('iframe.on').locator('#phone')
+                assert 'Merchant details' in phone.inner_text()
+                assert name in phone.inner_text()
+                phone.locator('[data-act=back]').first.click()
+                assert 'Active' in stores.nth(i).inner_text()
+            # In the mixed portfolio, only approved branches can open the dashboard.
+            page.locator('[data-s=merchantMix][data-v=mixed]').evaluate('el=>el.click()')
+            for count in (3, 2, 1, 3):
+                choice = page.locator(f'[data-s=merchantCount][data-v="{count}"]')
+                choice.evaluate('el=>el.click()')
+                assert choice.get_attribute('aria-pressed') == 'true'
+                assert stores.count() == 1
+                assert hub.locator('.ml-badge').all_inner_texts() == ['Active', 'In review', 'Rejected'][:count]
+            for i, title in enumerate(('Claim in review', 'Claim rejected')):
+                hub.locator('[data-op=track]').nth(i).click()
+                state = phone.locator('.ml-review-state')
+                assert state.locator('h1').inner_text() == title
+                assert state.locator('.ml-review-card .ml-line').count() == 1
+                assert state.locator('.ml-review-badge svg').count() == 1
+                assert not phone.locator('.hs-fl').count()
+                if i == 1:
+                    assert phone.locator('.ml-foot button').all_inner_texts() == ['Request a review', 'Contact support']
+                    assert 'View my merchants' not in phone.inner_text()
+                    phone.locator('[data-op=appeal]').click()
+                    assert phone.locator('#ownerForm [name=cashback]').input_value() == '5'
+                    assert not phone.locator('#ownerForm [data-op=attach], #ownerForm [name=reason]').count()
+                    phone.locator('[data-op=previous]').first.click()
+                phone.locator('[data-op=previous]').first.click()
+            page.locator('[data-s=merchantMix][data-v=active]').evaluate('el=>el.click()')
+            assert stores.count() == 3
+            assert len(set(stores.locator('b').all_inner_texts())) == 3
+            assert not hub.locator('[data-op=track]').count()
+            stores.last.click()
+            assert phone.locator('.hs-fl').count() == 1
+            assert phone.locator('.md-mf').count() == 1
 
     elif feature == 'festive-red-packets':
         if name == 'complete':

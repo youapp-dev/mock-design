@@ -136,6 +136,18 @@
   }));
   document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
     if (!(ready('a30') && ready('w2'))) return; const k = b.dataset.s, v = b.dataset.v;
+    if (k==='merchantCount' || k==='merchantMix') {
+      const wallet=win('w2');
+      if (ctxOf('w2').biz!=='merchant') wallet.__set('biz','merchant');
+      const listings=wallet.YouAppListings;
+      const mix=k==='merchantMix'?v:listings.mix();
+      const count=k==='merchantCount'?Number(v):Math.max(mix==='mixed'?3:1,listings.count());
+      listings.previewCount(count,mix);
+      openListingSearch('hub');
+      win('a30').__refresh();
+      return status();
+    }
+    if (k==='biz' && v==='off') win('w2').YouAppListings?.previewCount(0);
     if (k==='upcomingBookings') { win('a30').__set(k, v); if (active==='w2') win('w2').__refresh(); status(); return; }
     if (k==='gList') { win('a30').__set(k, v); show('a30'); status(); return; }
     if (k==='localsEmpty' || k==='localsContent') { win('a30').__set(k, v); show('a30'); status(); closeP(); return; }
@@ -730,7 +742,7 @@
         openFunding(scenario === 'multi' ? 'multi' : 'myr');
         if (scenario === 'fpx') wallet.querySelector('#phone [data-method="fpx"]')?.click();
       },
-      'merchant-listings': () => openListingSearch(['add','empty','search','status','detail','managed'].includes(scenario) ? scenario : 'claim'),
+      'merchant-listings': () => openListingSearch(['add','empty','search','status','detail','managed','multiple'].includes(scenario) ? scenario : 'claim'),
       'festive-red-packets': () => {
         const choice = [...regularPacketCases.querySelectorAll('[data-packet-preview]')]
           .find(button => button.dataset.packetPreview === 'apRecv:festive-' + scenario);
@@ -1073,6 +1085,8 @@
     cur.localsEmpty = a.localsEmpty || 'normal';
     cur.localsContent = a.localsContent || 'normal';
     cur.chatConnection = a.chatConnection || 'online';
+    cur.merchantCount=String(win('w2').YouAppListings?.count() || 0);
+    cur.merchantMix=win('w2').YouAppListings?.mix();
     for (const key of ['pplMine', 'pplScannedMe']) cur[key] = a[key] || 'has';
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }

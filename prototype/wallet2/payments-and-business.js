@@ -329,19 +329,34 @@ const earningsHostIntro = progress => {
       else { S._body = 1; body = V.superhost(); S._body = 0; cls = 'sp'; } }
     else if (window.YouAppListings?.hasListings()) {
       body = window.YouAppListings.hub();
-      const shop = window.YouAppListings.select();
-      if (shop?.id === 'own') {
-        S._m = OWN_SHOP(); S._own = 1; S._body = 1;
-        body += V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'<div class="hs-pad md-col bz-own">');
-        S._body = 0; S._own = 0; S._m = null; cls = 'md';
-      } else if (shop) {
-        body += `<div class="ml-summary"><h2>${esc(shop.name)}</h2><p>${esc(shop.address)}</p><div><span>${esc(shop.role)} access</span><b>${shop.rate ? esc(shop.rate)+'% cashback' : 'Cashback off'}</b></div></div>`;
-      }
     }
     else { if (!isMerch()) { body = bzJoin2('merchant','Become Merchant',scen.mreq==='pending'?'Your merchant request is in review. We’ll reply within 48 hours.':'To register as a Merchant, please contact our admin. They’ll guide you through the requirements and next steps.'); foot = `<button class="btn ${scen.mreq==='pending'?'btn-secondary':'btn-primary'} bz-cta" data-act="mcApplyOpen" data-mode="self">${scen.mreq==='pending'?'View my request':'Create Merchant'}</button>`; }
-      else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
+      else { const m = OWN_SHOP(); S._m = m; S._own = 1; S._body = 1; body = `<div class="hs-pad md-col bz-own"><div class="md-head"><img class="md-th" src="${HS_IMG[m.img]}" alt=""><span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>${m.location || 'Registered in '+m.reg}</small></span></div>` + V.merchDetail().replace(/^<div class="hs-pad md-col">\s*<div class="md-head">[\s\S]*?<\/div>/,'') ; S._body = 0; S._own = 0; S._m = null; cls = 'md'; } }
     return `<div class="screen bz hs ${cls}">${statusBar()}${hsTabs()}${seg}<div class="scroll" style="padding-bottom:${foot?110:28}px">${body}</div>${foot?`<div class="w2foot">${foot}</div>`:''}</div>`; };
 }
+V.merchantBranch = () => {
+  const shop = window.YouAppListings.selected();
+  if (!shop) return V.business();
+  const merchant = OWN_SHOP();
+  if (shop.id!=='own') {
+    const sample = shop.sample && HS_M[shop.profile];
+    if (sample) {
+      const left=scen.float==='ok'?Math.max(sample.left,2*MIN_FLOAT):merchant.left;
+      Object.assign(merchant,sample,{left});
+    }
+    Object.assign(merchant, {
+      id:shop.id, name:esc(shop.name), username:'', img:null, image:shop.image,
+      ini:esc(shop.name.slice(0,2).toUpperCase()), location:esc(shop.address),
+      rate:shop.rate, promo:sample?.promo, nodata:!shop.sample || scen.mdata==='none',
+    });
+    if (!shop.sample) merchant.left=0;
+  }
+  S._m=merchant; S._own=1; S._body=1;
+  const details=V.merchDetail();
+  S._body=0; S._own=0; S._m=null;
+  return `<div class="screen bz hs md">${statusBar()}${topBar('Merchant details')}
+    <div class="scroll" style="padding-bottom:32px">${details}</div></div>`;
+};
 A.bizRole = el => {
   S.bizRole = el.dataset.k;
   render();
@@ -606,7 +621,7 @@ V.merchDetail = () => { const m = S._m || hsM(); const [k, lbl] = hsState(m); co
     return b; }
   return `<div class="screen bz hs md">${statusBar()}${topBar('Merchant Detail')}
   <div class="scroll" style="padding-bottom:32px"><div class="hs-pad md-col">
-    <div class="md-head">${m.img?`<img class="md-th" src="${HS_IMG[m.img]}" alt="">`:`<span class="md-th ini">${m.ini}</span>`}<span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>Registered in ${m.reg}</small></span></div>
+    <div class="md-head">${m.image || m.img?`<img class="md-th" src="${m.image?esc(m.image):HS_IMG[m.img]}" alt="">`:`<span class="md-th ini">${m.ini}</span>`}<span><b>${m.name}</b><small class="${recipientTypeLabelsEnabled?'recipient-type-label':''}">${merchantRecipientLabel(m)}</small><small>${m.location || 'Registered in '+m.reg}</small></span></div>
     <section class="hs-fl ${k}"><i class="hs-orb"></i>
       <div class="hs-flh"><span class="hs-fli">${ic('card')}</span><span>Cashback float</span><span class="hs-pill ${k}"><i></i>${lbl}</span></div>
       <b style="margin-bottom:10px">${RM(m.left)}</b>
