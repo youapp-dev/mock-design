@@ -194,8 +194,8 @@
     const email=item.id==='px-kopi'?'o•••@kopilima.example':'b•••@merchant.example';
     const keys=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ']];
     const digit=(n,letters)=>button('digit',`${n}<small>${letters || '&nbsp;'}</small>`,n,'key');
-    return `<form id="ownerForm" class="ml-otp-page" aria-labelledby="ml-otp-title">
-        <div class="scroll">
+    return `<form id="ownerForm" class="ml-otp-dialog" role="dialog" aria-modal="true" aria-labelledby="ml-otp-title">
+        <div class="otp-card">
           <h1 id="ml-otp-title">OTP Verification</h1>
           <p class="t-body-lg">We’ve sent a 6-digit OTP to your email<br><b>${email}</b></p>
           <label class="boxes" aria-label="Enter the 6-digit code">
@@ -241,8 +241,10 @@
         body = '<h1>Request history</h1>'+[...session().requests.values()].reverse().map(x=>card(x.item,x.ref+' · '+labels[x.status],'track')).join('');
         break;
       case 'details':
+      case 'code':
         body=summary+claimDetails(d)+consent('<span>I agree to the <a href="https://youapp.ai/en-us/terms-of-service" target="_blank" rel="noopener">Merchant terms</a> and the <a href="https://youapp.ai/en-us/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>');
-        cta='Continue';break;
+        if (page==='details') cta='Continue';
+        break;
       case 'access':
         body=summary+`<h1>Ask the current owner</h1><p>Choose the access you need for this branch.</p>
             ${radio('access','Manager','Manager','Manage the listing and reply to customers.')}
@@ -288,8 +290,15 @@
       case 'sent':
         body='<h1>Message sent</h1>'+summary+line('Reference',r.ref);second=hubLink();break;
     }
-    return `<div class="screen ml-flow">${statusBar()}${topBar(page==='history'?'Merchant requests':title).replace('data-act="back"','data-act="merchantAction" data-op="previous"')}
-      ${page==='code'?emailVerification(item,d):`<form id="ownerForm" class="scroll" autocomplete="off">${body}<div role="alert" hidden></div></form>`}
+    const chrome=`${statusBar()}${topBar(page==='history'?'Merchant requests':title).replace('data-act="back"','data-act="merchantAction" data-op="previous"')}`;
+    if (page==='code') {
+      return `<div class="screen ml-flow">
+        <div class="ml-otp-background" inert aria-hidden="true">${chrome}<div class="scroll">${body}</div></div>
+        <div class="scrim"></div>${emailVerification(item,d)}
+      </div>`;
+    }
+    return `<div class="screen ml-flow">${chrome}
+      <form id="ownerForm" class="scroll" autocomplete="off">${body}<div role="alert" hidden></div></form>
       ${cta || second?`<div class="ml-foot">${cta?`<button class="btn btn-primary" type="submit" form="ownerForm">${cta}</button>`:''}${second}</div>`:''}</div>`;
   }
   function expireCode() {

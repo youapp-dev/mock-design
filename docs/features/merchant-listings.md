@@ -20,7 +20,7 @@ The existing branch card identifies the location. Its name, category, city and s
 
 - Use the same optional 12-digit SSM number, optional DuitNow QR image (JPEG or PNG up to 5 MB), cashback percentage (5 to 100 with up to two decimals) and optional monthly sales range as self-registration.
 - Prefill the signed-in name, read-only YouApp account, email and Malaysian WhatsApp number. Allow an optional referring Elite handle. Require agreement to Merchant terms and the Privacy Policy before continuing.
-- Continue opens email verification directly for the selected location. Open OTP Verification as a full page with the Claim merchant header and a number pad at the bottom. Back and Cancel both return to the populated form. Enter demo code 123456 with the number pad, keyboard or paste. The sixth digit triggers verification automatically. An invalid code clears the boxes. Resend Again becomes available after 25 seconds or immediately on expiry. Cancel returns to the filled form. Verification opens Review request before submission. Back retains the draft. Review shows the supplied values and verification method. The simulated upload keeps only the filename in the draft.
+- Continue opens email verification directly for the selected location. Show the OTP Verification modal above the dimmed, inert Claim merchant form with the number pad below the card. Enter demo code 123456 with the number pad, keyboard or paste. The sixth digit triggers verification automatically. An invalid code clears the boxes. Resend Again becomes available after 25 seconds or immediately on expiry. Cancel returns to the filled form. Verification opens Review request before submission. Back retains the draft. Review shows the supplied values and verification method. The simulated upload keeps only the filename in the draft.
 
 In review shows one status heading, a notification message and a single card containing the branch and request reference. View my merchants opens Business. Cancel request appears as a secondary action in the footer. Confirming stops the review and releases the branch for a new claim. Keep request returns to the same pending reference.
 
@@ -35,7 +35,7 @@ In review shows one status heading, a notification message and a single card con
 | Approved, My merchants, Switch merchants | An approved location appears once under My merchants. Choose an active store to switch context. Open the store again to manage it. | Remove access hides the store from the picker. Remaining stores stay available. Check request history for prior outcomes. |
 | Notification, Reset merchants | Open the demo alert to see the corresponding request. Reset returns to search. | Use the same entry points to repeat the exercise. |
 
-Chrome on Windows, December 28, 2026. Tested the OTP page from Search through Review request, submission and View my merchants in 3.4.0, 3.5.0 and 3.5.0 Changes. Checked the page at 320, 375 and 390 px, including keypad entry, delete, invalid code, simulated expiry and resend in 3.4.0. The weekly Chrome suite passed all 35 entries, including Cancel and draft recovery. Email delivery is simulated.
+Chrome on Windows, December 28, 2026. Tested the OTP modal from Search through Review request, submission and View my merchants in 3.4.0, 3.5.0 and 3.5.0 Changes. Checked the page at 320, 375 and 390 px, including keypad entry, delete, invalid code, simulated expiry and resend in 3.4.0. The weekly Chrome suite passed all 35 entries, including Cancel and draft recovery. Email delivery is simulated.
 
 ## Browser verification
 

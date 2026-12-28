@@ -86,10 +86,10 @@ def check_screen(page, phone, feature, name):
             submit = phone.locator('button[form=ownerForm]')
             submit.click()
             assert form.locator('.boxes .box').count() == 6
-            assert not phone.locator('.scrim, [role=dialog], [name=cashback]').count()
-            phone.locator('.ml-flow [aria-label=Back]').click()
-            assert form.locator('[name=cashback]').input_value() == '5.5'
-            submit.click()
+            assert phone.locator('.scrim').is_visible()
+            assert form.get_attribute('role') == 'dialog'
+            assert form.get_attribute('aria-modal') == 'true'
+            assert phone.locator('[inert] [name=cashback]').input_value() == '5.5'
             assert not phone.locator('[data-op=evidence], [name=method]').count()
             assert form.locator('[data-op=resend]').is_disabled()
             form.get_by_role('button', name='Cancel').click()
