@@ -56,8 +56,8 @@ def check_screen(page, phone, feature, name):
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()
         elif name == 'status':
-            phone.locator('.owner-status').wait_for()
-            assert 'In review' in text
+            phone.locator('.ml-review-state').wait_for()
+            assert 'Claim in review' in text
         elif name in ('empty', 'search'):
             assert phone.locator('.merchant-owner-entry').inner_text().strip() == 'Add merchant'
             assert not phone.locator('[data-op="claim"]').count()
@@ -69,22 +69,47 @@ def check_screen(page, phone, feature, name):
                 assert claim.evaluate('b => b.offsetWidth === b.parentElement.clientWidth && b.offsetHeight >= 44')
                 claim.click(position={'x': 12, 'y': 22})
                 phone.locator('#ownerForm').wait_for()
+                page.locator('[data-owner-case=managed]').first.evaluate('el => el.click()')
+                phone.locator('.mx-info').wait_for()
+                assert not phone.locator('.ml-claim, [data-op=claim], [name=access]').count()
+                assert 'Request access' not in phone.inner_text()
+                page.locator('[data-owner-case=detail]').first.evaluate('el => el.click()')
+                assert claim.inner_text().strip() == 'Claim this business'
         else:
             assert phone.locator('#ownerForm').count()
             assert 'Claim merchant' in text
             # Claim one existing branch, then check both sides of the approval boundary.
             form = phone.locator('#ownerForm')
+            assert form.locator('[name=role]').count() == 0
+            assert form.locator('input[readonly]').input_value().startswith('@')
+            form.locator('[name=cashback]').fill('5.5')
+            form.locator('[name=consent]').check()
             for key, value in [('name', 'Elsa Lee'), ('email', 'demo@example.com'), ('phone', '+60123456789')]:
                 form.locator(f'[name="{key}"]').fill(value)
             submit = phone.locator('button[form=ownerForm]')
             submit.click()
-            form.locator('[name=method][value=document]').check()
+            assert form.locator('.boxes .box').count() == 6
+            assert phone.locator('.scrim').is_visible()
+            assert form.get_attribute('role') == 'dialog'
+            assert form.get_attribute('aria-modal') == 'true'
+            assert phone.locator('[inert] [name=cashback]').input_value() == '5.5'
+            assert not phone.locator('[data-op=evidence], [name=method]').count()
+            assert form.locator('[data-op=resend]').is_disabled()
+            form.get_by_role('button', name='Cancel').click()
+            assert form.locator('[name=cashback]').input_value() == '5.5'
             submit.click()
-            phone.locator('[data-op=attach]').click()
+            form.locator('[name=otp]').fill('000000')
+            assert form.locator('.boxes.err').count() == 1
+            for digit in '123456':
+                form.locator(f'[data-key="{digit}"]').click()
+            assert '5.5%' in form.inner_text()
             submit.click()
-            form.locator('[name=consent]').check()
-            submit.click()
-            assert 'In review' in phone.inner_text()
+            assert 'Claim in review' in phone.inner_text()
+            footer = phone.locator('.ml-foot')
+            assert footer.locator('button').all_inner_texts() == ['View my merchants', 'Cancel request']
+            footer.locator('[data-op=withdraw]').click()
+            footer.locator('[data-op=previous]').click()
+            assert 'Claim in review' in phone.inner_text()
             phone.locator('[data-op=business]').click()
             hub = page.frame_locator('iframe.on').locator('.ml-hub')
             hub.wait_for()

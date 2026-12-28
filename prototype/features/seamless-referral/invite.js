@@ -136,8 +136,8 @@
         <img src="${place.photo}" alt=""><span><small>After signup</small><b>${place.kind==='home'?'YouApp Home':esc(place.title)}</b></span>${editable?ic('chev'):''}</button>`}
       </div></div>
       <div class="si-qr-footer">
-        <button class="si-share-primary" data-act="inviteShareLink">${ic('share')} Share link</button>
-        <div class="si-share-secondary"><button data-act="inviteShareQr">${ic('qr')} Share QR</button><button data-act="inviteSave">${ic('download')} Save image</button></div>
+        <button class="si-share-primary" data-act="inviteShareBoth">${ic('share')} Share QR &amp; link</button>
+        <button class="si-share-secondary" data-act="inviteSave">${ic('download')} Save image</button>
       </div></div>`;
   };
   SHEETS.invitationDestinations = () => `<div class="grab"></div><div class="si-options"><h2>After signup</h2>
@@ -153,6 +153,24 @@
     try { await navigator.clipboard.writeText(value); toast(message); }
     catch { window.prompt('Copy this invitation', value); }
   }
+  async function shareInvite(mode) {
+    const {canvas, src, url} = poster(sharing());
+    const title = 'Join me on YouApp';
+    if (mode !== 'link' && navigator.canShare) {
+      try {
+        const blob = await new Promise(done => canvas.toBlob(done));
+        if (blob) {
+          const files = [new File([blob], 'youapp-invite.png', {type:'image/png'})];
+          const payload = mode === 'both' ? {files, title, url} : {files, title};
+          if (navigator.canShare(payload)) return await navigator.share(payload);
+        }
+      } catch (error) { if (error.name === 'AbortError') return; }
+    }
+    if (mode === 'qr') return download(src);
+    try { if (navigator.share) return await navigator.share({url, title}); }
+    catch (error) { if (error.name === 'AbortError') return; }
+    return copy(url, 'Invite link copied');
+  }
   function download(src) {
     const a = document.createElement('a');
     a.download = 'YouApp-' + sharing().code + '.png';
@@ -164,20 +182,9 @@
     invitePick: el => { chosen[sender]=el.dataset.id; S.sheet=null; render(); },
     inviteCopy: el => copy(el.dataset.code, 'Referral code copied'),
     inviteSave: () => download(poster(sharing()).src),
-    inviteShareQr: async () => {
-      const {canvas, src} = poster(sharing());
-      const blob = await new Promise(done => canvas.toBlob(done));
-      const files = [new File([blob], 'youapp-invite.png', {type:'image/png'})];
-      try { if (navigator.canShare?.({files})) return await navigator.share({files, title:'Join me on YouApp'}); }
-      catch (error) { if (error.name === 'AbortError') return; }
-      download(src);
-    },
-    inviteShareLink: async () => {
-      const {url} = poster(sharing());
-      try { if (navigator.share) return await navigator.share({url, title:'Join me on YouApp'}); }
-      catch (error) { if (error.name === 'AbortError') return; }
-      copy(url, 'Invite link copied');
-    },
+    inviteShareQr: () => shareInvite('qr'),
+    inviteShareLink: () => shareInvite('link'),
+    inviteShareBoth: () => shareInvite('both'),
   });
 
   function forget() {
