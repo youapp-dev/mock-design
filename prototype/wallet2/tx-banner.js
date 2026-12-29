@@ -40,7 +40,7 @@
     if (key === seen) return; seen = key;
     try {
       if (to === 'walletTopUpDone' && S.walletTopUps && S.walletTopUps[0]) { const x = S.walletTopUps[0];
-        S.txb = {status:'done', kind:'topup', tok:x.key === 'MYR' ? 'MYRT' : x.key, title:'Top up complete', sub:`+${x.units.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2})} ${x.key === 'MYR' ? 'MYRT' : x.key} added to YouWallet`, receipt:'walletTopUpReceipt', id:x.id, at:Date.now()}; }
+        S.txb = {status:'done', kind:'topup', tok:x.key === 'MYR' ? 'MYRT' : x.key, title:'Top up complete', sub:`+${x.units.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2})} ${x.key === 'MYR' ? 'MYRT' : x.key} added to ${topUpWalletName(x)}`, receipt:'walletTopUpReceipt', id:x.id, at:Date.now()}; }
       if (to === 'done' && typeof walletScanRecord === 'function') { const x = walletScanRecord();
         if (x) S.txb = x.status === 'Failed' ? {status:'failed', kind:'pay', title:'Payment failed', sub:`${RMx(x.amount)} · ${x.merchant}`, at:Date.now()}
           : x.status === 'Pending' ? {status:'processing', kind:'pay', title:'Payment processing', sub:`${RMx(x.amount)} to ${x.merchant}`, receipt:'scanReceipt', id:x.id, at:Date.now()}

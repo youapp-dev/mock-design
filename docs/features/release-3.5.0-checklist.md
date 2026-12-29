@@ -19,7 +19,7 @@ On 23 December 2026, Product requested carrying the standard 3.4.0 artifact chan
 | [Host Application](host-application-3.5.0.md) | Discover → shortcuts → Create Service → Become a Host opens the 3.5.0 application for eligible non-hosts. |
 | [December 28 updates](december-28-3.5.0.md) | Direct referral rates, automatic MYR and multi-currency Top Up, adding or claiming a listing, and six regular red packet themes. |
 | [Wallet](wallet-19nov.md) | Shared Scan and Pay, SWAP, Fiat Wallet, receipt and referral flows retain 3.5.0 recipient labels. Wallet routes preserve the release's existing product behavior. |
-| [Top up](../../3.5.0/?demo=topup) | Open Top up from YouPage. The title reads “Top up”. MYR is selected automatically. Show Card, E-wallet and Online Banking in this order, with fees on the amount screen. The optional currency picker offers Card only for other currencies. |
+| [Top up](../../3.5.0/?demo=topup) | Open Top up from YouPage. The title reads “Top up”. MYR is selected automatically. Show Card, E-wallet, Online Banking and Stablecoin in this order. Stablecoin opens the deposit screen. Show fees on the amount screen. The optional currency picker offers Card only for other currencies. |
 | [Trips](trips.md) | Dedicated Trips tab and Leaderboard. There is no separate Inbox shortcut in the Trips header. Chat remains a separate tab. |
 | [Nearby People](nearby-people-3.5.0.md) | Search → Nearby opens three concepts. Open a concept, compose a message, retry offline and return to Explore. |
 | [Trips · Locals](trip-locals-350-changes.md) | Use **Next Version → 3.5.0 (changes)** for the separate three-tab trip proposal. Try enrollment, daily picks, greetings and the Locals+ limit. |

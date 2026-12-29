@@ -20,9 +20,14 @@ const bookingBalance = () => {
   catch { return 0; }
 };
 const wHasYa = () => wIds().includes('ya');
+const topUpWalletName = tx => tx.wallet === 'fiat' ? 'Fiat Wallet'
+  : W_ALL[tx.wallet]?.ext ? W_ALL[tx.wallet].name : 'YouApp Wallet';
 const wRM = w => wToks(w).reduce((t,[k,v])=>t+v*(RATE[k]||1),0);
 const wToks = w => {
   const tokens = {...w.tok};
+  if (w.ext) for (const tx of S.walletTopUps || []) {
+    if (tx.wallet === w.id) tokens[tx.token] = (tokens[tx.token] || 0) + tx.units;
+  }
   if (w.ext) for (const tx of S.walletConversions || []) {
     if (tx.wallet !== w.id) continue;
     tokens[tx.from] = (tokens[tx.from] || 0) - tx.debit;

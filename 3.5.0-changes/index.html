@@ -76,6 +76,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
 .feature-scenarios button[hidden]{display:none}
+.feature-scenarios [data-stable-stage][hidden]{display:none}
 .feature-scenarios h3{font-size:12px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px}
 #notificationScenarios fieldset{margin-bottom:8px}
 #notificationScenarios select{width:100%; min-width:0; min-height:36px; padding:6px; font:inherit; color:var(--text); background:var(--surface, #fff); border:1px solid var(--rule); border-radius:6px}
@@ -184,6 +185,22 @@ button{font:inherit; color:inherit; cursor:pointer}
       <p><a href="timeline/">Tech Timeline</a></p>
       <div class="jumps"><button type="button" data-j="apRecv:ready" data-packet-access>Red Packet access</button></div>
       <div class="jumps"><button id="openMerchantOwner">Merchant listings</button></div>
+      <div class="jumps"><button type="button" id="openStablecoin">Stablecoin Top Up<small>Active wallet</small></button></div>
+      <section class="feature-scenarios" id="stablecoinCases" hidden>
+        <h3>Stablecoin Top Up scenarios</h3>
+        <div class="jumps" data-stable-stage="balances">
+          <button data-stable-case="stable-default">Current balances</button>
+          <button data-stable-case="stable-single">3.35 USDT</button>
+          <button data-stable-case="stable-many">Multiple balances</button>
+          <button data-stable-case="stable-none">MYRT only</button>
+          <button data-stable-case="stable-low">Below minimum</button>
+          <button data-stable-case="stable-error">Balances unavailable</button>
+        </div>
+        <div class="jumps" data-stable-stage="quote">
+          <button data-stable-case="expire">Expire quote</button>
+          <button data-stable-case="fail">Fail next swap</button>
+        </div>
+      </section>
       <section class="feature-scenarios" id="merchantListingCases" hidden>
         <h3>Merchant listings</h3>
         <div class="jumps">
@@ -653,7 +670,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
-<script src="prototype/shell.js?v=merchant-ownership"></script>
+<script src="prototype/shell.js?v=stablecoin-swap"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 <script src="prototype/features/trip-locals/shell.js?v=release-340-timeline"></script>
