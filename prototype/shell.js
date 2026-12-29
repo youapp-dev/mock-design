@@ -101,7 +101,7 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name, appContext = {}) {
-    if (name === 'webAppError') return previewError();
+    if (name === 'webAppError') return recovery ? recovery.open('server') : previewError();
     if (document.getElementById('wvOv').classList.contains('on')) window.__yaFormClose();
     win(active).__campaign?.close();
     window.__dismissVipPush?.();
@@ -1024,7 +1024,9 @@
     demoInputs.hidden = !next;
   }
 
+  let recovery;
   function status(){
+    recovery?.update();
     if (invitationPanel) {
       const invites = win('w2').__invites;
       invitationPanel.hidden = !invites?.visible(active, ctxOf(active).screen);
@@ -1191,7 +1193,10 @@
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
   document.getElementById('resetAll')?.addEventListener('click', () => { delete window.__merchantSession; });
-  const {hookFrame, previewError} = installPrototypeForms({win, activeRenderer: () => active, status});
+  const {hookFrame, previewError, showError} = installPrototypeForms({win, activeRenderer: () => active, status, discover: () => jump('discover')});
+  if (document.getElementById('openErrorStates')) {
+    recovery = installErrorStates({wallet: () => win('w2'), activeWallet, previewError, showError, closeP});
+  }
   function frameLoaded(key) {
     if (!ready(key)) return;
     hookFrame(key);
@@ -1216,6 +1221,8 @@
       if (invitationPanel) win('w2').__invites.receive(params.get('ref'), params.get('to'));
       else win('w2').__moonReferral?.captureInvite(params.get('ref'));
       status();
+    } else if (recovery && (requestedFeature === 'error-states' || launchJump === 'webAppError')) {
+      recovery.open(params.get('scenario') || 'server');
     } else if (focusLink) {
       launchWeeklyFeature(requestedFeature, params.get('scenario'));
     } else if (invitationPanel && launchJump === 'seamless-referral') {

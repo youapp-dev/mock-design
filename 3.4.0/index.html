@@ -255,6 +255,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 
     <section class="grp feature-controls" aria-labelledby="featuresTitle">
       <h2 id="featuresTitle">Features</h2>
+      <div class="jumps"><button type="button" id="openErrorStates" aria-controls="errorCases">Error states<small>Payment, QR &amp; web app</small></button></div>
+      <section class="feature-scenarios" id="errorCases" aria-label="Error state scenarios" hidden></section>
       <p><a href="timeline/">Tech Timeline</a></p>
       <h3 id="weeklyTitle">This week in 3.4.0</h3>
       <div class="jumps" id="weeklyFeatures" aria-labelledby="weeklyTitle">
@@ -696,7 +698,7 @@ button{font:inherit; color:inherit; cursor:pointer}
         <button data-j="locals">Locals<small>Messages</small></button>
         <button data-j="products">YouApp Products<small>Group chat showcase</small></button>
         <button data-j="merchantGroup">YouApp Merchant<small>Merchant sharing showcase</small></button>
-        <button data-j="webAppError">Web app error<small>Page down · Try again</small></button>
+        <button data-j="webAppError">Web app error<small>Server down · Try again</small></button>
         <a href="share/merchant/px-kopi.html?version=3.4.0" target="_blank" rel="noopener">Merchant web app<small>Open a shared place as a guest</small></a>
         <a href="share/merchant/index.html" target="_blank" rel="noopener">Merchant sharing scenarios<small>Guest web pages, WhatsApp and Telegram</small></a>
         <button data-j="settings">Settings<small>PIN, profile</small></button>
@@ -773,13 +775,15 @@ button{font:inherit; color:inherit; cursor:pointer}
 <div class="scrim" id="scrim"></div>
 <script src="prototype/features/red-packet/rates.js"></script>
 <script src="prototype/routes.js?v=referral-vip"></script>
-<script src="prototype/forms-webview.js?v=web-app-unavailable"></script>
+<link rel="stylesheet" href="prototype/features/error-states/screens.css">
+<script src="prototype/features/error-states/screens.js"></script>
+<script src="prototype/forms-webview.js?v=youapp-error-states"></script>
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
-<script src="prototype/shell.js?v=web-app-unavailable"></script>
+<script src="prototype/shell.js?v=youapp-error-states"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 </body>

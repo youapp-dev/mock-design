@@ -166,10 +166,12 @@
       },
     };
   }
+  // Demo outcomes stay separate from credited top ups until the result is known.
+  let pendingTopUp, checkTimer;
   const transactions = () => [
     ...walletScanHistory().map(tx => {
       const funding = S.scanPayments?.find(payment => payment.id === tx.id)?.funding;
-      return {id:tx.id, merchant:tx.t, status:tx.st, date:tx.d, value:tx.v,
+      return {id:tx.id, merchant:tx.t, status:tx.label || tx.st, date:tx.d, value:tx.v,
         wallet:funding?.wallet || tx.wallet || 'ya', currency:funding?.key || tx.currency, kind:tx.kind, icon:tx.ic, at:tx.at, units:tx.units, token:tx.token};
     }),
     ...archive(),
@@ -204,6 +206,7 @@
       detail.textContent = tx.status;
       $(row, '.rt').append(detail);
     }
+    if (pendingTopUp && tx.id === pendingTopUp.id && !S.balHide) value.textContent = moneyIn(tx.currency, pendingTopUp.units);
     if (tx.id) bind(row, 'walletReferenceTx', {id:tx.id}, `${tx.merchant}, ${status}`);
     return row;
   }
@@ -1214,6 +1217,7 @@
     },
     walletCurrencyOpen: el => { S.moneyCurrency = el.dataset.key; go('walletCurrency'); },
     walletReferenceTx: el => {
+      if (pendingTopUp && el.dataset.id === pendingTopUp.id) return showTopUpResult(pendingTopUp.state);
       if (received().some(tx => tx.id === el.dataset.id)) {
         A.openReceiveDetail(el);
         return;
@@ -2464,6 +2468,90 @@
         ${cardLabel(card)}${selectedCard() === card ? ic('check') : ''}
       </button>`).join('')}</div>${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
 
+  const sampleTopUp = () => ({currency:'MYR', token:'MYRT', method:'card', amount:'100.00', card:0});
+  function showTopUpResult(state) {
+    const details = {amount:'RM100.00', card:cardLabel(demoCards[0]), reference:'YA-8F21-5C07'};
+    parent.__showWalletError(state, details, result => {
+      if (result === 'close') return;
+      if (state === 'qr') {
+        if (result === 'secondary') A.sheet({dataset:{s:'gallery'}});
+        return;
+      }
+      if (pendingTopUp) {
+        if (S.screen === 'scanHistory') return render();
+        return A.walletScanHistory();
+      }
+      if (state === 'provider' && result !== 'primary') {
+        topUp().method = result;
+        return go(result === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
+      }
+      if (result === 'secondary') return;
+      topUp().transferReview = false;
+      go('walletTopUpAmount');
+      if (state === 'declined') A.sheet({dataset:{s:'walletFundingCard'}});
+    });
+  }
+
+  if (window.parent !== window && window.parent.__showWalletError) {
+    A.galBad = () => {
+      S.sheet = null;
+      render();
+      showTopUpResult('qr');
+    };
+  }
+  window.__errorPreview = {
+    pending: () => pendingTopUp?.source,
+    reset() {
+      clearTimeout(checkTimer);
+      pendingTopUp = null;
+    },
+    open(state) {
+      if (state !== 'qr') {
+        this.reset();
+        S.walletTopUp = {...sampleTopUp(), transferReview:state === 'provider'};
+        const deposit = state === 'deposit';
+        if (deposit || state === 'checking' || state === 'uncertain') {
+          pendingTopUp = {
+            id:'recovery-' + Date.now(), source:deposit ? 'deposit' : 'card', state,
+            at:new Date(), key:deposit ? 'USDT' : 'MYR', token:deposit ? 'USDT' : 'MYRT',
+            method:deposit ? 'USDT' : 'Card', units:100, value:deposit ? 100 * RATE.USDT : 100,
+            wallet:'ya', fee:0, total:deposit ? 100 * RATE.USDT : 100,
+          };
+          if (state === 'checking') checkTimer = setTimeout(() => {
+            if (!pendingTopUp) return;
+            pendingTopUp.state = 'uncertain';
+            if (parent.document.querySelector('#wvOv.on [data-error-state="checking"]')) showTopUpResult('uncertain');
+          }, 60000);
+        }
+      }
+      showTopUpResult(state);
+    },
+    history() {
+      if (!pendingTopUp) return [];
+      const {id, at, value, key, method, source} = pendingTopUp;
+      return [{id, at, m:at.toLocaleDateString('en-MY',{month:'short',year:'numeric'}),
+        t:'Top up · ' + method, d:at.toLocaleString('en-MY',{dateStyle:'medium',timeStyle:'short'}),
+        st:'Pending', label:source === 'deposit' ? 'On the way' : 'Checking',
+        displayAmount:source === 'deposit' ? '100 USDT' : 'RM100.00', v:value, ic:'plus', kind:'top', currency:key, wallet:'ya'}];
+    },
+    resolve(outcome) {
+      if (!pendingTopUp) return;
+      const allowed = pendingTopUp.source === 'deposit' ? ['received'] : ['paid', 'unpaid'];
+      if (!allowed.includes(outcome)) return;
+      const tx = pendingTopUp;
+      this.reset();
+      parent.__yaFormClose();
+      if (outcome === 'unpaid') {
+        window.__open('walletTopUp');
+        S.walletTopUp = sampleTopUp();
+        return showTopUpResult('unpaid');
+      }
+      changeAssetBalance(tx.token, tx.units);
+      (S.walletTopUps ||= []).unshift(tx);
+      window.__open('walletTopUpDone');
+    },
+  };
+
   V.walletTopUpAmount = () => {
     const t = topUp();
     const frame = reference('topcard');
@@ -2501,8 +2589,13 @@
     set(sums[1], 'b', RM(fee));
     set(sums[2], 'b', RM(total));
     set(frame, '.paybtn', `Pay ${RM(total)}`);
-    click(frame, '.paybtn', 'sheet', {s:'walletTopUpConfirm'});
-    if (!value || subtotal < 20) $(frame, '.paybtn').setAttribute('aria-disabled', 'true');
+    if (pendingTopUp?.source === 'card' && t.method === 'card') {
+      set(frame, '.paybtn', 'Check payment status');
+      click(frame, '.paybtn', 'walletReferenceTx', {id:pendingTopUp.id});
+    } else {
+      click(frame, '.paybtn', 'sheet', {s:'walletTopUpConfirm'});
+      if (!value || subtotal < 20) $(frame, '.paybtn').setAttribute('aria-disabled', 'true');
+    }
     $(frame, '.paybtn').insertAdjacentHTML('afterend', note('Minimum top up is RM20. This payment is simulated.', 'wr-empty'));
     bindKeypad(frame, 'walletTopUpKey', 'walletTopUpDelete');
     return screen(frame);
@@ -2827,6 +2920,11 @@
     walletTopUpDelete: () => { topUp().amount = topUp().amount.slice(0, -1); retainScroll(); },
     walletTopUpConfirm: el => {
       if (S.sheet !== 'walletTopUpConfirm' || !kycOk()) return;
+      if (pendingTopUp?.source === 'card' && topUp().method === 'card') {
+        S.sheet = null;
+        render();
+        return showTopUpResult(pendingTopUp.state);
+      }
       const t = topUp();
       const isFiat = t.wallet === 'fiat';
       const destination = canChooseDestination(t) ? el.dataset.wallet : isFiat ? 'fiat' : 'ya';
@@ -3320,6 +3418,7 @@
     },
     walletLogOut: () => {
       window.__invites?.reset();
+      window.__errorPreview.reset();
       S.sheet = null;
       if (window.parent !== window && window.parent.__bridge) window.parent.__bridge('w2', 'restart');
       else go('splash');
@@ -3332,13 +3431,23 @@
   }
 
   const oldTxOpen = A.txOpen;
-  A.txOpen = el => [...received(), ...(S.walletTopUps || []), ...(S.walletConversions || [])].some(tx => tx.id === el.dataset.id) ? A.walletReferenceTx(el) : oldTxOpen(el);
+  A.txOpen = el => {
+    const walletRows = [...received(), ...(S.walletTopUps || []), ...(S.walletConversions || [])];
+    if (pendingTopUp?.id === el.dataset.id || walletRows.some(tx => tx.id === el.dataset.id)) return A.walletReferenceTx(el);
+    return oldTxOpen(el);
+  };
   walletEntryRoutes.walletTopUp = () => {
     S.walletTopUp = null;
   };
 
   walletEntryRoutes.scanReceipt = ({txId}) => {
     if (!txId) return;
+    if (pendingTopUp?.id === txId) {
+      requestAnimationFrame(() => {
+        if (pendingTopUp?.id === txId && S.screen === 'scanHistory') showTopUpResult(pendingTopUp.state);
+      });
+      return 'scanHistory';
+    }
     if (txId.startsWith('ap-') && apReceiptRow(txId)) { S.txId = txId; return 'apReceipt'; }
     if (S.walletTopUps?.some(tx => tx.id === txId)) { S.txId = txId; return 'walletTopUpReceipt'; }
     if (S.walletConversions?.some(tx => tx.id === txId)) { S.txId = txId; S.scanReceiptFrom = 'history'; return 'walletConvertReceipt'; }

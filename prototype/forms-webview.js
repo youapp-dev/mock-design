@@ -1,4 +1,4 @@
-function installPrototypeForms({win, activeRenderer, status}) {
+function installPrototypeForms({win, activeRenderer, status, discover}) {
   /* Embed Elite and Merchant registration in the shell. */
   const wvOv = document.getElementById('wvOv');
   const WV_TITLE = {elite:'Elite application', merchant:'Merchant application', 'merchant-add':'Merchant application'};
@@ -21,7 +21,25 @@ function installPrototypeForms({win, activeRenderer, status}) {
   const retry = errorPage.querySelector('button');
   let wvFrame = null, wvLast = null, loadTimer;
 
+  const result = document.createElement('section');
+  result.id = 'webErrorScreen';
+  result.hidden = true;
+  wvOv.append(result);
+  let reconnect;
+
+  function showError(state, details, action) {
+    discardFrame();
+    if (!wvOv.classList.contains('on')) wvLast = document.activeElement;
+    errorPage.hidden = true;
+    result.hidden = false;
+    wvOv.classList.add('on');
+    wvOv.setAttribute('aria-labelledby', 'recoveryTitle');
+    renderErrorScreen(result, state, details, action);
+    status();
+  }
+
   function discardFrame() {
+    reconnect = null;
     clearTimeout(loadTimer);
     wvFrame?.remove();
     wvFrame = null;
@@ -30,13 +48,27 @@ function installPrototypeForms({win, activeRenderer, status}) {
   function openForm(name, query='', previous=null, simulateFailure=false){
     discardFrame();
     if (!wvOv.classList.contains('on')) wvLast = document.activeElement;
+    result.hidden = true;
+    result.querySelector("dialog")?.close();
+    result.onclick = null;
+    wvOv.setAttribute('aria-labelledby', 'wvTitle');
     document.getElementById('wvTitle').textContent = WV_TITLE[name];
     errorPage.hidden = true;
     wvOv.classList.add('on');
     close.focus({preventScroll:true});
     status();
 
-    function unavailable() {
+    function unavailable(state = navigator.onLine ? 'server' : 'offline') {
+      if (window.renderErrorScreen) {
+        const retryForm = () => openForm(name, query, previous);
+        showError(state, {}, action => {
+          if (state === 'missing') return action === 'primary' ? discover() : closeForm();
+          if (action === 'secondary') return showErrorHelp(result);
+          retryForm();
+        });
+        if (state === 'offline') reconnect = retryForm;
+        return;
+      }
       discardFrame();
       const statusBar = win('w2').document.querySelector('.sb');
       if (statusBar && !errorPage.querySelector('.sb')) {
@@ -48,7 +80,8 @@ function installPrototypeForms({win, activeRenderer, status}) {
       errorPage.hidden = false;
       retry.focus({preventScroll:true});
     }
-    if (simulateFailure) return unavailable();
+    if (simulateFailure) return unavailable(simulateFailure);
+    if (!navigator.onLine && window.renderErrorScreen) return unavailable('offline');
 
     wvFrame = document.createElement('iframe');
     wvFrame.dataset.webview = '1'; wvFrame.title = WV_TITLE[name];
@@ -59,7 +92,9 @@ function installPrototypeForms({win, activeRenderer, status}) {
       if (frame !== wvFrame || !wvOv.classList.contains('on')) return;
       const doc = frame.contentDocument;
       const formId = name === 'elite' ? 'e1' : 'm1';
-      if (!doc?.querySelector(`html.wv form#${formId}`)) {
+      const code = doc?.defaultView?.performance.getEntriesByType('navigation')[0]?.responseStatus;
+      if (code === 404 || code === 410) return unavailable('missing');
+      if (code >= 400 || !doc?.querySelector(`html.wv form#${formId}`)) {
         unavailable();
         return;
       }
@@ -69,7 +104,7 @@ function installPrototypeForms({win, activeRenderer, status}) {
     frame.addEventListener('error', () => {
       if (frame === wvFrame && wvOv.classList.contains('on')) unavailable();
     });
-    loadTimer = setTimeout(unavailable, 15000);
+    loadTimer = setTimeout(unavailable, window.renderErrorScreen ? 30000 : 15000);
     wvFrame.src = 'prototype/forms/index.html#' + name;
     if (name==='merchant' && win('a30').YouAppListings) {
       const listings = win('a30').YouAppListings;
@@ -159,12 +194,16 @@ function installPrototypeForms({win, activeRenderer, status}) {
   }
   function closeForm(){
     clearTimeout(loadTimer);
+    reconnect = null;
     retry.onclick = null;
+    result.querySelector("dialog")?.close();
+    result.onclick = null;
     wvOv.classList.remove('on');
     setTimeout(() => {
       if (wvOv.classList.contains('on')) return;
       discardFrame();
       errorPage.hidden = true;
+      result.hidden = true;
     }, 360);
     if (wvFrame && !wvFrame.style.visibility) {
       try { win(activeRenderer()).__refresh(); } catch(e){}
@@ -182,8 +221,14 @@ function installPrototypeForms({win, activeRenderer, status}) {
     } catch(e){}
     status();
   };
+  window.addEventListener('online', () => reconnect?.());
   close.addEventListener('click', closeForm);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && wvOv.classList.contains('on')) closeForm(); });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !wvOv.classList.contains('on')) return;
+    const help = result.querySelector('dialog[open]');
+    if (help) help.close();
+    else closeForm();
+  });
   const FORM_CTA = [
     [/^(become (an )?elite|apply to become (an )?elite|apply as (an )?elite|contact support to become (an )?elite)$/, 'elite'],
     [/^become (a )?merchant$/, 'merchant'],
@@ -201,5 +246,5 @@ function installPrototypeForms({win, activeRenderer, status}) {
       }
     }, true);
   }
-  return {hookFrame, previewError: () => openForm('elite', '', null, true)};
+  return {hookFrame, showError, previewError: (state='server') => openForm('elite', '', null, state)};
 }
