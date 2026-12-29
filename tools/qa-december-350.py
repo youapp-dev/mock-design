@@ -45,7 +45,8 @@ def review(page):
     wallet.locator('[data-method="stable"]').click()
     expect(wallet.locator(".wr-stablecoin-deposit .ttl")).to_have_text("Stablecoin Top Up")
     expect(wallet.locator(".wr-deposit-network")).to_have_text("MYRT · Ethereum (ERC-20)")
-    wallet.locator(".wr-stablecoin-deposit .alt").click()
+    expect(wallet.locator(".wr-stablecoin-deposit .alt")).to_have_count(0)
+    wallet.locator('.wr-stablecoin-deposit .top [data-act="back"]').click()
     expect(wallet.locator(".mr b")).to_have_text(methods)
     page.locator('[data-funding="multi"]').click()
     for currency in ["USD", "SGD", "JPY", "GBP", "MYR"]:

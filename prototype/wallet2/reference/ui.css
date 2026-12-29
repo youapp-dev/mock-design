@@ -1320,7 +1320,6 @@
 .wr-stablecoin-deposit .ad { overflow-wrap: anywhere; user-select: text; }
 .wr-stablecoin-deposit .qrc .two div { gap: 5px; font-size: 13px; white-space: nowrap; }
 .wr-stablecoin-deposit .qrc .two svg { flex: none; width: 16px; height: 16px; }
-.wallet-reference .wr-stablecoin-deposit[data-reference] .alt { margin-top: 12px; }
 .wallet-reference [data-reference="rew0"] .rbot { position: relative; inset: auto; margin: 18px 16px 0; }
 .wallet-reference .wr-plan-car {
   --plan-card-width: min(322px, calc(100% - 56px));

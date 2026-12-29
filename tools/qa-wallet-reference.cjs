@@ -665,6 +665,9 @@ let ws;
     await wallet("scen.wl = 'ya'; render()");
     await openDeposit();
     assert.equal(await wallet(`!!document.querySelector('.wr-deposit-single-wallet')`), true);
+    await cdp('Emulation.setDeviceMetricsOverride', {width:390, height:891, deviceScaleFactor:1, mobile:true});
+    assert.ok(await wallet(`document.querySelector('.wr-stablecoin-deposit .qrc:last-child')?.getBoundingClientRect().bottom <= innerHeight - 16`));
+    await screenshot('stablecoin-topup-single.png');
     const single = await deposit();
     assert.equal(single.copy, single.address);
     await act('back');
@@ -680,7 +683,7 @@ let ws;
         const qr = card.querySelector('.qr').getBoundingClientRect();
         const gutter = card.getBoundingClientRect().left - frame.getBoundingClientRect().left;
         return gutter === 16 && frame.scrollWidth === frame.clientWidth && qr.width === qr.height &&
-          !frame.querySelector('.warn') && network.nextElementSibling === card &&
+          !frame.querySelector('.warn, .alt') && network.nextElementSibling === card &&
           Math.abs(card.getBoundingClientRect().top - network.getBoundingClientRect().bottom - 12) < 1 &&
           frame.querySelector('.wr-deposit-destination button').offsetHeight >= 48;
       })()`), `Deposit layout fits at ${width}px`);
@@ -712,13 +715,15 @@ let ws;
     await act('walletReferenceShare', '.b2');
     assert.match(await wallet('window.depositShare.text'), /MetaMask · USDC · Ethereum/);
     assert.ok((await wallet('window.depositShare.text')).endsWith(external.address));
-    await click('.wr-stablecoin-deposit .alt');
+    await click('.wr-stablecoin-deposit .top [data-act="back"]');
     await state('walletTopUp');
     await act('walletTopUpMethod', '[data-method="stable"]');
     await state('walletTopUpStable');
     await wallet("scen.wl = 'unsupported'; render()");
     assert.match(await wallet(`document.querySelector('.wr-stablecoin-deposit .warn').textContent`), /No receiving wallet available/);
     assert.equal(await wallet(`!!document.querySelector('.wr-stablecoin-deposit .qrc')`), false);
+    await click('.wr-stablecoin-deposit .top [data-act="back"]');
+    await state('walletTopUp');
     assert.deepEqual(errors, []);
     console.log('PASS Stablecoin Top Up and Receive, wallet selection, demo address copy and 430/390/375/320px layout.', temp);
     return;

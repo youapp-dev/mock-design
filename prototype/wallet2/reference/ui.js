@@ -2466,8 +2466,7 @@
     const card = $(frame, '.qrc');
     const warning = $(frame, '.warn');
     $(frame, '.info').remove();
-    set(frame, '.alt b', 'Other Top-Up Methods');
-    $(frame, '.alt small')?.remove();
+    $(frame, '.alt').remove();
     if (wallet) {
       const {addr} = wallet;
       card.insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
@@ -2488,7 +2487,6 @@
       card.remove();
       setHTML(frame, '.warn span', '<b>No receiving wallet available.</b> Go back to choose another top-up method.');
     }
-    click(frame, '.alt', 'back');
     return screen(frame);
   };
 

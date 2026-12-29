@@ -195,13 +195,13 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin top-up receiving wallet
 
-Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. The selected token and Ethereum (ERC-20) appear directly above the QR card.
+Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. The selected token and Ethereum (ERC-20) appear directly above the QR card. The screen ends with the QR card. Use the header back arrow to return to the method picker.
 
 | Setup | Expected behavior and recovery |
 | --- | --- |
 | One connected demo crypto wallet | **Receive to** shows its name and shortened address. The deposit card shows the full address and its demo QR. |
 | Multiple connected demo crypto wallets | **Receive to** opens **Choose Receiving Wallet**. A fresh flow defaults to YouApp Wallet when available, then the main eligible crypto wallet. Cancel keeps the selection. Choosing a wallet updates the QR, address, Copy Address, and Share together. Changing tokens keeps the wallet selection. |
-| The selected wallet becomes unavailable | The screen falls back to an eligible wallet. If none remain, it hides the QR and address actions and offers **Other Top-Up Methods** to return to the method picker. If clipboard access fails, the address can be selected manually. |
+| The selected wallet becomes unavailable | The screen falls back to an eligible wallet. If none remain, it hides the QR and address actions and directs the user back to the method picker using the header arrow. If clipboard access fails, the address can be selected manually. |
 
 The prototype uses fixture addresses. The QR encodes demo text with the selected wallet's address, and Share includes the demo notice, wallet, token, network, and address.
 
