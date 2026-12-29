@@ -123,7 +123,7 @@ function runTransactionPreview(label, complete, {type, duration = 650, hold = fa
         const topup = S.walletTopUps?.[0];
         if (topup) return result('topup', 'Top up complete!', {
           description:topup.wallet === 'fiat' ? `${RM(topup.units)} added to your Fiat Wallet.`
-            : `${myrt(topup.units)} ${topup.key === 'MYR' ? 'MYRT' : topup.key} added to your wallet.`,
+            : `${myrt(topup.units)} ${topup.key === 'MYR' ? 'MYRT' : topup.key} added to ${topUpWalletName(topup)}.`,
           useOriginalActions:true,
         });
         break;

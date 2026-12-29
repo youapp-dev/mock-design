@@ -104,7 +104,7 @@ The profile name, transactions, currencies, balances, and referral statistics re
 
 **December 2, 2026 prototype update.** The Top up method picker omits the deposit note.
 
-**December 28, 2026 · Top up.** In 3.4.0 and both 3.5.0 previews, the standard MYR flow lists Card, E-wallet and Online Banking in that order. Online Banking covers FPX and FPX B2B. Fees appear at amount entry. The Five currencies scenario and requests for a specific foreign currency show the currency selector; non-MYR top-ups offer Card only. The dedicated 3.4.0 DuitNow Transfer review is separate from the default list.
+**December 29, 2026 · Top up.** In 3.4.0 and both 3.5.0 previews, the standard MYR flow lists Card, E-wallet, Online Banking and Stablecoin in that order. Stablecoin opens the existing Ethereum (ERC-20) deposit screen. Online Banking covers FPX and FPX B2B. Fees appear at amount entry. The Five currencies scenario and requests for a specific foreign currency show the currency selector; non-MYR top-ups offer Card only. The dedicated 3.4.0 DuitNow Transfer review is separate from the default list.
 
 **My money** follows the reference order for balances, wallets, currencies, and transactions. Wallet filters sit in a single swipeable row with a hidden scrollbar. Selecting a wallet adds its name to the balance heading. Hiding balances also hides the chart. **Recent** lists transactions consecutively with their icons and statuses. The SVIP fee banner was removed from this screen to keep the list focused on transactions.
 
@@ -175,6 +175,23 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 | AC-04 | Pay in the **Pending Next Attempt** scenario, then select **Check Payment Status** | The status is Pending before resolution. After resolution, the reference stays the same and the balance changes only once. |
 | AC-05 | Pay in the **Fail Next Attempt** scenario, then select **Try Again** | The failed attempt creates no debit. The review screen retains the recipient and amount. The next payment creates its own successful record. |
 | AC-06 | Pay with a low balance or an amount that requires a PIN | **Top Up & Pay** covers the shortfall. An incorrect PIN shows feedback and allows a retry. |
+
+### Card, E-wallet and Online Banking receiving wallet
+
+**December 29, 2026 · Product request.** In 3.4.0 and both 3.5.0 previews, open **YouPage → Top Up** and choose **Card**, **E-wallet** or **Online Banking**. The amount screen shows **Receive to** above the fee summary. The separate Fiat Wallet top-up and payment shortfall flows keep their fixed destinations.
+
+**Card entry · December 29, 2026.** Product confirmed that the payment provider collects the card number in its WebView. The mobile amount screen omits saved cards, the Change action and card inputs. The prototype simulates payment confirmation without opening a live provider page.
+
+**Amount entry · December 29, 2026.** All top-up methods using the amount screen omit the green line repeating the amount, including the dedicated Fiat Wallet flow. Where available, **Receive to** follows the amount directly. The fee summary and payment total stay visible. Windows Chrome QA confirmed that entering RM222 by card still shows a 2% fee of RM4.44 and a total of RM226.44.
+
+| Setup | Expected behavior and recovery |
+| --- | --- |
+| One connected wallet | Show its name and shortened address without a picker. |
+| YouApp Wallet and MetaMask connected | A new top-up defaults to YouApp Wallet. Open **Choose Receiving Wallet** and select MetaMask. Keep the amount and fee. Cancel keeps the previous selection. Going back and changing methods keeps the same destination within the draft. |
+| Confirm a top-up | Show the wallet and shortened address before confirmation. Credit only the chosen demo wallet. Completion, history and the receipt identify the same destination. |
+| Disconnect the selected wallet before confirming | Reject a stale confirmation without crediting another wallet. Return to amount entry to review the available wallet, or go back to methods if none remain. |
+
+**Windows Chrome prototype QA, December 29.** `--topup-destination` passed for Card on 3.5.0 at 390 × 891 and 390 × 854, E-wallet on 3.5.0 Changes at 375 × 812 and Online Banking on 3.4.0 at 320 × 640. Checks included single and multiple wallets, cancellation, mock credits and receipts. Card also covered removal of the card selector, spacing below the amount, wallet disconnection and switching methods. Fresh YouApp Wallet and dedicated Fiat Wallet credits passed separately. The broader `--fiat-wallet` suite stopped at its 3.3.0 wallet list expectation, which omits Booking Balance. Native builds, provider WebView and settlement remain untested.
 
 ### Stablecoin top-up receiving wallet
 

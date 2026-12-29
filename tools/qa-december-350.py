@@ -33,11 +33,20 @@ def review(page):
     wallet.locator('[data-act="walletReferenceTopUp"]').first.click()
     expect(wallet.locator(".ccs, .mr .fee")).to_have_count(0)
     expect(wallet.locator(".wr-funding .ttl")).to_have_text("Top up")
-    methods = ["Card", "E-wallet", "Online Banking"]
+    methods = ["Card", "E-wallet", "Online Banking", "Stablecoin"]
     expect(wallet.locator(".mr b")).to_have_text(methods)
     expect(wallet.locator(".mr small")).to_have_text([
-        "Visa, Mastercard", "DuitNow QR, Boost, Touch ’n Go, ShopeePay", "FPX, FPX B2B"
+        "Visa, Mastercard", "DuitNow QR, Boost, Touch ’n Go, ShopeePay", "FPX, FPX B2B", "Powered by"
     ])
+    provider = wallet.locator('[data-method="stable"] .pw img')
+    expect(provider).to_have_attribute("alt", "sera.cx")
+    expect(provider).to_be_visible()
+    assert provider.evaluate("img => img.complete && img.naturalWidth > 0")
+    wallet.locator('[data-method="stable"]').click()
+    expect(wallet.locator(".wr-stablecoin-deposit .ttl")).to_have_text("Stablecoin Top Up")
+    expect(wallet.locator(".wr-deposit-network")).to_have_text("MYRT · Ethereum (ERC-20)")
+    wallet.locator(".wr-stablecoin-deposit .alt").click()
+    expect(wallet.locator(".mr b")).to_have_text(methods)
     page.locator('[data-funding="multi"]').click()
     for currency in ["USD", "SGD", "JPY", "GBP", "MYR"]:
         wallet.locator(f'[data-act="walletTopUpCurrency"][data-key="{currency}"]').click()

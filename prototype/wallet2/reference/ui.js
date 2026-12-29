@@ -1677,7 +1677,7 @@
     ['card', modernFunding ? 'Card' : 'Debit or credit card', n => n * .02, '2%'],
     ['ewallet', modernFunding ? 'E-wallet' : 'Fiat Wallet', n => n * .025, '2.5%'],
     ['other', 'Other ways', n => n * .025, '2.5%'],
-    ['stable', 'Stablecoins', () => 0, 'Free'],
+    ['stable', modernFunding ? 'Stablecoin' : 'Stablecoins', () => 0, 'Free'],
     ...(modernFunding ? [['fpx', 'Online Banking', bankFee, 'RM0.10']] : []),
   ];
   const fundingDetails = {
@@ -1689,12 +1689,12 @@
   function fundingChoices(t) {
     if (!modernFunding) return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
     if (t.currency !== 'MYR') return ['card'];
-    const choices = ['card', 'ewallet', 'fpx'];
+    const choices = ['card', 'ewallet', 'fpx', 'stable'];
     // The dedicated 3.4.0 transfer review is independent of the regular funding list.
     return t.transferReview ? ['bank', ...choices] : choices;
   }
 
-  const topUp = () => S.walletTopUp ||= {currency:'MYR', method:'card', token:'MYRT', amount:'', card:'4242'};
+  const topUp = () => S.walletTopUp ||= {currency:'MYR', method:'card', token:'MYRT', amount:''};
 
   const paymentExpired = () => S.pay?.expires != null && Date.now() >= S.pay.expires;
   const walletAvailable = (token, wallet = 'ya') => wToks(W_ALL[wallet]).find(([asset]) => asset === token)?.[1] || 0;
@@ -2404,6 +2404,9 @@
     return {value, subtotal, fee, total:subtotal + fee, method};
   };
 
+  const canChooseDestination = t => modernFunding && t.wallet !== 'fiat' && !t.payment
+    && ['card', 'ewallet', 'fpx'].includes(t.method);
+
   V.walletTopUpAmount = () => {
     const t = topUp();
     const frame = reference('topcard');
@@ -2412,12 +2415,15 @@
     const symbol = currencyInfo(t.currency)[1];
     set(frame, '.ttl', t.wallet === 'fiat' ? 'Top Up Fiat Wallet' : t.method === 'card' ? 'Top up with card' : `Top up · ${method[1]}`);
     setHTML(frame, '.bigamt', `<span>${symbol}</span>${esc(t.amount || '0.00')}<i></i>`);
-    set(frame, '.tcs', t.wallet === 'fiat' ? `Add ${RM(value)} to your Fiat Wallet` : `You get ${moneyIn(t.currency, value)} in ${currencyInfo(t.currency)[0].toLowerCase()}`);
-    if (t.method === 'card') {
-      set(frame, '.cardi', t.card === '4242' ? 'VISA' : 'MC');
-      set(frame, '.sel b', `${t.card === '4242' ? 'Visa' : 'Mastercard'} •••• ${t.card}`);
-      click(frame, '.sel', 'sheet', {s:'walletTopUpCard'});
-    } else $(frame, '.sel').remove();
+    $(frame, '.tcs').remove();
+    // The payment provider collects card details in its WebView.
+    $(frame, '.sel').remove();
+    if (canChooseDestination(t)) {
+      const wallets = receivingWallets();
+      const wallet = receivingWallet(wallets);
+      if (!wallet) return `<div class="screen">${statusBar()}${topBar('Top up')}<div class="scroll">${stateBlock('wallet2', 'No receiving wallet available', 'Go back to choose another top-up method.', btn('Other Top-Up Methods', 'back'))}</div></div>`;
+      $(frame, '.sum').insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
+    }
     const sums = $$(frame, '.sum > div');
     set(sums[0], 'b', RM(subtotal));
     setHTML(sums[1], 'span', `Fee <em>${esc(method[3])}</em>`);
@@ -2431,11 +2437,18 @@
     return screen(frame);
   };
 
-  const receivingWallets = () => wList().filter(wallet => Object.hasOwn(stablecoinDemoQrPaths, wallet.addr));
+  const receivingWallets = () => topUp().method === 'stable'
+    ? wList().filter(wallet => Object.hasOwn(stablecoinDemoQrPaths, wallet.addr)) : wList();
   const receivingWallet = wallets => wallets.find(wallet => wallet.id === topUp().receivingWallet)
     || wallets.find(wallet => wallet.id === 'ya') || wallets.find(wallet => wallet === wMain()) || wallets[0];
   const receivingWalletLabel = wallet => `<span aria-hidden="true">${walletBadge(wallet, 32)}</span>
     <span class="wr-deposit-wallet-label"><b>${esc(moneyWalletName(wallet))}</b><small>${esc(xsShort(wallet.addr))}</small></span>`;
+  const receivingWalletField = (wallet, wallets) => `<div class="wr-deposit-destination">
+    <span>Receive to</span>
+    ${wallets.length > 1
+      ? `<button type="button" data-act="sheet" data-s="walletTopUpWallet" aria-haspopup="dialog" aria-label="Receive to ${esc(moneyWalletName(wallet))} ${esc(xsShort(wallet.addr))}">${receivingWalletLabel(wallet)}<span class="wr-swap-chevron" aria-hidden="true"></span></button>`
+      : `<div class="wr-deposit-single-wallet">${receivingWalletLabel(wallet)}</div>`}
+  </div>`;
 
   V.walletTopUpStable = () => {
     const t = topUp();
@@ -2457,13 +2470,7 @@
     $(frame, '.alt small')?.remove();
     if (wallet) {
       const {addr} = wallet;
-      const label = receivingWalletLabel(wallet);
-      card.insertAdjacentHTML('beforebegin', `<div class="wr-deposit-destination">
-        <span>Receive to</span>
-        ${wallets.length > 1
-          ? `<button type="button" data-act="sheet" data-s="walletTopUpWallet" aria-haspopup="dialog">${label}<span class="wr-swap-chevron" aria-hidden="true"></span></button>`
-          : `<div class="wr-deposit-single-wallet">${label}</div>`}
-      </div>`);
+      card.insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
       warning.remove();
       card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
       setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
@@ -2499,13 +2506,14 @@
     const latest = S.walletTopUps?.[0];
     if (!latest) return V.walletTopUp();
     const resume = topUp().payment && topUp().payment === S.pay;
-    return `<div class="screen">${statusBar()}${topBar('Top up complete')}<div class="scroll wp19-hero">${cele()}<h1 class="wp19-amount"><small>Added to ${latest.wallet === 'fiat' ? 'Fiat Wallet' : 'YouApp Wallet'}</small>${moneyIn(latest.key, latest.units)}</h1><p>Demo payment · ${esc(latest.method)}</p></div><div class="w2foot">${btn(resume ? paymentExpired() ? 'Scan again' : 'Continue to payment' : 'Done', 'walletReferenceTopUpDone')}</div></div>`;
+    return `<div class="screen">${statusBar()}${topBar('Top up complete')}<div class="scroll wp19-hero">${cele()}<h1 class="wp19-amount"><small>Added to ${esc(topUpWalletName(latest))}</small>${moneyIn(latest.key, latest.units)}</h1><p>Demo payment · ${esc(latest.method)}</p></div><div class="w2foot">${btn(resume ? paymentExpired() ? 'Scan again' : 'Continue to payment' : 'Done', 'walletReferenceTopUpDone')}</div></div>`;
   };
 
-  SHEETS.walletTopUpCard = () => `<div class="grab"></div><h2 class="t-title">Choose a demo card</h2><div class="stack" style="gap:10px;margin-top:12px">${btn('Visa •••• 4242', 'walletTopUpCard', {data:'data-card="4242"'})}${btn('Mastercard •••• 4444', 'walletTopUpCard', {data:'data-card="4444"'})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}</div>`;
   SHEETS.walletTopUpConfirm = () => {
     const quote = topUpQuote();
-    return `<div class="grab"></div><h2 class="t-title">${esc(quote.method[1])}</h2><p class="t-body" style="margin:12px 0">Simulate paying ${RM(quote.total)} to top up your wallet.</p>${btn('Confirm top up', 'walletTopUpConfirm')}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
+    const wallet = canChooseDestination(topUp()) ? receivingWallet(receivingWallets()) : null;
+    const destination = wallet ? `${esc(moneyWalletName(wallet))} (${esc(xsShort(wallet.addr))})` : 'your wallet';
+    return `<div class="grab"></div><h2 class="t-title">${esc(quote.method[1])}</h2><p class="t-body" style="margin:12px 0">Simulate paying ${RM(quote.total)} to top up ${destination}.</p>${btn('Confirm top up', 'walletTopUpConfirm', {data:wallet ? `data-wallet="${esc(wallet.id)}"` : ''})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
   };
 
   Object.assign(A, {
@@ -2559,7 +2567,6 @@
         toast('Couldn’t copy the address. Try again or select the address to copy it.');
       }
     },
-    walletTopUpCard: el => { topUp().card = el.dataset.card; S.sheet = null; render(); },
     walletTopUpKey: el => {
       const t = topUp();
       const key = el.dataset.k;
@@ -2567,19 +2574,25 @@
       if (/^\d{1,6}(?:\.\d{0,2})?$/.test(next)) { t.amount = next; retainScroll(); }
     },
     walletTopUpDelete: () => { topUp().amount = topUp().amount.slice(0, -1); retainScroll(); },
-    walletTopUpConfirm: () => {
+    walletTopUpConfirm: el => {
       if (S.sheet !== 'walletTopUpConfirm' || !kycOk()) return;
       const t = topUp();
       const isFiat = t.wallet === 'fiat';
-      if (isFiat ? !fiatWalletActive() : !wHasYa()) return;
+      const destination = canChooseDestination(t) ? el.dataset.wallet : isFiat ? 'fiat' : 'ya';
+      if (isFiat ? !fiatWalletActive() : !wIds().includes(destination)) {
+        S.sheet = null;
+        render();
+        toast('Wallet unavailable. Check the receiving wallet and try again.');
+        return;
+      }
       const quote = topUpQuote();
       if (quote.subtotal < 20 || !quote.value) return;
       const currency = t.currency;
       runTransactionPreview('Processing top up', () => {
         const token = topUpAssets[currency];
-        if (!isFiat) changeAssetBalance(token, quote.value);
-        (S.walletTopUps ||= []).unshift({key:currency, units:quote.value, method:quote.method[1], at:new Date(), value:quote.subtotal, fee:quote.fee, total:quote.total,
-          id:`scan-topup-${Date.now()}`, wallet:isFiat ? 'fiat' : 'ya'});
+        if (destination === 'ya') changeAssetBalance(token, quote.value);
+        (S.walletTopUps ||= []).unshift({key:currency, token, units:quote.value, method:quote.method[1], at:new Date(), value:quote.subtotal, fee:quote.fee, total:quote.total,
+          id:`scan-topup-${Date.now()}`, wallet:destination});
         go('walletTopUpDone', {replace:true});
       });
     },
@@ -2718,7 +2731,7 @@
 
     return transactionReceipt({
       status:'Topped up', currency:currencyInfo(tx.key)[1].trim(), amount:format(tx.units),
-      subtitle:tx.wallet === 'fiat' ? 'Added to Fiat Wallet' : 'Added to YouApp Wallet', reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}),
+      subtitle:`Added to ${topUpWalletName(tx)}`, reference:tx.id.toUpperCase(), time:dateOf({paidAt:tx.at}),
       payment:[['Amount added', moneyIn(tx.key, tx.units)], ['Top-up fee', tx.fee == null ? null : RM(tx.fee)],
         tx.total != null && {label:'Total paid', value:RM(tx.total), total:true}, ['Paid with', tx.method]],
       hash:tx.hash || tx.txHash, explorerUrl:tx.explorerUrl,

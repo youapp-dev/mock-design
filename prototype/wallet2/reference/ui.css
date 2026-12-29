@@ -1149,6 +1149,22 @@
 .wallet-reference [data-reference="pay"], .wallet-reference [data-reference="payu"],
 .wallet-reference [data-reference="topcard"], .wallet-reference [data-reference="connect"] { display: flex; flex-direction: column; }
 .wallet-reference [data-reference] .keys { position: relative; inset: auto; margin-top: auto; flex: 0 0 214px; }
+.wallet-reference [data-reference="topcard"]:has(.wr-deposit-destination) { padding-bottom: 0; }
+[data-reference="topcard"]:has(.wr-deposit-destination) .keys {
+  flex-basis: auto;
+  height: auto;
+  grid-template-rows: repeat(4, 44px);
+  gap: 4px;
+  padding: 4px 8px 8px;
+}
+@media (max-height: 840px) {
+  [data-reference="topcard"]:has(.wr-deposit-destination) {
+    .bigamt.tc { margin-top: 12px; }
+    .sum { padding-block: 4px 6px; }
+    .sum > div { padding-block: 6px; }
+    .wr-empty { margin-bottom: 8px; font-size: 12px; }
+  }
+}
 .xs-transfer-content { padding: 6px 16px 12px; }
 .xs-transfer-recipient { display: grid; justify-items: center; gap: 3px; width: fit-content; min-height: 44px; max-width: 100%; margin-inline: auto; padding: 2px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; }
 .xs-transfer-recipient .xs-av, .xs-transfer-recipient .xs-avx { width: 34px; height: 34px; }
@@ -1601,5 +1617,6 @@
 .wallet-reference .wr-funding .mr + .mr::before { left:60px; right:14px; }
 .wallet-reference .wr-funding .mr b { font-size:15px; line-height:20px; }
 .wallet-reference .wr-funding .mr small { margin-top:3px; line-height:17px; color:var(--a-ink-2); }
+.wallet-reference .wr-funding .mr .pw { margin-top:0; color:inherit; vertical-align:middle; }
 .wallet-reference .wr-funding .mr:active { background:var(--lav); }
 .wallet-reference .wr-funding .ccs { background:transparent; }
