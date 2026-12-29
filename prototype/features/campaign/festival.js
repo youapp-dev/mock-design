@@ -378,7 +378,10 @@ ${ramb()}${promo2(x, 118)}
       const c = cam(), o = S.opt != null;
       return bar(c.name) + `<div class="body">${o ? `<div class="hero" style="margin-bottom:4px">${art()}<div>${x.ok ? `<h1>You won</h1><div class="big num">${rm(x.win)}</div><p>Paid in MYRT to your wallet on ${dt(c.res)}. You came ${x.rank}${ord(x.rank)} of ${x.count} winners.</p>` : `<h1>No prize this time</h1><p>Your final share was <b class="num">${rm(x.win)}</b>. Prizes start at ${rm(S.min)}, so it isn’t paid.</p>`}</div></div>
  <div class="card"><div class="r2"><h3>Your final total</h3><b class="num">${r0(x.score)}</b></div><div class="r2 mut"><span>Everyone’s totals together</span><span class="num">${r0(Math.round(x.tot))}</span></div><div class="r2 mut"><span>Your share of ${rm(c.prize, 0)}</span><span class="num">${(x.score / x.tot * 100).toFixed(3)}%</span></div></div>` : `<div class="rule">You didn’t opt in to this campaign, so you have no result.</div>`}
- ${S.c == "cny" ? `<button class="btn c" style="margin-top:14px" data-a="next">Join the Ramadan campaign</button>` : ""}<h2>Final top 10</h2>${list2(x)}<button class="link" data-a="support">Question about your result? Contact support</button></div>`;
+ ${S.c == "cny" ? `<button class="btn c" style="margin-top:14px" data-a="next">Join the Ramadan campaign</button>` : ""}
+ <h2>Final top 10</h2>${list2(x)}
+ <p class="mut" style="margin:24px 0 8px;text-align:center">Question about your result?</p>
+ <button class="btn alt" data-a="support">Contact support</button></div>`;
     }
   };
   const ord = (n) => n % 100 > 10 && n % 100 < 14 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th";
