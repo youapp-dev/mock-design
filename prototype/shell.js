@@ -530,6 +530,21 @@
   openServiceFeed?.addEventListener('click', () => previewServiceFeed('ready'));
   openFeedSearch?.addEventListener('click', () => previewServiceFeed('search-entry'));
   const fundingModes = document.getElementById('fundingModes');
+  const stablecoinCases = document.getElementById('stablecoinCases');
+  document.getElementById('openStablecoin')?.addEventListener('click', () => {
+    if (!ready('a30') || !ready('w2')) return;
+    activeWallet('topup');
+    F.w2.contentDocument.querySelector('[data-act="walletTopUpMethod"][data-method="stable"]')?.click();
+    status();
+    closeFeatureDrawer();
+  });
+  stablecoinCases?.addEventListener('click', e => {
+    const id = e.target.closest('[data-stable-case]')?.dataset.stableCase;
+    if (!id || active !== 'w2') return;
+    win('w2').__stablecoinPreview?.select(id);
+    status();
+    closeFeatureDrawer();
+  });
   const directRates = document.getElementById('directRates');
   const regularPacketCases = document.getElementById('regularPacketCases');
   const packetAccessCases = document.getElementById('packetAccessCases');
@@ -982,6 +997,10 @@
       if (!tripsTabEnabled && openSwap) actions.swap = demos['3.4.0'].swap;
       if (!tripsTabEnabled && openFiatWallet) actions['fiat-wallet'] = demos['3.4.0']['fiat-wallet'];
     }
+    if (stablecoinCases) actions['stablecoin-topup'] = () => {
+      document.getElementById('openStablecoin').click();
+      if (params.get('balance') === 'single') win('w2').__stablecoinPreview.select('stable-single');
+    };
     if (!Object.hasOwn(actions, name)) return false;
     actions[name]();
     status();
@@ -1118,8 +1137,18 @@
       if (!visible && fiatWalletScenarios.contains(document.activeElement)) openFiatWallet.focus();
       fiatWalletScenarios.hidden = !visible;
     }
+    const stableStage = active === 'w2' && win('w2').__stablecoinPreview?.screen();
+    if (stablecoinCases) {
+      stablecoinCases.hidden = !stableStage;
+      for (const group of stablecoinCases.querySelectorAll('[data-stable-stage]')) {
+        group.hidden = group.dataset.stableStage !== stableStage;
+      }
+      const selected = stableStage && win('w2').__stablecoinPreview.selected();
+      stablecoinCases.querySelectorAll('[data-stable-stage="balances"] button').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.stableCase === selected)));
+    }
     if (swapScenarios) {
-      const visible = active === 'w2' && st.screen === 'walletConvert';
+      const visible = active === 'w2' && st.screen === 'walletConvert' && !stableStage;
       if (!visible && !swapScenarios.hidden && swapScenarios.contains(document.activeElement)) openSwap.focus();
       swapScenarios.hidden = !visible;
       const preview = visible && win('w2').__swapPreview?.selected();
