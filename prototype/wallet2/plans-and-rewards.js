@@ -445,7 +445,6 @@ ORDER[3][1].splice(ORDER[3][1].indexOf('business')+1, 0, 'bizQr', 'vouchers', 'h
 
 
 /* ---------- Referral + Rewards (Figma 3.1 node 1:7737, with fixes) ---------- */
-const RF_ME = {name:'Elsa Japasal', handle:'@elsaa', code:'AC3N9', av:'avEmma'};
 const RF_CODES = {SCAR88:'Scarlette', JU4N7:'Juan'};
 const RF_OWN_DOWN = ['CATH3','DANED','LEEKS'];
 const RF_F = [ // referred friends (1st downline); via = 2nd downline under this friend

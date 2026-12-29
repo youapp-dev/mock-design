@@ -200,13 +200,16 @@
     MERCH[id]={...MERCH.kopi,id,name,username:undefined,cbRate:0,youAppPartner:false,sub:'Merchant DuitNow QR'};
     return [[id,'DuitNow QR · 10× shop',name+' · enter amount','scan']];
   }
-  function verified() {
+  function identityChanged(approved) {
     if (!isDouglas) return;
-    store.update(({members,records,selected})=>{
-      if (!members[selected]) return;
-      members[selected].kyc=true;
-      records[selected][0].kyc='Verified';
+    store.update(({members,records})=>{
+      for (const [id, member] of Object.entries(members)) {
+        member.kyc = approved;
+        records[id][0].kyc = approved ? 'Verified' : 'Pending';
+      }
     });
+    const frame = host()?.querySelector('iframe');
+    frame?.contentWindow?.dispatchEvent(new CustomEvent('campaign-identity', {detail:approved}));
   }
   function scanExample(mode) {
     if (mode==='scan') return;
@@ -228,7 +231,7 @@
   }
   window.__campaign = {
     paymentHint,scanDate,scanExample,sampleReceipt,verify:()=>A.kycGate({dataset:{from:'wallet'}}),
-    restart,refresh,scanOptions,verified,
+    restart,refresh,scanOptions,identityChanged,verified:()=>identityChanged(true),
     nav:()=>bottomNav(''),
     preview,close,banner,record,message,credit:() => 0,
     receiptAction:tx => isDouglas && tx.id!=='festival-sample' && message(tx)

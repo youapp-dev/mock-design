@@ -908,19 +908,6 @@ svg.i {
   text-align: center;
 }
 
-.toast {
-  color: #fff;
-  z-index: 9;
-  background: #1e1050;
-  border-radius: 14px;
-  padding: 13px 16px;
-  font-size: 14px;
-  position: absolute;
-  bottom: 92px;
-  left: 16px;
-  right: 16px;
-}
-
 .sw {
   cursor: pointer;
   justify-content: space-between;
@@ -1875,11 +1862,6 @@ header p {
   box-shadow: 0 0 0 12px #e2f6ee70;
 }
 
-.toast {
-  background: #2a1470;
-  border-radius: 20px;
-}
-
 .pop > div {
   background: var(--g);
   border-radius: 32px;
@@ -2723,7 +2705,6 @@ body,.phone,button,input,select,textarea,.num,.big,.phone *:not(svg):not(svg *){
 #phone .sheet .thint{line-height:1.35}
 #phone .foot .btn{min-height:50px}
 #phone .body .fst>h2{max-width:95%;overflow-wrap:anywhere}
-#phone .scr .toast{pointer-events:none}
 #phone .scr .pop .btn{line-height:1.2}
 #phone .pop .scn.a{width:100%}
 #phone .sheet .tick{cursor:pointer}#phone .sheet .tick.off{cursor:default}
@@ -3360,7 +3341,6 @@ html{--brand:#38168e;--ink:#221b39;--sub:#5d586d;--hint:#f5f3fb;--edge:#e8e5ee;-
 
 
 #phone[data-art=jade]:not(.r) #scr .pop p.due b,#phone[data-art=jade]:not(.r) #scr .bar:has(+.gd) span,#phone[data-art=jade]:not(.r) #scr .bar:has(+.tabs) span{color:#75121C}
-#phone[data-art=jade]:not(.r) #scr .toast{background:#801121;color:#FFF9E6}
 #phone[data-art=jade]:not(.r) #scr .reader .tbox,#phone[data-art=jade]:not(.r) #scr .body.terms{color:#3B2924}
 #phone[data-art=jade]:not(.r) #scr .reader .consentBtns button:disabled{background:#EFE8DE;color:#726659}
 

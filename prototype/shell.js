@@ -160,6 +160,7 @@
       const a = ctxOf('a30');
       if (k === 'kyc' || (k === 'wallet' && v !== 'off')) {
         win('w2').__vipReferral?.identityChanged(a.kyc === 'approved');
+        win(active).__campaign?.identityChanged(a.kyc === 'approved');
       }
       win('w2').__set('kyc', a.kyc==='approved' && a.wallet==='active' ? 'passed' : a.kyc==='rejected' ? 'rejected' : 'none');
       if (k === 'wallet' && v === 'reconnect') {

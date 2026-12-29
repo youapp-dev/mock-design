@@ -1,0 +1,57 @@
+#phone .sheet > .receipt-upload {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sheet > .receipt-upload::before {
+  display: none;
+}
+
+#phone .receipt-upload .bar {
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0edf5;
+}
+
+#phone .receipt-upload h2 {
+  margin: 0;
+  font: 700 18px/24px Inter, system-ui, sans-serif;
+}
+
+.receipt-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 16px 18px;
+}
+
+.receipt-content::-webkit-scrollbar { display: none; }
+.receipt-content > p + p { margin: 10px 0 14px; }
+
+.receipt-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: none;
+  padding: 12px 16px max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid #f0edf5;
+}
+
+.receipt-actions .btn {
+  margin: 0;
+  padding-inline: 6px;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.receipt-actions svg.i {
+  width: 20px;
+  height: 20px;
+}
+
+@container (max-width: 359px) {
+  .receipt-content .slip .sn { padding-top: 16px; }
+  .receipt-actions .btn { flex-direction: column; gap: 4px; }
+}

@@ -107,8 +107,33 @@ ${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending 
     }
     if (S.sheet == "rcpt") {
       const p = calc2().raw[S.up];
-      return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Upload receipt"><div><h2>Upload receipt</h2><p class="mut">For your ${p.a % 1 ? rm(p.a) : r0(p.a)} payment to ${(p.merchant ? Campaign350.esc(p.merchant) : shop(p.s))} on ${dt(p.d)}.</p><p style="margin:10px 0 14px"><b>The receipt must clearly show what you bought, item by item, and the amount.</b> A payment slip with only the total isn’t enough.</p>${slip(p)}<button class="btn" style="margin-top:16px" data-a="rcok">Take a photo</button><button class="btn alt" data-a="rcok">Choose a file</button><button class="link" style="display:block;margin:10px auto 0" data-a="close">Not now</button></div></div>`;
+      return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+        <div class="receipt-upload">
+          <header class="bar">
+            <button data-a="close" aria-label="Back">${ic("arrow")}</button>
+            <h2 id="receipt-title">Upload receipt</h2>
+          </header>
+          <div class="receipt-content">
+            <p class="mut">For your ${p.a % 1 ? rm(p.a) : r0(p.a)} payment to ${p.merchant ? Campaign350.esc(p.merchant) : shop(p.s)} on ${dt(p.d)}.</p>
+            <p><b>The receipt must clearly show what you bought, item by item, and the amount.</b> A payment slip with only the total isn’t enough.</p>
+            ${slip(p)}
+          </div>
+          <footer class="receipt-actions">
+            <button class="btn" data-a="rcok">${ic("cam")}Take a photo</button>
+            <button class="btn alt" data-a="rcok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 10h18"/></svg>Choose a file</button>
+          </footer>
+        </div>
+      </div>`;
     }
+    if (S.sheet === "shopsPrompt") return `<div class="sheet shops-prompt" role="dialog" aria-modal="true" aria-labelledby="shops-title" aria-describedby="shops-message">
+      <div>
+        <img class="shops-illustration" src="../../wallet2/assets/business/e-shop.png" alt="" width="163" height="72">
+        <h2 id="shops-title">Want to see nearby shops?</h2>
+        <p id="shops-message" class="mut">You’ll need to join this campaign first. It’s free.</p>
+        <button class="btn c" data-a="optin">Join campaign</button>
+        <button class="btn alt" data-a="close">Not now</button>
+      </div>
+    </div>`;
     if (S.sheet == "opt") return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Opt in"><div><h2>Opt in to ${cam().name}</h2><p class="mut">${cam().pio && today() <= 0 ? "Congrats! You are early to opt in, your spending qualifier counts from 1 December 2026." : `Your spending counts from ${notYet() ? dt(0) : "today, " + dt(today())}.`}</p>
 <div class="tbox terms" id="tbox" tabindex="0" role="region" aria-label="Campaign terms"><h3 class="tt">Campaign terms</h3>${termsText()}</div><p class="thint" id="thint" role="status">${S.read ? "You’ve finished reading the Campaign Terms." : "Scroll to the end of the terms to opt in."}</p><label class="tick${S.read ? "" : " off"}" id="tlab"><input type="checkbox" id="tick" ${S.read ? "" : "disabled"} ${S.ticked ? "checked" : ""}><span>I agree to the campaign terms. The first 5 characters of my name and my total can show on the leaderboard.</span></label><button class="btn c" data-a="join" ${S.ticked ? "" : "disabled"}>Opt in</button><button class="btn alt" data-a="close">Not now</button></div></div>`;
     if (S.sheet == "name") return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Your name"><div><h2>How your name shows</h2><p class="mut">The leaderboard never shows a full name. It shows the first 5 characters and then *****, with your total and winnings. It never shows your phone number or payments.</p><p class="mut">You’ll show as <b>${mask("Durian88")}</b>. Names of 5 characters or fewer show 2 characters.</p><button class="btn" style="margin-top:14px" data-a="close">Done</button></div></div>`;
@@ -126,7 +151,7 @@ ${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending 
     const content = placement
       ? `<div class="host-preview ${s}">${promo2(x)}</div>` + (S.pop && s==='discover' ? popup2() : '')
       : integrated && s === 'discover' ? popup2() : V[s](x);
-    $("scr").innerHTML = content + sheet2() + (toast ? `<div class="toast" role="status">${toast}</div>` : "");
+    $("scr").innerHTML = content + sheet2() + (toast ? `<div class="toast" role="status">${ic("check")}<span>${toast}</span></div>` : "");
     if (keep && $("tbox")) $("tbox").scrollTop = ty;
     if (keep) {
       const b = document.querySelector(".scr .body");
@@ -169,6 +194,9 @@ ${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending 
   const rm = (n, d = 2) => "RM" + (+n).toLocaleString("en-MY", { minimumFractionDigits: d, maximumFractionDigits: d });
   const r0 = (n) => rm(n, Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2);
   const P = { pin: '<path d="M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11z"/><circle cx="12" cy="10" r="2"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L20 20"/>', more: '<path d="M5 12v.1M12 12v.1M19 12v.1" stroke-width="3"/>', chat: '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-4l-3 3-3-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12.500h5"/>', cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>', star: '<path d="M12 4l2.400 5 5.600.7-4 3.900 1 5.400-5-2.700L7 19l1-5.400-4-3.900 5.600-.7z"/>', arrow: '<path d="M20 12H4M10 6l-6 6 6 6"/>', scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.6-4 3-6 7-6s6.400 2 7 6M16 4.500a3.500 3.500 0 0 1 0 7M18 14.500c2.400.8 3.700 2.600 4 5.500"/>', shop: '<path d="M4 10v10h16V10M3 5h18l1 4a3 3 0 0 1-5 1 3.500 3.500 0 0 1-5 0 3.500 3.500 0 0 1-5 0 3 3 0 0 1-5-1zM10 20v-6h4v6"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>', trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/>', id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.500 1.500-2 3-2s2.500.5 3 2M15 10h3M15 14h3"/>' };
+  P.terms = '<path d="M6 3h8l5 5v13H5V3zM14 3v5h5M9 12h6M9 16h4"/>';
+  P.next = '<path d="m9 6 6 6-6 6"/>';
+  P.external = '<path d="M6 18 18 6M7 6h11v11"/>';
   if (original && Z.preview && !Z.board) P.arrow='<path d="M19 12H5M11 18l-6-6 6-6"/>';
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
   const C = {
@@ -207,6 +235,25 @@ ${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending 
   const bar = (t, b = 1, r = "") => `<div class="bar">${b ? `<button data-a="back" aria-label="Back">${ic("arrow")}</button>` : "<span></span>"}<span>${t}</span>${r || "<span></span>"}</div>`;
   const navf = (d) => `<nav class="nav" aria-label="App"><button data-go="discover" ${d ? 'style="color:#3c1b94;font-weight:600"' : ""}>${ic("compass")}Discover</button><button class="mid" data-go="scan"><span>${ic("scan")}</span>Scan</button><button data-a="locals">${ic("chat")}Locals</button></nav>`, nav = navf(0);
   const tabs = (t) => `<div class="tabs" role="tablist">${[["leaderboard", "Leaderboard"], ["spending", "My spending"], ["friends", "Friends"], ["shops", "Shops"]].map(([k, l]) => `<button role="tab" aria-selected="${t == k}" data-tab="${k}">${l}</button>`).join("")}</div>`;
+  const guideFooter = () => {
+    const notice = "This is a short guide. The full terms apply if anything here differs.";
+    const contact = "Contact us to attract spenders with 10x!";
+    const contactAttrs = 'href="https://youapp.ai/en-us/contact" target="_blank" rel="noopener"';
+    if (!original) return `<p>${notice}</p>
+      <button class="link" data-go="terms">Read the full terms</button>
+      <p>Own a shop? <a ${contactAttrs}>${contact}</a></p>`;
+
+    return `<button class="guide-action" data-go="terms">
+      ${ic("terms")}
+      <span><strong>Read the full terms</strong>${notice}</span>
+      ${ic("next")}
+    </button>
+    <a class="guide-action" ${contactAttrs}>
+      ${ic("shop")}
+      <span><strong>Own a shop?</strong>${contact}</span>
+      ${ic("external")}
+    </a>`;
+  };
   const guide = (x) => {
     const g = Math.max(0, x.need - x.score) + 0.01;
     return Math.ceil(g / 10);
@@ -263,7 +310,8 @@ ${ramb()}${promo2(x, 118)}
  <div class="lv"><h2 class="hh">What counts and what doesn’t</h2><div class="yn"><h3>Counts</h3><ul><li>DuitNow scan payments to any shop with a merchant QR, for things you really buy</li><li>Small payments too. Above RM1,000, a payment counts only once you upload the shop’s receipt or a photo of it on My spending</li><li>Spending by new friends who joined YouApp with your code during the campaign${c.pio ? " or since 1 December 2026" : ""}, then verified and opted in. It counts 1x for you, from the day you’ve both opted in</li>${c.pio ? `<li>Your shop spending since 1 December 2026, if you opt in by 11:59 pm on 5 February 2027. It doesn’t matter when you joined YouApp. It counts 1x, even at a 10x shop. If you opt in later, it’s lost. Spending before 1 December never counts.</li>` : ""}</ul></div>
  <div class="yn n"><h3>Doesn’t count</h3><ul><li>Payments to a personal QR code, even if a shop uses it</li><li>Payments to a QR code we can’t confirm, and cash withdrawals</li><li>Money you send to another YouApp account, to yourself, or to and from a friend you invited</li><li>Refunded payments, or payments where you get the money back. They come off your total, and off the total of the person who invited you</li><li>Gift cards, vouchers, prepaid credit, gold bars and coins, and unfinished deposits</li><li>Paying a business you own, manage or work for. It gets your whole account banned from this and all future YouApp campaigns</li></ul></div></div>
  <h2 class="hh">Questions people ask</h2><div class="fq">${[["Do I have to invite friends?", "No. You can win with your own spending. Friends make your total bigger."], ["Which shops count?", "Any shop that takes payment with a merchant DuitNow QR, including restaurants, supermarkets, jewellery and luxury shops. A person’s own QR doesn’t count. For 10x, look for the red 10x mark on the Shops page. An outlet’s payments count 10x only from when it has the mark."], ["Is there a spending limit?", "Yes. Up to RM10,000 of your total spending at each brand counts in each campaign, whenever you spend it. All of a brand’s outlets share that limit. You can spend at as many brands as you like. The Shops page shows how much of each limit you’ve used."], ["Where do I see how I’m doing?", `The Leaderboard page shows your own winnings so far, and the top 10 people whose share is worth ${rm(S.min, 0)} or more.`], ["Why did my winnings go down?", "Everyone shares one prize. When other people spend, your part gets smaller unless you spend too. The amount is a guide until we finish our checks."], ["What is the 72 hours rush?", `The leaderboard and winnings stop updating for the last 3 days. These 3 days are called the 72 hours rush, from ${dt(stop())} to ${dt(c.end)}. Your spending still counts, so your final prize can be higher or lower than the last amount you saw.`], ["What happens after the campaign ends?", `The leaderboard updates one last time, then freezes. We check each prize amount, that people qualify, and QR payments. The amounts are estimates and may change after our checks. We announce the winners on ${dt(c.res)}.`], ["When and how are prizes paid?", `We aim to pay on ${dt(c.res, 1)}. Prizes go to your YouApp wallet in MYRT, the digital ringgit used in the app. RM1 of MYRT is worth RM1.`], ["Does it cost anything to join?", "No. YouApp’s normal payment fee still applies when you pay."], ["Can I join both campaigns?", "Yes. Opt in to each one. Your total starts again from zero for Ramadan."], ["I joined YouApp through a shop. Can I win?", "Yes, with your own total. Your spending doesn’t add to anyone else’s."], ["Is shop cashback part of the prize?", "No. Some shops give their own cashback when you pay by scan. You keep it as well as any prize."], ["What happens if someone cheats?", "Anyone who breaks a rule, or pays a business they own, manage or work for to raise a total, is disqualified. The ban covers their whole account, for this campaign and all future YouApp campaigns. Their spending is removed from the total of the person who invited them. Everyone else stays in. Use one account only."], ["Do I need to keep receipts?", `Yes, for payments above RM1,000. Upload the shop’s receipt or a photo of it on My spending, by ${dt(c.end + 3)}. The receipt must clearly show what you bought, item by item, and the amount. We check it with the shop. Without it, that spending doesn’t qualify.`], ["What if a payment is refunded?", "The refund goes back to you. If a payment is refunded after it was counted, it is taken off your total and off the total of the person who invited you. Winnings can go down."], ["Who can win?", "Anyone who opts in and passes the identity check, including YouApp staff and campaign helpers. Shops can’t win."], ["Who decides?", "YouApp checks payments before paying, and can withhold a prize for dishonest conduct or suspected fraud. YouApp’s decision is final."]].map(f).join("")}</div>
- <div class="en"><svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170Q360 120 720 160T1440 150V260H0Z" style="fill:#d9caf8"/><use href="#houses" x="100" y="38" width="240" height="138"/><use href="#houses" x="1100" y="32" width="240" height="138"/><use href="#pA" x="521" y="65" width="78" height="159"/><use href="#pF" x="602" y="73" width="76" height="155"/><use href="#pE" x="761" y="69" width="78" height="159"/><use href="#pD" x="842" y="69" width="76" height="155"/><use href="#coin" x="700" y="78" width="40" height="42"/><g transform="translate(400 204) scale(0.55)"><path d="M0 0Q4-110 26-205" stroke="#8E6FC6" stroke-width="16" fill="none" stroke-linecap="round"/><path transform="translate(26 -207) rotate(-75)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(-20)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(35)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(200)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(150)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(-140)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/></g><g transform="translate(1010 204) scale(0.55)"><path d="M0 0Q4-110 26-205" stroke="#8E6FC6" stroke-width="16" fill="none" stroke-linecap="round"/><path transform="translate(26 -207) rotate(-75)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(-20)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(35)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(200)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(150)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(-140)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/></g><path d="M0 226Q360 196 760 222T1440 212V262H0Z" fill="#3a1b8c"/></svg><div><p>This is a short guide. The full terms apply if anything here differs.</p><button class="link" data-go="terms">Read the full terms</button><p>Own a shop? <a href="https://youapp.ai/en-us/contact" target="_blank" rel="noopener">Contact us to attract spenders with 10x</a>!</p></div></div></div>
+ <div class="en"><svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170Q360 120 720 160T1440 150V260H0Z" style="fill:#d9caf8"/><use href="#houses" x="100" y="38" width="240" height="138"/><use href="#houses" x="1100" y="32" width="240" height="138"/><use href="#pA" x="521" y="65" width="78" height="159"/><use href="#pF" x="602" y="73" width="76" height="155"/><use href="#pE" x="761" y="69" width="78" height="159"/><use href="#pD" x="842" y="69" width="76" height="155"/><use href="#coin" x="700" y="78" width="40" height="42"/><g transform="translate(400 204) scale(0.55)"><path d="M0 0Q4-110 26-205" stroke="#8E6FC6" stroke-width="16" fill="none" stroke-linecap="round"/><path transform="translate(26 -207) rotate(-75)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(-20)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(35)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(200)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(150)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(-140)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/></g><g transform="translate(1010 204) scale(0.55)"><path d="M0 0Q4-110 26-205" stroke="#8E6FC6" stroke-width="16" fill="none" stroke-linecap="round"/><path transform="translate(26 -207) rotate(-75)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(-20)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(35)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(200)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/><path transform="translate(26 -207) rotate(150)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#2E9E66"/><path transform="translate(26 -207) rotate(-140)" d="M0 0Q55-48 125 8Q60-14 0 0Z" fill="#3FBA7C"/></g><path d="M0 226Q360 196 760 222T1440 212V262H0Z" fill="#3a1b8c"/></svg>
+ <div>${guideFooter()}</div></div></div>
  <div class="foot">${cl ? `<button class="btn c" data-go="${S.m == "res" ? "results" : "leaderboard"}">${S.m == "res" ? "See the results" : "See the leaderboard"}</button>` : in_ ? `<button class="btn c" data-go="leaderboard">You’re in. See your winnings</button>` : soon() ? `<button class="btn c" disabled>Opt-in opens soon</button><p>${c.pio ? "Opt in by 11:59 pm on 5 February to count your spending since 1 December." : "We’ll send you a message when it opens."}</p>` : `<button class="btn c" data-a="optin">Opt in</button><p>Free to join. Opt in once for each campaign.</p>`}</div>`;
     },
     terms() {
@@ -275,9 +323,9 @@ ${ramb()}${promo2(x, 118)}
     leaderboard(x) {
       const c = cam();
       if (S.opt == null && live()) return V.campaign(x);
-      if (notYet()) return bar(c.name) + tabs("leaderboard") + `<div class="body"><div class="win"><p>You’re in</p><div class="big">${-c.open} days to go</div><p>The leaderboard opens on ${dt(0)}.</p>${c.pio && x.own ? `<p class="line"><b>${r0(x.own)}</b> of your spending since 1 December already counts.</p>` : ""}</div>${S.kyc ? "" : `<div class="rule"><b>One more step.</b> Verify your identity so your payments count.<button class="btn" style="margin-top:10px" data-go="kyc">Verify me</button></div>`}<h2>While you wait</h2><button class="btn alt" data-go="shops">See the 10x shops</button><button class="btn alt" data-go="friends">Invite friends</button></div>` + nav;
+      if (notYet()) return bar(c.name) + tabs("leaderboard") + `<div class="body"><div class="win"><p>You’re in</p><div class="big">${-c.open} days to go</div><p>The leaderboard opens on ${dt(0)}.</p>${c.pio && x.own ? `<p class="line"><b>${r0(x.own)}</b> of your spending since 1 December already counts.</p>` : ""}</div>${S.kyc ? "" : `<div class="rule"><b>One more step.</b> Verify your identity so your payments count.<button class="btn" style="margin-top:10px" data-go="kyc">Verify me</button></div>`}<h2>While you wait</h2><button class="btn ${S.kyc ? "c" : "alt"}" data-go="shops">Find 10x shops</button><button class="btn alt" data-go="friends">Invite friends</button></div>` + nav;
       const g = guide(x), pc = Math.min(100, x.win / S.min * 100), done = S.m == "chk", fz = paused();
-      return bar(c.name, 1, `<button data-a="name" aria-label="How your name shows">${ic("user")}</button>`) + tabs("leaderboard") + `<div class="body">${S.opt == null ? "" : rcpt(x)}
+      return bar(c.name) + tabs("leaderboard") + `<div class="body">${S.opt == null ? "" : rcpt(x)}
  ${done ? `<div class="rule"><b>We’re checking the prizes</b><br>The campaign has ended. Before we announce the winners, we’re:<ul style="margin:6px 0 10px;padding-left:20px"><li>checking each prize amount</li><li>verifying that people qualify</li><li>checking QR payments</li></ul>The leaderboard is frozen as of the end of ${dt(c.end)}. All amounts are estimates. They may change if we find discrepancies or payments that don’t qualify.<br><br><b>We announce the winners on ${dt(c.res, 1)}.</b></div>` : fz ? `<div class="rule"><b>72 hours rush.</b> The leaderboard and winnings don’t update in the last 3 days. Your spending still counts until midnight on ${dt(c.end)}. They update one last time when the campaign ends. We announce the winners on ${dt(c.res)}, after our checks.</div>` : ""}
  ${S.opt == null ? "" : fz && S.opt > snap() ? `<div class="win"><p>You’re in</p><div class="big" style="font-size:30px">Your spending counts</div><p>You joined during the 72 hours rush, so your estimated winnings first show when the campaign ends.</p></div>` : `<div class="win"><div class="r2"><span>${done ? "Your estimated winnings" : fz ? "Your winnings on " + dt(snap()) : "Your current winnings"}</span><span class="b num">${(x.score / x.tot * 100).toFixed(3)}%</span></div><div class="big num">${rm(x.win)}</div>
  <div class="meter" role="img" aria-label="${pc.toFixed(0)}% of the way to ${rm(S.min, 0)}"><i style="width:${pc}%"></i></div>
@@ -296,7 +344,7 @@ ${ramb()}${promo2(x, 118)}
     friends(x) {
       const f = x.fr, lab = { ok: "Adding to your total", opt: "Needs to opt in", kyc: "Needs to verify identity", old: "Joined before the campaign" };
       return bar(cam().name) + tabs("friends") + `<div class="body"><h2>Invite friends, grow your total</h2><p class="mut">When a friend you invite spends RM1 at any shop, your total grows by RM1. At a 10x shop, the 10x is only for them. They keep their own total. Only friends you invite yourself count.</p>
- <div class="code"><div><small class="mut">Your code</small><br><strong>DURIAN88</strong></div><button data-a="copy">Copy</button></div>${over() ? "" : `<button class="btn" data-a="share">Share invite link</button>`}
+ <div class="code"><div><small class="mut">Your code</small><br><strong>${RF_ME.code}</strong></div><button data-a="copy">Copy</button></div>${over() ? "" : `<button class="btn" data-a="share">Share invite link</button>`}
  <div class="rule"><b>Friends must opt in too.</b> Their spending adds to your total only after they join YouApp with your code, verify their identity and opt in to this campaign. It counts from the day you’ve both opted in. Someone who has had a YouApp account before doesn’t count.${!cam().pio && notYet() ? `<br><br>For ${cam().name}, friends count only if they join YouApp from ${dt(0, 1)}.` : ""}</div>
  <h2>Your friends</h2>${S.m == "chk" ? `<p class="mut">Amounts at the end of ${dt(cam().end)}. They may change after our checks.</p>` : paused() ? `<p class="mut">Amounts as they stood on ${dt(snap())}.</p>` : ""}${f.length ? f.map((q, i) => `<div class="row"><span class="ic">${ic("user")}</span><div><b>${q.n}</b><small>${lab[q.st]}</small></div><div>${q.st == "ok" ? `<b class="ok num">+${r0(q.v)}</b>` : q.st == "old" || over() ? "" : ""}</div></div>`).join("") : '<p class="mut">No friends yet. You can still win on your own spending.</p>'}</div>` + nav;
     },
@@ -348,14 +396,19 @@ ${ramb()}${promo2(x, 118)}
       go2(S.m == "res" ? "results" : S.opt != null || S.m == "chk" ? "leaderboard" : "campaign");
     },
     optin() {
+      S.joinForShops = S.sheet === "shopsPrompt";
       S.sheet = "opt";
       S.ticked = false;
       S.read = false;
       draw2(1);
+      if (S.joinForShops) qs("#tbox")?.focus({preventScroll:true});
     },
     close() {
+      const restoreShops = S.sheet === "shopsPrompt" || S.joinForShops;
+      S.joinForShops = false;
       S.sheet = null;
       draw2(1);
+      if (restoreShops) qs('.gd [data-go=shops]')?.focus({preventScroll:true});
     },
     name() {
       S.sheet = "name";
@@ -367,7 +420,9 @@ ${ramb()}${promo2(x, 118)}
       notifyConsent();
       S.sheet = null;
       if (integrated) S.back = ['discover'];
-      go2(S.kyc ? "leaderboard" : "kyc", integrated);
+      const destination = S.joinForShops ? "shops" : "leaderboard";
+      S.joinForShops = false;
+      go2(S.kyc ? destination : "kyc", integrated);
       say2("You’re in the " + cam().name + " campaign");
     },
     kyc() {
@@ -375,9 +430,13 @@ ${ramb()}${promo2(x, 118)}
       go2(S.opt != null ? "leaderboard" : "discover");
       say2("Identity verified. Your wallet is active");
     },
-    copy() {
-      var _a2;
-      (_a2 = navigator.clipboard) == null ? void 0 : _a2.writeText("DURIAN88").then(() => say2("Code copied"), () => say2("Your code is DURIAN88"));
+    async copy() {
+      try {
+        await navigator.clipboard.writeText(RF_ME.code);
+        say2("Code copied");
+      } catch {
+        say2(`Your code is ${RF_ME.code}`);
+      }
     },
     share() {
       if (S.fr.length) return say2("Invite link shared");
@@ -465,6 +524,12 @@ ${ramb()}${promo2(x, 118)}
     const b = e.target.closest("button");
     if (!b) return;
     const d = b.dataset;
+    if (original && d.go === "shops" && b.closest(".gd") && S.opt == null && !over() && !soon() && Z.registration !== "closed") {
+      S.sheet = "shopsPrompt";
+      draw2(1);
+      qs(".shops-prompt [data-a=optin]")?.focus({preventScroll:true});
+      return;
+    }
     if (d.go) go2(d.go);
     else if (d.tab) go2(d.tab, integrated);
     else if (d.a) A[d.a](b);
@@ -739,7 +804,6 @@ function direction(){
   if(sample[state]){S.scr=({location:'shops',upload:'spending',checking:'leaderboard',rush:'leaderboard',noprize:'results'})[state]||state;S.back=['discover'];if(state==='upload'){S.pays.push([today(),1,1160]);S.up=calc2().raw.at(-1).id;S.sheet='rcpt'}}
   if(Z.member)Object.assign(S,Z.member,{scr:Z.openSpending?'spending':'leaderboard',pop:false,sheet:null,back:['discover']});
   if(Z.phase) S.m=Z.phase;
-  if(integrated && Z.unverified && !Z.fixture) S.kyc=false;
   c0.mid = Campaign350.schedule(Z).mid;
   if(!Z.member && Z.registration==='soon') S.m='soon';
   // Only the scenario entry point seeds these states. Preview interactions then run normally.
@@ -761,6 +825,15 @@ function direction(){
   if (example==='uploaded') {S.rcp[S.up]=1;S.sheet='rview'}
   if (example==='checks') S.m='chk';
   if (Z.member && ['wallet','discover'].includes(state)) S.scr=state==='wallet'?'home':'discover';
+  if (integrated) {
+    // Reconcile returning members with the host even if they joined before verification.
+    if (!Z.fixture && !['new','newopt'].includes(state)) S.kyc = !Z.unverified;
+    window.addEventListener('campaign-identity', event => {
+      if (S.kyc === event.detail) return;
+      S.kyc = event.detail;
+      draw2(1);
+    });
+  }
   Z.issue=true;
   draw2();
   function position(){
