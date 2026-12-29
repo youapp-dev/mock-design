@@ -1241,7 +1241,10 @@
       if (S.wUseMain) { scen.mainW = wallet.id; saveScen(); }
       S.walletProviderId = null;
       S.hist = S.hist.filter(name => !['walletConnect', 'mwWait', 'wVerify', 'wConnected'].includes(name));
-      go('walletConnect', {replace:true});
+      if (S.hist.at(-1) === 'walletTopUpStable') {
+        topUp().receivingWallet = wallet.id;
+        back();
+      } else go('walletConnect', {replace:true});
       toast(`${wallet.name} connected.`);
     },
   });
@@ -1664,7 +1667,9 @@
 
   const topUpAssets = {MYR:'MYRT', USD:'USDC', SGD:'XSGD', JPY:'JPYC', GBP:'TGBP'};
   const modernFunding = weeklyReview || (prototypeRelease === '3.4.0' && !featureTrip) || prototypeRelease === '3.5.0';
-  const stablecoinSwap = prototypeRelease === '3.5.0' && convertEnabled;
+  const stablecoinSwap = modernFunding && convertEnabled;
+  const guidedTopUp = t => modernFunding && t.currency === 'MYR' && !t.payment && t.wallet !== 'fiat'
+    && !t.transferReview && !t.fpxReview;
   const tokens = stablecoinSwap ? ['MYRT', 'USDT', 'USDC', 'EURC', 'JPYC', 'TGBP', 'XSGD'] : modernFunding
     ? ['MYRT', 'EURC', 'JPYC', 'TGBP', 'USDC', 'USDT', 'XSGD']
     : ['USDT', 'USDC', 'MYRT', 'XSGD', 'JPYC', 'TGBP'];
@@ -1673,6 +1678,12 @@
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
   let showFundingCurrencies = !modernFunding;
   const bankFee = n => n > 0 ? .10 : 0;
+  const localMethods = {
+    bank: ['DuitNow transfer', 'Any Malaysian bank · instant'],
+    card: ['Debit or credit card', 'Visa, Mastercard'],
+    ewallet: ['E-wallet', 'TNG, Boost, GrabPay, ShopeePay'],
+    stable: ['Stablecoins'],
+  };
   const methods = [
     ['bank', 'DuitNow Transfer', bankFee, 'RM0.10'],
     ['card', modernFunding ? 'Card' : 'Debit or credit card', n => n * .02, '2%'],
@@ -1688,6 +1699,7 @@
   };
 
   function fundingChoices(t) {
+    if (guidedTopUp(t)) return Object.keys(localMethods);
     if (!modernFunding) return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
     if (t.currency !== 'MYR') return ['card'];
     const choices = ['card', 'ewallet', 'fpx', 'stable'];
@@ -2361,14 +2373,18 @@
     const restoreFocus = document.activeElement === button;
     topUp()[field] = key;
     retainScroll('.wr-topup-options');
-    if (restoreFocus) document.querySelector(`[data-act="${act}"][data-key="${key}"]`)?.focus({preventScroll:true});
+    if (restoreFocus) {
+      const target = document.querySelector(`[data-act="${act}"][data-key="${key}"]`);
+      (target?.closest('details')?.querySelector('summary') || target)?.focus({preventScroll:true});
+    }
   }
 
   if (modernFunding) window.__fundingPreview = {
     mode: () => showFundingCurrencies || (S.walletTopUp && S.walletTopUp.currency !== 'MYR') ? 'multi' : 'myr',
     select(mode) {
-      if (S.screen !== 'walletTopUp' || !['myr','multi','transfer'].includes(mode)) return;
+      if (S.screen !== 'walletTopUp' || !['myr','multi','transfer','fpx'].includes(mode)) return;
       topUp().transferReview = weeklyReview && mode === 'transfer';
+      topUp().fpxReview = weeklyReview && mode === 'fpx';
       showFundingCurrencies = mode === 'multi';
       topUp().currency = 'MYR';
       render();
@@ -2390,6 +2406,8 @@
       $(frame, '.ccs').remove();
     }
     if (modernFunding) frame.classList.add('wr-funding');
+    const guided = guidedTopUp(t);
+    if (guided) frame.classList.add('wr-local-funding');
     const list = $(frame, '.mlist');
     const rows = $$(list, '.mr');
     const choices = fundingChoices(t);
@@ -2399,7 +2417,11 @@
       set(row, 'b', methods[index][1]);
       if (modernFunding) {
         $(row, '.fee')?.remove();
-        if (fundingDetails[method]) {
+        if (guided) {
+          const [title, detail] = localMethods[method];
+          set(row, 'b', title);
+          if (detail) set(row, 'small', detail);
+        } else if (fundingDetails[method]) {
           const [detail, logo] = fundingDetails[method];
           set(row, 'small', detail);
           setHTML(row, '.si', `<img src="assets/funding-${logo}.svg" width="32" height="32" alt="">`);
@@ -2408,7 +2430,9 @@
       bind(row, 'walletTopUpMethod', {method});
       return row;
     }));
-    $(frame, '.disc').remove();
+    if (guided && wHasYa()) {
+      set(frame, '.disc span', 'It goes straight into your own wallet. Only you can move it.');
+    } else $(frame, '.disc').remove();
     if (!wHasYa()) {
       $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
     }
@@ -2425,7 +2449,20 @@
   };
 
   const canChooseDestination = t => modernFunding && t.wallet !== 'fiat' && !t.payment
-    && ['card', 'ewallet', 'fpx'].includes(t.method);
+    && (['card', 'ewallet', 'fpx'].includes(t.method) || (guidedTopUp(t) && t.method === 'bank'));
+
+  const demoCards = [
+    {brand:'Visa', digits:'4242'},
+    {brand:'Mastercard', digits:'5353'},
+  ];
+  const cardLabel = card => `${card.brand} •••• ${card.digits}`;
+  const selectedCard = () => demoCards[topUp().card || 0];
+
+  SHEETS.walletFundingCard = () => `<div class="grab"></div><h2 class="t-title">Choose a card</h2>
+    <div class="wr-deposit-wallet-options">${demoCards.map((card, index) => `
+      <button type="button" data-act="walletFundingCard" data-index="${index}" aria-pressed="${selectedCard() === card}">
+        ${cardLabel(card)}${selectedCard() === card ? ic('check') : ''}
+      </button>`).join('')}</div>${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
 
   V.walletTopUpAmount = () => {
     const t = topUp();
@@ -2433,11 +2470,24 @@
     backButton(frame);
     const {value, subtotal, fee, total, method} = topUpQuote();
     const symbol = currencyInfo(t.currency)[1];
-    set(frame, '.ttl', t.wallet === 'fiat' ? 'Top Up Fiat Wallet' : t.method === 'card' ? 'Top up with card' : `Top up · ${method[1]}`);
     setHTML(frame, '.bigamt', `<span>${symbol}</span>${esc(t.amount || '0.00')}<i></i>`);
-    $(frame, '.tcs').remove();
-    // The payment provider collects card details in its WebView.
-    $(frame, '.sel').remove();
+    const guided = guidedTopUp(t);
+    if (guided) {
+      frame.classList.add('wr-local-amount');
+      const source = {bank:'DuitNow', card:'card', ewallet:'e-wallet'};
+      set(frame, '.ttl', `Top up with ${source[t.method]}`);
+      set(frame, '.tcs', `You get ${RM(subtotal)} in ringgit`);
+    } else {
+      set(frame, '.ttl', t.wallet === 'fiat' ? 'Top Up Fiat Wallet' : t.method === 'card' ? 'Top up with card' : `Top up · ${method[1]}`);
+      $(frame, '.tcs').remove();
+    }
+    if (guided && t.method === 'card') {
+      const card = selectedCard();
+      set(frame, '.sel b', cardLabel(card));
+      set(frame, '.cardi', card.brand === 'Visa' ? 'VISA' : 'MC');
+      $(frame, '.cardi').dataset.brand = card.brand;
+      click(frame, '.sel', 'sheet', {s:'walletFundingCard'}, `Change card, ${cardLabel(card)}`);
+    } else $(frame, '.sel').remove();
     if (canChooseDestination(t)) {
       const wallets = receivingWallets();
       const wallet = receivingWallet(wallets);
@@ -2446,7 +2496,8 @@
     }
     const sums = $$(frame, '.sum > div');
     set(sums[0], 'b', RM(subtotal));
-    setHTML(sums[1], 'span', `Fee <em>${esc(method[3])}</em>`);
+    const feeLabel = guided ? {card:'Card fee', bank:'DuitNow fee', ewallet:'E-wallet fee'}[t.method] : 'Fee';
+    setHTML(sums[1], 'span', `${feeLabel} <em>${esc(method[3])}</em>`);
     set(sums[1], 'b', RM(fee));
     set(sums[2], 'b', RM(total));
     set(frame, '.paybtn', `Pay ${RM(total)}`);
@@ -2471,7 +2522,7 @@
   </div>`;
 
   // A payment shortfall has its own Swap & Pay flow and fixed destination.
-  const canTopUpFromBalance = () => stablecoinSwap && !topUp().payment && topUp().currency === 'MYR';
+  const canTopUpFromBalance = () => stablecoinSwap && guidedTopUp(topUp());
   if (stablecoinSwap) window.__stablecoinPreview = {
     screen() {
       if (S.screen === 'walletTopUpStable' && canTopUpFromBalance()) return 'balances';
@@ -2558,48 +2609,103 @@
       ${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
   };
 
+  function depositRate(token) {
+    const units = token === 'JPYC' ? 100 : 1;
+    return `${units} ${token} = ${RM(units * RATE[token])}`;
+  }
+
+  function depositPicker(label, selected, options) {
+    return `<details name="deposit" class="wr-deposit-picker">
+      <summary><span class="wr-field-name">${label}</span>${selected}${ic('chevdown')}</summary>
+      <div class="wr-deposit-menu" role="group" aria-label="Choose ${label.toLowerCase()}">${options}</div>
+    </details>`;
+  }
+
+  function depositFields(t, wallet, wallets) {
+    const token = t.token;
+    const coinOptions = tokens.map(key => `<button type="button" data-act="walletTopUpToken" data-key="${key}" aria-pressed="${key === token}">
+      ${convertTokenLogo(key)}<span><b>${key}</b><small>${esc(currencyInfo(currencyFor(key))[0])}</small></span>
+      <em>${depositRate(key)}</em>${key === token ? ic('check') : ''}
+    </button>`).join('');
+    const coin = depositPicker('Coin', `${convertTokenLogo(token)}<b>${token}</b><em>${depositRate(token)}</em>`, coinOptions);
+    let destination = '';
+    if (wallets.length > 1) {
+      const rows = wallets.map(entry => `<button type="button" data-act="walletTopUpReceiveTo" data-id="${esc(entry.id)}" aria-pressed="${entry === wallet}">
+        ${receivingWalletLabel(entry)}<strong>${ringgit(moneyWalletBalance(entry))}</strong>${entry === wallet ? ic('check') : ''}
+      </button>`).join('');
+      destination = depositPicker('Wallet', `${walletBadge(wallet, 28)}<b>${esc(moneyWalletName(wallet))}</b>`,
+        rows + naturalButton('Connect a wallet', 'walletDepositConnect', 'plus'));
+    }
+    return `<div class="wr-deposit-fields">${coin}${destination}</div>`;
+  }
+
+  document.addEventListener('click', event => {
+    const open = document.querySelector('.wr-deposit-picker[open]');
+    if (open && !open.contains(event.target)) open.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = document.querySelector('.wr-deposit-picker[open]');
+    if (!open) return;
+    event.stopImmediatePropagation();
+    open.open = false;
+    $(open, 'summary').focus();
+  }, true);
+
   V.walletTopUpStable = () => {
     const t = topUp();
     const frame = reference('add');
     backButton(frame);
-    topUpOptions(frame, tokens, t.token, 'walletTopUpToken', 'Stablecoin to deposit');
+    const guided = guidedTopUp(t);
     frame.classList.add('wr-stablecoin-deposit');
-    set(frame, '.ttl', 'Stablecoin Top Up');
-    $$(frame, '.cc').forEach(chip => {
-      chip.insertAdjacentHTML('afterbegin', convertTokenLogo(chip.dataset.key));
-    });
-    setHTML(frame, '.aart', '<img class="wr-deposit-art" src="assets/stablecoin-top-up.png" width="166" height="97" alt="">');
+    if (!guided) {
+      topUpOptions(frame, tokens, t.token, 'walletTopUpToken', 'Stablecoin to deposit');
+      set(frame, '.ttl', 'Stablecoin Top Up');
+      $$(frame, '.cc').forEach(chip => {
+        chip.insertAdjacentHTML('afterbegin', convertTokenLogo(chip.dataset.key));
+      });
+      setHTML(frame, '.aart', '<img class="wr-deposit-art" src="assets/stablecoin-top-up.png" width="166" height="97" alt="">');
+    }
     const wallets = receivingWallets();
     const wallet = receivingWallet(wallets);
     const card = $(frame, '.qrc');
     const warning = $(frame, '.warn');
     $(frame, '.info').remove();
-    $(frame, '.alt').remove();
+    const alternative = $(frame, '.alt');
+    if (guided) {
+      frame.classList.add('wr-local-deposit');
+      set(frame, '.ttl', 'Stablecoin top up');
+      $(frame, '.aart').remove();
+      $(frame, '.ccs').remove();
+      bind(alternative, 'back', {}, 'Use DuitNow or card instead');
+      set(alternative, 'b', 'Use DuitNow or card instead');
+      set(alternative, 'small', 'DuitNow RM0.10 · Card 2%');
+    } else alternative.remove();
     if (wallet) {
       const {addr} = wallet;
-      if (canTopUpFromBalance()) {
-        const sources = stableSources(wallet);
-        frame.classList.add('wr-stable-sources');
-        frame.classList.toggle('has-balances', !!sources);
-        if (t.token !== 'MYRT') requestAnimationFrame(() => {
-          const active = document.querySelector('.wr-stable-sources .cc.on');
-          if (!active) return;
-          const strip = active.parentElement;
-          const item = active.getBoundingClientRect();
-          const bounds = strip.getBoundingClientRect();
-          if (item.left < bounds.left || item.right > bounds.right) strip.scrollLeft += item.left - bounds.left - 8;
-        });
-        $(frame, '.ccs').insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets) + sources
-          + (sources ? '<div class="wr-stable-heading">From another wallet</div>' : ''));
-      } else card.insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
-      warning.remove();
-      card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
+      if (guided) {
+        card.insertAdjacentHTML('beforebegin', depositFields(t, wallet, wallets));
+        setHTML(warning, 'span', "<b>Send on Ethereum only.</b> Stablecoins sent on other networks can't be recovered.");
+        card.before(warning);
+        if (canTopUpFromBalance()) {
+          frame.classList.add('wr-stable-sources');
+          alternative.insertAdjacentHTML('afterend', stableSources(wallet));
+        }
+      } else {
+        card.insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
+        warning.remove();
+        card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
+      }
       setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
-        <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/></svg>`);
-      set(card, 'small', `Demo deposit address · ${t.token}`);
-      setHTML(card, '.ad', `${esc(addr.slice(0, 21))}<wbr>${esc(addr.slice(21))}`);
+        <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/>
+        <rect x="13" y="13" width="11" height="11" rx="2" fill="white" shape-rendering="geometricPrecision"/></svg>`);
+      set(card, 'small', guided ? `Your Ethereum address · ${t.token} (demo)` : `Demo deposit address · ${t.token}`);
+      if (guided) {
+        const groups = addr.slice(2).match(/.{1,4}/g);
+        setHTML(card, '.ad', `0x${esc(groups.slice(0, 5).join(' '))}<br>${esc(groups.slice(5).join(' '))}`);
+      } else setHTML(card, '.ad', `${esc(addr.slice(0, 21))}<wbr>${esc(addr.slice(21))}`);
       const copy = $(card, '.b1');
-      copy.lastChild.textContent = ' Copy Address';
+      copy.lastChild.textContent = guided ? ' Copy' : ' Copy Address';
       bind(copy, 'walletTopUpCopy', {v:addr}, 'Copy demo wallet address');
       click(card, '.b2', 'walletReferenceShare', {
         value:`Demo only. Do not send funds.\n${moneyWalletName(wallet)} · ${t.token} · Ethereum\n${addr}`,
@@ -2633,7 +2739,8 @@
     const quote = topUpQuote();
     const wallet = canChooseDestination(topUp()) ? receivingWallet(receivingWallets()) : null;
     const destination = wallet ? `${esc(moneyWalletName(wallet))} (${esc(xsShort(wallet.addr))})` : 'your wallet';
-    return `<div class="grab"></div><h2 class="t-title">${esc(quote.method[1])}</h2><p class="t-body" style="margin:12px 0">Simulate paying ${RM(quote.total)} to top up ${destination}.</p>${btn('Confirm top up', 'walletTopUpConfirm', {data:wallet ? `data-wallet="${esc(wallet.id)}"` : ''})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
+    const source = guidedTopUp(topUp()) && topUp().method === 'card' ? ` with ${cardLabel(selectedCard())}` : '';
+    return `<div class="grab"></div><h2 class="t-title">${esc(quote.method[1])}</h2><p class="t-body" style="margin:12px 0">Simulate paying ${RM(quote.total)}${source} to top up ${destination}.</p>${btn('Confirm top up', 'walletTopUpConfirm', {data:wallet ? `data-wallet="${esc(wallet.id)}"` : ''})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
   };
 
   Object.assign(A, {
@@ -2659,6 +2766,11 @@
       if (convertEnabled && (S.screen === 'walletPaymentSource' || S.sheet === 'walletPaymentSource')) topUp().payment = S.pay;
       go('walletTopUp');
     },
+    walletFundingCard: el => {
+      topUp().card = Number(el.dataset.index);
+      S.sheet = null;
+      retainScroll();
+    },
     walletTopUpCurrency: el => selectTopUpOption(el, 'currency'),
     walletTopUpMethod: el => {
       const t = topUp();
@@ -2670,6 +2782,7 @@
         : '';
       go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
     },
+    walletDepositConnect: () => go('walletConnect'),
     walletTopUpToken: el => selectTopUpOption(el, 'token'),
     walletTopUpRetry: () => {
       delete topUp().balanceError;
@@ -2695,7 +2808,7 @@
       topUp().receivingWallet = wallet.id;
       S.sheet = null;
       retainScroll('.wr-topup-options');
-      document.querySelector('[data-s="walletTopUpWallet"]')?.focus({preventScroll:true});
+      document.querySelector('.wr-deposit-picker:nth-child(2) summary, [data-s="walletTopUpWallet"]')?.focus({preventScroll:true});
     },
     walletTopUpCopy: async el => {
       try {

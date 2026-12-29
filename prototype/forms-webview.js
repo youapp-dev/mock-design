@@ -2,16 +2,79 @@ function installPrototypeForms({win, activeRenderer, status}) {
   /* Embed Elite and Merchant registration in the shell. */
   const wvOv = document.getElementById('wvOv');
   const WV_TITLE = {elite:'Elite application', merchant:'Merchant application', 'merchant-add':'Merchant application'};
-  let wvFrame = null, wvLast = null;
-  function openForm(name, query='', previous=null){
-    if (wvFrame) wvFrame.remove();
+  const close = document.getElementById('wvX');
+  const styles = document.createElement('link');
+  styles.rel = 'stylesheet';
+  styles.href = 'prototype/forms-webview.css';
+  document.head.append(styles);
+  const errorPage = document.createElement('section');
+  errorPage.className = 'wv-error';
+  errorPage.hidden = true;
+  errorPage.innerHTML = `
+    <div class="wv-error-message" role="alert">
+      <img src="prototype/web-app-unavailable.png" width="256" height="195" alt="">
+      <h1>Temporarily unavailable</h1>
+      <p>The page isn’t responding right now.<br>Please try again in a moment.</p>
+    </div>
+    <button type="button"><img src="design-system/assets/Icons/refresh.svg" alt="" width="20" height="20">Try again</button>`;
+  wvOv.append(errorPage);
+  const retry = errorPage.querySelector('button');
+  let wvFrame = null, wvLast = null, loadTimer;
+
+  function discardFrame() {
+    clearTimeout(loadTimer);
+    wvFrame?.remove();
+    wvFrame = null;
+  }
+
+  function openForm(name, query='', previous=null, simulateFailure=false){
+    discardFrame();
+    if (!wvOv.classList.contains('on')) wvLast = document.activeElement;
+    document.getElementById('wvTitle').textContent = WV_TITLE[name];
+    errorPage.hidden = true;
+    wvOv.classList.add('on');
+    close.focus({preventScroll:true});
+    status();
+
+    function unavailable() {
+      discardFrame();
+      const statusBar = win('w2').document.querySelector('.sb');
+      if (statusBar && !errorPage.querySelector('.sb')) {
+        const bar = statusBar.cloneNode(true);
+        bar.setAttribute('aria-hidden', 'true');
+        errorPage.prepend(bar);
+      }
+      retry.onclick = () => openForm(name, query, previous);
+      errorPage.hidden = false;
+      retry.focus({preventScroll:true});
+    }
+    if (simulateFailure) return unavailable();
+
     wvFrame = document.createElement('iframe');
     wvFrame.dataset.webview = '1'; wvFrame.title = WV_TITLE[name];
+    const frame = wvFrame;
+    // Keep the shell's loading screen over failed navigations and provider error pages.
+    frame.style.visibility = 'hidden';
+    frame.addEventListener('load', () => {
+      if (frame !== wvFrame || !wvOv.classList.contains('on')) return;
+      const doc = frame.contentDocument;
+      const formId = name === 'elite' ? 'e1' : 'm1';
+      if (!doc?.querySelector(`html.wv form#${formId}`)) {
+        unavailable();
+        return;
+      }
+      clearTimeout(loadTimer);
+      frame.style.removeProperty('visibility');
+    });
+    frame.addEventListener('error', () => {
+      if (frame === wvFrame && wvOv.classList.contains('on')) unavailable();
+    });
+    loadTimer = setTimeout(unavailable, 15000);
     wvFrame.src = 'prototype/forms/index.html#' + name;
     if (name==='merchant' && win('a30').YouAppListings) {
-      const frame = wvFrame;
       const listings = win('a30').YouAppListings;
       frame.addEventListener('load', () => {
+        if (frame !== wvFrame) return;
         const doc = frame.contentDocument;
         const field = id => doc.getElementById(id);
         field('mName').value = (previous?.item.name || query || field('mName').value).trim();
@@ -93,14 +156,19 @@ function installPrototypeForms({win, activeRenderer, status}) {
       },{once:true});
     }
     wvOv.appendChild(wvFrame);
-    document.getElementById('wvTitle').textContent = WV_TITLE[name];
-    wvLast = document.activeElement; wvOv.classList.add('on');
-    setTimeout(() => document.getElementById('wvX').focus(), 340);
   }
   function closeForm(){
+    clearTimeout(loadTimer);
+    retry.onclick = null;
     wvOv.classList.remove('on');
-    setTimeout(() => { if (wvFrame && !wvOv.classList.contains('on')) { wvFrame.remove(); wvFrame = null; } }, 360);
-    try { win(activeRenderer()).__refresh(); } catch(e){}
+    setTimeout(() => {
+      if (wvOv.classList.contains('on')) return;
+      discardFrame();
+      errorPage.hidden = true;
+    }, 360);
+    if (wvFrame && !wvFrame.style.visibility) {
+      try { win(activeRenderer()).__refresh(); } catch(e){}
+    } else discardFrame();
     try { if (wvLast) wvLast.focus(); } catch(e){}
     status();
   }
@@ -114,7 +182,7 @@ function installPrototypeForms({win, activeRenderer, status}) {
     } catch(e){}
     status();
   };
-  document.getElementById('wvX').addEventListener('click', closeForm);
+  close.addEventListener('click', closeForm);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && wvOv.classList.contains('on')) closeForm(); });
   const FORM_CTA = [
     [/^(become (an )?elite|apply to become (an )?elite|apply as (an )?elite|contact support to become (an )?elite)$/, 'elite'],
@@ -133,5 +201,5 @@ function installPrototypeForms({win, activeRenderer, status}) {
       }
     }, true);
   }
-  return hookFrame;
+  return {hookFrame, previewError: () => openForm('elite', '', null, true)};
 }

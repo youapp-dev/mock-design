@@ -101,6 +101,8 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name, appContext = {}) {
+    if (name === 'webAppError') return previewError();
+    if (document.getElementById('wvOv').classList.contains('on')) window.__yaFormClose();
     win(active).__campaign?.close();
     window.__dismissVipPush?.();
     win('a30').__inviteDestination?.close();
@@ -812,7 +814,7 @@
         tap(directRates, 'directTier', ['vip', 'svip'].includes(scenario) ? scenario : 'free');
       },
       'wallet-top-up': () => {
-        openFunding(scenario === 'multi' ? 'multi' : 'myr');
+        openFunding(['multi','fpx'].includes(scenario) ? scenario : 'myr');
         if (scenario === 'fpx') wallet.querySelector('#phone [data-method="fpx"]')?.click();
       },
       'merchant-listings': () => openListingSearch(['add','empty','search','status','detail','managed','multiple'].includes(scenario) ? scenario : 'claim'),
@@ -1189,7 +1191,7 @@
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(cur[b.dataset.s]===b.dataset.v)));
   }
   document.getElementById('resetAll')?.addEventListener('click', () => { delete window.__merchantSession; });
-  const hookFrame = installPrototypeForms({win, activeRenderer: () => active, status});
+  const {hookFrame, previewError} = installPrototypeForms({win, activeRenderer: () => active, status});
   function frameLoaded(key) {
     if (!ready(key)) return;
     hookFrame(key);

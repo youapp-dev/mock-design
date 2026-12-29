@@ -193,6 +193,20 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 **Windows Chrome prototype QA, December 29.** `--topup-destination` passed for Card on 3.5.0 at 390 × 891 and 390 × 854, E-wallet on 3.5.0 Changes at 375 × 812 and Online Banking on 3.4.0 at 320 × 640. Checks included single and multiple wallets, cancellation, mock credits and receipts. Card also covered removal of the card selector, spacing below the amount, wallet disconnection and switching methods. Fresh YouApp Wallet and dedicated Fiat Wallet credits passed separately. The broader `--fiat-wallet` suite stopped at its 3.3.0 wallet list expectation, which omits Booking Balance. Native builds, provider WebView and settlement remain untested.
 
+### Top up by payment method in 3.4.0 and 3.5.0
+
+The supplied wallet screen reference supersedes the earlier MYR method list, card entry layout and horizontal coin selector for 3.4.0 and both 3.5.0 previews. Open **YouPage → Top up** with an active YouApp Wallet. Use **Top Up scenarios** for the currency preview. In 3.4.0, open **Online banking · FPX** or **DuitNow Transfer** for the dedicated review flows. Select **Default MYR** to restore the standard method list. The 3.5.0 scenario panel also offers balance and swap presets.
+
+| Setup | Expected result and recovery |
+| --- | --- |
+| Open Top up in MYR | Choose DuitNow transfer, debit or credit card, e-wallet or stablecoins. Show the fee on amount entry. Back returns to the methods. |
+| Enter RM100 by card | Show RM100 received, RM2 fee and RM102 payable. Change the masked demo card or destination without losing the amount. Cancel returns to edit. Confirm credits the chosen demo wallet once. |
+| Choose Stablecoins | Open Coin to see the demo ringgit rates. Show the network warning before the QR. The single-wallet state omits the wallet picker. Copy uses the unformatted demo address. Share includes the selected coin, wallet and address. |
+| Open Wallet with multiple connected wallets | Select a wallet to update its balance rows, QR and address. Connect a wallet returns to the deposit after simulated verification. The alternative payment row returns to methods. |
+| Use an existing balance | Scroll below the deposit actions to swap to MYRT. The quote, retry and expiry scenarios below still apply. |
+
+Chrome prototype QA covered the method picker, estimated fees, demo card changes, receiving wallets, deposit options and swap recovery. Payment, connection, addresses and rates are simulated. No live deposits or native builds were exercised.
+
 ### Stablecoin Top Up and existing balances in 3.5.0
 
 **29 December 2026 · Browser prototype · Decision owner — Product**

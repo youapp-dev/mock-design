@@ -51,7 +51,7 @@ def check_screen(page, phone, feature, name):
             assert phone.locator('.wr-funding .ttl').inner_text() == 'Top up'
             assert phone.locator('.ccs button').count() == (5 if name == 'multi' else 0)
             assert phone.locator('.mr .fee').count() == 0
-            assert phone.locator('.mr b').all_inner_texts() == ['Card', 'E-wallet', 'Online Banking', 'Stablecoin']
+            assert phone.locator('.mr b').all_inner_texts() == ['DuitNow transfer', 'Debit or credit card', 'E-wallet', 'Stablecoins']
     elif feature == 'merchant-listings':
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()

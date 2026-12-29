@@ -1,0 +1,94 @@
+@font-face {
+  font-family: YouAppWebview;
+  src: url("features/campaign/fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.wv-ov:has(.wv-error:not([hidden])) { background: white; }
+.wv-ov:has(.wv-error:not([hidden])) .wv-load { display: none; }
+.wv-ov:has(.wv-error:not([hidden])) .wv-x {
+  width: 44px;
+  height: 44px;
+  margin: -4px;
+  background: radial-gradient(circle, #f4efff 18px, transparent 18px);
+}
+.wv-ov:has(.wv-error:not([hidden])) .wv-t b {
+  font: 660 16px/22px YouAppWebview, sans-serif;
+  letter-spacing: -.35px;
+}
+.wv-error:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+  gap: 24px;
+  text-align: center;
+  font-family: YouAppWebview, sans-serif;
+  color: #1b1530;
+}
+.wv-error-message {
+  flex: none;
+  margin: auto 0;
+  padding-bottom: 36px;
+}
+.wv-error .sb { display: none; }
+@media (min-width: 761px) {
+  .wv-error .sb {
+    position: absolute;
+    inset: 0 28px auto 36px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 630 15px YouAppWebview, sans-serif;
+    color: #110e19;
+    pointer-events: none;
+  }
+  .wv-error .sbr { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .wv-error .sbr svg { fill: currentColor; }
+  .wv-error .bat { background: #110e19; color: white; border-radius: 5px; padding: 1px 5px; font-size: 12px; }
+}
+.wv-error-message img {
+  display: block;
+  width: min(256px, 66vw, 32dvh);
+  height: auto;
+  margin: 0 auto 24px;
+}
+.wv-error-message h1 {
+  margin: 0;
+  font-size: clamp(21px, 6.16vw, 24px);
+  line-height: 31px;
+  letter-spacing: -.85px;
+  font-weight: 715;
+}
+.wv-error-message p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: -.12px;
+  font-weight: 435;
+  color: #645f72;
+}
+.wv-error button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  flex: none;
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  color: white;
+  background: linear-gradient(104deg, #9567b8, #38168e);
+  font: 650 16px/24px YouAppWebview, sans-serif;
+  letter-spacing: -.25px;
+  cursor: pointer;
+}
+.wv-error button img { filter: brightness(0) invert(1); }
+.wv-error button:active { background: linear-gradient(104deg, #62447d, #301666); }
+.wv-error button:focus-visible { outline: 2px solid #38168e; outline-offset: 3px; }

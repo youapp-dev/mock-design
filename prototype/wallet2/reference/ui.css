@@ -1374,6 +1374,7 @@
 .wr-stablecoin-deposit .warn { margin-top: 8px; }
 .wr-stablecoin-deposit .qrc { margin-top: 12px; }
 .wr-stablecoin-deposit .qr {
+  position: relative;
   width: min(180px, 100%);
   height: auto;
   aspect-ratio: 1;
@@ -1381,6 +1382,14 @@
   box-shadow: none;
 }
 .wr-stablecoin-deposit .qr svg { display: block; width: 100%; height: 100%; }
+.wr-stablecoin-deposit .qr::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  background: linear-gradient(110deg, #9667b8, #38168e);
+  mask: url("../../../design-system/assets/Logos/youapp-mark.svg") center / contain no-repeat;
+  pointer-events: none;
+}
 .wr-stablecoin-deposit .ad { overflow-wrap: anywhere; user-select: text; }
 .wr-stablecoin-deposit .qrc .two div { gap: 5px; font-size: 13px; white-space: nowrap; }
 .wr-stablecoin-deposit .qrc .two svg { flex: none; width: 16px; height: 16px; }
@@ -1683,3 +1692,140 @@
 .wallet-reference .wr-funding .mr .pw { margin-top:0; color:inherit; vertical-align:middle; }
 .wallet-reference .wr-funding .mr:active { background:var(--lav); }
 .wallet-reference .wr-funding .ccs { background:transparent; }
+
+/* Ringgit top up, 3.5.0 */
+.wallet-reference .wr-local-funding {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: 24px;
+}
+.wallet-reference .wr-local-funding .mr { min-height: 56px; padding: 9px 12px; }
+.wallet-reference .wr-local-funding .mr + .mr::before { left: 58px; right: 0; }
+.wallet-reference .wr-local-funding .mr b { font-size: 14px; }
+.wallet-reference .wr-local-funding .mr small { margin-top: 1px; font-size: 12px; }
+.wr-local-funding .mlist { margin-bottom: auto; }
+.wr-local-funding .disc { position: static; margin-top: 16px; align-items: center; font-family: Inter, sans-serif; }
+.wr-local-amount :is(.ttl,.bigamt,.bigamt span,.sel *,.tcs,.sum *,.paybtn,.keys div),
+.wr-local-deposit :is(.ttl,.warn,.qrc small,.alt b,.alt small,.two div) { font-family: Inter, sans-serif; }
+.wr-local-amount .sel { margin-top: 14px; }
+.wr-local-amount .sel b { font-size: 14px; }
+.wr-local-amount .sel .cardi { font-size: 12px; }
+.wr-local-amount .sel .cardi[data-brand="Mastercard"] {
+  background: linear-gradient(125deg, #ce3304, #a11901);
+}
+.wr-local-amount .bigamt.tc { font-size: clamp(32px, 11vw, 48px); }
+.wr-local-amount .sum .tot b { color: var(--deep); }
+.wr-local-amount .wr-deposit-wallet-label small { font-size: 12px; }
+@media (max-height: 790px) {
+  .wallet-reference .wr-local-amount:has(.wr-deposit-destination) {
+    .bigamt.tc { margin-top: 4px; font-size: 34px; }
+    .tcs { margin-top: 2px; }
+    .sel, .wr-deposit-destination, .sum, .paybtn { margin-top: 8px; }
+    .sum > div { padding-block: 4px; }
+    .paybtn { min-height: 48px; height: 48px; }
+    .keys { grid-template-rows: repeat(4, 44px); }
+  }
+}
+
+.wallet-reference .wr-local-deposit {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 18px;
+  font: 500 14px/1.4 Inter, sans-serif;
+}
+@media (max-height: 710px) {
+  .wallet-reference .wr-local-amount:has(.wr-deposit-destination) {
+    .top { height: 44px; }
+    .bigamt.tc { margin-block: 0; font-size: 30px; }
+    .bigamt i { height: 32px; }
+    .bigamt span { font-size: 18px; margin-top: 4px; }
+    .sum { padding-block: 4px; }
+    .sum em { display: inline; margin-left: 4px; }
+    .sum > div { padding-block: 3px; }
+    .wr-empty { margin-block: 5px; }
+    .sel { padding-block: 6px; }
+    .wr-deposit-destination :is(button, .wr-deposit-single-wallet) { margin-top: 2px; padding: 5px 8px; gap: 6px; }
+    .keys { gap: 2px 4px; padding-block: 2px 4px; }
+    .wr-deposit-destination, .sel { margin-top: 5px; }
+  }
+}
+
+.wr-deposit-fields {
+  position: relative;
+  margin: 4px 16px 0;
+  border: 1px solid var(--lil);
+  border-radius: 16px;
+}
+.wr-deposit-picker { position: relative; }
+.wr-deposit-picker + .wr-deposit-picker { border-top: 1px solid var(--line); }
+.wr-deposit-picker summary,
+.wr-deposit-menu button {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  gap: 9px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.wr-deposit-picker summary { list-style: none; padding: 8px 12px; border-radius: 15px; }
+.wr-deposit-picker summary::-webkit-details-marker { display: none; }
+.wr-deposit-picker .wr-field-name { width: 48px; color: var(--mut); font-size: 12px; }
+.wr-deposit-picker .ico { flex: none; width: 18px; height: 18px; color: var(--deep); }
+.wr-deposit-picker summary > .ico { margin-left: auto; }
+.wr-deposit-picker[open] summary { box-shadow: 0 0 0 2px var(--pu); }
+.wr-deposit-picker[open] summary > .ico { transform: rotate(180deg); }
+.wr-deposit-picker .wr-swap-logo { width: 28px; height: 28px; }
+.wr-deposit-picker em {
+  margin-left: auto;
+  color: var(--mintdk);
+  font: 700 13px/1.4 Inter, sans-serif;
+  text-align: right;
+}
+.wr-deposit-picker em + .ico { margin-left: 0; }
+.wr-deposit-menu {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 8px) 0 auto;
+  max-height: min(56dvh, 304px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 32px #2a146636;
+}
+.wr-deposit-picker:first-child .wr-deposit-menu { max-height: 66dvh; }
+.wr-deposit-menu button {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  padding: 7px 8px;
+}
+.wr-deposit-menu button[aria-pressed="true"], .wr-deposit-menu button:active { background: var(--lav); }
+.wr-deposit-menu small { display: block; color: var(--mut); font-size: 12px; }
+.wr-deposit-menu strong { margin-left: auto; font-size: 13px; }
+.wr-deposit-menu [data-act="walletDepositConnect"] { color: var(--deep); font-weight: 700; }
+.wr-local-deposit .warn { margin-top: 10px; }
+.wr-local-deposit .qrc { margin: 10px 16px 12px; padding: 12px 16px; }
+.wr-local-deposit .qr { width: min(226px,100%); margin-inline: auto; padding: 0; }
+.wr-local-deposit .ad { font-size: clamp(12px, 3.6vw, 14px); letter-spacing: 0; }
+.wr-local-deposit .two { margin-top: 10px; }
+.wr-local-deposit .pw { font-family: Inter, sans-serif; }
+.wr-local-deposit .pwc { margin-top: 8px; }
+.wallet-reference [data-reference].wr-local-deposit .alt { margin: auto 16px 0; padding-block: 9px; }
+.wr-local-deposit .alt small { display: block; margin-top: 3px; }
+.wr-local-deposit .wr-stable-heading { margin-top: 16px; }
+.wr-local-deposit > section { flex-shrink: 0; }
+@media (max-width: 370px) {
+  .wr-deposit-picker summary, .wr-deposit-menu button { gap: 6px; padding-inline: 8px; font-size: 13px; }
+  .wr-deposit-picker .wr-field-name { width: 40px; }
+  .wr-deposit-picker em, .wr-deposit-menu strong { font-size: 11px; }
+  .wr-local-deposit .qrc { padding: 10px; }
+  .wr-local-amount .sel { gap: 7px; padding: 8px; }
+  .wr-local-amount .sel :is(b,.chg) { font-size: 12px; }
+}
