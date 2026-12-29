@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <base href="../">
 <link rel="stylesheet" href="prototype/features/notifications/push.css">
+<link rel="stylesheet" href="prototype/features/deeplink/panel.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YouApp Design Prototype</title>
 <meta name="description" content="Explore YouApp's interactive mobile flows and product scenarios.">
@@ -270,7 +271,47 @@ button{font:inherit; color:inherit; cursor:pointer}
         <a href="3.4.0/?feature=moonexe-welcome-reward">MoonExe referral chat</a>
         <a href="3.4.0/?feature=locals-and-chat">Locals and Chat</a>
         <a href="3.4.0/?feature=duitnow-transfer">DuitNow Transfer</a>
+        <a href="3.4.0/?feature=deeplink">Deeplink</a>
       </div>
+      <section class="feature-scenarios" id="deeplinkCases" aria-labelledby="deeplinkTitle" hidden>
+        <h3 id="deeplinkTitle">Deeplink</h3>
+        <form id="deeplinkOptions">
+          <fieldset><legend>Platform</legend><div class="seg">
+            <button type="button" data-platform="android">Android</button>
+            <button type="button" data-platform="ios">iOS</button>
+          </div></fieldset>
+          <label>Link type<select name="scenario"></select></label>
+          <label>Shared in<select name="source">
+            <optgroup label="External">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="telegram">Telegram</option>
+              <option value="other">Other app · web preview</option>
+            </optgroup>
+            <optgroup label="YouApp">
+              <option value="personal">Personal chat</option>
+              <option value="group">Group chat</option>
+              <option value="booking">Booking chat</option>
+            </optgroup>
+          </select></label>
+          <label>Recipient<select name="account">
+            <option value="signed-in">Installed · signed in</option>
+            <option value="signed-out">Installed · signed out</option>
+            <option value="install">Not installed</option>
+          </select></label>
+          <label>App state<select name="state">
+            <option value="closed">Terminated</option>
+            <option value="background">Background</option>
+            <option value="foreground">Foreground</option>
+          </select></label>
+          <label>Link condition<select name="condition"></select></label>
+          <output id="deeplinkHint"></output>
+          <div class="jumps">
+            <button type="button" data-preview>Show source</button>
+            <button type="submit">Open link</button>
+          </div>
+        </form>
+        <a href="prototype/features/deeplink/" target="_blank" rel="noopener">View all deeplinks ↗<small>Examples and feature locations · New tab</small></a>
+      </section>
       <section class="feature-scenarios" id="walletOwnershipCases" hidden>
         <h3>External wallet ownership</h3>
         <p>Pending implementation. This preview uses one sample wallet and two verified identities.</p>
@@ -783,7 +824,9 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=release-340-timeline"></script>
-<script src="prototype/shell.js?v=youapp-error-states"></script>
+<script src="prototype/features/deeplink/catalog.js"></script>
+<script src="prototype/features/deeplink/panel.js"></script>
+<script src="prototype/shell.js?v=deeplink-340"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 </body>

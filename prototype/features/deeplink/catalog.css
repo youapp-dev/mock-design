@@ -1,0 +1,106 @@
+@font-face {
+  font-family: Inter;
+  src: url('../campaign/fonts/Inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none; }
+body {
+  margin: 0;
+  background: var(--brand-white);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--font-sans);
+}
+main { max-width: 1184px; margin: auto; padding: 0 var(--space-6) 64px; }
+header, .filters { display: flex; align-items: center; gap: var(--space-3); }
+header {
+  padding: var(--space-6) 0;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+header span, p, output, td { color: var(--ink-secondary); }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.2; letter-spacing: -.035em; margin: 36px 0 var(--space-2); }
+.intro { font-size: 16px; max-width: 76ch; margin: 0; }
+.filters { margin: var(--space-6) 0 var(--space-4); }
+input, select {
+  background: var(--brand-white);
+  border: 1px solid var(--brand-gray);
+  border-radius: var(--radius-sm);
+  height: var(--control-md);
+  padding: 0 var(--space-3);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-sans);
+  min-width: 0;
+}
+input {
+  flex: 1;
+  max-width: 460px;
+  padding-left: 44px;
+  background: url('../../../design-system/assets/Icons/search.svg') 14px center / 20px no-repeat;
+}
+input::placeholder { color: var(--ink-secondary); }
+select, button { cursor: pointer; }
+output { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--brand-indigo); outline-offset: 2px; }
+table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; overflow-wrap: anywhere; }
+.name { width: 24%; }
+.example { width: 37%; }
+th, td { padding: var(--space-4); border-bottom: 1px solid var(--line); }
+th { font-weight: 600; }
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--gray-100);
+  border-top: 1px solid var(--line);
+}
+th[scope="rowgroup"] {
+  padding-block: var(--space-3);
+  background: var(--surface-lavender);
+  color: var(--brand-indigo);
+}
+th span {
+  display: block;
+  width: fit-content;
+  margin-top: var(--space-1);
+  font-size: 12px;
+  border: 1px solid var(--accent-lavender-tint);
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-2);
+  color: var(--brand-indigo);
+}
+tbody tr:hover { background: var(--gray-100); }
+a { color: var(--brand-indigo); text-underline-offset: 3px; text-decoration-color: var(--primary-loading-start); }
+a:hover, a:focus-visible { text-decoration-color: currentColor; }
+a:active { background: var(--surface-lavender); }
+#empty { border-top: 1px solid var(--line); padding: 48px 0; text-align: center; }
+#empty h2 { margin: 0; }
+button {
+  background: var(--brand-indigo);
+  color: var(--brand-white);
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+}
+button:hover, button:active { background: var(--primary-pressed-end); }
+
+@media (max-width: 760px) {
+  main { padding-inline: var(--space-4); }
+  h1 { margin-top: var(--space-6); }
+  .filters { flex-wrap: wrap; }
+  input { flex-basis: 100%; max-width: none; }
+  select { flex: 1; }
+  table, tbody, tr, th, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr:not(:first-child) { padding: var(--space-4) var(--space-2); border-bottom: 1px solid var(--line); }
+  th, td { padding: 0; border: 0; }
+  th[scope="rowgroup"] { padding-inline: var(--space-2); }
+  th[scope="row"] { font-size: 16px; }
+  th span { display: inline-block; margin: 0 0 0 var(--space-2); vertical-align: middle; }
+  td::before { display: block; font-size: 12px; font-weight: 600; margin-top: var(--space-3); }
+  td:nth-child(2)::before { content: 'Example deeplink'; }
+  td:last-child::before { content: 'Feature location'; }
+  a { display: block; padding-block: var(--space-1); }
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deeplink Directory · YouApp 3.4.0</title>
+  <link rel="icon" href="../../../design-system/assets/Logos/youapp-mark.svg">
+  <link rel="stylesheet" href="../../../design-system/tokens.css">
+  <link rel="stylesheet" href="catalog.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img width="112" src="../../../design-system/assets/Logos/youapp-horizontal-gradient.svg" alt="YouApp">
+      <span class="label">3.4.0 prototype</span>
+    </header>
+    <h1>Deeplink Directory</h1>
+    <p class="intro">Select an example to test it in a new tab. The URLs are illustrative: each link opens a simulation in the 3.4.0 prototype, not the live app. Proposed links are ideas, not shipped features.</p>
+    <div class="filters" role="search" aria-label="Filter deeplinks">
+      <input type="search" id="search" aria-label="Search by name, URL or feature location" placeholder="Search by name, URL or location">
+      <select id="group" aria-label="Feature group">
+        <option value="">All groups</option>
+      </select>
+      <output id="count" class="label" for="search group"></output>
+    </div>
+    <table aria-label="YouApp deeplinks by feature group">
+      <colgroup><col class="name"><col class="example"><col></colgroup>
+      <thead>
+        <tr><th scope="col">Deeplink name</th><th scope="col">Example deeplink</th><th scope="col">Feature location</th></tr>
+      </thead>
+    </table>
+    <section id="empty" hidden>
+      <h2 class="title">No matching deeplinks</h2>
+      <p>Try a different name, URL or feature location.</p>
+      <button type="button" id="reset" class="label">Clear Filters</button>
+    </section>
+  </main>
+  <script src="catalog.js"></script>
+  <script>
+    const table = document.querySelector('table');
+    const search = document.getElementById('search');
+    const group = document.getElementById('group');
+    const count = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    const groups = new Map();
+
+    for (const item of window.YouAppDeeplinks) {
+      if (!groups.has(item.group)) {
+        const body = table.createTBody();
+        const heading = document.createElement('th');
+        heading.scope = 'rowgroup';
+        heading.colSpan = 3;
+        heading.textContent = item.group;
+        body.insertRow().append(heading);
+        group.add(new Option(item.group));
+        groups.set(item.group, {body, rows: []});
+      }
+      const {body, rows} = groups.get(item.group);
+      const row = body.insertRow();
+      const name = document.createElement('th');
+      name.scope = 'row';
+      name.textContent = item.name;
+      if (item.group === 'Proposed') {
+        const badge = document.createElement('span');
+        badge.textContent = 'Proposed';
+        name.append(badge);
+      }
+      row.append(name);
+      const example = document.createElement('a');
+      example.href = `../../../3.4.0/?feature=deeplink&scenario=${item.id}&open=1`;
+      example.target = '_blank';
+      example.rel = 'noopener';
+      example.textContent = `https://youapp.ai/${item.path}`;
+      row.insertCell().append(example);
+      row.insertCell().textContent = item.location;
+      rows.push({row, text: `${item.group} ${item.name} ${example.textContent} ${item.location}`.toLowerCase()});
+    }
+
+    function filter() {
+      const terms = search.value.trim().toLowerCase().split(/\s+/);
+      let visible = 0;
+      for (const [label, {body, rows}] of groups) {
+        const before = visible;
+        if (!group.value || label === group.value) {
+          for (const {row, text} of rows) {
+            row.hidden = !terms.every(term => text.includes(term));
+            if (!row.hidden) visible++;
+          }
+        }
+        body.hidden = before === visible;
+      }
+      count.textContent = `${visible} of ${window.YouAppDeeplinks.length} links`;
+      table.hidden = !visible;
+      empty.hidden = !!visible;
+    }
+    search.addEventListener('input', filter);
+    group.addEventListener('change', filter);
+    document.getElementById('reset').addEventListener('click', () => {
+      search.value = group.value = '';
+      filter();
+      search.focus();
+    });
+    filter();
+  </script>
+</body>
+</html>

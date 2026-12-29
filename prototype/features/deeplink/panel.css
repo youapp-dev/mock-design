@@ -1,0 +1,13 @@
+#deeplinkCases {margin:12px 0 18px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+#deeplinkCases h3 {color:var(--accent)}
+#deeplinkOptions {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#deeplinkOptions fieldset {margin:0}
+#deeplinkOptions .seg {grid-template-columns:1fr 1fr}
+#deeplinkOptions label {font-size:12.5px;color:var(--text-2)}
+#deeplinkOptions select {display:block;margin-top:4px;font:inherit;font-size:13px;width:100%;min-height:44px;padding:8px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--text);text-overflow:ellipsis}
+#deeplinkOptions output, #deeplinkCases small {display:block;font-size:12px;font-weight:400;color:var(--text-2);overflow-wrap:anywhere;line-height:1.5}
+#deeplinkOptions .jumps button {align-items:center;justify-content:center;font-weight:600}
+#deeplinkOptions button[type=submit] {background:var(--accent);color:var(--surface)}
+#deeplinkCases > a {display:block;margin-top:10px;padding:10px 12px;background:var(--accent-soft);color:var(--accent);border-radius:10px;text-decoration:none;font-size:13px;font-weight:600}
+#deeplinkCases > a:hover {text-decoration:underline}
+#deeplinkCases :is(select,a):focus-visible {outline:2px solid var(--accent);outline-offset:2px}

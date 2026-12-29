@@ -90,7 +90,9 @@ function apBal() {
   const base = window.parent.YouAppPrototypeWallet?.baseCents() ?? fallback;
   return Math.max(0, base + redPackets.balanceDelta());
 }
+const linkPreviewToken = ':link-preview';
 const apGet = token => {
+  if (token === linkPreviewToken) return S.apLinkPreview;
   if (token?.startsWith('moon-')) {
     const packet = moonPacket();
     return packet?.token === token ? packet : undefined;
@@ -865,7 +867,13 @@ Object.assign(A, {
   apPickChat: () => { S.apPickK = 'chat'; openSheet('apPick'); },
   apPickGroup: () => { S.apPickK = 'group'; openSheet('apPick'); },
   apSendTo: el => { const v = sendCard(el.dataset.id, S.apTok); if (!v) return; S.sheetAnim = false; render(); toast(`Red Packet sent to ${v.name}.`); },
-  apCopy: () => { const a = apGet(S.apTok); try { navigator.clipboard.writeText('https://' + link(a)).catch(()=>{}); } catch(e) {} toast('Red Packet link copied.'); },
+  apCopy: async () => {
+    const a = apGet(S.apTok);
+    const url = window.YouAppLinks?.url('angpao/' + a.token) || 'https://' + link(a);
+    try { await navigator.clipboard.writeText(url); }
+    catch { toast('Could not copy the link. Try again.'); return; }
+    toast('Red Packet link copied.');
+  },
   apDetail: el => { if (el && el.dataset && el.dataset.tok) S.apTok = el.dataset.tok; go('apdet'); },
   apList: () => { S.apTab = 'sent'; go('aplist'); },
   apTab: el => {
@@ -990,6 +998,35 @@ function apDemo(st){ apSeed(); S.apSim = null; S.apJust = false; S.apSource = nu
   if (!r) r = redPackets.create({creator:'kwang', type:'random', total:1888, count:6, msg:'Ong ah!'});
   S.apTok = r.token; return 'aprecv'; }
 window.__apDemo = apDemo;
+
+// Only a real, known token can enter the claim flow. Terminal examples belong to
+// the current preview, not the store: they never credit the wallet or enter History.
+window.__apOpenLink = (token, variant) => {
+  if (typeof token !== 'string' || token === linkPreviewToken) return false;
+  if (!['valid', 'claimed', 'exhausted', 'expired'].includes(variant)) return false;
+  if (token.startsWith(PACKET_TEST_TOKEN_PREFIX)) C6();
+  // Pasted links also work in the ordinary 3.4.0 chat outside weekly review.
+  const packet = apGet(token) || (token === 'apLaraEqual' && redPackets.create({
+    token, creator:'lara', type:'equal', per:500, count:4, msg:'Thanks for joining us!',
+  }));
+  if (!packet || packet.welcomeReward) return false;
+  S.apLinkPreview = null;
+  if (variant !== 'valid') {
+    const expired = variant === 'expired';
+    const amounts = packet.type === 'equal' ? [500, 500] : [300, 500];
+    S.apLinkPreview = {
+      token:linkPreviewToken, type:packet.type, theme:packet.theme, creator:packet.creator, msg:packet.msg,
+      status:expired ? 'EXPIRED' : 'FULLY_CLAIMED', count:isLucky(packet) ? null : amounts.length,
+      total:amounts[0] + amounts[1], slots:expired ? [] : [
+        {amt:amounts[0], by:'catherine', at:'09:30'},
+        {amt:amounts[1], by:variant === 'claimed' ? 'me' : 'daniel', at:'09:32'},
+      ],
+    };
+  }
+  S.apSim = apTestGates.get(token) || null;
+  A.apOpenTok({dataset:{tok:S.apLinkPreview ? linkPreviewToken : token}});
+  return true;
+};
 Object.assign(appEntryRoutes, {
   moonPacket(open, context) {
     const packet = moonPacket();

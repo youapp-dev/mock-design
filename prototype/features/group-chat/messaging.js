@@ -181,6 +181,7 @@ try { render(); } catch(e) {}
 const slugOf = n => (n||'group').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18) || 'group';
 const tokenOf = () => Math.random().toString(36).slice(2, 8);
 const linkOf = g => { if (!g.linkTok) g.linkTok = tokenOf(); return `youapp.ai/g/${slugOf(g.name)}-${g.linkTok}`; };
+window.matchesGroupInvite = (group, target) => !!group.linkTok && linkOf(group) === `youapp.ai/g/${target}`;
 const autoName = f => { const ns = (f.mem||[]).filter(m=>m.k!=='me').map(m=>(GP(m.k)||{n:''}).n.split(' ')[0]); return ns.length ? (ns.length > 2 ? `${ns.slice(0,2).join(', ')} & ${ns.length-1} others` : `${ns.join(', ')} & you`) : 'e.g. Weekend Pickleball Crew'; };
 
 /* ---------- A. picker: action rows + Recent chats + A–Z ---------- */
@@ -266,7 +267,7 @@ V.ginvite = () => { const g = grp(); if (!g) return V.chats(); const link = link
         <div class="gq-qr">${qrGrad(g.linkTok + g.id)}<span class="gq-mark" aria-hidden="true">${gAv(g, 'gc-qav')}</span></div>
         <p class="gq-code"><span>Group</span> Code<b>${esc(String(g.linkTok).toUpperCase())}</b></p>
         <div class="gq-link">${ic('link')}<span>${link}</span><button data-act="gcCopy" aria-label="Copy group link">${ic('copy')}</button></div>
-        <div class="gq-two"><button class="gq-out" data-act="gcSaveQr">${ic('download')}Save QR</button><button class="gq-fill" data-act="extShare">${ic('share')}Share link</button></div>
+        <div class="gq-two"><button class="gq-out" data-act="gcSaveQr">${ic('download')}Save QR</button><button class="gq-fill" data-act="gcShareLink">${ic('share')}Share link</button></div>
       </div>
       <div class="gq-mh"><b>Members</b><span><b>${n}</b> member${n === 1 ? '' : 's'}</span></div>
       <div class="gq-list">${rows}${n > 5 ? `<button class="link gq-all" data-act="gInfo">See all in Group info</button>` : ''}</div>
@@ -302,7 +303,16 @@ V.ginvite = () => { const g = grp(); if (!g) return V.chats(); const link = link
   .gq-all{display:block; margin:6px auto 0}
   .gq button:focus-visible{outline:2px solid #5E35B8; outline-offset:2px}
   @media (max-width:340px){ .gq-two button{font-size:13.5px} }`; document.head.appendChild(st); }
-A.gcCopy = () => { const g = grp(); try { navigator.clipboard.writeText('https://' + linkOf(g)).catch(()=>{}); } catch(e) {} toast('Group link copied.'); };
+A.gcShareLink = () => {
+  if (!window.YouAppLinks) return A.extShare();
+  window.YouAppLinks.share(linkOf(grp()).slice('youapp.ai/'.length), 'more');
+};
+A.gcCopy = async () => {
+  const link = linkOf(grp());
+  const url = window.YouAppLinks?.url(link.slice('youapp.ai/'.length)) || 'https://' + link;
+  try { await navigator.clipboard.writeText(url); toast('Group link copied.'); }
+  catch { window.prompt('Copy group link', url); }
+};
 A.gcSaveQr = () => toast('QR code saved to your photos.');
 A.gcReset = () => { S.dialog = 'gcReset'; render(); };
 A.gcResetOk = () => { const g = grp(); g.linkTok = tokenOf(); S.dialog = null; gMsg(g, '<b>You</b> reset the group invite link'); render(); toast('New link created. The old one no longer works.'); };
