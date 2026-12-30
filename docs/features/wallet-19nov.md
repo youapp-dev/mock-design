@@ -227,7 +227,11 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin Top Up and existing balances in 3.5.0
 
-**Coin picker, 3.5.0.** The selected Coin row shows the coin icon, symbol and indicative rate on one line. The open list excludes the selected coin. Each alternative shows its currency name and amount below the rate, for example US dollar &middot; 57.00. When balances are hidden or unavailable, keep the name alone. Selecting another coin returns the previous one to the list.
+**Coin picker, 3.5.0.** The selected Coin row shows the coin icon, symbol and indicative rate on one line. The open list excludes the selected coin. Each alternative shows its currency name and amount below the rate, for example US dollar &middot; 57.00. When balances are hidden or unavailable, keep the name alone. Selecting a new deposit coin returns the previous one to the list.
+
+**30 December 2026 · Product decision for the MYR Coin picker.** From YouPage → Top Up → Stablecoin, choose a coin with a visible positive balance in the receiving wallet to open Convert. Prefill the full available coin amount, start the simulated quote and allow edits. Use the existing MYRT destination for other stablecoins. For MYRT itself, use the standard editable MYRT to USDC pair. Only Confirm Swap submits the simulated transaction. Back restores the original deposit coin and wallet. A zero, hidden or unavailable balance keeps the deposit flow with the selected coin and QR. The separate In your wallet list still starts with an empty amount.
+
+**Picker QA · Windows Chrome 159, headless.** The 3.5.0 Top Up entry and 3.5.0 Changes feature shortcut passed EURC 12.40, XSGD 30.00, USDT 57.00, MYRT 1,240.50 and deposit selection for USDC, JPYC and TGBP. Checked picker overflow at 320, 390 and 430 px. In the 3.5.0 single-balance scenario, edited 3.35 USDT to 1.25, confirmed the demo swap and reopened the picker after the receipt. The next quote used the remaining 2.10 USDT. Zero and unavailable balance presets kept deposit selection available.
 
 **Browser QA.** Windows Chrome, 3.5.0. Checked all seven coins at widths of 320, 375, 390 and 430 px. Each selection left six distinct alternatives. Keyboard selection restored focus to the header. Checked for overflow, hidden amounts and currency names on rows without an amount.
 

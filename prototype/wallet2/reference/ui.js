@@ -1719,6 +1719,10 @@
     .map(([token]) => token);
   const conversionAssets = () => Object.keys(RATE).sort();
   const conversionDigits = token => token === 'MYRT' ? 2 : 6;
+  function maxSwapAmount(token, wallet) {
+    const scale = 10 ** conversionDigits(token);
+    return Math.floor(walletAvailable(token, wallet) * scale + 1e-8) / scale;
+  }
   const assetAmount = (token, units) => `${units.toLocaleString('en-MY', {maximumFractionDigits:conversionDigits(token)})} ${token}`;
   const swapEstimate = draft => {
     if (draft.loadingQuote) return '';
@@ -2192,8 +2196,7 @@
     },
     walletConvertMax: () => {
       const draft = S.walletConvertDraft;
-      const scale = 10 ** conversionDigits(draft.from);
-      draft.amount = String(Math.floor(walletAvailable(draft.from, draft.wallet) * scale + 1e-8) / scale);
+      draft.amount = String(maxSwapAmount(draft.from, draft.wallet));
       draft.error = '';
       render();
       document.getElementById('wr-convert-amount')?.focus();
@@ -2823,13 +2826,17 @@
   function depositFields(t, wallet, wallets) {
     const token = t.token;
     const balances = new Map(S.balHide || t.balanceError === wallet.id ? [] : wToks(wallet));
+    const canSwap = canTopUpFromBalance() && convertAccess(wallet.id);
     const rank = key => !balances.has(key) ? 2 : key === 'MYRT' ? 1 : 0;
     function coinOption(key) {
       const units = balances.get(key);
       const balance = units?.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:6});
       const name = esc(currencyInfo(currencyFor(key))[0]);
       const detail = balance ? `${name} &middot; <b>${balance}</b>` : name;
-      return `<button type="button" data-act="walletTopUpToken" data-key="${key}">
+      const action = canSwap && units > 0
+        ? `data-act="walletTopUpSwap" data-wallet="${esc(wallet.id)}" aria-label="Swap ${balance} ${key}"`
+        : 'data-act="walletTopUpToken"';
+      return `<button type="button" ${action} data-key="${key}">
         ${convertTokenLogo(key)}<b>${key}</b>
         <em class="wr-coin-quote">${depositRate(key)}<span class="wr-coin-balance">${detail}</span></em>
       </button>`;
@@ -2996,16 +3003,27 @@
     walletTopUpSwap: el => {
       if (S.screen !== 'walletTopUpStable' || S.busy) return;
       const wallet = receivingWallet(receivingWallets());
-      const from = el.dataset.token;
-      if (!wallet || wallet.id !== el.dataset.wallet || !stableBalances(wallet).some(([token]) => token === from)) {
+      const from = el.dataset.key || el.dataset.token;
+      const fromPicker = Boolean(el.dataset.key);
+      const available = wallet && wallet.id === el.dataset.wallet && topUp().balanceError !== wallet.id && (fromPicker
+        ? !S.balHide && canTopUpFromBalance() && convertAccess(wallet.id) && walletAvailable(from, wallet.id) > 0
+        : stableBalances(wallet).some(([token]) => token === from));
+      if (!available) {
         S.sheet = null;
         render();
         toast('Your balances changed. Choose a balance again.');
         return;
       }
-      const draft = S.walletConvertDraft = {wallet:wallet.id, from, to:'MYRT', amount:'', topUp:topUp()};
+      const amount = fromPicker ? maxSwapAmount(from, wallet.id).toLocaleString('en-MY', {
+        useGrouping:false, minimumFractionDigits:2, maximumFractionDigits:conversionDigits(from)
+      }) : '';
+      // MYRT is already the top-up destination. Use the regular editable pair for it.
+      S.walletConvertDraft = from === 'MYRT'
+        ? {wallet:wallet.id, from, to:'USDC', amount}
+        : {wallet:wallet.id, from, to:'MYRT', amount, topUp:topUp()};
       go('walletConvert');
-      document.getElementById('wr-convert-amount')?.focus({preventScroll:true});
+      if (fromPicker) requestSwapQuote(S.walletConvertDraft);
+      else document.getElementById('wr-convert-amount')?.focus({preventScroll:true});
     },
     walletTopUpReceiveTo: el => {
       const wallet = receivingWallets().find(entry => entry.id === el.dataset.id);
