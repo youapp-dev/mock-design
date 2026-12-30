@@ -1672,15 +1672,15 @@
   const topUpAssets = {MYR:'MYRT', USD:'USDC', SGD:'XSGD', JPY:'JPYC', GBP:'TGBP'};
   const modernFunding = weeklyReview || (prototypeRelease === '3.4.0' && !featureTrip) || prototypeRelease === '3.5.0';
   const stablecoinSwap = modernFunding && convertEnabled;
-  const guidedTopUp = t => modernFunding && t.currency === 'MYR' && !t.payment && t.wallet !== 'fiat'
-    && !t.transferReview && !t.fpxReview;
+  const localFunding = t => modernFunding && t.currency === 'MYR';
+  const guidedTopUp = t => localFunding(t) && !t.payment && t.wallet !== 'fiat';
   const tokens = stablecoinSwap ? ['MYRT', 'USDT', 'USDC', 'EURC', 'JPYC', 'TGBP', 'XSGD'] : modernFunding
     ? ['MYRT', 'EURC', 'JPYC', 'TGBP', 'USDC', 'USDT', 'XSGD']
     : ['USDT', 'USDC', 'MYRT', 'XSGD', 'JPYC', 'TGBP'];
   Object.assign(RATE, {JPYC:RATE.GYEN, TGBP:RATE.GBPT});
   Object.assign(TOKN, {JPYC:'Japanese yen', TGBP:'British pound'});
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
-  let showFundingCurrencies = !modernFunding;
+  const showFundingCurrencies = t => !modernFunding || t?.multiCurrency || (t && t.currency !== 'MYR');
   const bankFee = n => n > 0 ? .10 : 0;
   const localMethods = {
     bank: ['DuitNow transfer', 'Any Malaysian bank · instant'],
@@ -1703,12 +1703,8 @@
   };
 
   function fundingChoices(t) {
-    if (guidedTopUp(t)) return Object.keys(localMethods);
-    if (!modernFunding) return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
-    if (t.currency !== 'MYR') return ['card'];
-    const choices = ['card', 'ewallet', 'fpx', 'stable'];
-    // The dedicated 3.4.0 transfer review is independent of the regular funding list.
-    return t.transferReview ? ['bank', ...choices] : choices;
+    if (modernFunding) return localFunding(t) ? Object.keys(localMethods) : ['card'];
+    return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
   }
 
   const topUp = () => S.walletTopUp ||= {currency:'MYR', method:'card', token:'MYRT', amount:''};
@@ -2384,13 +2380,20 @@
   }
 
   if (modernFunding) window.__fundingPreview = {
-    mode: () => showFundingCurrencies || (S.walletTopUp && S.walletTopUp.currency !== 'MYR') ? 'multi' : 'myr',
+    mode: () => showFundingCurrencies(S.walletTopUp) ? 'multi' : 'myr',
     select(mode) {
       if (S.screen !== 'walletTopUp' || !['myr','multi','transfer','fpx'].includes(mode)) return;
-      topUp().transferReview = weeklyReview && mode === 'transfer';
-      topUp().fpxReview = weeklyReview && mode === 'fpx';
-      showFundingCurrencies = mode === 'multi';
-      topUp().currency = 'MYR';
+      const t = topUp();
+      t.multiCurrency = mode === 'multi';
+      t.currency = 'MYR';
+      // Open the review directly so Back always uses the regular MYR picker.
+      if (weeklyReview && (mode === 'transfer' || mode === 'fpx')) {
+        t.transferReview = mode === 'transfer';
+        t.method = t.transferReview ? 'bank' : 'fpx';
+        t.token = topUpAssets[t.currency];
+        t.amount = '';
+        return go('walletTopUpAmount');
+      }
       render();
     }
   };
@@ -2402,7 +2405,7 @@
     backButton(frame);
     const currencyTitle = $(frame, '.tq').textContent.trim();
     // Keep a specific foreign funding request from My Money or Swap & Pay visible.
-    if (showFundingCurrencies || t.currency !== 'MYR') {
+    if (showFundingCurrencies(t)) {
       if (modernFunding) set(frame, '.tq', 'Choose a currency');
       topUpOptions(frame, Object.keys(topUpAssets), t.currency, 'walletTopUpCurrency', modernFunding ? 'Choose a currency' : currencyTitle);
     } else {
@@ -2410,7 +2413,7 @@
       $(frame, '.ccs').remove();
     }
     if (modernFunding) frame.classList.add('wr-funding');
-    const guided = guidedTopUp(t);
+    const guided = localFunding(t);
     if (guided) frame.classList.add('wr-local-funding');
     const list = $(frame, '.mlist');
     const rows = $$(list, '.mr');
@@ -2453,7 +2456,7 @@
   };
 
   const canChooseDestination = t => modernFunding && t.wallet !== 'fiat' && !t.payment
-    && (['card', 'ewallet', 'fpx'].includes(t.method) || (guidedTopUp(t) && t.method === 'bank'));
+    && (['card', 'ewallet', 'fpx'].includes(t.method) || (t.method === 'bank' && !t.transferReview));
 
   const demoCards = [
     {brand:'Visa', digits:'4242'},
@@ -2486,7 +2489,6 @@
         return go(result === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
       }
       if (result === 'secondary') return;
-      topUp().transferReview = false;
       go('walletTopUpAmount');
       if (state === 'declined') A.sheet({dataset:{s:'walletFundingCard'}});
     });
@@ -2508,7 +2510,7 @@
     open(state) {
       if (state !== 'qr') {
         this.reset();
-        S.walletTopUp = {...sampleTopUp(), transferReview:state === 'provider'};
+        S.walletTopUp = sampleTopUp();
         const deposit = state === 'deposit';
         if (deposit || state === 'checking' || state === 'uncertain') {
           pendingTopUp = {
@@ -2559,7 +2561,7 @@
     const {value, subtotal, fee, total, method} = topUpQuote();
     const symbol = currencyInfo(t.currency)[1];
     setHTML(frame, '.bigamt', `<span>${symbol}</span>${esc(t.amount || '0.00')}<i></i>`);
-    const guided = guidedTopUp(t);
+    const guided = guidedTopUp(t) && t.method !== 'fpx' && !t.transferReview;
     if (guided) {
       frame.classList.add('wr-local-amount');
       const source = {bank:'DuitNow', card:'card', ewallet:'e-wallet'};
@@ -2721,14 +2723,11 @@
       <em>${depositRate(key)}</em>${key === token ? ic('check') : ''}
     </button>`).join('');
     const coin = depositPicker('Coin', `${convertTokenLogo(token)}<b>${token}</b><em>${depositRate(token)}</em>`, coinOptions);
-    let destination = '';
-    if (wallets.length > 1) {
-      const rows = wallets.map(entry => `<button type="button" data-act="walletTopUpReceiveTo" data-id="${esc(entry.id)}" aria-pressed="${entry === wallet}">
-        ${receivingWalletLabel(entry)}<strong>${ringgit(moneyWalletBalance(entry))}</strong>${entry === wallet ? ic('check') : ''}
-      </button>`).join('');
-      destination = depositPicker('Wallet', `${walletBadge(wallet, 28)}<b>${esc(moneyWalletName(wallet))}</b>`,
-        rows + naturalButton('Connect a wallet', 'walletDepositConnect', 'plus'));
-    }
+    const rows = wallets.map(entry => `<button type="button" data-act="walletTopUpReceiveTo" data-id="${esc(entry.id)}" aria-pressed="${entry === wallet}">
+      ${receivingWalletLabel(entry)}<strong>${ringgit(moneyWalletBalance(entry))}</strong>${entry === wallet ? ic('check') : ''}
+    </button>`).join('');
+    const destination = depositPicker('Wallet', `${walletBadge(wallet, 28)}<b>${esc(moneyWalletName(wallet))}</b>`,
+      rows + naturalButton('Add wallet', 'walletDepositConnect', 'plus'));
     return `<div class="wr-deposit-fields">${coin}${destination}</div>`;
   }
 
@@ -2868,6 +2867,7 @@
     walletTopUpMethod: el => {
       const t = topUp();
       if (!fundingChoices(t).includes(el.dataset.method)) return;
+      delete t.transferReview;
       t.method = el.dataset.method;
       t.token = topUpAssets[t.currency];
       t.amount = t.payment && t.payment === S.pay

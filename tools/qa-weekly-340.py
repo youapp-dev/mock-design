@@ -38,6 +38,13 @@ def review(page, root):
     print(f"PASS {len(links)} weekly entry points")
 
 
+def check_top_up_methods(phone, multi=False):
+    assert phone.locator('.wr-local-funding .ttl').inner_text() == 'Top up'
+    assert phone.locator('.ccs button').count() == (5 if multi else 0)
+    assert phone.locator('.mr .fee').count() == 0
+    assert phone.locator('.mr b').all_inner_texts() == ['DuitNow transfer', 'Debit or credit card', 'E-wallet', 'Stablecoins']
+
+
 def check_screen(page, phone, feature, name):
     text = phone.inner_text()
     if feature == 'direct-referral':
@@ -47,11 +54,8 @@ def check_screen(page, phone, feature, name):
     elif feature == 'wallet-top-up':
         if name == 'fpx':
             assert 'Online Banking' in text
-        else:
-            assert phone.locator('.wr-funding .ttl').inner_text() == 'Top up'
-            assert phone.locator('.ccs button').count() == (5 if name == 'multi' else 0)
-            assert phone.locator('.mr .fee').count() == 0
-            assert phone.locator('.mr b').all_inner_texts() == ['DuitNow transfer', 'Debit or credit card', 'E-wallet', 'Stablecoins']
+            phone.locator('[data-act=back]').first.click()
+        check_top_up_methods(phone, multi=name == 'multi')
     elif feature == 'merchant-listings':
         if name == 'add':
             assert page.locator('#wvOv.on iframe').count()
@@ -228,10 +232,10 @@ def check_screen(page, phone, feature, name):
         elif name == 'replied':
             assert 'Penang' in text
     elif feature == 'duitnow-transfer':
-        if name == 'methods':
-            assert phone.locator('[data-method=bank]').first.is_visible()
-        else:
+        if name != 'methods':
             assert 'DuitNow Transfer' in text
+            phone.locator('[data-act=back]').first.click()
+        check_top_up_methods(phone)
     elif feature == 'locals-and-chat':
         if not name:
             assert phone.locator('.locals-actions[open] [data-act=localsMenuAction]').count() == 5
