@@ -1217,7 +1217,6 @@
 .wallet-reference.xs-confirm-review .xs-review-amount strong { font-size: clamp(30px, 11vw, 46px); line-height: 1.05; }
 .wallet-reference.xs-confirm-review .xs-review-address { border-color: var(--line); background: var(--lav); }
 .wallet-reference.xs-confirm-review .sum { padding-inline: 12px; }
-.wallet-reference [data-reference] .alt,
 .wallet-reference [data-reference] .xn.bt { position: relative; inset: auto; margin: 20px 16px 4px; }
 .wallet-reference [data-reference] .xn.bt { margin-top: auto; }
 .wallet-reference .wr-picker-wallets, .wallet-reference .fch {
@@ -1811,7 +1810,9 @@
 .wr-deposit-menu [data-act="walletDepositConnect"] { color: var(--deep); font-weight: 700; }
 .wr-local-deposit .warn { margin-top: 10px; }
 .wr-local-deposit .qrc { margin: 10px 16px 12px; padding: 12px 16px; }
-.wr-local-deposit .qr { width: min(226px,100%); margin-inline: auto; padding: 0; }
+.wr-local-deposit .qr { width: min(226px,100%); margin-inline: auto; padding: 0; box-shadow: 0 6px 20px rgba(75,42,158,.12); }
+.wr-local-deposit .qr::after { inset: 37%; }
+.wr-local-deposit .qrc small { font-weight: 500; }
 .wr-local-deposit .ad { font-size: clamp(12px, 3.6vw, 14px); letter-spacing: 0; }
 .wr-local-deposit .two { margin-top: 10px; }
 .wr-local-deposit .pw { font-family: Inter, sans-serif; }

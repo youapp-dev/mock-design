@@ -217,8 +217,9 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 | Open Top up in MYR | Show Card with Visa and Mastercard, E-wallet with Boost, Online Banking with FPX, then Stablecoin with Sera branding. Omit the green footer. Show fees on amount entry. Back returns to the methods. |
 | Enter RM100 by card | Show the receiving wallet, RM2 fee and RM102 payable. Keep the amount when changing wallets. The saved demo card is limited to payment recovery scenarios. Cancel returns to edit. Confirm credits the chosen demo wallet once. |
 | Choose Stablecoin with only YouApp Wallet | Show Coin and Wallet. Open Wallet to see the selected wallet and Add wallet. Back from the connection screen keeps the coin, wallet and QR. Copy uses the unformatted demo address. Share includes the selected coin, wallet and address. |
-| Select Add wallet or switch wallets | After simulated verification, return to the deposit with the new wallet selected and the original coin. Selecting a wallet updates the balance rows, QR and address. The header back arrow returns to methods. |
-| Use an existing balance | Scroll below the deposit actions to swap to MYRT. The quote, retry and expiry scenarios below still apply. |
+| Select Add wallet or switch wallets | After simulated verification, return to the deposit with the new wallet selected and the original coin. Selecting a wallet updates the QR, address and any preview balances. The header back arrow returns to methods. |
+| Change payment method from Stablecoin | Use Back to return to the main Top Up list. Selecting Card or E-wallet opens amount entry with the same receiving wallet. |
+| Use an existing balance | Select a balance scenario in either 3.5.0 preview to swap to MYRT. The quote, retry and expiry scenarios below still apply. |
 
 **30 December 2026 · Windows Chrome QA.** Compared the 390 × 848 prototype with the supplied screenshot. Verified the three logo assets, method order, receiving wallets and simulated payments at widths of 320, 375 and 390 px. The 3.4.0 currency, FPX and DuitNow review links passed. The 3.5.0 deposit, balance swap, expiry and retry checks passed. No live deposits or native builds were exercised.
 
@@ -232,12 +233,13 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 **29 December 2026 · Browser prototype · Decision owner — Product**
 
-The app screenshots showed an existing USDT balance inside the old payment picker. Moving directly to a deposit QR hid that path. Keep the four MYR funding methods and show eligible balances inside Stablecoin. This applies to the two 3.5.0 previews. Earlier releases and the payment shortfall path retain their existing flows.
+Product removed the alternative payment shortcut and its bottom sheet from 3.4.0 and both 3.5.0 previews. The default deposit screen ends with the QR card. The main Top Up list retains all four MYR funding methods. Show fees at amount entry. The address label reads **Your Ethereum address** regardless of coin. Keep the selected coin and its simulated rate in the Coin row. The QR payload and shared text still identify the demo.
 
-Open **YouPage → Top Up → Stablecoin** with an active wallet. **Features → Stablecoin Top Up** sets up an active demo wallet and opens the same screen. Try the [single balance example](../../3.5.0/?demo=stablecoin-topup&balance=single) or [current balances](../../3.5.0/?demo=stablecoin-topup). Choose scenarios in the panel while the deposit or swap screen is active. Balance presets use a disposable YouApp Wallet session. **Current balances** or leaving the flow restores the original session.
+Open **YouPage → Top Up → Stablecoin** with an active wallet. In both 3.5.0 previews, **Features → Stablecoin Top Up** opens the same [deposit screen](../../3.5.0/?demo=stablecoin-topup). Select **Current balances** or a preset such as the [single balance example](../../3.5.0/?demo=stablecoin-topup&balance=single) to review swaps. Balance presets use a disposable YouApp Wallet session. Select **Deposit only** to restore the normal layout.
 
 | Scenario or setup | Expected behavior and recovery |
 | --- | --- |
+| Deposit only (default) | Show Coin, Wallet, the Ethereum warning, QR, address, Copy, Share and provider branding. Hide In your wallet and View all. |
 | Current balances or Multiple balances | Show up to two positive supported stablecoin balances in the selected wallet, excluding MYRT. View all opens the full list. Choosing a row sets the source and fixes the destination to MYRT. Cancel returns to the same wallet and deposit token. |
 | 3.35 USDT | Enter an amount or use Max. Show the selected wallet, rate, network, provider, fee, estimated MYRT and expiry. Only Confirm swap starts processing. The receipt identifies the wallet. Back shows refreshed balances. |
 | MYRT only | Hide the existing balance section and keep the deposit controls available. |
@@ -246,11 +248,13 @@ Open **YouPage → Top Up → Stablecoin** with an active wallet. **Features →
 | Expire quote or Fail next swap | Enter a valid amount and wait for the quote before applying either scenario. Refresh an expired quote. A failed confirmation preserves the amount and balance for Retry swap. |
 | Multiple wallets | Change Receive to. Update balances, address, QR, Copy Address and Share together. A swap debits and credits only the selected wallet. |
 
-On compact displays with multiple balances, hide the illustration to preserve space for the QR actions. Keep 16 px side margins, vertical scrolling and a horizontally scrollable deposit token selector. Deposit tokens are independent of existing balances. The external deposit screen makes no promise of automatic conversion. Product and Engineering must confirm provider settlement, supported pairs, minimums, fees and quote validity before native handoff. The prototype reuses the two-minute demo quote and simulated zero fee. Wallet approval, live Sera settlement and native iOS and Android behavior remain unverified.
+Keep 16 px side margins and allow vertical scrolling on compact displays. Deposit tokens are independent of existing balances. The external deposit screen makes no promise of automatic conversion. Product and Engineering must confirm provider settlement, supported pairs, minimums, fees and quote validity before native handoff. The prototype reuses the two-minute demo quote and simulated zero fee. Wallet approval, live Sera settlement and native iOS and Android behavior remain unverified.
+
+**30 December 2026 · Windows Chrome QA after shortcut removal.** Verified that the QR card is the last item in the default 3.5.0 view at 390 × 849. Back returned to the main list, where RM20 produced simulated totals of RM20.50 by E-wallet and RM20.40 by Card. The Changes preview passed switching between deposit and current balances. The 3.4.0 checks covered the deposit layout at 320, 375 and 390 px, keeping MetaMask on E-wallet amount entry after Back, simulated copy and share, and the unavailable-wallet state.
 
 **QA · Windows Chrome 159, headless.** Passed the normal YouPage path in 3.5.0 and the Features shortcut in 3.5.0 Changes. Checked mobile widths of 320, 375, 390 and 430 px. At 390 × 844 verified the single USDT example through Max, expiry, refresh, simulated failure, retry, receipt and Back. A separate MetaMask simulation debited 1.25 USDT from 100 and left the YouApp Wallet balance unchanged. The desktop suite at 1440 × 960 in `tools/qa-december-350.py` passed, including the balance presets and restoration. The 3.4.0 `--stablecoin-topup` and 3.3.0 `--convert` regressions in `tools/qa-wallet-reference.cjs` passed.
 
-### Stablecoin top-up receiving wallet
+### Earlier stablecoin top-up receiving wallet layout
 
 Open **YouPage → Top Up → Stablecoin** with KYC approved and a wallet active. The screen uses the in-app Top Up illustration supplied as a reference and the existing token icons. The selected token and Ethereum (ERC-20) appear directly above the QR card. The screen ends with the QR card. Use the header back arrow to return to the method picker.
 

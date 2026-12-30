@@ -2501,9 +2501,17 @@
       $(frame, '.ccs').remove();
     }
     if (modernFunding) frame.classList.add('wr-funding');
+    const list = fundingList(frame, fundingChoices(t));
+    $(frame, '.disc').remove();
+    if (!wHasYa()) {
+      list.replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
+    }
+    return screen(frame);
+  };
+
+  function fundingList(frame, choices) {
     const list = $(frame, '.mlist');
     const rows = $$(list, '.mr');
-    const choices = fundingChoices(t);
     list.replaceChildren(...choices.map(method => {
       const index = methods.findIndex(([key]) => key === method);
       const row = method === 'fpx' ? rows[0].cloneNode(true) : rows[index];
@@ -2519,12 +2527,8 @@
       bind(row, 'walletTopUpMethod', {method});
       return row;
     }));
-    $(frame, '.disc').remove();
-    if (!wHasYa()) {
-      $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
-    }
-    return screen(frame);
-  };
+    return list;
+  }
 
   const topUpQuote = () => {
     const t = topUp();
@@ -2721,7 +2725,7 @@
       if (S.screen === 'walletTopUpStable' && canTopUpFromBalance()) return 'balances';
       if (S.screen === 'walletConvert' && S.walletConvertDraft?.topUp) return 'quote';
     },
-    selected: () => swapPreview?.id || 'stable-default',
+    selected: () => swapPreview?.id || (S.walletTopUp?.showBalances ? 'stable-default' : 'stable-deposit'),
     select(id) {
       if (S.busy || transactionPreview?.session === S) return;
       if (this.screen() === 'quote') {
@@ -2738,13 +2742,15 @@
         return;
       }
       if (this.screen() !== 'balances') return;
-      if (id === 'stable-default') {
+      if (id === 'stable-default' || id === 'stable-deposit') {
         clearSwapPreview();
+        topUp().showBalances = id === 'stable-default';
         render();
         return;
       }
       if (!convertAccess('ya')) return toast('Connect YouApp Wallet to preview balances.');
       startSwapPreview(id);
+      topUp().showBalances = true;
       topUp().receivingWallet = 'ya';
       if (id === 'stable-error') topUp().balanceError = 'ya';
       else {
@@ -2871,6 +2877,7 @@
     const warning = $(frame, '.warn');
     $(frame, '.info').remove();
     $(frame, '.alt').remove();
+    const showBalances = guided && t.showBalances && canTopUpFromBalance();
     if (guided) {
       frame.classList.add('wr-local-deposit');
       set(frame, '.ttl', 'Stablecoin top up');
@@ -2883,7 +2890,7 @@
         card.insertAdjacentHTML('beforebegin', depositFields(t, wallet, wallets));
         setHTML(warning, 'span', "<b>Send on Ethereum only.</b> Stablecoins sent on other networks can't be recovered.");
         card.before(warning);
-        if (canTopUpFromBalance()) {
+        if (showBalances) {
           frame.classList.add('wr-stable-sources');
           card.insertAdjacentHTML('afterend', stableSources(wallet));
         }
@@ -2892,10 +2899,10 @@
         warning.remove();
         card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
       }
-      setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
-        <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/>
+      setHTML(card, '.qr', `<svg viewBox="${guided ? '-2 -2 41 41' : '-4 -4 45 45'}" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
+        <path fill="${guided ? 'var(--ink)' : 'var(--deep)'}" d="${stablecoinDemoQrPaths[addr]}"/>
         <rect x="13" y="13" width="11" height="11" rx="2" fill="white" shape-rendering="geometricPrecision"/></svg>`);
-      set(card, 'small', guided ? `Your Ethereum address · ${t.token} (demo)` : `Demo deposit address · ${t.token}`);
+      set(card, 'small', guided ? 'Your Ethereum address' : `Demo deposit address · ${t.token}`);
       if (guided) {
         const groups = addr.slice(2).match(/.{1,4}/g);
         setHTML(card, '.ad', `0x${esc(groups.slice(0, 5).join(' '))}<br>${esc(groups.slice(5).join(' '))}`);
@@ -2972,6 +2979,7 @@
       const t = topUp();
       if (!fundingChoices(t).includes(el.dataset.method)) return;
       delete t.transferReview;
+      delete t.showBalances;
       t.method = el.dataset.method;
       t.token = topUpAssets[t.currency];
       t.amount = t.payment && t.payment === S.pay
