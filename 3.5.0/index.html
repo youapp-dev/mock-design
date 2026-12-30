@@ -85,6 +85,9 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feature-controls fieldset{min-width:0; border:0; padding:0; margin:0 0 10px}
 .feature-controls legend{padding:0; margin-bottom:5px; color:var(--text-2); font-size:12.5px}
 .feature-scenarios{margin-top:14px}
+#customPacketCases{margin-bottom:14px}
+#customPacketCases h3:not(:first-child){margin-top:12px}
+#openCustomPacket{scroll-margin-top:18px}
 .feature-scenarios button[hidden]{display:none}
 .feature-scenarios [data-stable-stage][hidden]{display:none}
 .version-options:has(a[href*="scenario=campaign"]){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -260,6 +263,24 @@ button{font:inherit; color:inherit; cursor:pointer}
       <h2 id="featuresTitle">Features</h2>
       <div class="jumps"><button type="button" id="openErrorStates" aria-controls="errorCases">Error states<small>Payment, QR &amp; web app</small></button></div>
       <section class="feature-scenarios" id="errorCases" aria-label="Error state scenarios" hidden></section>
+      <div class="jumps"><button type="button" id="openCustomPacket" aria-controls="customPacketCases" aria-expanded="false">Custom Red Packet<small>Create, send &amp; receive</small></button></div>
+      <section class="feature-scenarios" id="customPacketCases" aria-label="Custom Red Packet scenarios" hidden>
+        <h3>Sender</h3>
+        <div class="jumps">
+          <button type="button" data-custom-packet="editor">Edit design</button>
+          <button type="button" data-custom-packet="draft">Ready to send</button>
+          <button type="button" data-custom-packet="sender-chat">Sender chat</button>
+          <button type="button" data-custom-packet="sent">Sent packet details</button>
+        </div>
+        <h3>Recipient</h3>
+        <div class="jumps">
+          <button type="button" data-custom-packet="recipient-chat">Recipient chat</button>
+          <button type="button" data-custom-packet="latest">Open my latest packet<small>Send a custom packet first</small></button>
+          <button type="button" data-custom-packet="unopened">Unopened packet</button>
+          <button type="button" data-custom-packet="claimed">Already opened</button>
+          <button type="button" data-custom-packet="expired">Expired packet</button>
+        </div>
+      </section>
       <div class="jumps"><button type="button" id="openCampaign">Campaign</button><button type="button" id="campaignAdmin">Campaign admin ↗</button></div>
       <section class="feature-scenarios" id="campaignCases" hidden>
         <h3 id="festivalTitle">Campaign scenarios</h3>
@@ -884,7 +905,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <link rel="stylesheet" href="prototype/receive-preview.css?v=receive-notice-retry">
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=campaign-current"></script>
-<script src="prototype/shell.js?v=youapp-error-states"></script>
+<script src="prototype/shell.js?v=custom-packet-chats"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 </body>

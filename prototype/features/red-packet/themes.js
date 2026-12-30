@@ -8,9 +8,19 @@ const redPacketThemes = Object.freeze({
   youapp: {name:'YouApp', preview:'#f4efff,#e9e0fb', scene:'#221052,#513095,#251056', sheet:'#fbf8ff,#eae0fa', card:'#754db4,#44238c'},
 });
 
+// The bundled host avatar includes white padding above and to the left of the portrait.
+const hostPortraitCrop = '9 14 80 80';
+function customPacketAvatar(key) {
+  if (IMG[key] !== IMG.hostbig) return img(key, '');
+  const portrait = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${hostPortraitCrop}">
+    <image href="${IMG[key]}" width="94" height="94"/>
+  </svg>`;
+  return `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(portrait)}" alt="">`;
+}
+
 // Keep the artwork with its packet so editing the next draft cannot change a sent one.
 class CustomPacketTheme {
-  constructor(color, artwork) {
+  constructor(color, artwork, profile = HOSTS.elsa) {
     this.name = 'Custom';
     this.color = color;
     this.artwork = artwork;
@@ -20,24 +30,29 @@ class CustomPacketTheme {
     this.scene = `${dark},${color},${dark}`;
     this.sheet = `#fff,${tint}`;
     this.card = [dark, `color-mix(in srgb, ${color} 38%, #170d31)`];
-    this.src = artwork || this.profileEnvelope();
+    this.src = this.envelope(artwork || IMG[profile.av] || IMG.avatar);
     Object.freeze(this);
   }
 
-  profileEnvelope() {
-    const profile = HOSTS.elsa;
-    const picture = IMG[profile.av] || IMG.avatar;
+  envelope(picture) {
+    const crop = picture === IMG.hostbig ? hostPortraitCrop : '0 0 94 94';
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 240 300">
       <defs>
-        <linearGradient id="shade" x2="0" y2="1"><stop stop-opacity="0"/><stop offset="1" stop-opacity=".58"/></linearGradient>
-        <clipPath id="photo"><circle cx="120" cy="123" r="51"/></clipPath>
+        <linearGradient id="shade" x2="0" y2="1"><stop stop-opacity="0"/><stop offset="1" stop-opacity=".38"/></linearGradient>
+        <linearGradient id="gold"><stop stop-color="#ffcd68"/><stop offset=".5" stop-color="#fff2c1"/><stop offset="1" stop-color="#ffcd68"/></linearGradient>
+        <clipPath id="photo"><circle cx="120" cy="150" r="67"/></clipPath>
       </defs>
       <rect width="240" height="300" rx="26" fill="${this.color}"/>
       <rect width="240" height="300" rx="26" fill="url(#shade)"/>
-      <path d="M0 64Q120 180 240 64" fill="none" stroke="#ffdc90" stroke-width="4"/>
-      <circle cx="120" cy="123" r="56" fill="#ffdc90"/>
-      <image href="${picture}" x="69" y="72" width="102" height="102" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)"/>
-      <text x="120" y="234" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="22" fill="white">${esc(profile.name)}</text>
+      <path d="M0 104Q120 204 240 104V114Q120 218 0 114Z" fill="#170d31" opacity=".15"/>
+      <path d="M0 104Q120 204 240 104" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <circle cx="120" cy="155" r="73" fill="#170d31" opacity=".18"/>
+      <circle cx="120" cy="150" r="73" fill="url(#gold)"/>
+      <g clip-path="url(#photo)">
+        <svg x="53" y="83" width="134" height="134" viewBox="${crop}">
+          <image href="${picture}" width="94" height="94" preserveAspectRatio="xMidYMid slice"/>
+        </svg>
+      </g>
     </svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }

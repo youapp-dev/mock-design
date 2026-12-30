@@ -551,6 +551,24 @@
   });
   const directRates = document.getElementById('directRates');
   const regularPacketCases = document.getElementById('regularPacketCases');
+  const customPacketCases = document.getElementById('customPacketCases');
+  const openCustomPacket = document.getElementById('openCustomPacket');
+  function launchCustomPacket(requested) {
+    if (!customPacketCases || !ready('a30') || !ready('w2')) return false;
+    const allowed = [...customPacketCases.querySelectorAll('[data-custom-packet]')].map(button => button.dataset.customPacket);
+    activeWallet('apCustomPreview:' + (allowed.includes(requested) ? requested : 'editor'));
+    status();
+    closeFeatureDrawer();
+    return true;
+  }
+  openCustomPacket?.addEventListener('click', () => launchCustomPacket('editor'));
+  if (customPacketCases) document.getElementById('fab').addEventListener('click', () => {
+    if (!customPacketCases.hidden) openCustomPacket.scrollIntoView({block:'start'});
+  });
+  customPacketCases?.addEventListener('click', event => {
+    const button = event.target.closest('[data-custom-packet]');
+    if (button) launchCustomPacket(button.dataset.customPacket);
+  });
   const packetAccessCases = document.getElementById('packetAccessCases');
   const merchantListingCases = document.getElementById('merchantListingCases');
   document.getElementById('openDirectRates')?.addEventListener('click', () => {
@@ -1055,6 +1073,18 @@
       directRates.hidden = active !== 'w2' || !['invite','rewards','tiers'].includes(st.screen);
       directRates.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(st.tier === b.dataset.directTier)));
       regularPacketCases.hidden = active !== 'a30' || !['aprecv','apform','apdet','aplist'].includes(st.screen) || Boolean(win('a30').__moonPacketContext?.());
+      if (customPacketCases) {
+        const selected = active === 'a30' && win('a30').__customPacketScenario?.();
+        customPacketCases.hidden = !selected;
+        openCustomPacket.setAttribute('aria-expanded', String(Boolean(selected)));
+        if (selected) {
+          const latest = customPacketCases.querySelector('[data-custom-packet="latest"]');
+          latest.disabled = !win('a30').__hasSentCustomPacket();
+          latest.querySelector('small').hidden = !latest.disabled;
+        }
+        customPacketCases.querySelectorAll('[data-custom-packet]').forEach(button =>
+          button.setAttribute('aria-pressed', String(button.dataset.customPacket === selected)));
+      }
       const listings = win(active).YouAppListings;
       const visible = listings && (['feedSearch','mer','listingClaim'].includes(st.screen) || (st.screen==='business' && win('w2').__merchantTabActive()));
       merchantListingCases.hidden = !visible;
@@ -1227,6 +1257,8 @@
       status();
     } else if (recovery && (requestedFeature === 'error-states' || launchJump === 'webAppError')) {
       recovery.open(params.get('scenario') || 'server');
+    } else if (requestedFeature === 'custom-red-packet' && launchCustomPacket(params.get('scenario'))) {
+      document.title = 'Custom Red Packet · 3.5.0';
     } else if (focusLink) {
       launchWeeklyFeature(requestedFeature, params.get('scenario'));
     } else if (invitationPanel && launchJump === 'seamless-referral') {
