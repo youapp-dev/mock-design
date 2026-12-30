@@ -369,8 +369,8 @@
 
   const css = document.createElement('style');
   css.textContent = `
-  #phone .pp-head{justify-content:flex-start; gap:12px}
-  #phone .pp-head h1{margin:0}
+  #phone .pp-head{display:grid; grid-template-columns:40px minmax(0,1fr) 40px}
+  #phone .pp-head h1{margin:0; text-align:center}
   #phone .pp-tabs{display:grid; grid-template-columns:1fr 1fr 1.2fr; flex:none; border-bottom:1px solid var(--a-line)}
   #phone .pp-tabs button{min-width:0; min-height:44px; padding:0 4px; border:0; border-bottom:2px solid transparent; background:none; color:var(--a-ink-2); font:600 14px/1.2 Inter,sans-serif}
   #phone .pp-tabs button[aria-selected="true"]{border-bottom-color:var(--a-indigo); color:var(--a-indigo)}

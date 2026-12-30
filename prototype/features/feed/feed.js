@@ -708,7 +708,7 @@
     return listingAccess() ? `<div class="merchant-owner-line">${title}${ownerEntry()}</div>${cards}` : title + cards;
   }
 
-  function openFeedSearch(entry) {
+  function openFeedSearch(entry, tab = 0) {
     if (tripsTabEnabled && entry === 'nav' && S.screen !== 'feedSearch') {
       if (S.screen !== 'feedSearchExplore') {
         keepFeedPosition();
@@ -722,9 +722,9 @@
     }
     keepFeedPosition();
     const railOffset = document.querySelector('.service-feed-categories')?.scrollLeft || 0;
-    S.feedSearch = {tab:0, query:'', mode:'', offset:0, railOffset, entry};
+    S.feedSearch = {tab, query:'', mode:'', offset:0, railOffset, entry};
     go('feedSearch');
-    document.getElementById('feedQuery')?.focus();
+    if (entry !== 'locals') document.getElementById('feedQuery')?.focus();
   }
   A.feedSearch = el => openFeedSearch(el.dataset.k);
   const searchExploreHeader = () => `<header class="feed-search-head feed-search-explore-head">
@@ -777,6 +777,7 @@
   A.feedSearchBack = () => {
     const {railOffset, entry} = S.feedSearch;
     back();
+    if (entry === 'locals') return;
     const rail = document.querySelector('.service-feed-categories');
     if (rail) rail.scrollLeft = railOffset;
     const trigger = entry === 'menu' ? '.service-feed-host-actions summary'
@@ -969,14 +970,14 @@
     if (scroll && S.screen === 'discover') current().offset = scroll.scrollTop;
   }
 
-  function selectView(key, focus, fromAroundYou = false, preserveHistory = false) {
+  function selectView(key, focus, fromAroundYou = false) {
     keepFeedPosition();
     S.discoverView = key;
     S.discoverFromAroundYou = fromAroundYou;
     S.htab = key === 'feed' ? 'serviceFeed' : 'discover';
     if (key !== 'feed') S.seg = key;
-    if (!preserveHistory) S.hist = [];
-    go('discover', {replace:!preserveHistory});
+    S.hist = [];
+    go('discover', {replace:true});
     if (focus) document.querySelector(focus)?.focus({preventScroll:true});
   }
 
@@ -990,7 +991,7 @@
     }
   };
   A.discoverHostsHome = () => selectView('locals','.service-feed-home');
-  if (localsActionsEnabled) A.findHosts = () => selectView('locals', '.service-feed-home', false, true);
+  if (localsActionsEnabled) A.findHosts = () => openFeedSearch('locals', 1);
 
   const navigate = A.nav;
   A.nav = button => {

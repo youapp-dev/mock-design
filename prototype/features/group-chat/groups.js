@@ -164,7 +164,7 @@ A.localsRetry = () => { S.localsContent = 'normal'; A.retry(); };
 A.localsMenuAction = guard(el => {
   const actions = {
     scan: () => A.pplOpen({dataset:{tab:'scan'}}),
-    qr: () => A.pplMyQr(),
+    qr: () => window.parent.__bridge('a30', 'invitationQr', {kyc:scen.kyc, wallet:scen.wallet, host:scen.host}),
     hosts: () => A.findHosts(),
     group: () => A.gNew(),
     follows: () => A.pplOpen(),

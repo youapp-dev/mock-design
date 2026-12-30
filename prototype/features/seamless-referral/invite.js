@@ -113,10 +113,17 @@
       ${copyButton(invite.code)}${actions}`;
     return page.innerHTML;
   };
-  function showQr(code) {
+  function selectQr(code) {
     sender = code || RF_ME.code;
     senderDestinations = code ? (code === RF_ME.code ? ['home'] : profiles[code].destinations) : personalDestinations();
     if (!senderDestinations.includes(chosen[sender]) || !code || code === RF_ME.code) chosen[sender] = senderDestinations[0];
+  }
+  walletEntryRoutes.invitationQr = () => {
+    selectQr();
+    return 'invitationQr';
+  };
+  function showQr(code) {
+    selectQr(code);
     if (S.screen === 'invitationQr') render();
     else go('invitationQr');
   }
