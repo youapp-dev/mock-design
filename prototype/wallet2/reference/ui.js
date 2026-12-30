@@ -1682,12 +1682,6 @@
   const topUpCurrency = token => Object.keys(topUpAssets).find(key => topUpAssets[key] === token) || currencyFor(token);
   const showFundingCurrencies = t => !modernFunding || t?.multiCurrency || (t && t.currency !== 'MYR');
   const bankFee = n => n > 0 ? .10 : 0;
-  const localMethods = {
-    bank: ['DuitNow transfer', 'Any Malaysian bank · instant'],
-    card: ['Debit or credit card', 'Visa, Mastercard'],
-    ewallet: ['E-wallet', 'TNG, Boost, GrabPay, ShopeePay'],
-    stable: ['Stablecoins'],
-  };
   const methods = [
     ['bank', 'DuitNow Transfer', bankFee, 'RM0.10'],
     ['card', modernFunding ? 'Card' : 'Debit or credit card', n => n * .02, '2%'],
@@ -1703,7 +1697,7 @@
   };
 
   function fundingChoices(t) {
-    if (modernFunding) return localFunding(t) ? Object.keys(localMethods) : ['card'];
+    if (modernFunding) return localFunding(t) ? ['card', 'ewallet', 'fpx', 'stable'] : ['card'];
     return t.currency === 'MYR' ? ['bank', 'card', 'ewallet', 'other', 'stable'] : ['card', 'stable'];
   }
 
@@ -2413,8 +2407,6 @@
       $(frame, '.ccs').remove();
     }
     if (modernFunding) frame.classList.add('wr-funding');
-    const guided = localFunding(t);
-    if (guided) frame.classList.add('wr-local-funding');
     const list = $(frame, '.mlist');
     const rows = $$(list, '.mr');
     const choices = fundingChoices(t);
@@ -2424,11 +2416,7 @@
       set(row, 'b', methods[index][1]);
       if (modernFunding) {
         $(row, '.fee')?.remove();
-        if (guided) {
-          const [title, detail] = localMethods[method];
-          set(row, 'b', title);
-          if (detail) set(row, 'small', detail);
-        } else if (fundingDetails[method]) {
+        if (fundingDetails[method]) {
           const [detail, logo] = fundingDetails[method];
           set(row, 'small', detail);
           setHTML(row, '.si', `<img src="assets/funding-${logo}.svg" width="32" height="32" alt="">`);
@@ -2437,9 +2425,7 @@
       bind(row, 'walletTopUpMethod', {method});
       return row;
     }));
-    if (guided && wHasYa()) {
-      set(frame, '.disc span', 'It goes straight into your own wallet. Only you can move it.');
-    } else $(frame, '.disc').remove();
+    $(frame, '.disc').remove();
     if (!wHasYa()) {
       $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
     }
@@ -2566,12 +2552,12 @@
       frame.classList.add('wr-local-amount');
       const source = {bank:'DuitNow', card:'card', ewallet:'e-wallet'};
       set(frame, '.ttl', `Top up with ${source[t.method]}`);
-      set(frame, '.tcs', `You get ${RM(subtotal)} in ringgit`);
     } else {
       set(frame, '.ttl', t.wallet === 'fiat' ? 'Top Up Fiat Wallet' : t.method === 'card' ? 'Top up with card' : `Top up · ${method[1]}`);
-      $(frame, '.tcs').remove();
     }
-    if (guided && t.method === 'card') {
+    $(frame, '.tcs').remove();
+    // Only the payment recovery preview supplies a demo card. Normal entry uses the provider WebView.
+    if (guided && t.method === 'card' && t.card != null) {
       const card = selectedCard();
       set(frame, '.sel b', cardLabel(card));
       set(frame, '.cardi', card.brand === 'Visa' ? 'VISA' : 'MC');
@@ -2763,16 +2749,13 @@
     const card = $(frame, '.qrc');
     const warning = $(frame, '.warn');
     $(frame, '.info').remove();
-    const alternative = $(frame, '.alt');
+    $(frame, '.alt').remove();
     if (guided) {
       frame.classList.add('wr-local-deposit');
       set(frame, '.ttl', 'Stablecoin top up');
       $(frame, '.aart').remove();
       $(frame, '.ccs').remove();
-      bind(alternative, 'back', {}, 'Use DuitNow or card instead');
-      set(alternative, 'b', 'Use DuitNow or card instead');
-      set(alternative, 'small', 'DuitNow RM0.10 · Card 2%');
-    } else alternative.remove();
+    }
     if (wallet) {
       const {addr} = wallet;
       if (guided) {
@@ -2781,7 +2764,7 @@
         card.before(warning);
         if (canTopUpFromBalance()) {
           frame.classList.add('wr-stable-sources');
-          alternative.insertAdjacentHTML('afterend', stableSources(wallet));
+          card.insertAdjacentHTML('afterend', stableSources(wallet));
         }
       } else {
         card.insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
@@ -2831,7 +2814,7 @@
     const quote = topUpQuote();
     const wallet = canChooseDestination(topUp()) ? receivingWallet(receivingWallets()) : null;
     const destination = wallet ? `${esc(moneyWalletName(wallet))} (${esc(xsShort(wallet.addr))})` : 'your wallet';
-    const source = guidedTopUp(topUp()) && topUp().method === 'card' ? ` with ${cardLabel(selectedCard())}` : '';
+    const source = guidedTopUp(topUp()) && topUp().method === 'card' && topUp().card != null ? ` with ${cardLabel(selectedCard())}` : '';
     return `<div class="grab"></div><h2 class="t-title">${esc(quote.method[1])}</h2><p class="t-body" style="margin:12px 0">Simulate paying ${RM(quote.total)}${source} to top up ${destination}.</p>${btn('Confirm top up', 'walletTopUpConfirm', {data:wallet ? `data-wallet="${esc(wallet.id)}"` : ''})}${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
   };
 

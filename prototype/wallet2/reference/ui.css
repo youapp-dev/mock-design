@@ -1694,20 +1694,8 @@
 .wallet-reference .wr-funding .ccs { background:transparent; }
 
 /* Ringgit top up, 3.5.0 */
-.wallet-reference .wr-local-funding {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding-bottom: 24px;
-}
-.wallet-reference .wr-local-funding .mr { min-height: 56px; padding: 9px 12px; }
-.wallet-reference .wr-local-funding .mr + .mr::before { left: 58px; right: 0; }
-.wallet-reference .wr-local-funding .mr b { font-size: 14px; }
-.wallet-reference .wr-local-funding .mr small { margin-top: 1px; font-size: 12px; }
-.wr-local-funding .mlist { margin-bottom: auto; }
-.wr-local-funding .disc { position: static; margin-top: 16px; align-items: center; font-family: Inter, sans-serif; }
-.wr-local-amount :is(.ttl,.bigamt,.bigamt span,.sel *,.tcs,.sum *,.paybtn,.keys div),
-.wr-local-deposit :is(.ttl,.warn,.qrc small,.alt b,.alt small,.two div) { font-family: Inter, sans-serif; }
+.wr-local-amount :is(.ttl,.bigamt,.bigamt span,.sel *,.sum *,.paybtn,.keys div),
+.wr-local-deposit :is(.ttl,.warn,.qrc small,.two div) { font-family: Inter, sans-serif; }
 .wr-local-amount .sel { margin-top: 14px; }
 .wr-local-amount .sel b { font-size: 14px; }
 .wr-local-amount .sel .cardi { font-size: 12px; }
@@ -1720,7 +1708,6 @@
 @media (max-height: 790px) {
   .wallet-reference .wr-local-amount:has(.wr-deposit-destination) {
     .bigamt.tc { margin-top: 4px; font-size: 34px; }
-    .tcs { margin-top: 2px; }
     .sel, .wr-deposit-destination, .sum, .paybtn { margin-top: 8px; }
     .sum > div { padding-block: 4px; }
     .paybtn { min-height: 48px; height: 48px; }
@@ -1817,8 +1804,6 @@
 .wr-local-deposit .two { margin-top: 10px; }
 .wr-local-deposit .pw { font-family: Inter, sans-serif; }
 .wr-local-deposit .pwc { margin-top: 8px; }
-.wallet-reference [data-reference].wr-local-deposit .alt { margin: auto 16px 0; padding-block: 9px; }
-.wr-local-deposit .alt small { display: block; margin-top: 3px; }
 .wr-local-deposit .wr-stable-heading { margin-top: 16px; }
 .wr-local-deposit > section { flex-shrink: 0; }
 @media (max-width: 370px) {

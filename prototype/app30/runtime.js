@@ -478,7 +478,7 @@ function finishOnb(){ S.hist=[]; S.session='user'; go('discover',{replace:true})
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  if (e.target.closest('a.merchant-chat-link, a.chat-location-directions')) return;
+  if (e.target.closest('a.merchant-chat-link, a.chat-location-directions, a.dl-text')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = A[el.dataset.act] || P[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); }
 });
@@ -1132,7 +1132,8 @@ function ov2(){
   }
   if (S.sheet==='postMenu'){
     const p = [...D.myPosts, ...D.posts].find(x=>x.id===S.menuPost); const own = p && p.by==='me';
-    h += sheet(`<div style="display:grid">${own ? `<button class="menurow" data-act="editPost">${ic('edit')}Edit post</button><button class="menurow danger" data-act="deletePostAsk">${ic('trash')}Delete post</button>`
+    const share = window.YouAppLinks && p ? `<button class="menurow" data-act="share" data-kind="personal-post">${ic('share')}Share post</button>` : '';
+    h += sheet(`<div style="display:grid">${share}${own ? `<button class="menurow" data-act="editPost">${ic('edit')}Edit post</button><button class="menurow danger" data-act="deletePostAsk">${ic('trash')}Delete post</button>`
       : `<button class="menurow" data-act="report" data-kind="post">${ic('flag')}Report post</button>`}</div>`, 'Post options');
   }
   if (S.sheet==='detailMenu'){
@@ -3968,6 +3969,7 @@ function msgHTML(m, c, idx){
   else if (m.t==='location' && m.place) body = `<span class="chat-location-card">
     <span class="chat-location-icon">${ic('pin')}</span><span class="chat-location-copy"><b>${esc(m.place.n)}</b><small>${esc(m.place.a)}</small></span></span>
     <a class="link chat-location-directions" href="${esc(locationDirections(m.place))}" target="_blank" rel="noopener noreferrer">Get Directions</a>`;
+  else if (window.YouAppLinks && m.t === 'text') body = window.YouAppLinks.text(m.text);
   else body = c.group && m.t === 'text' && window.YouAppMerchantPreviews
     ? merchantGroupText(m.text)
     : esc(m.text);
@@ -4009,7 +4011,7 @@ function chatHTML(c, o){
   else bar = `<div class="cbar2 ${S.ctext?'typing':''}"><button class="iconbtn" style="margin:0" data-act="cAttach" aria-label="Attach photo or video">${ic('clip')}</button><input class="cinput" id="${o.inId}" data-model="ctext" value="${esc(S.ctext||'')}" placeholder="Message" maxlength="1000" autocomplete="off"><button class="csend micb" data-act="recStart" aria-label="Record voice message">${ic('mic')}</button><button class="csend sendb" data-act="${o.sendAct}" aria-label="Send">${ic('send')}</button></div>`;
   return `<div class="screen">${statusBar()}${header}
     ${pinned?`<div class="pinbar"><button data-act="pinGo">${ic('pinm')}<span><b>Pinned message</b><small>${preview(pinned)}</small></span></button><button class="iconbtn" style="margin:0" data-act="mUnpin" aria-label="Unpin">${ic('close')}</button></div>`:''}
-    <div class="scroll chatbg" id="chatScroll">${o.top||''}${msgs.map((m,i)=>msgHTML(m,c,i)).join('')}</div>
+    <div class="scroll chatbg" id="chatScroll">${o.top||''}${msgs.map((m,i)=>msgHTML(m,c,i)).join('')}${window.YouAppLinks?.card(c) || ''}</div>
     <div class="cfoot">${reply}${bar}</div></div>`;
 }
 V.chat = () => { const c = conv(); c.unread = 0; const hk = Object.keys(HOSTS).find(k=>HOSTS[k].name===c.name);

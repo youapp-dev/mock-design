@@ -468,6 +468,17 @@
   }
   window.__invites = {
     scenarios, showQr, scenario, receive, complete, returning, settingsOwner, owner:() => sender,
+    previewLink(code, to, variant) {
+      const invite = resolve(code, to);
+      if (!invite) return scenario('invalid');
+      sender = invite.code;
+      chosen[sender] = invite.to;
+      if (sender === 'MOONEXE' && variant === 'same') {
+        vip.clear();
+        return moon.scenario('chat');
+      }
+      scenario(['same','linked','unverified'].includes(variant) ? variant : 'returning');
+    },
     personalLink:() => { const invite = personalInvite(); return link(invite.code, invite.to); },
     personalQr:() => poster(personalInvite()).src,
     visible(renderer, screen) {

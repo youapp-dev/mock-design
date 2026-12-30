@@ -1343,7 +1343,7 @@
     url.search = new URLSearchParams({app:'app30',jump:'discover',post:post.listing.id});
     A.shareFeedPost({
       id:post.listing.id,
-      url:url.href,
+      url:window.YouAppLinks?.url('post/' + post.listing.id) || url.href,
       title:post.merchant ? post.listing.name : post.listing.title,
       host:post.merchant ? '' : HOSTS[post.listing.host]?.name,
       location:post.location,

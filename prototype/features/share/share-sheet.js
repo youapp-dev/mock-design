@@ -13,7 +13,8 @@
   const ST = () => S.sh31 || (S.sh31 = {sel:[], q:'', search:false, what:'service'});
   const open31 = (what, merchantId, post) => {
     const hasVariant = S.mxShareVariant && window.YouAppMerchantPreviews.items[S.mxShareVariant]?.id === merchantId;
-    S.sh31 = {sel:[], q:'', search:false, what, merchantId, post, previewKey:hasVariant ? S.mxShareVariant : merchantId};
+    const path = window.YouAppLinks && window.YouAppDeeplinkSharePath(what);
+    S.sh31 = {sel:[], q:'', search:false, what, merchantId, post, path, previewKey:hasVariant ? S.mxShareVariant : merchantId};
     openSheet('share31');
   };
   const postContacts = [...new Map([
@@ -23,12 +24,12 @@
   const shareContacts = () => {
     const what = ST().what;
     const contacts = what === 'post' ? postContacts : CONTACTS;
-    return ['place','post'].includes(what) ? contacts.filter(([name])=>!C6().blocked.some(person=>person.name === name)) : contacts;
+    return ST().path || ['place','post'].includes(what) ? contacts.filter(([name])=>!C6().blocked.some(person=>person.name === name)) : contacts;
   };
   const shareGroups = () => groups().filter(g => !g.gone && (myRole(g) !== 'member' || g.perm.send));
   const shareRecipients = () => [
     ...shareContacts(),
-    ...(ST().merchantId ? shareGroups().map(group => [group.name, null, group]) : []),
+    ...(ST().merchantId || ST().path ? shareGroups().map(group => [group.name, null, group]) : []),
   ];
   const merchantPreview = key => {
     const catalog = window.YouAppMerchantPreviews;
@@ -197,7 +198,12 @@
   /* Service details, Activity details and the Merchant page use this sheet */
   const KIND = {service:'service', experience:'activity', activity:'activity'};
   const _share = A.share;
-  A.share = el => { const k = el && el.dataset && KIND[el.dataset.kind]; if (k && !isGuest()) { open31(k); return; } return _share(el); };
+  A.share = el => {
+    const kind = el?.dataset.kind;
+    const key = window.YouAppLinks && ['profile','personal-post'].includes(kind) ? kind : KIND[kind];
+    if (key && !isGuest()) return open31(key);
+    return _share(el);
+  };
   A.shareFeedPost = post => open31('post', undefined, post);
   const _mx = A.mxShare;
   if (_mx) A.mxShare = el => { if (isGuest()) return _mx(el); open31('place', S.mer); };
@@ -293,10 +299,16 @@
       }
       if (k === 'copy') {
         const state = ST();
-        try { await navigator.clipboard.writeText(state.post?.url || 'https://youapp.ai/share/demo'); }
+        const link = state.path ? window.YouAppLinks.url(state.path) : state.post?.url || 'https://youapp.ai/share/demo';
+        try { await navigator.clipboard.writeText(link); }
         catch { toast('Could not copy the link. Try again.'); return; }
         if (S.sheet === 'share31' && ST() === state) { S.sheet = null; render(); }
         toast('Link copied.');
+        return;
+      }
+      if (st.path) {
+        if (scen.network === 'offline') return toast('No internet connection. Try again when connected, or copy the link.', 'err');
+        window.YouAppLinks.share(st.path, k);
         return;
       }
       if (st.post && ['whatsapp','facebook'].includes(k)) {
@@ -332,18 +344,22 @@
         MX.shareInChat(st.merchantId, selected);
         return;
       }
-      if (st.post) {
+      if (st.post || st.path) {
         if (isGuest()) return openSheet('loginGuest');
         if (scen.network === 'offline') return toast('No internet connection. Try again when connected.','err');
         const conversations = C6().convs;
-        for (const [name,avatar] of shareContacts().filter(([name])=>st.sel.includes(name))) {
-          let chat = conversations.find(item=>!item.group && item.name === name);
+        const chosen = shareRecipients().filter(([name,,group]) => st.sel.includes(group?.id || name));
+        if (chosen.length !== st.sel.length) return toast('Review the recipients before sending.', 'err');
+        for (const [name,avatar,group] of chosen) {
+          let chat = group || conversations.find(item=>!item.group && item.name === name);
           if (!chat) {
             chat = {id:`c-feed-${nid()}`,name,av:avatar,msgs:[]};
             conversations.unshift(chat);
           }
           chat.at = 'Today';
-          addMsg(chat.msgs,{id:nid(),me:true,t:'feed-post',feedPostId:st.post.id,text:st.post.title,at:nowHM()});
+          const content = st.path ? {t:'text', text:'https://youapp.ai/' + st.path}
+            : {t:'feed-post',feedPostId:st.post.id,text:st.post.title};
+          addMsg(chat.msgs,{id:nid(),me:true,...content,at:nowHM()});
         }
       }
       S.sheet = null; render(); toast(st.sel.length > 1 ? `Sent to ${st.sel.length} people.` : `Sent to ${st.sel[0]}.`);

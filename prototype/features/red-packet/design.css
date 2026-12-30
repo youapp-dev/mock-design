@@ -553,6 +553,41 @@
 .rp-roster summary:focus-visible { outline-offset:-2px; }
 .rp-modern .rp-roster summary::-webkit-details-marker { display:none; }
 .rp-theme-options .rp20-theme:focus-visible { outline-offset:-3px; }
+.rp-custom-add {
+  width:34px; height:42px; display:grid; place-items:center;
+  border:1.5px dashed currentColor; border-radius:6px; background:#f6f2ff; color:#5934b7;
+}
+.rp-custom-add svg { width:18px; height:18px; }
+.rp-custom-art { aspect-ratio:4/5; object-fit:contain; }
+.rp-custom-sheet {
+  box-sizing:border-box; margin:auto 0 0; padding:16px 20px max(20px,env(safe-area-inset-bottom));
+  width:100%; max-width:none; max-height:96dvh; overflow:auto; overscroll-behavior:contain;
+  border:0; border-radius:26px 26px 0 0; color:#1e1050; background:white; font:600 14px Inter,sans-serif;
+  --rp-primary:linear-gradient(110deg,#9b6bbc,#40208f);
+}
+.rp-custom-sheet::backdrop { background:#180f3a80; }
+.rp-custom-sheet header, .rp-custom-sheet label, .rp-custom-colors {
+  display:flex; justify-content:space-between; align-items:center; gap:4px;
+}
+.rp-custom-sheet h2 { font-size:20px; margin:0; }
+.rp-custom-sheet h3 { font-size:14px; margin:18px 0 8px; }
+.rp-custom-sheet :where(button:not(.rp20-primary)) { background:none; color:inherit; border:0; padding:0; font:inherit; }
+.rp-custom-sheet header button { display:grid; place-items:center; width:44px; height:44px; margin-right:-10px; }
+.rp-custom-sheet svg { width:20px; height:20px; }
+.rp-custom-preview { margin-top:12px; border-radius:20px; height:clamp(126px,24dvh,190px); display:grid; place-items:center; }
+.rp-custom-preview img { height:clamp(100px,19dvh,150px); width:auto; }
+.rp-custom-colors button { width:44px; min-width:0; height:44px; display:grid; place-items:center; }
+.rp-custom-colors button::before, .rp-custom-colors svg { grid-area:1/1; }
+.rp-custom-colors button::before { content:''; background:var(--tone); width:32px; height:32px; border-radius:50%; }
+.rp-custom-colors [aria-pressed=true]::before { outline:2px solid var(--tone); outline-offset:2px; }
+.rp-custom-colors svg { color:white; }
+.rp-custom-colors [aria-pressed=false] svg { visibility:hidden; }
+.rp-custom-sheet label { margin:8px 0 16px; }
+.rp-custom-sheet input[type=color] { cursor:pointer; width:52px; height:40px; padding:2px; border:1px solid #e9e1f6; background:white; border-radius:10px; }
+.rp-custom-sheet .rp-custom-upload { border:1px solid #ded3f5; border-radius:24px; color:#492895; }
+.rp-custom-sheet > button { width:100%; min-height:44px; }
+.rp-custom-sheet p { color:#6e658b; font:500 12px/1.4 Inter,sans-serif; text-align:center; margin:8px 0; }
+.rp-custom-sheet .rp20-primary { margin-top:8px; min-height:50px; }
 @media(max-width:350px) {
   .rp-modern .rp20-result { padding-inline:12px; }
   .rp-modern .rp20-result-actions button { gap:4px; padding:6px; font-size:12px; }

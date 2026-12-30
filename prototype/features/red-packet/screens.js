@@ -90,7 +90,9 @@ function apBal() {
   const base = window.parent.YouAppPrototypeWallet?.baseCents() ?? fallback;
   return Math.max(0, base + redPackets.balanceDelta());
 }
+const linkPreviewToken = ':link-preview';
 const apGet = token => {
+  if (token === linkPreviewToken) return S.apLinkPreview;
   if (token?.startsWith('moon-')) {
     const packet = moonPacket();
     return packet?.token === token ? packet : undefined;
@@ -664,7 +666,7 @@ V.aplist = () => {
     const [status, tone] = STL[a.status];
     const sender = who(a.creator);
     const theme = redPacketTheme(a.theme);
-    const themeName = redPacketThemes[theme].name;
+    const themeName = redPacketDesign(theme).name;
     return `<li><button type="button" class="aphist-row" data-side="${tab}" data-state="${a.status}" data-act="${sent ? 'apDetail' : 'apOpenTok'}" data-tok="${esc(a.token)}">
       <span class="aphist-row-icon" style="${redPacketThemeStyle(theme)}" aria-hidden="true">${redPacketArt(theme, 'packet', 'rp20-history-thumb')}</span>
       <span class="aphist-row-copy"><b>${esc(a.msg || 'Best wishes!')}</b><small>${themeName} &middot; ${sent ? apOpenedLabel(a) : `From ${esc(sender.n)}`}</small></span>
@@ -865,7 +867,13 @@ Object.assign(A, {
   apPickChat: () => { S.apPickK = 'chat'; openSheet('apPick'); },
   apPickGroup: () => { S.apPickK = 'group'; openSheet('apPick'); },
   apSendTo: el => { const v = sendCard(el.dataset.id, S.apTok); if (!v) return; S.sheetAnim = false; render(); toast(`Red Packet sent to ${v.name}.`); },
-  apCopy: () => { const a = apGet(S.apTok); try { navigator.clipboard.writeText('https://' + link(a)).catch(()=>{}); } catch(e) {} toast('Red Packet link copied.'); },
+  apCopy: async () => {
+    const a = apGet(S.apTok);
+    const url = window.YouAppLinks?.url('angpao/' + a.token) || 'https://' + link(a);
+    try { await navigator.clipboard.writeText(url); }
+    catch { toast('Could not copy the link. Try again.'); return; }
+    toast('Red Packet link copied.');
+  },
   apDetail: el => { if (el && el.dataset && el.dataset.tok) S.apTok = el.dataset.tok; go('apdet'); },
   apList: () => { S.apTab = 'sent'; go('aplist'); },
   apTab: el => {
@@ -990,6 +998,35 @@ function apDemo(st){ apSeed(); S.apSim = null; S.apJust = false; S.apSource = nu
   if (!r) r = redPackets.create({creator:'kwang', type:'random', total:1888, count:6, msg:'Ong ah!'});
   S.apTok = r.token; return 'aprecv'; }
 window.__apDemo = apDemo;
+
+// Only a real, known token can enter the claim flow. Terminal examples belong to
+// the current preview, not the store: they never credit the wallet or enter History.
+window.__apOpenLink = (token, variant) => {
+  if (typeof token !== 'string' || token === linkPreviewToken) return false;
+  if (!['valid', 'claimed', 'exhausted', 'expired'].includes(variant)) return false;
+  if (token.startsWith(PACKET_TEST_TOKEN_PREFIX)) C6();
+  // Pasted links also work in the ordinary 3.4.0 chat outside weekly review.
+  const packet = apGet(token) || (token === 'apLaraEqual' && redPackets.create({
+    token, creator:'lara', type:'equal', per:500, count:4, msg:'Thanks for joining us!',
+  }));
+  if (!packet || packet.welcomeReward) return false;
+  S.apLinkPreview = null;
+  if (variant !== 'valid') {
+    const expired = variant === 'expired';
+    const amounts = packet.type === 'equal' ? [500, 500] : [300, 500];
+    S.apLinkPreview = {
+      token:linkPreviewToken, type:packet.type, theme:packet.theme, creator:packet.creator, msg:packet.msg,
+      status:expired ? 'EXPIRED' : 'FULLY_CLAIMED', count:isLucky(packet) ? null : amounts.length,
+      total:amounts[0] + amounts[1], slots:expired ? [] : [
+        {amt:amounts[0], by:'catherine', at:'09:30'},
+        {amt:amounts[1], by:variant === 'claimed' ? 'me' : 'daniel', at:'09:32'},
+      ],
+    };
+  }
+  S.apSim = apTestGates.get(token) || null;
+  A.apOpenTok({dataset:{tok:S.apLinkPreview ? linkPreviewToken : token}});
+  return true;
+};
 Object.assign(appEntryRoutes, {
   moonPacket(open, context) {
     const packet = moonPacket();
@@ -1089,6 +1126,100 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     </section>`;
   }
 
+  async function packetArtwork(file) {
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      throw new Error('Unsupported artwork');
+    }
+    const image = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 960 / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/webp', .92);
+    } finally {
+      image.close();
+    }
+  }
+
+  function editCustomPacket() {
+    const form = S.apf;
+    const current = form.theme instanceof CustomPacketTheme ? form.theme : form.customTheme;
+    const colors = ['#5331ba','#aa2038','#195e99','#11685c','#b03f82','#bb6322'];
+    const hint = 'PNG, JPG or WebP · Up to 5 MB';
+    let artwork = current?.artwork;
+    const sheet = document.createElement('dialog');
+    sheet.className = 'rp-custom-sheet';
+    sheet.setAttribute('aria-labelledby','rpCustomTitle');
+    sheet.innerHTML = `<header><h2 id="rpCustomTitle">Custom Red Packet</h2>
+      <button type="button" aria-label="Close">${ic('close')}</button></header>
+      <div class="rp-custom-preview"></div>
+      <h3>Packet color</h3>
+      <div class="rp-custom-colors">${colors.map(color => `<button type="button" data-color="${color}" style="--tone:${color}" aria-label="Color ${color}">${ic('check')}</button>`).join('')}</div>
+      <label>Custom color<input type="color" value="${current?.color || colors[0]}"></label>
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button type="button" class="rp-custom-upload"></button>
+      <p role="status">${hint}</p>
+      <button type="button" class="rp-custom-reset" hidden>Use profile photo</button>
+      <button type="button" class="rp20-primary">Use design</button>`;
+    const preview = sheet.querySelector('.rp-custom-preview');
+    const paint = sheet.querySelector('[type=color]');
+    const file = sheet.querySelector('[type=file]');
+    const upload = sheet.querySelector('.rp-custom-upload');
+    const reset = sheet.querySelector('.rp-custom-reset');
+    const apply = sheet.querySelector('.rp20-primary');
+    const status = sheet.querySelector('[role=status]');
+    let draft;
+    function refresh() {
+      draft = new CustomPacketTheme(paint.value, artwork);
+      preview.style.background = `linear-gradient(160deg,${draft.preview})`;
+      preview.innerHTML = redPacketArt(draft,'packet');
+      sheet.querySelectorAll('[data-color]').forEach(button => {
+        button.setAttribute('aria-pressed',button.dataset.color === paint.value);
+      });
+      upload.textContent = artwork ? 'Change artwork' : 'Upload artwork';
+      reset.hidden = !artwork;
+    }
+    sheet.querySelector('header button').onclick = () => sheet.close();
+    sheet.addEventListener('close', () => sheet.remove());
+    sheet.onclick = event => {
+      const swatch = event.target.closest('[data-color]');
+      if (swatch) {
+        paint.value = swatch.dataset.color;
+        refresh();
+      }
+      if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) sheet.close();
+    };
+    paint.oninput = refresh;
+    upload.onclick = () => file.click();
+    file.onchange = async () => {
+      if (!file.files.length) return;
+      upload.disabled = reset.disabled = apply.disabled = true;
+      status.textContent = 'Loading artwork…';
+      try {
+        artwork = await packetArtwork(file.files[0]);
+        status.textContent = hint;
+        refresh();
+      } catch {
+        status.textContent = 'Choose a valid PNG, JPG or WebP up to 5 MB.';
+      } finally {
+        file.value = '';
+        upload.disabled = reset.disabled = apply.disabled = false;
+      }
+    };
+    reset.onclick = () => { artwork = null; status.textContent = hint; refresh(); };
+    apply.onclick = () => {
+      sheet.close();
+      updateCreationControl('[data-act="apCustom"]', () => {
+        form.theme = draft;
+      });
+    };
+    refresh();
+    document.querySelector('#phone').append(sheet);
+    sheet.showModal();
+  }
+
   V.apform = () => {
     if (!apReady() || S.apSim) return gateHTML(AP_CREATE_TITLE, 'send a red packet');
     const f = S.apf ||= apfNew();
@@ -1096,6 +1227,7 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     const chat = apConversation(S.apCtx);
     const r = apCalc(chat);
     const theme = redPacketTheme(f.theme);
+    const custom = theme instanceof CustomPacketTheme ? theme : f.customTheme;
     const lucky = isLucky(f);
     const recipients = Math.min(r.n, r.maxPeople);
     const groupCount = r.needsCount && recipients > 0 && (lucky || r.groupPeople !== null) ? `<span class="rp20-recipient-count">${r.n > r.maxPeople ? 'Up to ' : ''}${recipients} recipient${recipients === 1 ? '' : 's'}</span>` : '';
@@ -1113,6 +1245,8 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
         <div class="rp20-preview" aria-hidden="true">${redPacketArt(theme, previewArt, 'rp20-preview-background' + (previewArt === 'scene' ? ' rp20-preview-crop' : ''))}${redPacketArt(theme, 'packet', 'rp20-packet')}</div>
         <div class="rp20-themes${festivePackets ? ' rp-theme-options' : ''}" role="group" aria-label="Packet design">
           ${Object.entries(redPacketThemes).map(([key, design]) => `<button type="button" class="rp20-theme" data-act="apTheme" data-v="${key}" aria-pressed="${theme === key}">${redPacketArt(key,'packet')}<span>${design.name}</span></button>`).join('')}
+          ${prototypeRelease === '3.5.0' ? `<button type="button" class="rp20-theme" data-act="apCustom" aria-haspopup="dialog" aria-pressed="${theme === custom}">
+            ${custom ? redPacketArt(custom,'packet') : `<span class="rp-custom-add">${PLUS}</span>`}<span>Custom</span></button>` : ''}
         </div>
         <div class="apseg ap-modes${festivePackets ? ' rp-splits' : ''}" role="group" aria-label="Red Packet type">${Object.entries(AP_TYPES).map(([v,t]) => `<button type="button" aria-pressed="${f.type===v}" data-act="apType" data-v="${v}">${t}</button>`).join('')}</div>
         <section class="rp20-box rp20-amount-box">
@@ -1150,6 +1284,7 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     </div>`;
   };
   Object.assign(A, {
+    apCustom: editCustomPacket,
     apTheme: el => {
       const theme = redPacketTheme(el.dataset.v);
       if (theme === S.apf.theme) return;
@@ -1157,6 +1292,7 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
         if (festivePackets && (!S.apf.msg.trim() || S.apf.msg === packetGreeting(S.apf.theme))) {
           S.apf.msg = packetGreeting(theme);
         }
+        if (S.apf.theme instanceof CustomPacketTheme) S.apf.customTheme = S.apf.theme;
         S.apf.theme = theme;
       });
       document.querySelector('.rp-theme-options [aria-pressed="true"]')?.scrollIntoView({block:'nearest', inline:'nearest'});

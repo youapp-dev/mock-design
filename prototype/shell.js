@@ -101,6 +101,7 @@
   };
   const ctxOf = k => { try { return win(k).__state(); } catch(e){ return {}; } };
   function jump(name, appContext = {}) {
+    win('a30').YouAppLinks?.leave();
     if (name === 'webAppError') return recovery ? recovery.open('server') : previewError();
     if (document.getElementById('wvOv').classList.contains('on')) window.__yaFormClose();
     win(active).__campaign?.close();
@@ -809,6 +810,7 @@
       win('w2').__fundingPreview.select(mode);
     }
     const launch = {
+      deeplink: () => installDeeplinkPanel({jump, closeP, app:win('a30'), params}),
       'direct-referral': () => {
         activeWallet('invite');
         tap(directRates, 'directTier', ['vip', 'svip'].includes(scenario) ? scenario : 'free');
@@ -851,6 +853,7 @@
       'seamless-referral':invitationPanel, 'give-vip-get-vip':vipScenarios,
       'moonexe-welcome-reward':moonReferralScenarios, 'locals-and-chat':localsChatScenarios,
       'duitnow-transfer':fundingModes,
+      deeplink:document.getElementById('deeplinkCases'),
     }[name];
     // Keep controls within reach in both the desktop panel and mobile drawer.
     const features = weeklyFeatures.closest('section');
@@ -1197,6 +1200,7 @@
     const phone = win(key).document.getElementById('phone');
     if (phone) new MutationObserver(() => {
       if (active !== key) return;
+      if (key === 'a30') win(key).YouAppLinks?.returned();
       if (swapScenarios || myMoneyScenarios || moonReferralScenarios || serviceFeedScenarios || upcomingBookingScenarios || notificationScenarios) status();
       else updateDemoInputs();
     }).observe(phone, {childList:true});
@@ -1204,6 +1208,12 @@
     if (started || loaded.size !== Object.keys(F).length) return;
     started = true;
     initInvitations();
+    if (win('a30').YouAppLinks) {
+      win('a30').YouAppLinks.invite = (code, to, variant) => {
+        show('w2');
+        win('w2').__invites.previewLink(code, to, variant);
+      };
+    }
     document.getElementById('loading').remove();
     syncMerchantLoad();
     status();

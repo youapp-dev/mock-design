@@ -184,8 +184,11 @@ let ws;
         key:row.dataset.method,
         fits:row.scrollWidth <= row.clientWidth && row.offsetHeight >= 44,
       }))`);
-      const guided = await wallet("!!document.querySelector('.wr-local-funding')");
-      assert.deepEqual(rows.map(row => row.key), guided ? ['bank','card','ewallet','stable'] : ['card','ewallet','fpx','stable']);
+      assert.deepEqual(rows.map(row => row.key), ['card','ewallet','fpx','stable']);
+      await until(() => wallet(`[...document.querySelectorAll('.wr-funding .mr .si img')].every(img => img.complete && img.naturalWidth > 0)`), 'funding logos');
+      assert.deepEqual(await wallet(`[...document.querySelectorAll('.wr-funding .mr')].map(row => row.querySelector('.si img')?.getAttribute('src') || null)`),
+        ['assets/funding-cards.svg','assets/funding-boost.svg','assets/funding-fpx.svg',null]);
+      assert.equal(await wallet("!!document.querySelector('.wr-funding .disc')"), false);
       assert.ok(rows.every(row => row.fits));
       return;
     }
@@ -483,7 +486,7 @@ let ws;
     for (const [version, method, width, height, total] of [
       ['3.5.0', 'card', 390, 854, '20.40'],
       ['3.5.0-changes', 'ewallet', 375, 812, '20.50'],
-      ['3.4.0', 'bank', 320, 640, '20.10'],
+      ['3.4.0', 'fpx', 320, 640, '20.10'],
     ]) {
       await cdp('Emulation.clearDeviceMetricsOverride');
       await cdp('Page.navigate', {url:address + version + '/'});
@@ -493,6 +496,9 @@ let ws;
       await state('home');
       await wallet("scen.kyc = 'passed'; scen.wl = 'ya'; render()");
       await act('walletReferenceTopUp');
+      await cdp('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:true});
+      await checkTopUpLayout();
+      await screenshot(`topup-methods-${width}.png`);
       await act('walletTopUpMethod', `[data-method="${method}"]`);
       await state('walletTopUpAmount');
       assert.match(await wallet("document.querySelector('.wr-deposit-single-wallet').innerText"), /YouApp Wallet/);
@@ -503,11 +509,11 @@ let ws;
         assert.ok(await wallet(`(() => {
           const frame = document.querySelector('[data-reference="topcard"]');
           const field = frame.querySelector('.wr-deposit-destination');
-          const gap = field.getBoundingClientRect().top - frame.querySelector('.sel').getBoundingClientRect().bottom;
-          return frame.querySelector('.tcs').textContent.includes('RM222.00') && field.previousElementSibling.matches('.sel') &&
-            gap >= 8 && gap <= 20 &&
+          const gap = field.getBoundingClientRect().top - frame.querySelector('.bigamt').getBoundingClientRect().bottom;
+          return !frame.querySelector('.tcs, .sel, .cardi, input') && field.previousElementSibling.matches('.bigamt') &&
+            gap >= 12 && gap <= 20 &&
             frame.querySelector('.keys').getBoundingClientRect().bottom <= innerHeight;
-        })()`), 'The demo card precedes the receiving wallet and the keypad fits');
+        })()`), 'Card details stay in the provider WebView and the wallet follows the amount');
         await screenshot('topup-card-single.png');
         for (let i = 0; i < 3; i++) await act('walletTopUpDelete');
       }
@@ -522,15 +528,13 @@ let ws;
       })()`), `${method} destination fits at ${width}px`);
       await screenshot(`topup-${method}.png`);
       for (const key of '20') await act('walletTopUpKey', `[data-k="${key}"]`);
-      assert.equal(await wallet("!!document.querySelector('[data-reference=topcard] .tcs')"), true);
+      assert.equal(await wallet("!!document.querySelector('[data-reference=topcard] .tcs')"), false);
       await picker();
       assert.equal(await wallet(`document.querySelector('[data-act="walletTopUpReceiveTo"][aria-pressed="true"]').dataset.id`), 'ya');
       await screenshot(`topup-${method}-picker.png`);
       await act('walletTopUpReceiveTo', '[data-id="mm"]');
       if (method === 'card') {
-        await act('sheet', '[data-s="walletFundingCard"]');
-        await act('walletFundingCard', '[data-index="1"]');
-        assert.match(await wallet("document.querySelector('.sel b').innerText"), /Mastercard/);
+        assert.equal(await wallet("!!document.querySelector('[data-reference=topcard] .sel')"), false);
         await act('sheet', '[data-s="walletTopUpConfirm"]');
         await wallet("scen.wl = 'ya'");
         await act('walletTopUpConfirm');
@@ -542,7 +546,7 @@ let ws;
         await picker();
         await act('walletTopUpReceiveTo', '[data-id="mm"]');
         await act('back');
-        await act('walletTopUpMethod', '[data-method="bank"]');
+        await act('walletTopUpMethod', '[data-method="fpx"]');
         assert.match(await wallet("document.querySelector('.wr-deposit-destination').innerText"), /MetaMask/);
         await act('back');
         await act('walletTopUpMethod', '[data-method="card"]');
@@ -667,7 +671,7 @@ let ws;
     })()`);
     await wallet("scen.wl = 'ya'; render()");
     await openDeposit();
-    assert.equal(await wallet(`document.querySelectorAll('.wr-deposit-picker').length`), 1);
+    assert.equal(await wallet(`document.querySelectorAll('.wr-deposit-picker').length`), 2);
     await cdp('Emulation.setDeviceMetricsOverride', {width:390, height:891, deviceScaleFactor:1, mobile:true});
     assert.ok(await wallet(`document.querySelector('.wr-stablecoin-deposit .qrc')?.getBoundingClientRect().bottom <= innerHeight - 16`));
     await screenshot('stablecoin-topup-single.png');
@@ -686,7 +690,7 @@ let ws;
         const qr = card.querySelector('.qr').getBoundingClientRect();
         const gutter = card.getBoundingClientRect().left - frame.getBoundingClientRect().left;
         return gutter === 16 && frame.scrollWidth === frame.clientWidth && qr.width === qr.height &&
-          frame.querySelector('.alt') && network.nextElementSibling === card &&
+          !frame.querySelector('.alt') && network.nextElementSibling === card &&
           card.getBoundingClientRect().top >= network.getBoundingClientRect().bottom + 8 &&
           frame.querySelector('.wr-deposit-picker:nth-child(2) summary').offsetHeight >= 48;
       })()`), `Deposit layout fits at ${width}px`);
@@ -2790,7 +2794,7 @@ let ws;
   await act('walletReferenceTopUp');
   await frame('topup');
   await checkTopUpLayout();
-  await act('walletTopUpMethod', '[data-method="bank"]');
+  await act('walletTopUpMethod', '[data-method="fpx"]');
   await frame('topcard');
   for (const key of '100') await act('walletTopUpKey', `[data-k="${key}"]`);
   assert.match(await wallet(`document.querySelector('.paybtn').textContent`), /100\.10/);
