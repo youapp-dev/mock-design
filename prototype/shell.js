@@ -813,10 +813,7 @@
         activeWallet('invite');
         tap(directRates, 'directTier', ['vip', 'svip'].includes(scenario) ? scenario : 'free');
       },
-      'wallet-top-up': () => {
-        openFunding(['multi','fpx'].includes(scenario) ? scenario : 'myr');
-        if (scenario === 'fpx') wallet.querySelector('#phone [data-method="fpx"]')?.click();
-      },
+      'wallet-top-up': () => openFunding(['multi','fpx'].includes(scenario) ? scenario : 'myr'),
       'merchant-listings': () => openListingSearch(['add','empty','search','status','detail','managed','multiple'].includes(scenario) ? scenario : 'claim'),
       'festive-red-packets': () => {
         const choice = [...regularPacketCases.querySelectorAll('[data-packet-preview]')]
@@ -843,10 +840,7 @@
         else if (['loading','error'].includes(scenario)) win('a30').__set('localsContent', scenario);
         else app.querySelector('.locals-actions summary')?.click();
       },
-      'duitnow-transfer': () => {
-        openFunding('transfer');
-        if (scenario !== 'methods') wallet.querySelector('#phone [data-method="bank"]')?.click();
-      },
+      'duitnow-transfer': () => openFunding(scenario === 'methods' ? 'myr' : 'transfer'),
     };
     if (!Object.hasOwn(launch, name)) return;
     launch[name]();

@@ -195,17 +195,19 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Top up by payment method in 3.4.0 and 3.5.0
 
-The supplied wallet screen reference supersedes the earlier MYR method list, card entry layout and horizontal coin selector for 3.4.0 and both 3.5.0 previews. Open **YouPage → Top up** with an active YouApp Wallet. Use **Top Up scenarios** for the currency preview. In 3.4.0, open **Online banking · FPX** or **DuitNow Transfer** for the dedicated review flows. Select **Default MYR** to restore the standard method list. The 3.5.0 scenario panel also offers balance and swap presets.
+The supplied wallet screen reference supersedes the earlier MYR method list, card entry layout and horizontal coin selector for 3.4.0 and both 3.5.0 previews. Open **YouPage → Top up** with an active YouApp Wallet. Use **Top Up scenarios** for the currency preview. In 3.4.0, open **Online banking · FPX** or **DuitNow Transfer** for the dedicated review flows. Back returns directly to **Default MYR** from either amount screen. **Five currencies** keeps the currency selector and selection through Back within that top-up. The 3.5.0 scenario panel also offers balance and swap presets.
 
 | Setup | Expected result and recovery |
 | --- | --- |
 | Open Top up in MYR | Choose DuitNow transfer, debit or credit card, e-wallet or stablecoins. Show the fee on amount entry. Back returns to the methods. |
 | Enter RM100 by card | Show RM100 received, RM2 fee and RM102 payable. Change the masked demo card or destination without losing the amount. Cancel returns to edit. Confirm credits the chosen demo wallet once. |
-| Choose Stablecoins | Open Coin to see the demo ringgit rates. Show the network warning before the QR. The single-wallet state omits the wallet picker. Copy uses the unformatted demo address. Share includes the selected coin, wallet and address. |
-| Open Wallet with multiple connected wallets | Select a wallet to update its balance rows, QR and address. Connect a wallet returns to the deposit after simulated verification. The alternative payment row returns to methods. |
+| Choose Stablecoins with only YouApp Wallet | Show Coin and Wallet. Open Wallet to see the selected wallet and Add wallet. Back from the connection screen keeps the coin, wallet and QR. Copy uses the unformatted demo address. Share includes the selected coin, wallet and address. |
+| Select Add wallet or switch wallets | After simulated verification, return to the deposit with the new wallet selected and the original coin. Selecting a wallet updates the balance rows, QR and address. The alternative payment row returns to methods. |
 | Use an existing balance | Scroll below the deposit actions to swap to MYRT. The quote, retry and expiry scenarios below still apply. |
 
 Chrome prototype QA covered the method picker, estimated fees, demo card changes, receiving wallets, deposit options and swap recovery. Payment, connection, addresses and rates are simulated. No live deposits or native builds were exercised.
+
+**30 December 2026 · Product decision and QA.** Keep Wallet visible with one receiving wallet so users can add another from the deposit screen. Chrome on Windows, 3.4.0, Default MYR passed at 320, 375, 390 and 430 px. Both rows and Add wallet fit. Back preserved the USDT address. Completing the MetaMask simulation kept USDT selected and changed the address. Switching back restored the YouApp Wallet address.
 
 ### Stablecoin Top Up and existing balances in 3.5.0
 
