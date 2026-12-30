@@ -2761,7 +2761,7 @@
     if (guided && !showBalances) {
       setHTML(alternative, '.sq', ic('wallet2'));
       set(alternative, 'b', 'Use E-wallet or Card Instead');
-      set(alternative, 'small', 'Top up in Malaysian ringgit');
+      $(alternative, 'small').remove();
       bind(alternative, 'sheet', {s:'walletDepositMethods'});
       alternative.setAttribute('aria-haspopup', 'dialog');
     } else alternative.remove();
