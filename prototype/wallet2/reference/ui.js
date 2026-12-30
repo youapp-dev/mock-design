@@ -1695,7 +1695,6 @@
     ewallet: ['DuitNow QR, Boost, Touch ’n Go, ShopeePay', 'boost'],
     fpx: ['FPX, FPX B2B', 'fpx'],
   };
-  const depositMethods = ['card', 'ewallet'];
 
   function fundingChoices(t) {
     if (modernFunding) return localFunding(t) ? ['card', 'ewallet', 'fpx', 'stable'] : ['card'];
@@ -2756,15 +2755,8 @@
     const card = $(frame, '.qrc');
     const warning = $(frame, '.warn');
     $(frame, '.info').remove();
-    const alternative = $(frame, '.alt');
+    $(frame, '.alt').remove();
     const showBalances = guided && t.showBalances && canTopUpFromBalance();
-    if (guided && !showBalances) {
-      setHTML(alternative, '.sq', ic('wallet2'));
-      set(alternative, 'b', 'Use E-wallet or Card Instead');
-      $(alternative, 'small').remove();
-      bind(alternative, 'sheet', {s:'walletDepositMethods'});
-      alternative.setAttribute('aria-haspopup', 'dialog');
-    } else alternative.remove();
     if (guided) {
       frame.classList.add('wr-local-deposit');
       set(frame, '.ttl', 'Stablecoin top up');
@@ -2807,10 +2799,6 @@
     }
     return screen(frame);
   };
-
-  SHEETS.walletDepositMethods = () => `<div class="grab"></div><h2 class="t-title wr-deposit-sheet-title">Choose a payment method</h2>
-    <div class="wallet-reference"><div class="wr-funding">${fundingList(reference('topup'), depositMethods).outerHTML}</div></div>
-    ${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
 
   SHEETS.walletTopUpWallet = () => {
     const wallets = receivingWallets();
@@ -2868,8 +2856,7 @@
     walletTopUpCurrency: el => selectTopUpOption(el, 'currency'),
     walletTopUpMethod: el => {
       const t = topUp();
-      const alternative = S.screen === 'walletTopUpStable' && S.sheet === 'walletDepositMethods';
-      if (!(alternative ? depositMethods : fundingChoices(t)).includes(el.dataset.method)) return;
+      if (!fundingChoices(t).includes(el.dataset.method)) return;
       delete t.transferReview;
       delete t.showBalances;
       t.method = el.dataset.method;
@@ -2877,7 +2864,7 @@
       t.amount = t.payment && t.payment === S.pay
         ? sourceUnits(Math.max(20, paymentShortfall() - (t.token === 'MYRT' ? 0 : walletAvailable(t.token) * RATE[t.token])), RATE[t.token]).toFixed(2)
         : '';
-      go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount', {replace:alternative});
+      go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
     },
     walletDepositConnect: () => go('walletConnect'),
     walletTopUpToken: el => selectTopUpOption(el, 'token'),
