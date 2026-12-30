@@ -1,6 +1,6 @@
-# Trips · Locals in 3.5.0 (changes)
+# Trips · Locals in 3.5.0
 
-Status **Interactive browser prototype for review**. This release extends the [3.5.0 artifact](../../3.5.0/) in a [separate preview](../../3.5.0-changes/?feature=trip-locals). Product and Design own the scope decision. Product, Engineering and Privacy own decisions about eligibility, matching and disclosure. No production decisions are implied by the preview.
+Status **Interactive browser prototype for review**. On 30 December 2026 the requester selected the supplied `youapp-trips-locals (1).html` for the [main 3.5.0 release](../../3.5.0/?feature=trip-locals). It matches the board used for the [changes preview](../../3.5.0-changes/?feature=trip-locals). Product and Design own the scope decision. Product, Engineering and Privacy own decisions about eligibility, matching and disclosure. No production decisions are implied by the preview.
 
 ## Idea and evidence
 
@@ -10,12 +10,15 @@ The supplied `youapp-trips-locals.html` design board proposes connecting verifie
 
 - The Trips, Locals and Rank tabs share fixed positions and a moving selection indicator. Open Inbox from any of these tabs and tap the bell in the upper-right corner to open [Notifications](notifications-3.4.0.md). Back returns to Inbox. The same catalog and recovery states are available under **Features → Notifications**.
 
-- On the preview, open **Version → Next Version → 3.5.0 (changes) → Features → Trips · Locals**, or use **Trips → Locals** on the phone. The bottom navigation contains **Discover, Scan and Trips**. The existing leaderboard is labelled **Rank** in the three-tab header.
+- In 3.5.0, choose Trips in the bottom navigation and then Locals in the header. Features → Trips · Locals opens the same flow. Discover, Search, Scan, Trips and Chat remain available.
+- On the changes preview, open **Version → Next Version → 3.5.0 (changes) → Features → Trips · Locals**, or use **Trips → Locals** on the phone. The bottom navigation contains **Discover, Scan and Trips**. The existing leaderboard is labelled **Rank** in the three-tab header.
 - Make a Locals Card by reviewing prefilled sample data, selecting up to three reasons and who to meet, and adding a profile photo and introduction. The completion checklist precedes KYC and location. Existing verification satisfies the KYC gate.
 - Card review reuses the Profile country and city flow, Languages sheet and Passions sheet. Display Name and Bio use the same field limits as Profile. Work and Education have separate role/company and school/degree fields. MBTI uses a single-choice list. Save returns to the card with the updated value. Back discards an unsaved field draft.
 - The free demo ranks three initial Locals and one approved Host using selected interests, reasons and approximate distance. Pass advances without spending a greeting and can surface additional Locals. Sending a greeting spends one of four daily greetings. Dismissing the composer preserves quota. The daily limit displays a simulated refresh time.
 - Reciprocal fields and filters are demonstrated per field. Browsing without a photo blurs other photos. Age visibility is off until enabled. Existing upcoming Trips supply city and dates, and the sample people vary by selected city. The prototype uses limited picks in eligible trip cities for Free and browsing for Locals+.
 - Filter locals follows proposal section 6. Others opens an optional identity sheet. Not now discards changes, and Edit identity lets the user remove their selection. Here for saves up to three reasons and Into saves up to ten interests. Back discards editor changes. Into uses local suggestions and normalizes common hiking variants. Directory matching uses the prototype fixtures.
+- The interests editor uses Option 2 from the layout review. Search and Add sit above Selected (5 of 10). Tap a suggestion or type a custom interest and press Add or Enter. Search matches appear immediately below the input. Selected interests have a remove control. A divider separates them from Popular near you, which shows two choices per row and expands an unpaired last choice to the full width. The footer stays visible. Save commits the draft to the card. Save and filter returns to filters. Back discards edits.
+- Browser QA in Chrome on Windows, 3.5.0 Changes: reviewed the interest sheet at 320, 390 and 430 px. Checked adding a suggestion, custom input, duplicate prevention, removal, the ten-interest limit, Save, Back and Save and filter.
 - Locals+ shows the yearly US$12 offer and enables the full searchable directory and Hosts filter after the user reviews the yearly total, confirms the simulated payment and sees the success screen. Real store billing and VIP/SVIP entitlements are open.
 - Say hi requires a note and can include Kedai Kopi Lima. The Trips, Locals and Rank headers open the existing Locals chat list. **Said hi to you** opens incoming requests from that list. Accepting a request opens the match confirmation, then uses the existing conversation screen. Only a sent and pending greeting can be accepted through the recipient simulation. Block and Report are simulated per profile.
 - Starring a Locals profile adds it to **Inbox → heart → Following**. The prototype also shows the signed-in user in that profile’s **Followers** list using the same follow state. Removing the star removes that relationship on both sides. Existing host follows and Locals favorites share the Following list, with one entry per host.
@@ -49,7 +52,9 @@ Verified in Windows headless Chrome on the local preview. Phone layout checked a
 | Open Mei's Meet, join, return to the card | Existing plan detail and plan chat open with the correct meetup. |
 | Open Locals+, subscribe, filter Hosts, open a profile | Confirmation shows the yearly total before payment. Success unlocks search, and the Host action opens activity detail. |
 | Use access, partial profile, no matches, quiet area and no-trip presets | Expected gate or state appears with a recovery action. |
-| Open Rank, Trips, trip detail and Meet, then repeat on original 3.5.0 | Existing Trips routes remain usable. Original 3.5.0 opens without the Locals tab. |
+| Open Rank, Trips, trip detail and Meet in both releases | Trips, Locals and Rank share the header. Existing Trips routes remain usable. |
+
+30 December 2026. Windows headless Chrome, main 3.5.0. Opened Trips from Discover and switched between Locals, Rank and Trips. Verified the first card step, passing a pick, sending a greeting, simulated acceptance, Chat, the Features shortcut and the direct link. Exercised the access and empty-state presets and switched Locals+ on and off. Checked the picks layout and opened and applied filters at 320 x 640 and 390 x 844.
 
 Native iOS and Android verification remains open.
 

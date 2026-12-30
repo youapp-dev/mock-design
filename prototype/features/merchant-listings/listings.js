@@ -131,18 +131,19 @@
       ${status==='revoked'?button('help','Contact support'):''}`;
   }
   // Match the signed-in demo profile in forms/index.html.
-  const claimDefaults = {cashback:'5',name:'Elsa Japasal',email:'elsa.j@gmail.com',phone:'12-345 6789',account:'@elsaa'};
+  const claimDefaults = {cashback:'5',name:'Elsa Japasal',email:'elsa.j@gmail.com',cc:'MY',phone:'12-345 6789',account:'@elsaa'};
   const salesRanges = ['Choose a range','Below RM10k','RM10k – RM50k','RM50k – RM200k','Above RM200k'];
   function claimDetails(d) {
+    const [iso,country,dial] = window.YA_PHONE.get(d.cc);
     const upload = d.qr
       ? `<div class="ml-note">${esc(d.qr)} · ${button('remove','Remove','qr')}</div>`
       : `<label class="ml-upload">Upload a photo of your DuitNow QR
           <small>JPG or PNG, up to 5 MB</small>
-          <input type="file" accept="image/png,image/jpeg" aria-label="Upload DuitNow QR">
+          <input type="file" accept="image/png,image/jpeg" aria-label="Upload DuitNow QR" required>
         </label>`;
     return `<h2>The business</h2>
-      ${input('ssm','SSM number <small>Optional</small>','text','inputmode="numeric" placeholder="202301012345"',false)}
-      <div><b>DuitNow QR</b> <small>Optional</small>${upload}</div>
+      ${input('ssm','SSM number','text','inputmode="numeric" placeholder="202301012345"')}
+      <div><b>DuitNow QR</b>${upload}</div>
       <div>${input('cashback','Cashback to offer (%)','text','inputmode="decimal"')}
       <small>Minimum 5%. We confirm the final rate when we approve.</small></div>
       <label>Monthly sales <small>Optional</small><select name="sales">
@@ -152,7 +153,15 @@
       ${input('name','Your name','text','autocomplete="name" minlength="2"')}
       <label>YouApp account<input value="${esc(d.account)}" readonly></label>
       ${input('email','Email','email','autocomplete="email"')}
-      <label>Phone (WhatsApp)<span class="ml-phone">+60<input type="tel" name="phone" autocomplete="tel-national" required value="${esc(d.phone)}"></span></label>
+      <div class="ml-contact-phone">
+        <label for="mlNumber">Phone (WhatsApp)</label>
+        <div class="ml-phone">
+          <button type="button" data-act="merchantAction" data-op="country" aria-label="Country: ${esc(country)}, ${dial}. Change">
+            ${window.YA_PHONE.flag(iso)}${dial}${ic('chev')}
+          </button>
+          <input type="tel" id="mlNumber" name="phone" autocomplete="tel-national" required value="${esc(d.phone)}">
+        </div>
+      </div>
       ${input('referrer','Elite who referred you <small>Optional</small>','text','placeholder="@handle"',false)}`;
   }
 
@@ -170,7 +179,7 @@
       ${line('Cashback',info.cashback+'%')}${row('Monthly sales',info.sales)}
       <h2>Contact</h2>
       ${row('Your name',info.name)}${row('YouApp account',info.account)}
-      ${row('Email',info.email)}${info.phone?line('Phone (WhatsApp)','+60 '+info.phone):''}
+      ${row('Email',info.email)}${info.phone?line('Phone (WhatsApp)',window.YA_PHONE.get(info.cc)[2]+' '+info.phone):''}
       ${row('Referred by',info.referrer)}`;
   }
 
@@ -366,19 +375,27 @@
         const fields=e.target.elements;
         const invalid=(field,msg)=>{
           const error=e.target.querySelector('[role="alert"]');
-          field.closest('label').after(error);
+          field.closest('label, .ml-contact-phone').after(error);
           field.focus();
           fail(msg);
         };
         d.ssm=d.ssm.replace(/\s/g,'');
         d.cashback=d.cashback.trim().replace(',','.');
         d.referrer=d.referrer.trim();
-        d.phone=d.phone.trim().replace(/^\+60\s*/, '').replace(/^0/,'');
-        if (d.ssm && !/^\d{12}$/.test(d.ssm)) return invalid(fields.ssm,'Enter the 12-digit SSM number.');
+        const [iso,country,dial] = window.YA_PHONE.get(d.cc);
+        d.phone=d.phone.trim();
+        if (d.phone.startsWith(dial)) d.phone=d.phone.slice(dial.length).trim();
+        d.phone=d.phone.replace(/^0/,'');
+        if (!/^\d{12}$/.test(d.ssm)) return invalid(fields.ssm,'Enter the 12-digit SSM number.');
+        if (!d.qr) return invalid(e.target.querySelector('input[type=file]'),'Upload a photo of your DuitNow QR.');
         if (!/^\d+(\.\d{1,2})?$/.test(d.cashback) || +d.cashback<5 || +d.cashback>100) return invalid(fields.cashback,'Enter 5% to 100% with up to two decimal places.');
         if (d.name.trim().length<2) return invalid(fields.name,'Enter your full name.');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) return invalid(fields.email,'Enter a valid email.');
-        if (!/^1\d{8,9}$/.test(d.phone.replace(/[\s-]/g,''))) return invalid(fields.phone,'Enter a Malaysian mobile number, like 12-345 6789.');
+        const national = d.phone.replace(/[\s-]/g,'');
+        if (!/^\d+$/.test(national) || !window.YA_PHONE.ok(iso,national)) {
+          return invalid(fields.phone,`Enter a valid phone number for ${country} (${dial}).`);
+        }
+        if (iso==='MY' && !/^1\d{8,9}$/.test(national)) return invalid(fields.phone,'Enter a Malaysian mobile number, like 12-345 6789.');
         if (d.referrer && !/^@?[a-z0-9._]{3,30}$/i.test(d.referrer)) return invalid(fields.referrer,'Enter a valid YouApp handle.');
         return startEmailVerification();
       }
@@ -404,6 +421,19 @@
     const {op,key} = el.dataset;
     const db = session();
     switch(op){
+      case 'country': {
+        const offset=el.form.scrollTop;
+        window.YA_PHONE.chooseCountry(flow.data.cc, cc => {
+          flow.data.cc=cc;
+          requestAnimationFrame(() => {
+            const phone=document.getElementById('mlNumber');
+            if (!phone) return;
+            phone.form.scrollTop=offset;
+            phone.focus();
+          });
+        });
+        return;
+      }
       case 'new':
         if(wallet && kgState()!=='ok'){ S.kgFor='merchant'; S.sheet='kycGate'; return render(); }
         return startAdd();
@@ -470,7 +500,7 @@
     oldBack(el);
   };
   function sampleClaim(db,item,status='pending',sample=false) {
-    const data={...claimDefaults,method:'email'};
+    const data={...claimDefaults,ssm:'202301012345',qr:'duitnow-qr.png',method:'email'};
     db.requests.set(item.id,{kind:'Claim',item,ref:'CL-'+db.serial++,status,data,sample});
     db.latest=item.id;
   }

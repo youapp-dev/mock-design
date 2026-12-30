@@ -12,6 +12,7 @@ const fiatWalletEnabled = ['3.3.0', '3.4.0', '3.5.0'].includes(prototypeVersion)
 const redesignHome = prototypeParams.get('scenario') === 'redesign-home' && prototypeVersion === '3.2.0';
 const tripsTabEnabled = prototypeParams.get('tripsTab') === '1';
 const tripLocalsPreview = prototypeParams.get('localsChanges') === '1';
+const tripLocalsEnabled = tripLocalsPreview || prototypeParams.get('tripLocals') === '1';
 const fiveItemNav = tripsTabEnabled && !tripLocalsPreview;
 const tripsEnabled = tripsTabEnabled || redesignHome || featureTrip || prototypeVersion === '3.5.0';
 const localsActionsEnabled = prototypeVersion === '3.4.0' && !featureTrip;

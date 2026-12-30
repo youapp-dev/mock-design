@@ -43,13 +43,6 @@ const PF_PHONE_ART = (w = 160) => `<svg class="ya-phart" width="${w}" height="${
     </div></div>
     <div class="cta">${btn(f.busy ? 'Sending code…' : 'Send code', 'pphSend', {disabled: !ok || f.busy, loading: f.busy})}</div></div>`; };
 
-  /* country list */
-  V.pfCountry = () => { const q = (S.pphQ || '').trim().toLowerCase(); const sel = S.pph.cc; const list = P.list.filter(c => !q || (c[1] + ' ' + c[2]).toLowerCase().includes(q));
-    const head = S.pphSearch ? `<div class="topbar ya-cch"><button class="iconbtn" data-act="pphSearchX" aria-label="Close search">${ic('back')}</button><input id="pphQ" value="${esc(S.pphQ || '')}" placeholder="Search country or code" aria-label="Search country or code" autocomplete="off">${q ? `<button class="iconbtn" data-act="pphClear" aria-label="Clear search">${ic('close')}</button>` : ''}</div>`
-      : `<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button><span class="t-headline" style="flex:1; text-align:center">Choose country</span><button class="iconbtn" data-act="pphSearch" aria-label="Search">${ic('search')}</button></div>`;
-    return `<div class="screen">${statusBar()}${head}<div class="scroll"><div class="ya-ccl" role="radiogroup" aria-label="Country">${list.map(c => `<button class="ya-ccrow ${sel === c[0] ? 'on' : ''}" role="radio" aria-checked="${sel === c[0]}" data-act="pphPick" data-c="${c[0]}">${P.flag(c[0])}<b>${esc(c[1])}</b><span>${c[2]}</span></button>`).join('')
-      || '<div class="ya-ccnone"><b>No country found</b><span>Try another name or code.</span></div>'}</div></div></div>`; };
-
   /* 2. code */
   V.pfPhoneOtp = () => { const f = S.pph; const v = f.otp || ''; const err = f.otpErr; const lock = f.tries >= 5; const t = f.t ?? 30;
     return `<div class="screen">${statusBar()}${topBar('Verify new number')}
@@ -75,11 +68,10 @@ const PF_PHONE_ART = (w = 160) => `<svg class="ya-phart" width="${w}" height="${
 
   Object.assign(A, {
     pfPhone: () => { const c = cur(); S.pph = {cc:c.cc || 'MY', num:'', err:'', busy:false}; go('pfPhone'); },
-    pphCc: () => { S.pphQ = ''; S.pphSearch = false; go('pfCountry'); },
-    pphSearch: () => { S.pphSearch = true; render(); keepFocus('pphQ'); },
-    pphSearchX: () => { S.pphSearch = false; S.pphQ = ''; render(); },
-    pphClear: () => { S.pphQ = ''; render(); keepFocus('pphQ'); },
-    pphPick: el => { const f = S.pph; if (f.cc !== el.dataset.c) { f.cc = el.dataset.c; f.err = ''; } S.pphSearch = false; S.pphQ = ''; back(); setTimeout(() => keepFocus('pphNum'), 50); },
+    pphCc: () => P.chooseCountry(S.pph.cc, cc => {
+      if (S.pph.cc !== cc) { S.pph.cc = cc; S.pph.err = ''; }
+      setTimeout(() => keepFocus('pphNum'), 50);
+    }),
     pphSend: el => { const f = S.pph; if ((el && el.getAttribute && el.getAttribute('aria-disabled')) || f.busy) return; const c = cur();
       if (f.cc === c.cc && P.digits(f.num) === P.digits(c.num)) { f.err = 'This is already your number.'; render(); return; }
       if (f.cc === 'MY' && P.digits(f.num) === P.TAKEN) { f.err = 'This number is linked to another account. Use a different number.'; render(); return; }
@@ -91,7 +83,7 @@ const PF_PHONE_ART = (w = 160) => `<svg class="ya-phart" width="${w}" height="${
   });
   document.addEventListener('input', e => { const id = e.target.id;
     if (id === 'pphNum' && S.pph) { S.pph.num = e.target.value.replace(/[^\d\s-]/g, ''); S.pph.err = ''; const pos = e.target.selectionStart; render(); keepFocus('pphNum', pos); }
-    if (id === 'pphQ') { S.pphQ = e.target.value; const pos = e.target.selectionStart; render(); keepFocus('pphQ', pos); } });
+  });
   document.addEventListener('keydown', e => { if (S.screen !== 'pfPhoneOtp') return; if (/^\d$/.test(e.key)) A.pphK({dataset:{k:e.key}}); else if (e.key === 'Backspace') A.pphKDel(); });
 
   Object.assign(META, {
@@ -111,15 +103,7 @@ const PF_PHONE_ART = (w = 160) => `<svg class="ya-phart" width="${w}" height="${
   .ya-dial{flex:none; padding-right:12px; border-right:1px solid var(--a-line); font:500 16px/24px Inter, sans-serif; color:var(--a-ink)}
   .ya-num input{flex:1; min-width:0; height:54px; border:0; outline:0; background:none; font:400 16px Inter, sans-serif; color:var(--a-ink); padding:0}
   .ya-flh{margin:6px 2px 0; font-size:12px; line-height:16px; color:var(--a-ink-3)} .ya-flh.err{color:var(--a-error)}
-  .ya-flag{display:block; width:28px; height:28px; border-radius:50%; overflow:hidden; flex:none; box-shadow:0 0 0 1px rgba(9,20,26,.08)} .ya-flag svg{display:block; width:100%; height:100%}
   .selrow .ya-flag{width:24px; height:24px}
-  .ya-ccl{display:grid; align-content:start}
-  .ya-ccrow{display:flex; align-items:center; gap:14px; width:100%; min-height:56px; padding:0 16px; border:0; border-bottom:1px solid var(--a-line); background:#fff; text-align:left; font:inherit; cursor:pointer}
-  .ya-ccrow b{flex:1; font:500 16px Inter, sans-serif; color:var(--a-ink)} .ya-ccrow > span:last-child{font:600 15px Inter, sans-serif; color:var(--a-indigo)}
-  .ya-ccrow.on{background:var(--a-indigo-100)} .ya-ccrow.on b{font-weight:700}
-  .ya-ccrow:focus-visible, .ya-ctry:focus-visible{outline:2px solid var(--a-indigo); outline-offset:-2px}
-  .ya-cch{gap:4px} .ya-cch input{flex:1; min-width:0; height:40px; border:0; outline:0; background:none; font:400 16px Inter, sans-serif; color:var(--a-ink)}
-  .ya-ccnone{display:grid; justify-items:center; gap:4px; padding:48px 24px; text-align:center} .ya-ccnone b{color:var(--a-ink)} .ya-ccnone span{color:var(--a-ink-3); font-size:14px}
   .ya-otp{display:grid; grid-template-columns:repeat(6,1fr); gap:8px}
   .ya-otp span{height:62px; border:1px solid var(--a-line); border-radius:12px; display:grid; place-items:center; font-size:24px; font-weight:600; color:var(--a-indigo)}
   .ya-otp span.cur{border-color:var(--a-indigo); background:var(--a-indigo-100)} .ya-otp.err span{border-color:var(--a-error); color:var(--a-error)}

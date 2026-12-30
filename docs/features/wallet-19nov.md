@@ -8,9 +8,18 @@ Chrome prototype QA verified the scenario entry, QR picker, external address sel
 
 ## Wallet Swap in 3.3.0
 
+**Amount editor QA.** Windows Chrome, 3.5.0. Opened the editor through Top up > Stablecoin > USDT. Checked entry from an empty amount, prefilled values, decimal entry, clear, delete, keyboard input, excess precision and insufficient balance. Checked Cancel, Escape and backdrop dismissal. Done updated the estimate and the simulated confirmation reached the receipt. Measured the sheet at 320, 375 and 430 px with no overflow.
+
+**Convert review update.** Open YouPage > Top up > Stablecoin and choose USDT under In your wallet to convert to MYRT. The shared screen shows the exact debit and estimated credit in one card. Edit opens the Amount bottom sheet with the sending asset, the current amount, available balance and a decimal keypad. The sheet holds a separate draft. Done validates the amount and requests an updated quote for a change. Cancel, Escape and tapping the backdrop discard edits. Swap & Pay keeps the payment amount fixed. Tap a token icon to choose a different asset when the pair is editable. The arrow reverses an editable pair. Top-up pairs stay fixed and Swap & Pay keeps its payment context and recovery actions.
+
+The details show the Ethereum network, Sera.cx, the unit rate, the demo gas fee (zero) and the next refresh time. A visible, active quote requests a new estimate every 30 seconds. Confirmation is disabled while it loads. An expired quote still needs manual refresh. Confirm Swap starts the simulated transaction. Cancel returns to the previous screen.
+
+**QA, Windows Chrome, 3.5.0.** Used Top up ? Stablecoin and the Swap scenarios. Checked USDT to MYRT, Edit, Max, pair selection, reversal, timer refresh, expiry, retry, receipt and cancellation. Inspected the layout at 320, 375, 390 and 430 px. The timing, gas fee, prices and settlement are prototype data.
+
+
 Douglas requested conversion between currencies on December 1, 2026. The follow-up confirmed that each payment debits one balance and that conversion and payment settle in two stages.
 
-- **YouPage → See all currencies → Wallet details → Swap** opens token selection, amount entry, and the quote on one screen. After amount or token changes, the quote section shows skeletons until the demo quote is ready. Quotes expire after two minutes, with a countdown below the quote and a refresh action on expiry. Confirm swap plays the shared transaction animation before the receipt. Swap is available in YouApp Wallet and connected external wallet details. A simulated external swap updates the selected wallet and its transaction history. The demo supports both directions between assets with configured rates, including pairs without MYRT.
+- **YouPage → See all currencies → Wallet details → Swap** opens token selection, amount entry, and the quote on one screen. After amount or token changes, the quote section shows skeletons until the demo quote is ready. Active estimates refresh every 30 seconds. Quotes expire after two minutes without a refresh and require a new quote before confirmation. Confirm swap plays the shared transaction animation before the receipt. Swap is available in YouApp Wallet and connected external wallet details. A simulated external swap updates the selected wallet and its transaction history. The demo supports both directions between assets with configured rates, including pairs without MYRT.
 - **Scan & Pay** offers Swap & Pay or Top Up when the selected YouApp balance cannot cover the payment. Swap fills the Ringgit shortfall. After the swap, the user reviews and pays the full amount from Ringgit. Top Up can fund Ringgit directly or another asset to swap after the user returns to payment. A failed payment leaves the swapped funds available. A pending payment is checked through its original record. An expired QR requires a new scan.
 - **Windows Chrome QA** passed from the local 3.3.0 shell on desktop and at 375 px. The checks covered USDT to USDC, precision validation, quote refresh, History, single-balance funding, failed and pending Pay after Swap, Top Up to Swap, and expired QR recovery. Run the focused suite with `node tools/qa-wallet-reference.cjs --convert <Chrome executable>`. The full wallet suite stopped at its external-wallet transfer-action assertion.
 - Quotes, card top-up, authorization outcomes on the existing Pay flow, and settlement use prototype data. Swap records and balances are session data. Live providers, external-wallet conversion, native authorization, and recovery across app restarts require separate verification.
@@ -28,7 +37,7 @@ Open the [3.3.0 prototype](../../3.3.0/) and select **Features → SWAP**. This 
 | Reverse pair / Invalid pair | Reverse swaps the displayed assets and empties the amount. Invalid pair seeds the same asset on both sides and blocks confirmation. | Select distinct supported assets. |
 | Wallet required | Open the existing **Activate Wallet** screen on **Identity Confirmed!** with Create YouApp wallet selected. Opening the screen leaves the current demo wallet status intact. | Choose an activation option or use Back to return to Swap. |
 | Invalid decimals / Amount too small / Insufficient balance / Max amount | Try `4.0000001` USDT, `0`, an amount above the 57 USDT preview balance, or the full available balance. The first three block confirmation. Max requests a quote. | Correct the amount or select an asset with sufficient balance. |
-| Quote loading / Quote ready | Hold the quote skeleton or show a valid quote and two-minute countdown. | Edit the amount to request a fresh quote or confirm the valid quote. |
+| Quote loading / Quote ready | Hold the quote skeleton or show a valid quote and a 30-second refresh countdown. | Edit the amount to request a fresh quote or confirm the valid quote. |
 | Quote expired / Quote changed | Seed an expired quote or reject a stale quote at confirmation. Neither makes a balance movement. | Select **Refresh quote**. |
 | Quote failed | Simulate a failed quote request with an inline error and refresh action. | Select **Refresh quote** to try again. |
 | Processing | Hold the Swap transaction animation without settlement. | Reopen the panel and select another preset or reopen SWAP for the regular form. |
@@ -195,6 +204,12 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Top up by payment method in 3.4.0 and 3.5.0
 
+**MYR amount breakdown.** Card, E-wallet and Online Banking show Transaction fee, You receive and You pay in that order. Display the calculated fee once as a ringgit amount. In Windows Chrome at 390 px on both releases, checked that RM20.00 yielded totals of RM20.40 for Card, RM20.50 for E-wallet and RM20.10 for Online Banking. Each confirmation matched its summary. Cancel returned to the amount entry screen.
+
+**Card amount entry.** In YouPage → Top up → Card (MYR), start at RM0.00. Digits enter sen first. Typing 1, 0, 0, 0 shows RM0.01, RM0.10, RM1.00 and RM10.00. Delete reverses one digit at a time. Show Transaction fee as an amount only, You receive and You pay in that order. The Top up button shows the amount credited. Confirmation shows the total including the fee. Keep the RM20 minimum.
+
+**Chrome on Windows, browser prototype.** Verified the keypad, deletion, fee and minimum in 3.4.0 and 3.5.0. In 3.5.0, cancelled and reopened confirmation at RM100, then confirmed the simulated top-up and saw 100.00 MYRT credited. Checked that E-wallet still accepts a manually entered decimal amount.
+
 **30 December 2026 · Product correction.** Restore the December 29 MYR method order and the three distinct payment logos in 3.4.0 and both 3.5.0 previews. Open **YouPage → Top up** with an active YouApp Wallet. Use **Top Up scenarios** for the currency preview. In 3.4.0, open **Online banking · FPX** or **DuitNow Transfer** for the dedicated review flows. Back returns directly to **Default MYR** from either amount screen. **Five currencies** keeps the currency selector and selection through Back within that top-up. The 3.5.0 scenario panel also offers balance and swap presets.
 
 | Setup | Expected result and recovery |
@@ -212,7 +227,11 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin Top Up and existing balances in 3.5.0
 
-**30 December 2026 · Browser prototype · Decision owner — Product**
+**Coin picker, 3.5.0.** The selected Coin row shows the coin icon, symbol and indicative rate on one line. The open list excludes the selected coin. Each alternative shows its currency name and amount below the rate, for example US dollar &middot; 57.00. When balances are hidden or unavailable, keep the name alone. Selecting another coin returns the previous one to the list.
+
+**Browser QA.** Windows Chrome, 3.5.0. Checked all seven coins at widths of 320, 375, 390 and 430 px. Each selection left six distinct alternatives. Keyboard selection restored focus to the header. Checked for overflow, hidden amounts and currency names on rows without an amount.
+
+**29 December 2026 · Browser prototype · Decision owner — Product**
 
 Product removed the alternative payment shortcut and its bottom sheet from 3.4.0 and both 3.5.0 previews. The default deposit screen ends with the QR card. The main Top Up list retains all four MYR funding methods. Show fees at amount entry. The address label reads **Your Ethereum address** regardless of coin. Keep the selected coin and its simulated rate in the Coin row. The QR payload and shared text still identify the demo.
 

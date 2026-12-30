@@ -1005,7 +1005,7 @@
           jump('host');
         };
       }
-      if (releaseParams.get('localsChanges') === '1') {
+      if (document.getElementById('openTripLocals')) {
         const locals = localsPlusScenario => window.__bridge('w2', 'tripLocals', {localsPlusScenario});
         actions['trip-locals'] = () => locals('first');
         actions['locals-picks'] = () => locals('picks');
@@ -1263,7 +1263,7 @@
       launchWeeklyFeature(requestedFeature, params.get('scenario'));
     } else if (invitationPanel && launchJump === 'seamless-referral') {
       document.getElementById('openSeamless').click();
-    } else if (releaseParams.get('localsChanges') === '1' && params.get('feature') === 'trip-locals') {
+    } else if (document.getElementById('openTripLocals') && params.get('feature') === 'trip-locals') {
       launchReleaseDemo('trip-locals');
     } else if (!(params.has('demo') && launchReleaseDemo(params.get('demo'))) && launchJump) {
       jump(launchJump);
