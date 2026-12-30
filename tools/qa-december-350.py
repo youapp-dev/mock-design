@@ -54,7 +54,7 @@ def review(page):
     expect(wallet.locator(".warn")).to_contain_text("Ethereum only")
     alternative = wallet.locator(".wr-stablecoin-deposit .alt")
     expect(alternative.locator("b")).to_have_text("Use E-wallet or Card Instead")
-    expect(alternative.locator("small")).to_have_text("E-wallet 2.5% · Card 2%")
+    expect(alternative.locator("small")).to_have_text("Top up in Malaysian ringgit")
     expect(wallet.locator(".qrc small")).to_have_text("Your Ethereum address")
     expect(wallet.locator(".wr-stable-sources")).to_have_count(0)
     expect(wallet.locator(".wr-deposit-picker")).to_have_count(2)

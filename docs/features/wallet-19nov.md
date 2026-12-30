@@ -214,7 +214,7 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 **30 December 2026 · Browser prototype · Decision owner — Product**
 
-The default deposit screen in 3.4.0 and both 3.5.0 previews shows **Use E-wallet or Card Instead** with **E-wallet 2.5% · Card 2%** below it. The bottom sheet reuses the main picker’s logos, provider names and chevrons for Card and E-wallet. The address label reads **Your Ethereum address** regardless of coin. Keep the selected coin and its simulated rate in the Coin row. The QR payload and shared text still identify the demo. Keep the four MYR funding methods unchanged.
+The default deposit screen in 3.4.0 and both 3.5.0 previews shows **Use E-wallet or Card Instead** with **Top up in Malaysian ringgit** below it. Show fees at amount entry. The bottom sheet reuses the main picker’s logos, provider names and chevrons for Card and E-wallet. The address label reads **Your Ethereum address** regardless of coin. Keep the selected coin and its simulated rate in the Coin row. The QR payload and shared text still identify the demo. Keep the four MYR funding methods unchanged.
 
 Open **YouPage → Top Up → Stablecoin** with an active wallet. In both 3.5.0 previews, **Features → Stablecoin Top Up** opens the same [deposit screen](../../3.5.0/?demo=stablecoin-topup). Select **Current balances** or a preset such as the [single balance example](../../3.5.0/?demo=stablecoin-topup&balance=single) to review swaps. Balance presets use a disposable YouApp Wallet session. Select **Deposit only** to restore the normal layout.
 
