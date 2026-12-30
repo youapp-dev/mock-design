@@ -29,7 +29,7 @@
   const read = () => preview ? preview.ledger : persistent();
   const actor = () => preview ? demoUser : account();
   const current = () => actor() ? read().users[actor()] : null;
-  const walletState = () => preview ? preview.wallet : app()?.__state?.().wallet || (kycOk() ? 'active' : 'off');
+  const walletState = () => preview?.wallet || app()?.__state?.().wallet || (kycOk() ? 'active' : 'off');
   const match = query => merchant.codes.includes(String(query).trim().replace(/^@/, '').toUpperCase()) ? merchant : null;
   // Scenario selections live with the temporary wallet, separate from a real URL opened in this tab.
   const draft = () => preview || (window.__vipReferral?.isDemo() ? (S.invitationDraft ??= {}) : null);
@@ -130,10 +130,17 @@
     };
   }
 
-  function crossToApp(route) {
+  function keepReferralPreview(action) {
     crossingToApp = true;
-    window.parent.__bridge('w2', route);
-    crossingToApp = false;
+    try {
+      action();
+    } finally {
+      crossingToApp = false;
+    }
+  }
+
+  function crossToApp(route) {
+    keepReferralPreview(() => window.parent.__bridge('w2', route));
   }
 
   function showWelcome() {
@@ -174,6 +181,15 @@
 
   Object.assign(A, {
     moonChat() { if (current()) crossToApp('moonChat'); },
+    moonActivate() {
+      // A signup preview can start over an already verified demo account.
+      if (preview?.wallet === 'off') {
+        if (scen.kyc === 'passed') scen.kyc = 'none';
+        preview.verified ??= false;
+        preview.wallet = null;
+      }
+      keepReferralPreview(() => A.kycStart());
+    },
   });
 
   const socialLogin = A.socLogin;

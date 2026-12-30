@@ -10,7 +10,7 @@ Douglas requested new referral rates, a simpler top-up method list and a way for
 
 ## Product definition
 
-Use the [3.5.0 prototype](../../3.5.0/). Its **Features** panel has four entries. The goal is to make the correct payment choices and referral rate easy to find, avoid duplicate merchant listings and show what happened to a packet without an extra tap. Review task completion, time to find a payment method and duplicate claim attempts with users before release.
+Use the [3.5.0 prototype](../../3.5.0/). Open the **Features** panel to review the flows. The goal is to make the correct payment choices and referral rate easy to find, avoid duplicate merchant listings and show what happened to a packet without an extra tap. Review task completion, time to find a payment method and duplicate claim attempts with users before release.
 
 | Entry | Normal route | What to check |
 | --- | --- | --- |

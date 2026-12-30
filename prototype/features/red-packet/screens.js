@@ -103,7 +103,7 @@ const apGet = token => {
 const apLeft = a => a.slots.filter(s => !s.by).length;
 const apOpenedLabel = a => isLucky(a) ? `${a.slots.length}${a.count ? ` of ${a.count}` : ''} opened` : `${a.count - apLeft(a)} of ${a.count} opened`;
 const apAvailability = a => isLucky(a) ? luckyLimitReached(a) ? 'Recipient limit reached' : `${MY_(redPacketAmountLeft(a))} left` : `${apLeft(a)} of ${a.count} left`;
-const apMine = () => redPackets.packets.filter(a => a.creator === 'me');
+const apMine = () => redPackets.packets.filter(a => a.creator === 'me' && !a.customSample);
 
 /* sample red packet from other people (chat cards) */
 let apHistorySamples;
@@ -205,7 +205,12 @@ C6 = function(){ const c = _C6ap(); apSeed();
       {id:'aps-s4', me:true, t:'angpao', tok:'apMineCancelled', at:'16:11', st:'sent'}
     ); }
     if (v.id === 'g-sera') { v.apSeed = true; v.msgs.push({id:'apm-g1', t:'angpao', tok:'apSeraWelcome', who:'maulguy', at:'15:05'}, {id:'apm-g2', t:'angpao', tok:'apSeraKopi', who:'ismaul', at:'15:08'}, {id:'apm-g3', t:'angpao', tok:'apSeraFriday', who:'maulaura', at:'15:10'}, {id:'apm-g4', t:'angpao', tok:'apSeraGong', who:'maulana', at:'15:12'}); }
-  }); return c; };
+  });
+  // Scenario messages stay out of the signed-in user's inbox.
+  if (S.apPreviewChat && S.screen === 'chat' && S.apPreviewChat.id === S.conv) {
+    return {...c, convs:[S.apPreviewChat, ...c.convs]};
+  }
+  return c; };
 
 /* ---- eligibility (section 2 gate, section 6 checks 1-2) ---- */
 const apReady = () => S.session === 'user' && kyc() === 'approved' && scen.wallet === 'active';
@@ -331,11 +336,16 @@ V.apdone = () => { const a = apGet(S.apTok); const cx = S.apCtx && C6().convs.fi
     </div></div></div>`; };
 
 /* ---- section 6: receive ---- */
-function apState(a){
+// Lara opens the original token without crediting the sender's own wallet.
+function apViewer(a) {
+  return S.apSource === 'custom-recipient' && S.apPreviewChat?.packet === a ? 'lara' : 'me';
+}
+
+function apState(a, viewer = apViewer(a)){
   if (S.apSim === 'guest' || S.session !== 'user') return 'guest';
   if (a?.welcomeReward) return a.txHash ? 'claimed' : 'ready';
   if (S.apSim === 'kyc' || !apReady()) return 'kyc';
-  return redPackets.receiveState(a, 'me');
+  return redPackets.receiveState(a, viewer);
 }
 /* Transaction History (Wallet › Transaction): one row per ledger entry, opens the red packet */
 function apTx(type, a, cents, title, recv){ try { W().myrt = Math.round((W().myrt + cents/100) * 100) / 100;
@@ -393,6 +403,7 @@ const apBurst = [
   ['star', 120, -23, 20, 548, 1], ['ribbon', -129, -18, 49, 565, 1],
 ];
 function apConversation(id) {
+  if (id && S.apPreviewChat?.id === id) return S.apPreviewChat;
   return id ? C6().convs.find(c => c.id === id && !c.gone && (!c.group || myRole(c) !== 'member' || c.perm?.send)) : null;
 }
 
@@ -406,6 +417,7 @@ const moonPacketBrands = () => `<div class="rp20-moon-brands"><img src="${moonPa
 
 // A direct QR can be the recipient’s first interaction with this sender.
 function packetReplyChat(packet) {
+  if (apViewer(packet) === 'lara') return S.apPreviewChat;
   const existing = apPersonChat(packet.creator);
   if (existing || !festivePackets || packet.welcomeReward) return existing;
   const person = who(packet.creator);
@@ -438,7 +450,7 @@ function recipientList(a, claim) {
   const extra = winner && !people.slice(0,3).includes(winner);
   if (extra) people.splice(1,0,...people.splice(people.indexOf(winner),1));
   const rows = people.map((slot,i) => {
-    const person = who(slot.by);
+    const person = who(slot === claim ? 'me' : slot.by);
     return `<li class="${i === 0 ? 'is-you' : ''}">${img(person.av,'')}
       <div><b>${esc(person.n)}</b><small>${slot.at === 'Now' ? 'Just now' : esc(slot.at)}</small></div>
       ${slot === winner ? '<em>Luckiest</em>' : ''}<strong>${MY_(slot.amt)}</strong></li>`;
@@ -458,7 +470,12 @@ function modernPacket(a, claim, sender, opening) {
   if (!claim) {
     const faces = got.slice(-3).reverse().map(x => img(who(x.by).av,'')).join('');
     const hurry = a.count && got.length >= a.count/2 && got.length < a.count;
-    return `<header class="rp20-sender">${img(sender.av,'')}<h1>${esc(sender.n)} sent you a red packet</h1><p>${a.type === 'equal' ? AP_TYPES.equal : AP_TYPES.lucky} · ${apRecipientDetails(a)}</p></header>
+    const introduction = `${esc(sender.n)} sent you a red packet`;
+    const greeting = a.theme instanceof CustomPacketTheme && a.msg?.trim();
+    const avatar = a.theme instanceof CustomPacketTheme ? customPacketAvatar(sender.av) : img(sender.av,'');
+    return `<header class="rp20-sender">${avatar}
+      ${greeting ? `<span class="rp-custom-from">${introduction}</span><h1 class="rp-custom-greeting">${esc(greeting)}</h1>` : `<h1>${introduction}</h1>`}
+      <p>${a.type === 'equal' ? AP_TYPES.equal : AP_TYPES.lucky} · ${apRecipientDetails(a)}</p></header>
       <div class="rp-present${opening ? ' unsealing' : ''}">${redPacketArt(a.theme,'packet','rp-gift')}</div>
       <button class="rp-unseal" type="button" data-act="apOpenIt"${opening ? ' disabled aria-busy="true"' : ''}>${opening ? 'Opening…' : 'Open'}</button>
       <div class="rp-activity">${faces ? `<span class="rp20-openers">${faces}</span>` : ''}${apOpenedLabel(a)}${hurry ? ' · Be quick!' : !a.count ? ` · ${MY_(redPacketAmountLeft(a))} left` : ''}</div>
@@ -528,7 +545,7 @@ function moonGiftPacket(packet) {
 }
 
 function apReceivePanel(a, claim) {
-  const sender = who(a.creator);
+  const sender = apViewer(a) === 'lara' ? {n:HOSTS.elsa.name, av:ME_AV()} : who(a.creator);
   const opening = S.apOpening?.has(a.token);
   if (festivePackets && !a.welcomeReward) return modernPacket(a, claim, sender, opening);
   const celebrate = Boolean(claim && S.apJust);
@@ -577,7 +594,7 @@ V.aprecv = () => {
   else if (st === 'ended') body = state(a.status === 'CANCELLED' ? 'Red packet cancelled' : 'Red packet expired', a.status === 'CANCELLED' ? 'The sender cancelled this red packet.' : 'The time to open this red packet has ended.', claimList(a));
   else if (st === 'own') body = state('This is your red packet', 'Share it so others can open it.', `<button class="rp20-primary" type="button" data-act="apDetail" data-tok="${esc(a.token)}">View details</button>`);
   else if (st === 'full') body = state('Red packet fully claimed', luckyLimitReached(a) ? 'This packet has reached its recipient limit.' : isLucky(a) ? (festivePackets ? 'All amounts have been claimed.' : 'All available prizes have been drawn.') : 'All packets have been opened.', claimList(a));
-  else body = apReceivePanel(a, st === 'claimed' ? a.slots.find(slot => slot.by === 'me') : null);
+  else body = apReceivePanel(a, st === 'claimed' ? a.slots.find(slot => slot.by === apViewer(a)) : null);
   const giftLayout = showGift || (moon && st === 'claimed');
   const modern = festivePackets && !moon && ['ready','claimed'].includes(st);
   return `<div class="screen rp20-receive${modern ? ' rp-modern' : ''}${theme === 'christmas' ? ' rp-christmas' : ''}${moon ? ' rp20-moon' : ''}${giftLayout ? ' moon-campaign' : ''}${st === 'claimed' ? ' is-claimed' : ''}"${moon ? '' : ` style="${redPacketThemeStyle(theme)}"`}>
@@ -654,7 +671,7 @@ V.aplist = () => {
   apSeed();
   const tab = S.apTab || 'sent';
   const sent = tab === 'sent';
-  const isVisible = a => !S.apHideHistorySamples || !apHistorySamples.has(a.token);
+  const isVisible = a => !a.customSample && (!S.apHideHistorySamples || !apHistorySamples.has(a.token));
   const welcome = moonPacket();
   const received = welcome?.txHash ? [...redPackets.packets, welcome] : redPackets.packets;
   const history = sent ? apMine().filter(isVisible).reverse().map(a => ({a}))
@@ -688,13 +705,15 @@ V.aplist = () => {
 const _msgHTMLap = msgHTML;
 msgHTML = function(m, c, idx){
   if (m.t !== 'angpao') return _msgHTMLap(m, c, idx);
-  const a = apGet(m.tok); if (m.id === undefined) m.id = 'm'+idx;
+  const a = apGet(m.tok);
+  const viewer = c.id === 'custom-recipient' ? 'lara' : 'me';
+  if (m.id === undefined) m.id = 'm'+idx;
   const card = a || apMissingTestCards.get(m.tok);
   let st = 'Tap to open', dim = false;
   if (!a) { st = 'Red Packet not found'; dim = true; }
   else { redPackets.settle(a);
-    if (a.creator === 'me') { st = a.status==='ACTIVE' ? `${apOpenedLabel(a)} · View details` : STL[a.status][0]; dim = a.status !== 'ACTIVE'; }
-    else if (a.slots.some(s => s.by === 'me')) { st = 'Opened'; dim = true; }
+    if (a.creator === viewer) { st = a.status==='ACTIVE' ? `${apOpenedLabel(a)} · View details` : STL[a.status][0]; dim = a.status !== 'ACTIVE'; }
+    else if (a.slots.some(s => s.by === viewer)) { st = 'Opened'; dim = true; }
     else if (a.status === 'EXPIRED') { st = 'Expired'; dim = true; }
     else if (a.status === 'CANCELLED') { st = 'Cancelled by sender'; dim = true; }
     else if (a.status === 'FULLY_CLAIMED') { st = 'Fully claimed'; dim = true; } }
@@ -803,7 +822,10 @@ Object.assign(A, {
     const chat = a && packetReplyChat(a);
     if (!chat) return;
     S.apCtx = chat.id;
-    S.apf = {...apfNew(), theme:redPacketTheme(a.theme), msg:festivePackets ? packetGreeting(a.theme) : ''};
+    const design = redPacketTheme(a.theme);
+    const theme = design instanceof CustomPacketTheme && !design.artwork
+      ? new CustomPacketTheme(design.color) : design;
+    S.apf = {...apfNew(), theme, msg:festivePackets ? packetGreeting(theme) : ''};
     S.apSim = null;
     go('apform');
   },
@@ -886,21 +908,22 @@ Object.assign(A, {
   apOpenTok: el => { S.apTok = el.dataset.tok; S.apJust = false; S.apSource = null; S.apShowOpeners = false; go('aprecv'); },
   apTap: el => { const a = apGet(el.dataset.tok); S.apTok = el.dataset.tok; S.apJust = false; S.apSource = S.screen === 'chat' ? S.conv : null; S.apShowOpeners = false;
     S.apSim = S.apSource === PACKET_TEST_GROUP ? apTestGates.get(S.apTok) || null : null;
-    if (a && a.creator === 'me') { go('apdet'); return; } go('aprecv'); },
+    if (a && a.creator === apViewer(a)) { go('apdet'); return; } go('aprecv'); },
   apOpenIt: () => {
     const a = apGet(S.apTok);
     if (apState(a) !== 'ready') return;
     const pending = S.apOpening ||= new Set();
     if (pending.has(a.token)) return;
     const session = S;
+    const viewer = apViewer(a);
     pending.add(a.token); render();
-    const viewingPacket = () => S.screen === 'aprecv' && S.apTok === a.token;
+    const viewingPacket = () => S.screen === 'aprecv' && S.apTok === a.token && apViewer(a) === viewer;
     setTimeout(() => {
       if (S !== session) return;
-      if (apState(a) !== 'ready') { pending.delete(a.token); if (viewingPacket()) render(); return; }
+      if (apState(a, viewer) !== 'ready') { pending.delete(a.token); if (viewingPacket()) render(); return; }
       const opened = a.welcomeReward
         ? moonCampaign()?.openPreviewPacket(a.token)
-        : redPackets.claim(a, 'me');
+        : redPackets.claim(a, viewer);
       pending.delete(a.token);
       if (!opened) { if (viewingPacket()) render(); return; }
       if (festivePackets && !a.welcomeReward) showWalletProgress(a, 2100);
@@ -1051,6 +1074,50 @@ Object.assign(appEntryRoutes, {
     S.apSim = null;
     return open('apform', context);
   },
+  apCustomPreview(open, context, variant) {
+    if (prototypeRelease !== '3.5.0') return open('discover', context);
+    const latest = latestCustomPacket();
+    if (variant === 'latest' && !latest) variant = 'draft';
+    const editor = variant === 'editor';
+    const draft = variant === 'draft';
+    const sent = ['sent', 'sender-chat', 'recipient-chat', 'latest'].includes(variant);
+    const receive = ['unopened', 'claimed', 'expired'].includes(variant);
+    if (!editor && !draft && !sent && !receive) return open('discover', context);
+
+    Object.assign(S, {apSim:null, apCtx:null, apSource:null, apShowOpeners:false, apJust:false});
+    if (editor || draft) {
+      S.apf = apfNew();
+      S.apf.customPreview = variant;
+      if (draft) {
+        Object.assign(S.apf, {theme:new CustomPacketTheme('#5331ba'), amt:'2.00', msg:'Thanks for exploring with us!'});
+      }
+      open('apform', context);
+      if (editor) {
+        const custom = document.querySelector('[data-act="apCustom"]');
+        custom?.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+        custom?.click();
+      }
+      return;
+    }
+
+    if (sent) {
+      const packet = latest || S.apCustomSample;
+      if (packet) return showCustomPacket(open, context, variant, packet);
+    }
+    const sender = who('lara');
+    const theme = sent ? new CustomPacketTheme('#5331ba')
+      : new CustomPacketTheme('#11685c', undefined, {name:sender.n, av:sender.av});
+    const packet = redPackets.create({
+      creator:sent ? 'me' : 'lara', type:'equal', per:100, count:2, historical:true, theme,
+      msg:sent ? 'Thanks for exploring with us!' : 'A little gift for you!',
+      claimed:variant === 'claimed' ? ['me'] : [],
+      expiresAt:variant === 'expired' ? Date.now() - 1000 : null,
+    });
+    // Opening the seeded details or receipt does not add an item to personal history.
+    packet.customSample = sent || variant === 'claimed';
+    if (sent) S.apCustomSample = packet;
+    return showCustomPacket(open, context, variant, packet);
+  },
   apHistory(open, context, variant) {
     S.apMoonHistory = false;
     S.apHideHistorySamples = variant === 'empty';
@@ -1073,6 +1140,61 @@ Object.assign(appEntryRoutes, {
     return open(kind === 'c' ? 'aprecv' : 'apdet', context);
   },
 });
+
+function latestCustomPacket() {
+  return apMine().reverse().find(packet => packet.theme instanceof CustomPacketTheme);
+}
+window.__hasSentCustomPacket = () => Boolean(latestCustomPacket());
+
+function showCustomPacket(open, context, variant, packet) {
+  redPackets.settle(packet);
+  S.apTok = packet.token;
+  if (variant === 'sent') return open('apdet', context);
+  if (packet.creator !== 'me') return open('aprecv', context);
+
+  const outgoing = variant === 'sender-chat';
+  const id = outgoing ? 'custom-sender' : 'custom-recipient';
+  const peer = outgoing ? who('lara') : {n:HOSTS.elsa.name, av:ME_AV()};
+  S.apPreviewChat = {
+    id, packet, name:peer.n, av:peer.av, at:'Now',
+    msgs:[{id:'ap-' + packet.token, t:'angpao', tok:packet.token, me:outgoing, at:'Now', st:'sent'}],
+  };
+  S.conv = id;
+  S.ctext = '';
+  open('chat', context);
+  scrollChat();
+  if (variant === 'latest') {
+    S.apSource = id;
+    go('aprecv');
+  }
+}
+
+window.__customPacketScenario = () => {
+  if (prototypeRelease !== '3.5.0') return null;
+  if (S.screen === 'chat') {
+    if (S.apPreviewChat && S.conv === S.apPreviewChat.id) {
+      return S.conv === 'custom-sender' ? 'sender-chat' : 'recipient-chat';
+    }
+    const last = apConversation(S.conv)?.msgs.at(-1);
+    if (last?.t === 'angpao' && apGet(last.tok)?.theme instanceof CustomPacketTheme) {
+      return last.me ? 'sender-chat' : 'recipient-chat';
+    }
+  }
+  if (['apform', 'apconf'].includes(S.screen)) {
+    return S.apf?.customPreview || (S.apf?.theme instanceof CustomPacketTheme ? 'draft' : null);
+  }
+  if (['aprecv', 'apdet', 'apdone', 'apsending'].includes(S.screen)) {
+    const packet = apGet(S.apTok);
+    if (!(packet?.theme instanceof CustomPacketTheme)) return null;
+    if (S.screen === 'aprecv' && apViewer(packet) === 'lara') {
+      return packet.customSample ? 'recipient-chat' : 'latest';
+    }
+    if (packet.creator === 'me') return 'sent';
+    if (packet.status === 'EXPIRED') return 'expired';
+    return packet.slots.some(slot => slot.by === 'me') ? 'claimed' : 'unopened';
+  }
+  return null;
+};
 
 /* scenario panel */
 if (!scen.apLim) scen.apLim = 'ok';
@@ -1143,10 +1265,113 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     }
   }
 
+  // The native color picker is a separate browser window and can escape the phone frame.
+  function packetColorPicker(sheet, initial, onChange) {
+    const toggle = sheet.querySelector('.rp-color-toggle');
+    const picker = sheet.querySelector('#rpColorPicker');
+    const presets = sheet.querySelector('.rp-custom-colors');
+    const field = picker.querySelector('.rp-color-field');
+    const hue = picker.querySelector('[type=range]');
+    const hex = picker.querySelector('[type=text]');
+    let saturation, brightness, selected;
+
+    function update(color) {
+      picker.style.setProperty('--hue', hue.value);
+      field.style.setProperty('--x', saturation * 100 + '%');
+      field.style.setProperty('--y', (1 - brightness) * 100 + '%');
+      field.setAttribute('aria-label', `Saturation ${Math.round(saturation*100)}%, brightness ${Math.round(brightness*100)}%. Use left and right for saturation, up and down for brightness.`);
+      selected = color.toUpperCase();
+      hex.value = selected;
+      onChange(color);
+    }
+    function select(color) {
+      const [r,g,b] = color.slice(1).match(/../g).map(pair => parseInt(pair,16) / 255);
+      brightness = Math.max(r,g,b);
+      const chroma = brightness - Math.min(r,g,b);
+      saturation = brightness ? chroma / brightness : 0;
+      if (chroma) {
+        const sector = brightness === r ? (g-b)/chroma : brightness === g ? 2+(b-r)/chroma : 4+(r-g)/chroma;
+        hue.value = (sector*60 + 360) % 360;
+      }
+      update(color);
+    }
+    function mix() {
+      const channel = offset => {
+        const k = (Number(hue.value)/60 + offset) % 6;
+        const value = brightness * (1 - saturation * Math.max(0, Math.min(k, 4-k, 1)));
+        return Math.round(value * 255).toString(16).padStart(2,'0');
+      };
+      update('#' + [5,3,1].map(channel).join(''));
+    }
+    const clamp = n => Math.max(0, Math.min(n, 1));
+    function pick(event) {
+      const rect = field.getBoundingClientRect();
+      saturation = clamp((event.clientX - rect.left) / rect.width);
+      brightness = clamp(1 - (event.clientY - rect.top) / rect.height);
+      mix();
+    }
+    field.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      field.setPointerCapture(event.pointerId);
+      pick(event);
+    };
+    field.onpointermove = event => {
+      if (field.hasPointerCapture(event.pointerId)) pick(event);
+    };
+    field.onkeydown = event => {
+      const step = event.shiftKey ? .1 : .01;
+      if (event.key === 'ArrowLeft') saturation = clamp(saturation - step);
+      else if (event.key === 'ArrowRight') saturation = clamp(saturation + step);
+      else if (event.key === 'ArrowUp') brightness = clamp(brightness + step);
+      else if (event.key === 'ArrowDown') brightness = clamp(brightness - step);
+      else return;
+      event.preventDefault();
+      mix();
+    };
+    hue.oninput = mix;
+    hex.oninput = () => {
+      const match = hex.value.match(/^#?([0-9a-f]{6})$/i);
+      if (match) select('#' + match[1].toLowerCase());
+    };
+    hex.onblur = () => { hex.value = selected; };
+    hex.onkeydown = event => { if (event.key === 'Enter') hex.blur(); };
+    toggle.onclick = () => {
+      picker.hidden = !picker.hidden;
+      presets.hidden = !picker.hidden;
+      toggle.setAttribute('aria-expanded', String(!picker.hidden));
+      if (!picker.hidden) picker.scrollIntoView({block:'nearest'});
+    };
+    presets.onclick = event => {
+      const swatch = event.target.closest('[data-color]');
+      if (swatch) select(swatch.dataset.color);
+    };
+    select(initial);
+  }
+
+  function applyCustomDesign(form, design, message) {
+    const page = document.querySelector('.rp20-form');
+    form.theme = design;
+    form.msg = message;
+    form.messageOpen = false;
+
+    // Update the draft under the sheet without replacing the page or its scroll containers.
+    page.style.cssText = redPacketThemeStyle(design);
+    page.querySelector('.rp20-preview').innerHTML = redPacketArt(design, 'packet', 'rp20-packet');
+    const custom = page.querySelector('[data-act="apCustom"]');
+    custom.innerHTML = redPacketArt(design, 'packet') + '<span>Custom</span>';
+    page.querySelectorAll('.rp20-theme').forEach(button => {
+      button.setAttribute('aria-pressed', String(button === custom));
+    });
+    page.querySelector('.rp20-message').outerHTML = creationMessage(form);
+  }
+
   function editCustomPacket() {
     const form = S.apf;
     const current = form.theme instanceof CustomPacketTheme ? form.theme : form.customTheme;
-    const colors = ['#5331ba','#aa2038','#195e99','#11685c','#b03f82','#bb6322'];
+    const colors = [
+      ['#5331ba','Purple'], ['#aa2038','Red'], ['#195e99','Blue'],
+      ['#11685c','Teal'], ['#b03f82','Pink'], ['#bb6322','Orange'],
+    ];
     const hint = 'PNG, JPG or WebP · Up to 5 MB';
     let artwork = current?.artwork;
     const sheet = document.createElement('dialog');
@@ -1154,44 +1379,78 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     sheet.setAttribute('aria-labelledby','rpCustomTitle');
     sheet.innerHTML = `<header><h2 id="rpCustomTitle">Custom Red Packet</h2>
       <button type="button" aria-label="Close">${ic('close')}</button></header>
-      <div class="rp-custom-preview"></div>
-      <h3>Packet color</h3>
-      <div class="rp-custom-colors">${colors.map(color => `<button type="button" data-color="${color}" style="--tone:${color}" aria-label="Color ${color}">${ic('check')}</button>`).join('')}</div>
-      <label>Custom color<input type="color" value="${current?.color || colors[0]}"></label>
+      <div class="rp-custom-preview"><strong class="rp-custom-greeting"></strong><div class="rp-custom-envelope"></div></div>
+      <div class="rp-color-header">
+        <h3 id="rpPacketColor">Packet color</h3>
+        <button type="button" class="rp-color-toggle" aria-expanded="false" aria-controls="rpColorPicker">
+          <span class="rp-color-chip"></span>Custom color${ic('chev')}
+        </button>
+      </div>
+      <div class="rp-custom-colors" role="group" aria-labelledby="rpPacketColor">
+        ${colors.map(([color,name]) => `<button type="button" data-color="${color}" style="--tone:${color}" aria-label="${name}">${ic('check')}</button>`).join('')}
+      </div>
+      <div id="rpColorPicker" hidden>
+        <div class="rp-color-field" role="group" tabindex="0"></div>
+        <div class="rp-color-values">
+          <input type="range" min="0" max="360" step="any" aria-label="Hue">
+          <input type="text" aria-label="Hex color" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+        </div>
+      </div>
       <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <button type="button" class="rp-custom-upload"></button>
+      <div class="rp-custom-actions">
+        <button type="button" class="rp-custom-upload">${ic('image')}<span class="rp-custom-label"></span></button>
+        <button type="button" class="rp-custom-reset" hidden>${ic('person')}Use profile photo</button>
+      </div>
       <p role="status">${hint}</p>
-      <button type="button" class="rp-custom-reset" hidden>Use profile photo</button>
-      <button type="button" class="rp20-primary">Use design</button>`;
+      <div class="rp-custom-message">
+        <label for="rpCustomMessage">Message <span>(optional)</span></label>
+        <span id="rpCustomCount"></span>
+        <textarea id="rpCustomMessage" rows="2" maxlength="${AP_MESSAGE_LIMIT}" placeholder="Write a message for the recipient" aria-describedby="rpCustomCount"></textarea>
+      </div>
+      <button type="button" class="rp20-primary">Use this design</button>`;
     const preview = sheet.querySelector('.rp-custom-preview');
-    const paint = sheet.querySelector('[type=color]');
+    const message = sheet.querySelector('#rpCustomMessage');
+    const count = sheet.querySelector('#rpCustomCount');
+    const greeting = preview.querySelector('.rp-custom-greeting');
+    const envelope = preview.querySelector('.rp-custom-envelope');
+    // Keep the editor local until the sender applies the design.
+    message.value = !current && form.msg === packetGreeting(form.theme) ? '' : form.msg;
+    function previewMessage() {
+      greeting.textContent = message.value.trim();
+      count.textContent = `${message.value.length}/${AP_MESSAGE_LIMIT}`;
+    }
+    message.oninput = previewMessage;
+    previewMessage();
     const file = sheet.querySelector('[type=file]');
     const upload = sheet.querySelector('.rp-custom-upload');
     const reset = sheet.querySelector('.rp-custom-reset');
     const apply = sheet.querySelector('.rp20-primary');
     const status = sheet.querySelector('[role=status]');
     let draft;
-    function refresh() {
-      draft = new CustomPacketTheme(paint.value, artwork);
-      preview.style.background = `linear-gradient(160deg,${draft.preview})`;
-      preview.innerHTML = redPacketArt(draft,'packet');
+    function refresh(color = draft.color) {
+      draft = new CustomPacketTheme(color, artwork);
+      sheet.style.setProperty('--rp-selected-color', color);
+      preview.style.setProperty('--rp-preview', `linear-gradient(160deg,${draft.preview})`);
+      envelope.innerHTML = redPacketArt(draft,'packet');
       sheet.querySelectorAll('[data-color]').forEach(button => {
-        button.setAttribute('aria-pressed',button.dataset.color === paint.value);
+        button.setAttribute('aria-pressed',button.dataset.color === color);
       });
-      upload.textContent = artwork ? 'Change artwork' : 'Upload artwork';
+      upload.querySelector('.rp-custom-label').textContent = artwork ? 'Change artwork' : 'Upload artwork';
       reset.hidden = !artwork;
     }
-    sheet.querySelector('header button').onclick = () => sheet.close();
+    function dismiss() {
+      if (sheet.classList.contains('is-closing')) return;
+      sheet.classList.add('is-closing');
+      const transitions = sheet.getAnimations();
+      if (!transitions.length) return sheet.close();
+      Promise.allSettled(transitions.map(transition => transition.finished)).then(() => sheet.close());
+    }
+    sheet.querySelector('header button').onclick = dismiss;
+    sheet.oncancel = event => { event.preventDefault(); dismiss(); };
     sheet.addEventListener('close', () => sheet.remove());
     sheet.onclick = event => {
-      const swatch = event.target.closest('[data-color]');
-      if (swatch) {
-        paint.value = swatch.dataset.color;
-        refresh();
-      }
-      if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) sheet.close();
+      if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) dismiss();
     };
-    paint.oninput = refresh;
     upload.onclick = () => file.click();
     file.onchange = async () => {
       if (!file.files.length) return;
@@ -1210,20 +1469,34 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     };
     reset.onclick = () => { artwork = null; status.textContent = hint; refresh(); };
     apply.onclick = () => {
-      sheet.close();
-      updateCreationControl('[data-act="apCustom"]', () => {
-        form.theme = draft;
-      });
+      if (sheet.classList.contains('is-closing')) return;
+      applyCustomDesign(form, draft, message.value.trim().replace(/\n/g, ' '));
+      dismiss();
     };
-    refresh();
+    packetColorPicker(sheet, current?.color || colors[0][0], refresh);
     document.querySelector('#phone').append(sheet);
     sheet.showModal();
+  }
+
+  function creationMessage(f) {
+    const hasCustomMessage = Boolean(f.msg.trim()) && !AP_MESSAGES.includes(f.msg);
+    return `<section class="rp20-message">
+      <div class="rp20-message-header">
+        <label for="apMsg">Message <span>(optional)</span></label>
+        <button type="button" data-act="apEditMessage" aria-expanded="${Boolean(f.messageOpen)}" aria-controls="apMessageEditor">${f.messageOpen ? 'Done' : hasCustomMessage ? 'Edit message' : 'Write a message'}</button>
+      </div>
+      <div id="apMessageEditor" class="rp20-message-editor"${f.messageOpen ? '' : ' hidden'}>
+        <textarea id="apMsg" class="input" data-apf="msg" rows="2" placeholder="Add a note for the recipient" maxlength="${AP_MESSAGE_LIMIT}" autocomplete="off" enterkeyhint="done" aria-describedby="apMsgCount">${esc(f.msg)}</textarea>
+        <span id="apMsgCount" class="rp20-message-count">${f.msg.length}/${AP_MESSAGE_LIMIT}</span>
+      </div>
+      ${!f.messageOpen && hasCustomMessage ? `<p class="rp20-message-draft">${esc(f.msg)}</p>` : ''}
+      <div class="rp20-presets" role="group" aria-label="Message suggestions">${AP_MESSAGES.map((msg, i) => `<button type="button" data-act="apMessage" data-v="${i}" aria-pressed="${f.msg === msg}">${esc(msg)}</button>`).join('')}</div>
+    </section>`;
   }
 
   V.apform = () => {
     if (!apReady() || S.apSim) return gateHTML(AP_CREATE_TITLE, 'send a red packet');
     const f = S.apf ||= apfNew();
-    const hasCustomMessage = Boolean(f.msg.trim()) && !AP_MESSAGES.includes(f.msg);
     const chat = apConversation(S.apCtx);
     const r = apCalc(chat);
     const theme = redPacketTheme(f.theme);
@@ -1266,18 +1539,7 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
             <button type="button" data-act="apStep" data-d="1" aria-label="One more person" ${r.n >= r.maxPeople ? 'aria-disabled="true"' : ''}>${PLUS}</button>
           </div>${r.e.count ? `<small class="rp20-error" id="apCountError">${esc(r.e.count)}</small>` : ''}</div>`}
         <p class="rp20-help">${copy}</p>
-        <section class="rp20-message">
-          <div class="rp20-message-header">
-            <label for="apMsg">Message <span>(optional)</span></label>
-            <button type="button" data-act="apEditMessage" aria-expanded="${Boolean(f.messageOpen)}" aria-controls="apMessageEditor">${f.messageOpen ? 'Done' : hasCustomMessage ? 'Edit message' : 'Write a message'}</button>
-          </div>
-          <div id="apMessageEditor" class="rp20-message-editor"${f.messageOpen ? '' : ' hidden'}>
-            <textarea id="apMsg" class="input" data-apf="msg" rows="2" placeholder="Add a note for the recipient" maxlength="${AP_MESSAGE_LIMIT}" autocomplete="off" enterkeyhint="done" aria-describedby="apMsgCount">${esc(f.msg)}</textarea>
-            <span id="apMsgCount" class="rp20-message-count">${f.msg.length}/${AP_MESSAGE_LIMIT}</span>
-          </div>
-          ${!f.messageOpen && hasCustomMessage ? `<p class="rp20-message-draft">${esc(f.msg)}</p>` : ''}
-          <div class="rp20-presets" role="group" aria-label="Message suggestions">${AP_MESSAGES.map((msg, i) => `<button type="button" data-act="apMessage" data-v="${i}" aria-pressed="${f.msg === msg}">${esc(msg)}</button>`).join('')}</div>
-        </section>
+        ${creationMessage(f)}
         ${expiryFields(f, r)}
       </div></div>
       <div class="rp20-footer"><button type="button" class="rp20-primary" data-act="apNext"${canSend ? '' : ' disabled'}>${S.apBusy ? 'Sending…' : action}</button></div>

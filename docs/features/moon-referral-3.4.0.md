@@ -42,6 +42,8 @@ The wallet frame stores account attribution and chat messages in the simulated m
 | --- | --- | --- | --- |
 | Signup | Open a MoonExe QR invitation, complete signup, close the welcome, and tap Open chat. The confirmation opens MoonExe directly. | Windows Chrome, browser prototype | Pass |
 | Settings | Enter MOON or MOONEXE and confirm. Reopen the linked record and tap Open chat. The existing conversation opens. | Windows Chrome, 3.4.0 and 3.5.0 | Pass |
+| Wallet activation | Select Signup · MOONEXE, confirm the referral, dismiss the welcome and tap Activate Wallet on YouPage. Back retains the referral and Open chat. Complete demo verification, create the wallet and return through Go to My Wallet. The balance and MoonExe chat are available. | Windows Chrome, 3.4.0 at 390 px and 3.5.0 desktop, simulated verification and OTP | Pass |
+| Wallet recovery | With an approved identity and an inactive wallet, Activate Wallet opens wallet selection. With an expired session, Reconnect Wallet opens the reconnection screen. | Windows Chrome, 3.4.0 and 3.5.0, simulated linked accounts | Pass |
 | Chat | Send any question and repeated greetings. Only the sender's messages are added. Check chat data, simulated funding and wallet transfers. | Windows browser and Node.js | Pass |
 | Retry | In MoonExe chat choose Offline, type a message and tap Send. Reconnect and send again. The draft survives and the conversation records one message. | Orca Chromium, 3.5.0, 320 CSS px | Pass |
 | Existing data | Test totals with an unsettled offer and a completed transfer. Only settled entries affect historical distribution. | Node.js, simulated ledger | Pass |
