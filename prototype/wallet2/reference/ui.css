@@ -1787,19 +1787,23 @@
 .wr-deposit-menu button[aria-pressed="true"], .wr-deposit-menu button:active { background: var(--lav); }
 .wr-deposit-menu small { display: block; color: var(--mut); font-size: 12px; }
 .wr-deposit-menu [data-act="walletTopUpToken"] { padding-block: 6px; }
-.wr-deposit-menu [data-act="walletTopUpToken"] em {
-  flex: none;
-  max-width: 55%;
-  color: #52516a;
-  font: 500 11.5px/16px Inter, sans-serif;
+.wr-deposit-menu .wr-coin-quote {
+  min-width: 0;
+  margin-left: auto;
+  font: 700 13px/17px Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .wr-deposit-menu .wr-coin-balance {
   display: block;
-  font: 700 15px/19px Inter, sans-serif;
-  color: #006644;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--mut);
   overflow-wrap: anywhere;
 }
-.wr-deposit-menu [data-act="walletTopUpToken"][aria-pressed="false"]::after {
+.wr-deposit-menu .wr-coin-balance b { color: var(--ink); font-weight: 600; }
+.wr-deposit-menu [data-act="walletTopUpToken"]::after {
   content: "";
   flex: 0 0 18px;
 }
@@ -1818,7 +1822,8 @@
   .wr-deposit-picker summary, .wr-deposit-menu button { gap: 6px; padding-inline: 8px; font-size: 13px; }
   .wr-deposit-picker .wr-field-name { width: 40px; }
   .wr-deposit-picker em, .wr-deposit-menu strong { font-size: 11px; }
-  .wr-deposit-menu [data-act="walletTopUpToken"] small { font-size: 11.5px; }
+  .wr-deposit-menu .wr-coin-balance { font-size: 11.5px; }
+  .wr-deposit-menu .wr-coin-quote { font-size: 12px; }
   .wr-local-deposit .qrc { padding: 10px; }
   .wr-local-amount .sel { gap: 7px; padding: 8px; }
   .wr-local-amount .sel :is(b,.chg) { font-size: 12px; }

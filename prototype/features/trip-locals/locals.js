@@ -1,5 +1,5 @@
 (() => {
-  if (new URLSearchParams(location.search).get('localsChanges') !== '1' || !window.TP) return;
+  if (!tripLocalsEnabled || !window.TP) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = '../features/trip-locals/locals.css';

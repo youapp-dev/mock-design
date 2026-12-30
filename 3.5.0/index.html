@@ -179,7 +179,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <div class="stage">
   <div class="device"><div class="screenbox">
     <div class="loading" id="loading">Loading YouApp…</div>
-    <iframe id="a30" class="on" data-src="prototype/app30/index.html?version=3.4.0&amp;tripsTab=1&amp;release=3.5.0&amp;ui=carry-forward&amp;listing=2" title="YouApp 3.0 screens" allow="web-share"></iframe>
+    <iframe id="a30" class="on" data-src="prototype/app30/index.html?version=3.4.0&amp;tripsTab=1&amp;tripLocals=1&amp;release=3.5.0&amp;ui=carry-forward&amp;listing=2" title="YouApp 3.0 screens" allow="web-share"></iframe>
     <iframe id="w2" data-src="prototype/wallet2/index.html?version=3.4.0&amp;release=3.5.0&amp;ui=carry-forward&amp;listing=2" title="Wallet 2.0 screens" allow="web-share; clipboard-write"></iframe>
     <iframe id="animationPreview" data-preview-src="prototype/features/animation/index.html" title="YouApp animation preview"></iframe>
     <div class="wv-ov" id="wvOv" role="dialog" aria-modal="true" aria-labelledby="wvTitle">
@@ -374,6 +374,21 @@ button{font:inherit; color:inherit; cursor:pointer}
       <div class="jumps"><button type="button" data-j="invite">Give VIP, Get VIP</button><button type="button" id="openMoonReferral">Moon Referral</button><button type="button" id="openFiatWallet">Fiat Wallet</button><button type="button" id="openAnimation">Animation</button><button type="button" id="openNotifications">Notifications</button></div>
       <div class="jumps"><button type="button" id="openSeamless">Seamless Referral</button><button type="button" id="openLocalsChat" data-j="inbox">Chat actions</button></div>
       <div class="jumps"><button type="button" id="openFeedSearch">Search</button><button type="button" data-j="trips">Trips</button></div>
+      <div class="jumps"><button type="button" id="openTripLocals">Trips · Locals<small>Social discovery</small></button></div>
+      <section class="feature-scenarios" id="tripLocalsScenarios" hidden>
+        <h3>Trips · Locals scenarios</h3>
+        <div class="jumps">
+          <button data-lc-scenario="first">First time</button><button data-lc-scenario="picks">Daily picks</button>
+          <button data-lc-scenario="partial">Partial card</button><button data-lc-scenario="limit">Daily limit</button>
+          <button data-lc-scenario="inbox">Incoming greetings</button>
+          <button data-lc-scenario="accepted">Greeting accepted</button>
+          <button data-lc-scenario="kyc">KYC required</button><button data-lc-scenario="location">Location off</button>
+          <button data-lc-scenario="denied">Location denied</button><button data-lc-scenario="hidden">Hidden Nearby</button>
+          <button data-lc-scenario="photo">No photo</button><button data-lc-scenario="empty">No matches</button>
+          <button data-lc-scenario="quiet">Quiet area</button><button data-lc-scenario="noTrip">No trip</button>
+          <button data-lc-scenario="filterUnlock">Filters: share to unlock</button>
+        </div>
+      </section>
       <div class="jumps">
         <button type="button" data-j="topup">Top Up</button>
         <button type="button" id="openStablecoin">Stablecoin Top Up<small>Active wallet</small></button>
@@ -521,7 +536,7 @@ button{font:inherit; color:inherit; cursor:pointer}
           <li><strong>Chat actions.</strong> The + menu opens Scan to Chat, Share My QR, Find Hosts, Create Group and Follows from every inbox tab.</li>
           <li><strong>Bottom navigation.</strong> Discover, Search, Scan, Trips, and Chat now appear in that order, with Scan in the center. Chat opens the Locals inbox.</li>
           <li><strong>Discover.</strong> Search moved from the header to the bottom navigation. The Let’s explore tile and the Merchants menu shortcut were removed. Merchants are available in Search. Save sits below the post photo, with booking and management actions beside the listing title.</li>
-          <li><strong>Trips.</strong> Trips has its own tab. The header Inbox shortcut was removed.</li>
+          <li><strong>Trips.</strong> Trips has its own tab. Choose Trips, Locals or Rank in the header. The Inbox shortcut opens Chat.</li>
           <li><strong>Search gallery.</strong> Search opens a scrollable, two-column gallery with portrait photos and post details from services, activities, and merchants. Tap a photo to open the post in the Feed layout. Related posts appear below, with recommendations based on topic and city.</li>
           <li><strong>Search results.</strong> Tap the search field to open Merchants, Services, and Activities with the cursor ready. The field keeps the same height, and Back sits outside it on the left.</li>
           <li><strong>Search shortcuts.</strong> The avatar opens YouPage, and the bookmark opens Saved posts.</li>
@@ -828,6 +843,10 @@ button{font:inherit; color:inherit; cursor:pointer}
     </div>
 
     <div class="grp"><h2>Quick scenario</h2>
+      <div class="ctl"><span>Locals+</span><div class="seg" id="tripLocalsPlus" role="group" aria-label="Locals+" style="grid-template-columns:repeat(2,1fr)">
+        <button type="button" data-lc-scenario="free" aria-pressed="true">Inactive</button>
+        <button type="button" data-lc-scenario="plus" aria-pressed="false">Active</button>
+      </div></div>
       <label class="ctl merchant-loading-control"><span>Merchant loading (seconds)</span><input id="merchantLoadSeconds" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
       <div class="ctl"><span>Identity (KYC result)</span><div class="seg" role="group" aria-label="Identity (KYC result)" style="grid-template-columns:repeat(3,1fr)"><button data-s="kyc" data-v="none">Not started</button><button data-s="kyc" data-v="rejected">Rejected</button><button data-s="kyc" data-v="approved">Approved</button></div></div>
       <div class="ctl"><span>Wallet</span><div class="seg" role="group" aria-label="Wallet" style="grid-template-columns:repeat(3,1fr)"><button data-s="wallet" data-v="off">Not active</button><button data-s="wallet" data-v="active">Active</button><button data-s="wallet" data-v="reconnect">Reconnect</button></div></div>
@@ -906,6 +925,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 <script src="prototype/receive-preview.js?v=release-demos"></script>
 <script src="prototype/version-links.js?v=campaign-current"></script>
 <script src="prototype/shell.js?v=custom-packet-chats"></script>
+<script src="prototype/features/trip-locals/shell.js"></script>
 <script src="prototype/features/red-packet/admin.js"></script>
 <script src="prototype/features/moon-referral/admin.js?v=moon-confirmation"></script>
 </body>

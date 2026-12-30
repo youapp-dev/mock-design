@@ -369,11 +369,11 @@
     if (!tripsTabEnabled && prototypeVersion !== '3.5.0') ph.querySelectorAll('.bnav [data-to="locals"]').forEach(b => { b.innerHTML = `${ti('globe','tp-navi')}Trips`; });
     /* Discover: the More options menu is replaced by the same Inbox button as Trips */
     if (!tripsTabEnabled && S.screen === 'discover') ph.querySelectorAll('.appbar [data-act="menu"]').forEach(b => { b.outerHTML = inboxBtn(); });
-    if (S.screen === 'chats' && (!tripsTabEnabled || (tripLocalsPreview && S.hist.at(-1) === 'trips'))) { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
+    if (S.screen === 'chats' && (!tripsTabEnabled || (tripLocalsEnabled && S.hist.at(-1) === 'trips'))) { const scr = ph.querySelector('.screen'); const bar = scr && scr.querySelector('.topbar, .g7top');
       if (bar && !bar.dataset.tpInbox) { bar.dataset.tpInbox = '1'; bar.classList.add('tp-inboxbar');
         /* heart (Liked people) stays on the right: opens People (1 Dec) */
         const likedPeople = `<button class="iconbtn" style="color:var(--a-indigo)" data-act="pplOpen" aria-label="Liked people">${ic('heart')}</button>`;
-        const bell = tripLocalsPreview ? window.YouAppNotifications?.bell() : '';
+        const bell = tripLocalsEnabled ? window.YouAppNotifications?.bell() : '';
         bar.classList.toggle('locals-notifications-header', Boolean(bell));
         bar.innerHTML = `<button class="iconbtn" data-act="tpInboxBack" aria-label="Back">${ic('back')}</button><span class="t-headline">${prototypeRelease === '3.5.0' ? 'Locals' : 'Inbox'}</span>${bell}${likedPeople}`; } }
     if (S.tpGate && S.screen === S.tpGate) S.tpGate = null;

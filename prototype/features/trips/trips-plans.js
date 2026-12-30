@@ -28,7 +28,7 @@
   const left = p => Math.max(0, p.cap - p.going.length);
   const verified = () => kyc() === 'approved';
   P.planCount = t => P.awayStops(t).reduce((n, s) => n + (store()[s.city] || []).length, 0);
-  if (new URLSearchParams(location.search).get('localsChanges') === '1') {
+  if (tripLocalsEnabled) {
     P.openLocalMeet = (meet, host) => {
       if (!planById(meet.id)) {
         HOST[meet.host] = host;

@@ -226,6 +226,10 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin Top Up and existing balances in 3.5.0
 
+**Coin picker, 3.5.0.** The selected Coin row shows the coin icon, symbol and indicative rate on one line. The open list excludes the selected coin. Each alternative shows its currency name and amount below the rate, for example US dollar &middot; 57.00. When balances are hidden or unavailable, keep the name alone. Selecting another coin returns the previous one to the list.
+
+**Browser QA.** Windows Chrome, 3.5.0. Checked all seven coins at widths of 320, 375, 390 and 430 px. Each selection left six distinct alternatives. Keyboard selection restored focus to the header. Checked for overflow, hidden amounts and currency names on rows without an amount.
+
 **29 December 2026 · Browser prototype · Decision owner — Product**
 
 The app screenshots showed an existing USDT balance inside the old payment picker. Moving directly to a deposit QR hid that path. Keep the four MYR funding methods and show eligible balances inside Stablecoin. This applies to the two 3.5.0 previews. Earlier releases and the payment shortfall path retain their existing flows.

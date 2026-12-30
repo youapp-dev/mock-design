@@ -2461,8 +2461,9 @@
     topUp()[field] = key;
     retainScroll('.wr-topup-options');
     if (restoreFocus) {
-      const target = document.querySelector(`[data-act="${act}"][data-key="${key}"]`);
-      (target?.closest('details')?.querySelector('summary') || target)?.focus({preventScroll:true});
+      const summary = field === 'token' && document.querySelector('.wr-deposit-picker summary');
+      const target = summary || document.querySelector(`[data-act="${act}"][data-key="${key}"]`);
+      target?.focus({preventScroll:true});
     }
   }
 
@@ -2817,14 +2818,17 @@
     const token = t.token;
     const balances = new Map(S.balHide || t.balanceError === wallet.id ? [] : wToks(wallet));
     const rank = key => !balances.has(key) ? 2 : key === 'MYRT' ? 1 : 0;
-    const coinOptions = [...tokens].sort((a, b) => rank(a) - rank(b)).map(key => {
+    function coinOption(key) {
       const units = balances.get(key);
       const balance = units?.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:6});
-      return `<button type="button" data-act="walletTopUpToken" data-key="${key}" aria-pressed="${key === token}">
-      ${convertTokenLogo(key)}<span><b>${key}</b><small>${esc(currencyInfo(currencyFor(key))[0])}</small></span>
-      <em>${depositRate(key)}${balance ? `<span class="wr-coin-balance">${balance}</span>` : ''}</em>${key === token ? ic('check') : ''}
-    </button>`;
-    }).join('');
+      const name = esc(currencyInfo(currencyFor(key))[0]);
+      const detail = balance ? `${name} &middot; <b>${balance}</b>` : name;
+      return `<button type="button" data-act="walletTopUpToken" data-key="${key}">
+        ${convertTokenLogo(key)}<b>${key}</b>
+        <em class="wr-coin-quote">${depositRate(key)}<span class="wr-coin-balance">${detail}</span></em>
+      </button>`;
+    }
+    const coinOptions = tokens.filter(key => key !== token).sort((a, b) => rank(a) - rank(b)).map(coinOption).join('');
     const coin = depositPicker('Coin', `${convertTokenLogo(token)}<b>${token}</b><em>${depositRate(token)}</em>`, coinOptions);
     const rows = wallets.map(entry => `<button type="button" data-act="walletTopUpReceiveTo" data-id="${esc(entry.id)}" aria-pressed="${entry === wallet}">
       ${receivingWalletLabel(entry)}<strong>${ringgit(moneyWalletBalance(entry))}</strong>${entry === wallet ? ic('check') : ''}
