@@ -2,7 +2,7 @@
   if (!tripLocalsEnabled || !window.TP) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '../features/trip-locals/locals.css';
+  css.href = '../features/trip-locals/locals.css?v=interests-search-first';
   document.head.append(css);
 
   // The Locals preview needs a bookable group activity for Lucas.
@@ -283,6 +283,11 @@
       <input type="checkbox" role="switch" data-lc-toggle="age" ${d.card.age?'checked':''}></label>
       <div class="lc-review-row"><span><small>Gender</small><b>Not shown on your card</b><small>Used for women-only meets and safety</small></span>${ic('lock')}</div>
       ${[['city','Home city'],['work','Work'],['interests','Interests'],['languages','Languages'],['mbti','MBTI'],['about','About'],['education','Education']].map(([key,label])=>reviewRow(key,label)).join('')}`;
+    const hopes = {
+      Locals: 'People who live here',
+      Travellers: 'People visiting the area',
+      Both: 'A mix of locals and travellers',
+    };
     const why=`<h1>Why are you here?</h1><p>Pick up to 3. People see this first. You can change it per trip.</p>
       <div class="lc-reason-count">${d.card.reasons.length} of 3 selected</div>
       ${reasonGroups.map(([group,items])=>`<section class="lc-reason-group"><h2>${group}</h2><div class="lc-chips">
@@ -293,16 +298,14 @@
         }).join('')}
       </div></section>`).join('')}
       <h2 id="lcHopeTitle">Who do you hope to meet?</h2>
-      <div class="lc-hope" role="group" aria-labelledby="lcHopeTitle">${[
-        ['Locals','People who live here'],
-        ['Travellers','People visiting the area'],
-        ['Both','A mix of locals and travellers'],
-      ].map(([key,description])=>{
-        const selected=d.card.hopes===key;
-        return act('<span><b>'+key+'</b><small>'+description+'</small></span><span class="lc-hope-indicator" aria-hidden="true">'+
-          (selected?ic('check'):'')+'</span>','lcHope','data-k="'+key+'" aria-pressed="'+selected+'"','lc-hope-option');
-      }).join('')}</div>
-      <h2>Into</h2>${text('interests','Coffee, sports, photography')}`;
+      <div class="lc-hope" role="group" aria-labelledby="lcHopeTitle">
+        ${Object.entries(hopes).map(([key,description])=>act(key,'lcHope','data-k="'+key+'" aria-description="'+description+'" aria-pressed="'+(d.card.hopes===key)+'"','lc-hope-option')).join('')}
+      </div>
+      <h2 class="lc-into-heading">Into <span>type anything</span></h2>
+      <div class="lc-chips lc-card-interests">
+        ${interestList(d.card.interests).map(tag=>act(esc(tag),'lcInto','aria-label="Edit interests, '+esc(tag)+'"','lc-chip')).join('')}
+        ${act(ic('plus')+' Add','lcInto','aria-label="Add an interest"','lc-chip lc-interest-add')}
+      </div>`;
     const introduction=`<h1>Show who you are</h1><p>Real photos get far more hellos. Add one to see other people’s photos.</p>
       ${photoGrid()}<label class="lc-line-label">One line about you<span class="lc-line-input">
       ${text('line','Introduce yourself',true)}<small id="lcLineCount">${d.card.line.length} / 120</small></span></label>
@@ -432,16 +435,57 @@
       act(icon+' '+esc(key),'lcWhyPick','data-k="'+esc(key)+'" aria-pressed="'+d.whyDraft.includes(key)+'"','lc-chip')).join(''),'lc-editor-group')).join(''),
     primary('Save · '+d.whyDraft.length+' of 3','lcWhySave'));
   const localInterestSuggestions = ['Hiking','Hiking & camping','Hiking trips','Badminton','Language exchange','Running','Photography','Nightlife','Pickleball'];
+  function editInterest(value){
+    const key=interestKey(value);
+    const existing=d.intoDraft.find(tag=>interestKey(tag)===key);
+    if(!existing && d.intoDraft.length===10){toast('You can add up to 10 interests.');return;}
+    const typing=Boolean(d.intoQuery);
+    d.intoQuery='';
+    toggle(d.intoDraft,existing||localInterestSuggestions.find(tag=>interestKey(tag)===key)||value.trim(),10);
+    if(typing)document.querySelector('[data-lc-into]')?.focus();
+  }
+  function closeInterests(){
+    back();
+    if(S.screen==='lcCard')document.querySelector('.lc-interest-add')?.focus();
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Enter' || event.isComposing || !event.target.matches?.('[data-lc-into]'))return;
+    event.preventDefault();
+    A.lcIntoAdd();
+  });
+  const interestQuery=()=>d.intoQuery.replaceAll(',',' ').trim();
+  const isSelectedInterest=tag=>d.intoDraft.some(item=>interestKey(item)===interestKey(tag));
+  function interestResults(query){
+    if(!query)return '';
+    const key=interestKey(query);
+    const results=localInterestSuggestions.filter(tag=>!isSelectedInterest(tag) && interestKey(tag).includes(key));
+    const rows=results.map(tag=>{
+      const count=people.filter(p=>p.tags.some(t=>interestKey(t)===interestKey(tag))).length;
+      return act('<b>'+esc(tag)+'</b><small>'+count+(count===1?' local':' locals')+'</small>','lcIntoToggle','data-k="'+esc(tag)+'"','lc-into-result');
+    });
+    if(isSelectedInterest(query))rows.unshift('<p class="lc-into-notice">Already selected</p>');
+    return rows.length?'<div class="lc-into-results">'+rows.join('')+'</div>':'';
+  }
   V.lcInto=()=>{
-    const query=d.intoQuery.replaceAll(',',' ').trim();
-    const matches=localInterestSuggestions.filter(tag=>interestKey(tag).includes(interestKey(query)));
-    return filterScreen('Into',filterIntro('What are you into?','Type anything, or pick from popular. Shows as “Into” and “You both like”.')+
-      '<div class="lc-chips lc-into-selected">'+d.intoDraft.map(tag=>chip(tag+' ×','lcIntoToggle',tag,true)).join('')+'</div>'+
-      '<label class="lc-into-search">'+ic('search')+'<input data-lc-into maxlength="40" aria-label="Search or add an interest" value="'+esc(d.intoQuery)+'"><small>'+d.intoDraft.length+' of 10</small></label>'+
-      (query?'<div class="lc-into-results">'+matches.map((tag,index)=>act('<b>'+esc(tag)+'</b><small>'+people.filter(p=>p.tags.some(t=>interestKey(t)===interestKey(tag))).length+' locals</small>','lcIntoToggle','data-k="'+esc(tag)+'"','lc-into-result'+(index===0?' first':''))).join('')+
-        act(ic('plus')+' <b>Add “'+esc(query)+'”</b>','lcIntoToggle','data-k="'+esc(query)+'"','lc-into-result')+'</div>':'')+
-      filterGroup('Popular near you',localInterestSuggestions.slice(3,8).map(tag=>chip(tag,'lcIntoToggle',tag,d.intoDraft.includes(tag))).join(''),'lc-editor-group'),
-      primary('Save and filter','lcIntoSave'));
+    const query=interestQuery();
+    const popular=localInterestSuggestions.slice(3,8).filter(tag=>!isSelectedInterest(tag));
+    const selected=d.intoDraft.map(tag=>act('<span>'+esc(tag)+'</span><span aria-hidden="true">&times;</span>',
+      'lcIntoToggle','data-k="'+esc(tag)+'" aria-label="Remove '+esc(tag)+'" aria-pressed="true"','lc-chip')).join('');
+    return filterScreen('Into',`<div class="lc-interests">
+      ${filterIntro('Choose your interests',d.intoDraft.length===10
+        ? 'You have 10 interests. Remove one to add another.'
+        : 'Find and select what you’re into.')}
+      <div class="lc-into-search">
+        ${ic('search')}
+        <input data-lc-into maxlength="40" enterkeyhint="done" autocomplete="off" placeholder="Search or add an interest" aria-label="Search or add an interest" value="${esc(d.intoQuery)}">
+        ${act('Add','lcIntoAdd',!query||isSelectedInterest(query)?'disabled':'','lc-into-add')}
+      </div>
+      <div data-lc-into-options>${interestResults(query)}</div>
+      <h2 class="lc-into-count" role="status">Selected <span>(${d.intoDraft.length} of 10)</span></h2>
+      ${selected?'<div class="lc-chips lc-into-selected">'+selected+'</div>':''}
+      ${popular.length?filterGroup('Popular near you',popular.map(tag=>chip('+ '+tag,'lcIntoToggle',tag,false)).join(''),'lc-into-popular'):''}
+    </div>`,
+    primary(S.hist.at(-1)==='lcCard'?'Save':'Save and filter','lcIntoSave'));
   };
   const identitySheet=()=>`<div class="scrim" data-act="lcIdentityClose"></div><div class="sheet lc-payment-sheet lc-identity-sheet" role="dialog" aria-modal="true" aria-label="How do you identify?"><div class="grab"></div>${filterIntro('How do you identify?','Optional. Add yours to see and filter others who added theirs.')}<div class="lc-chips lc-identity-options">`+
     ['Gay','Lesbian','Bisexual','Transgender','Non-binary','Queer','Two-Spirit','Another identity'].map(k=>chip(k,'lcIdentityPick',k,d.identityDraft.includes(k))).join('')+
@@ -564,7 +608,7 @@
       }
       document.querySelector('.lc-header [aria-selected=true]')?.focus({preventScroll:true});
     }, lcHome:homeOpen,
-    lcBack:()=>{if(S.screen==='lcPurchaseDone'){homeOpen();return;}if(S.screen==='lcCard'&&d.step>1){d.step--;render();}else back();},
+    lcBack:()=>{if(S.screen==='lcPurchaseDone'){homeOpen();return;}if(S.screen==='lcCard'&&d.step>1){d.step--;render();}else if(S.screen==='lcInto')closeInterests();else back();},
     lcStart:()=>{d.step=1;visit('lcCard');},lcNext:()=>{if(d.step<3){d.step++;render();}else visit('lcComplete');},
     lcFinish:()=>{d.ready=true;homeOpen();if(gate()==='location'||gate()==='denied')A.lcLocation();},
     lcVerify:()=>{S.gateFrom='locals';go('gate');},
@@ -655,18 +699,15 @@
       back();
     },
     lcInto:()=>{d.intoDraft=interestList(d.card.interests).slice(0,10);d.intoQuery='';visit('lcInto');},
-    lcIntoToggle:el=>{
-      const key=interestKey(el.dataset.k);
-      const existing=d.intoDraft.find(tag=>interestKey(tag)===key);
-      if(!existing && d.intoDraft.length===10){toast('You can add up to 10 interests.');return;}
-      d.intoQuery='';
-      toggle(d.intoDraft,existing||localInterestSuggestions.find(tag=>interestKey(tag)===key)||el.dataset.k.trim(),10);
-      document.querySelector('[data-lc-into]')?.focus();
+    lcIntoToggle:el=>editInterest(el.dataset.k),
+    lcIntoAdd:()=>{
+      const query=interestQuery();
+      if(query && !isSelectedInterest(query))editInterest(query);
     },
     lcIntoSave:()=>{
       d.card.interests=d.intoDraft.join(', ');
       if(!d.intoDraft.includes(d.filter.interest))d.filter.interest='';
-      back();
+      closeInterests();
     },
     lcAge:el=>setFilter('age',el.dataset.k),lcLanguage:el=>setFilter('language',d.filter.language===el.dataset.k?'':el.dataset.k),lcRole:el=>setFilter('role',el.dataset.k),
     lcGender:el=>{
@@ -750,13 +791,10 @@
     }
     if(el.hasAttribute('data-lc-into')){
       d.intoQuery=el.value;
-      const position=el.selectionStart;
-      const scrollTop=el.closest('.lc-filter-body').scrollTop;
-      render();
-      const input=document.querySelector('[data-lc-into]');
-      input.focus({preventScroll:true});
-      input.setSelectionRange(position,position);
-      input.closest('.lc-filter-body').scrollTop=scrollTop;
+      const query=interestQuery();
+      const panel=el.closest('.lc-interests');
+      panel.querySelector('.lc-into-add').disabled=!query || isSelectedInterest(query);
+      panel.querySelector('[data-lc-into-options]').innerHTML=interestResults(query);
       return;
     }
     if(el.dataset.lcDraft){d.editDraft[el.dataset.lcDraft]=el.value;return;}
