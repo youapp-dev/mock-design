@@ -716,6 +716,12 @@ let ws;
     assert.equal((await deposit()).address, external.address);
     assert.match(await wallet(`document.querySelector('.wr-deposit-picker summary').innerText`), /1 USDC = RM/);
     assert.equal(await wallet(`document.querySelector('.qrc small').textContent`), 'Your Ethereum address');
+    await click('.wr-stablecoin-deposit .alt');
+    assert.deepEqual(await wallet(`[...document.querySelectorAll('.sheet .mr')].map(row => row.dataset.method)`), ['card', 'ewallet']);
+    await screenshot('stablecoin-payment-methods-320.png');
+    await act('closeSheet', '.btn-tertiary');
+    assert.equal((await deposit()).address, external.address);
+    assert.match(await wallet(`document.querySelector('.wr-deposit-picker summary').innerText`), /USDC/);
     await wallet(`Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{
       writeText: async value => { window.depositClipboard = value; }
     }});
@@ -726,7 +732,11 @@ let ws;
     await act('walletReferenceShare', '.b2');
     assert.match(await wallet('window.depositShare.text'), /MetaMask · USDC · Ethereum/);
     assert.ok((await wallet('window.depositShare.text')).endsWith(external.address));
-    await click('.wr-stablecoin-deposit .top [data-act="back"]');
+    await click('.wr-stablecoin-deposit .alt');
+    await act('walletTopUpMethod', '[data-method="ewallet"]');
+    await state('walletTopUpAmount');
+    assert.match(await wallet("document.querySelector('.wr-deposit-destination').innerText"), /MetaMask/);
+    await act('back');
     await state('walletTopUp');
     await act('walletTopUpMethod', '[data-method="stable"]');
     await state('walletTopUpStable');

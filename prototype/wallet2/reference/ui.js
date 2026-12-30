@@ -1695,6 +1695,7 @@
     ewallet: ['DuitNow QR, Boost, Touch ’n Go, ShopeePay', 'boost'],
     fpx: ['FPX, FPX B2B', 'fpx'],
   };
+  const depositMethods = ['card', 'ewallet'];
 
   function fundingChoices(t) {
     if (modernFunding) return localFunding(t) ? ['card', 'ewallet', 'fpx', 'stable'] : ['card'];
@@ -2407,9 +2408,17 @@
       $(frame, '.ccs').remove();
     }
     if (modernFunding) frame.classList.add('wr-funding');
+    const list = fundingList(frame, fundingChoices(t));
+    $(frame, '.disc').remove();
+    if (!wHasYa()) {
+      list.replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
+    }
+    return screen(frame);
+  };
+
+  function fundingList(frame, choices) {
     const list = $(frame, '.mlist');
     const rows = $$(list, '.mr');
-    const choices = fundingChoices(t);
     list.replaceChildren(...choices.map(method => {
       const index = methods.findIndex(([key]) => key === method);
       const row = method === 'fpx' ? rows[0].cloneNode(true) : rows[index];
@@ -2425,12 +2434,8 @@
       bind(row, 'walletTopUpMethod', {method});
       return row;
     }));
-    $(frame, '.disc').remove();
-    if (!wHasYa()) {
-      $(frame, '.mlist').replaceWith(Object.assign(document.createElement('div'), {className:'wr-tools', innerHTML:naturalButton('Create YouApp Wallet', 'wCreateYa', 'plus')}));
-    }
-    return screen(frame);
-  };
+    return list;
+  }
 
   const topUpQuote = () => {
     const t = topUp();
@@ -2754,6 +2759,12 @@
     const alternative = $(frame, '.alt');
     const showBalances = guided && t.showBalances && canTopUpFromBalance();
     if (guided && !showBalances) {
+      setHTML(alternative, '.sq', ic('wallet2'));
+      set(alternative, 'b', 'Use E-wallet or Card Instead');
+      set(alternative, 'small', ['ewallet', 'card'].map(key => {
+        const [, title, , fee] = methods.find(([id]) => id === key);
+        return `${title} ${fee}`;
+      }).join(' · '));
       bind(alternative, 'sheet', {s:'walletDepositMethods'});
       alternative.setAttribute('aria-haspopup', 'dialog');
     } else alternative.remove();
@@ -2800,13 +2811,9 @@
     return screen(frame);
   };
 
-  const depositMethods = ['bank', 'card'];
   SHEETS.walletDepositMethods = () => `<div class="grab"></div><h2 class="t-title wr-deposit-sheet-title">Choose a payment method</h2>
-    <div class="wr-deposit-wallet-options">${depositMethods.map(key => {
-      const [, name, , fee] = methods.find(([id]) => id === key);
-      return `<button type="button" data-act="walletTopUpMethod" data-method="${key}">
-        <b>${name}</b><span>${fee}</span>${ic('chev')}</button>`;
-    }).join('')}</div>${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
+    <div class="wallet-reference"><div class="wr-funding">${fundingList(reference('topup'), depositMethods).outerHTML}</div></div>
+    ${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
 
   SHEETS.walletTopUpWallet = () => {
     const wallets = receivingWallets();
