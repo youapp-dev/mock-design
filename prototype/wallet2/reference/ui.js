@@ -1432,9 +1432,13 @@
     return frame;
   }
 
-  function bindKeypad(frame, keyAction, deleteAction) {
+  function bindKeypad(frame, keyAction, deleteAction, fixedDecimals = false) {
     $$(frame, '.keys > div').forEach((el, index) => {
       const key = ['1','2','3','4','5','6','7','8','9','.','0','del'][index];
+      if (fixedDecimals && key === '.') {
+        el.style.visibility = 'hidden';
+        return;
+      }
       bind(el, key === 'del' ? deleteAction : keyAction, {k:key}, key === 'del' ? 'Delete digit' : `Enter ${key}`);
       if (S.busy) el.setAttribute('aria-disabled', 'true');
     });
@@ -2540,10 +2544,21 @@
     },
   };
 
+  const isCardTopUp = t => guidedTopUp(t) && t.method === 'card';
+  function editCardAmount(key) {
+    const t = topUp();
+    const sen = Math.round(Number(t.amount || 0) * 100);
+    const next = key === 'del' ? Math.floor(sen / 10) : sen * 10 + Number(key);
+    if (!Number.isInteger(next) || next > 99_999_999) return;
+    t.amount = (next / 100).toFixed(2);
+    retainScroll();
+  }
+
   V.walletTopUpAmount = () => {
     const t = topUp();
     const frame = reference('topcard');
     backButton(frame);
+    const cardEntry = isCardTopUp(t);
     const {value, subtotal, fee, total, method} = topUpQuote();
     const symbol = currencyInfo(t.currency)[1];
     setHTML(frame, '.bigamt', `<span>${symbol}</span>${esc(t.amount || '0.00')}<i></i>`);
@@ -2571,12 +2586,19 @@
       $(frame, '.sum').insertAdjacentHTML('beforebegin', receivingWalletField(wallet, wallets));
     }
     const sums = $$(frame, '.sum > div');
+    const showNetAmount = guidedTopUp(t) && ['card', 'ewallet', 'fpx'].includes(t.method);
     set(sums[0], 'b', RM(subtotal));
-    const feeLabel = guided ? {card:'Card fee', bank:'DuitNow fee', ewallet:'E-wallet fee'}[t.method] : 'Fee';
-    setHTML(sums[1], 'span', `${feeLabel} <em>${esc(method[3])}</em>`);
     set(sums[1], 'b', RM(fee));
     set(sums[2], 'b', RM(total));
-    set(frame, '.paybtn', `Pay ${RM(total)}`);
+    if (showNetAmount) {
+      set(sums[1], 'span', 'Transaction fee');
+      set(sums[0], 'span', 'You receive');
+      sums[0].before(sums[1]);
+    } else {
+      const feeLabel = guided ? 'DuitNow fee' : 'Fee';
+      setHTML(sums[1], 'span', `${feeLabel} <em>${esc(method[3])}</em>`);
+    }
+    set(frame, '.paybtn', cardEntry ? `Top up ${RM(subtotal)}` : `Pay ${RM(total)}`);
     if (pendingTopUp?.source === 'card' && t.method === 'card') {
       set(frame, '.paybtn', 'Check payment status');
       click(frame, '.paybtn', 'walletReferenceTx', {id:pendingTopUp.id});
@@ -2585,7 +2607,7 @@
       if (!value || subtotal < 20) $(frame, '.paybtn').setAttribute('aria-disabled', 'true');
     }
     $(frame, '.paybtn').insertAdjacentHTML('afterend', note('Minimum top up is RM20. This payment is simulated.', 'wr-empty'));
-    bindKeypad(frame, 'walletTopUpKey', 'walletTopUpDelete');
+    bindKeypad(frame, 'walletTopUpKey', 'walletTopUpDelete', cardEntry);
     return screen(frame);
   };
 
@@ -2690,9 +2712,10 @@
       ${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
   };
 
-  function depositRate(token) {
-    const units = token === 'JPYC' ? 100 : 1;
-    return `${units} ${token} = ${RM(units * RATE[token])}`;
+  function depositRate(token, balance) {
+    const units = balance ?? (token === 'JPYC' ? 100 : 1);
+    const amount = units.toLocaleString('en-MY', {minimumFractionDigits:Number.isInteger(units) ? 0 : 2, maximumFractionDigits:6});
+    return `<span>${amount} ${token}</span> <span>${token === 'MYRT' ? '=' : '≈'} ${RM(units * RATE[token])}</span>`;
   }
 
   function depositPicker(label, selected, options) {
@@ -2704,11 +2727,16 @@
 
   function depositFields(t, wallet, wallets) {
     const token = t.token;
-    const coinOptions = tokens.map(key => `<button type="button" data-act="walletTopUpToken" data-key="${key}" aria-pressed="${key === token}">
+    const balances = new Map(S.balHide || t.balanceError === wallet.id ? [] : wToks(wallet));
+    const rank = key => !balances.has(key) ? 2 : key === 'MYRT' ? 1 : 0;
+    const coinOptions = [...tokens].sort((a, b) => rank(a) - rank(b)).map(key => {
+      const units = balances.get(key);
+      return `<button type="button" data-act="walletTopUpToken" data-key="${key}" aria-pressed="${key === token}">
       ${convertTokenLogo(key)}<span><b>${key}</b><small>${esc(currencyInfo(currencyFor(key))[0])}</small></span>
-      <em>${depositRate(key)}</em>${key === token ? ic('check') : ''}
-    </button>`).join('');
-    const coin = depositPicker('Coin', `${convertTokenLogo(token)}<b>${token}</b><em>${depositRate(token)}</em>`, coinOptions);
+      <em>${depositRate(key, units)}</em>${key === token ? ic('check') : ''}
+    </button>`;
+    }).join('');
+    const coin = depositPicker('Coin', `${convertTokenLogo(token)}<b>${token}</b><em>${depositRate(token, balances.get(token))}</em>`, coinOptions);
     const rows = wallets.map(entry => `<button type="button" data-act="walletTopUpReceiveTo" data-id="${esc(entry.id)}" aria-pressed="${entry === wallet}">
       ${receivingWalletLabel(entry)}<strong>${ringgit(moneyWalletBalance(entry))}</strong>${entry === wallet ? ic('check') : ''}
     </button>`).join('');
@@ -2897,10 +2925,16 @@
     walletTopUpKey: el => {
       const t = topUp();
       const key = el.dataset.k;
+      if (isCardTopUp(t)) return editCardAmount(key);
       const next = (key === '.' && !t.amount ? '0.' : t.amount + key).replace(/^0+(?=\d)/, '');
       if (/^\d{1,6}(?:\.\d{0,2})?$/.test(next)) { t.amount = next; retainScroll(); }
     },
-    walletTopUpDelete: () => { topUp().amount = topUp().amount.slice(0, -1); retainScroll(); },
+    walletTopUpDelete: () => {
+      const t = topUp();
+      if (isCardTopUp(t)) return editCardAmount('del');
+      t.amount = t.amount.slice(0, -1);
+      retainScroll();
+    },
     walletTopUpConfirm: el => {
       if (S.sheet !== 'walletTopUpConfirm' || !kycOk()) return;
       if (pendingTopUp?.source === 'card' && topUp().method === 'card') {

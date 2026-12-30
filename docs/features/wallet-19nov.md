@@ -195,6 +195,12 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Top up by payment method in 3.4.0 and 3.5.0
 
+**MYR amount breakdown.** Card, E-wallet and Online Banking show Transaction fee, You receive and You pay in that order. Display the calculated fee once as a ringgit amount. In Windows Chrome at 390 px on both releases, checked that RM20.00 yielded totals of RM20.40 for Card, RM20.50 for E-wallet and RM20.10 for Online Banking. Each confirmation matched its summary. Cancel returned to the amount entry screen.
+
+**Card amount entry.** In YouPage → Top up → Card (MYR), start at RM0.00. Digits enter sen first. Typing 1, 0, 0, 0 shows RM0.01, RM0.10, RM1.00 and RM10.00. Delete reverses one digit at a time. Show Transaction fee as an amount only, You receive and You pay in that order. The Top up button shows the amount credited. Confirmation shows the total including the fee. Keep the RM20 minimum.
+
+**Chrome on Windows, browser prototype.** Verified the keypad, deletion, fee and minimum in 3.4.0 and 3.5.0. In 3.5.0, cancelled and reopened confirmation at RM100, then confirmed the simulated top-up and saw 100.00 MYRT credited. Checked that E-wallet still accepts a manually entered decimal amount.
+
 **30 December 2026 · Product correction.** Restore the December 29 MYR method order and the three distinct payment logos in 3.4.0 and both 3.5.0 previews. Open **YouPage → Top up** with an active YouApp Wallet. Use **Top Up scenarios** for the currency preview. In 3.4.0, open **Online banking · FPX** or **DuitNow Transfer** for the dedicated review flows. Back returns directly to **Default MYR** from either amount screen. **Five currencies** keeps the currency selector and selection through Back within that top-up. The 3.5.0 scenario panel also offers balance and swap presets.
 
 | Setup | Expected result and recovery |
