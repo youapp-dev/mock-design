@@ -8,7 +8,9 @@ Chrome prototype QA verified the scenario entry, QR picker, external address sel
 
 ## Wallet Swap in 3.3.0
 
-**Convert review update.** Open YouPage > Top up > Stablecoin and choose USDT under In your wallet to convert to MYRT. The shared screen shows the exact debit and estimated credit in one card. Edit selects the amount and exposes the available balance and Max. Tap a token icon to choose a different asset when the pair is editable. The arrow reverses an editable pair. Top-up pairs stay fixed and Swap & Pay keeps its payment context and recovery actions.
+**Amount editor QA.** Windows Chrome, 3.5.0. Opened the editor through Top up > Stablecoin > USDT. Checked entry from an empty amount, prefilled values, decimal entry, clear, delete, keyboard input, excess precision and insufficient balance. Checked Cancel, Escape and backdrop dismissal. Done updated the estimate and the simulated confirmation reached the receipt. Measured the sheet at 320, 375 and 430 px with no overflow.
+
+**Convert review update.** Open YouPage > Top up > Stablecoin and choose USDT under In your wallet to convert to MYRT. The shared screen shows the exact debit and estimated credit in one card. Edit opens the Amount bottom sheet with the sending asset, the current amount, available balance and a decimal keypad. The sheet holds a separate draft. Done validates the amount and requests an updated quote for a change. Cancel, Escape and tapping the backdrop discard edits. Swap & Pay keeps the payment amount fixed. Tap a token icon to choose a different asset when the pair is editable. The arrow reverses an editable pair. Top-up pairs stay fixed and Swap & Pay keeps its payment context and recovery actions.
 
 The details show the Ethereum network, Sera.cx, the unit rate, the demo gas fee (zero) and the next refresh time. A visible, active quote requests a new estimate every 30 seconds. Confirmation is disabled while it loads. An expired quote still needs manual refresh. Confirm Swap starts the simulated transaction. Cancel returns to the previous screen.
 

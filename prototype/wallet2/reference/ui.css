@@ -638,7 +638,7 @@
 .wr-swap-balance { display:flex; justify-content:flex-end; align-items:center; gap:6px; margin-top:-14px; color:var(--mut); }
 .wr-swap-balance small { font-size:12px; }
 .wr-swap-balance button { color:var(--pu); }
-.wr-swap-panel[data-quoted="true"] .wr-swap-pair:not(:focus-within) .wr-swap-balance { display:none; }
+.wr-swap-panel[data-quoted="true"] .wr-swap-pair:not(:has(input:focus, .wr-swap-balance:focus-within)) .wr-swap-balance { display:none; }
 .wr-swap-divider { display:flex; gap:12px; align-items:center; justify-content:center; height:33px; }
 .wr-swap-divider::before, .wr-swap-divider::after { content:""; height:1px; background:#d9d7df; flex:1; }
 .wr-swap-divider span { display:grid; place-items:center; background:#e9e6f2; border-radius:50%; width:28px; height:28px; font:500 18px/1 Inter,sans-serif; color:var(--ink); }
@@ -699,6 +699,53 @@
   font: 700 9px/1 Inter, sans-serif;
 }
 .wr-swap-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.scrim:has(+ .sheet .wr-amount-editor) { background:linear-gradient(#0003,#0006); }
+.sheet:has(.wr-amount-editor) {
+  padding:6px 0 0; color:#101018; border-radius:30px 30px 0 0;
+  max-height:96%; scrollbar-width:none;
+}
+.sheet:has(.wr-amount-editor) .grab { width:56px; height:4px; background:#bababa; margin:0 auto 18px; }
+.wr-amount-editor { padding:0 22px; font-family:Inter,sans-serif; }
+.wr-amount-title, .wr-amount-field { display:flex; align-items:center; }
+.wr-amount-title { justify-content:space-between; margin-bottom:14px; }
+.wr-amount-title h2 { font-size:17px; font-weight:600; margin:0; }
+.wr-amount-editor button { border:0; cursor:pointer; }
+.wr-amount-title button { background:none; color:var(--ink); min-height:44px; padding:0; font:600 15px Inter,sans-serif; }
+.wr-amount-field { padding:0 12px 0 16px; gap:8px; min-height:76px; background:#f7f6fa; border-radius:13px; }
+.wr-amount-field .wr-swap-logo { width:26px; height:26px; }
+.wr-amount-field b { font-size:14px; font-weight:600; }
+.wr-amount-field:has(input:focus-visible) { background:#f4f2f9; }
+.wr-amount-field input {
+  width:0; min-width:0; flex:1; border:0; outline:none; background:none; padding:0;
+  font:600 22px/1.25 Inter,sans-serif; text-align:right; color:inherit; caret-color:var(--ink);
+}
+.wr-amount-field button { width:44px; height:44px; margin-inline:-8px 0; display:grid; place-items:center; padding:0; background:none; }
+.wr-amount-field button span { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#b8b8bf; color:white; font:400 20px/1 Arial,sans-serif; }
+#wr-amount-help { margin:14px 0 20px; color:#484354; font:400 12px/1.4 Inter,sans-serif; }
+#wr-amount-help p { margin:0; }
+#wr-amount-help [role=alert] { color:#a52036; margin-top:4px; }
+.wr-amount-editor [data-act=walletAmountDone] { width:100%; min-height:52px; }
+.wr-amount-keys {
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px 6px;
+  margin:clamp(20px,6vh,54px) -22px 0; padding:16px 6px max(46px,env(safe-area-inset-bottom));
+  background:#dedfe5; border-radius:18px 18px 0 0; box-shadow:0 -1px 0 #d3d3d7;
+}
+.wr-amount-keys button {
+  display:grid; place-items:center; align-content:center; padding:0; gap:1px;
+  background:white; color:#101015; border-radius:9px; font:500 21px/1.1 Inter,sans-serif;
+  min-height:clamp(44px,5.8vh,52px); touch-action:manipulation; box-shadow:0 1px 0 #bcbec6;
+}
+.wr-amount-keys small { min-height:10px; font:700 9px/10px Inter,sans-serif; letter-spacing:2px; }
+.wr-amount-keys :is([data-key="."],[data-key="delete"]) { background:transparent; box-shadow:none; }
+.wr-amount-keys button:active { background:#cbc7df; }
+.wr-amount-editor button:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+@media (max-height:660px) {
+  .sheet:has(.wr-amount-editor) .grab { margin-bottom:6px; }
+  .wr-amount-title { margin-bottom:6px; }
+  .wr-amount-field { min-height:60px; }
+  #wr-amount-help { margin:10px 0; }
+  .wr-amount-keys { margin-top:16px; padding-top:10px; gap:5px; }
+}
 .wr-swap-picker { display: grid; gap: 12px; }
 .wr-swap-picker-head { display: flex; align-items: center; justify-content: space-between; }
 .wr-swap-picker-head h2 { margin: 0; }

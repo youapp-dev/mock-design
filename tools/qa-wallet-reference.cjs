@@ -2061,8 +2061,16 @@ let ws;
     assert.deepEqual(await wallet('Array.from(document.querySelectorAll(".wr-swap-quote dt"), el => el.innerText)'),
       ['Network', 'Converted by', 'Rate', 'Gas fee', 'Refreshing in']);
     await act('walletConvertEdit');
-    assert.equal(await wallet('document.activeElement.id'), 'wr-convert-amount');
-    await wallet('document.activeElement.blur()');
+    assert.equal(await wallet('document.activeElement.id'), 'wr-swap-entry');
+    await act('walletAmountKey', '[data-key="clear"]');
+    await act('walletAmountKey', '[data-key="2"]');
+    await click('button[data-act=walletAmountCancel]');
+    assert.equal(await wallet('document.querySelector("#wr-convert-amount").value'), '4');
+    await act('walletConvertEdit');
+    await act('walletAmountKey', '[data-key="delete"]');
+    await act('walletAmountKey', '[data-key="3"]');
+    await act('walletAmountDone');
+    await until(async () => await wallet('document.querySelector("[data-convert-estimate]").textContent === "3"'), 'edited quote');
     await preview('expired', /quote has expired/);
     await act('walletSwapQuote');
     await until(async () => /Refreshing in/.test(await body()), 'refreshed quote');

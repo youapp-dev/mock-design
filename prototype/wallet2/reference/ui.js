@@ -1762,6 +1762,48 @@
     return `<button class="wr-swap-token" id="wr-convert-${field}" type="button" data-act="walletConvertPicker" data-field="${field}" aria-haspopup="dialog" aria-label="${field === 'from' ? 'Token to pay' : 'Token to receive'}, ${esc(token)}">${convertTokenLogo(token)}</button>`;
   }
 
+  SHEETS.walletConvertAmount = () => {
+    const draft = S.walletConvertDraft;
+    const balance = S.balHide ? 'Balance hidden' : `Available Balance: ${assetAmount(draft.from, walletAvailable(draft.from, draft.wallet))}`;
+    const groups = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'];
+    return `<div class="grab"></div><div class="wr-amount-editor">
+      <div class="wr-amount-title">
+        <h2 id="wr-swap-amount-title">Amount</h2>
+        <button type="button" data-act="walletAmountCancel">Cancel</button>
+      </div>
+      <div class="wr-amount-field">
+        ${convertTokenLogo(draft.from)}<b>${esc(draft.from)}</b>
+        <input type="text" id="wr-swap-entry" inputmode="none" autocomplete="off" maxlength="14" aria-label="Amount in ${esc(draft.from)}" aria-describedby="wr-amount-help" placeholder="0" value="${esc(draft.amount)}">
+        <button type="button" data-act="walletAmountKey" data-key="clear" aria-label="Clear amount"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div id="wr-amount-help">
+        <p>${esc(balance)}</p>
+        <p role="alert" hidden></p>
+      </div>
+      ${btn('Done','walletAmountDone',{disabled:!draft.amount})}
+      <div class="wr-amount-keys" role="group" aria-label="Number pad">
+        ${groups.map((letters, i) => `<button type="button" data-act="walletAmountKey" data-key="${i+1}">${i+1}<small aria-hidden="true">${letters}</small></button>`).join('')}
+        <button type="button" data-act="walletAmountKey" data-key="." aria-label="Decimal point">.</button>
+        <button type="button" data-act="walletAmountKey" data-key="0">0</button>
+        <button type="button" data-act="walletAmountKey" data-key="delete" aria-label="Delete digit">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5h12v14H9l-7-7zM11 9l6 6m0-6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>`;
+  };
+
+  function swapEntryChanged(input) {
+    const panel = input.closest('.wr-amount-editor');
+    panel.querySelector('[role=alert]').hidden = true;
+    panel.querySelector('[data-act=walletAmountDone]').setAttribute('aria-disabled', String(!input.value.trim()));
+  }
+
+  function dismissSwapAmount() {
+    S.sheet = null;
+    render();
+    document.querySelector('.wr-swap-edit')?.focus({preventScroll:true});
+  }
+
   SHEETS.walletConvertTokens = () => {
     const draft = S.walletConvertDraft;
     const field = draft.picker;
@@ -1933,7 +1975,7 @@
               <span>Send Exactly</span>
               <div class="wr-swap-amount"><span class="wr-swap-token-copy"><b>${esc(draft.from)}</b></span>${amount}</div>
             </div>
-            ${draft.payment ? '' : '<button type="button" class="wr-swap-edit" data-act="walletConvertEdit">Edit</button>'}
+            ${draft.payment ? '' : '<button type="button" class="wr-swap-edit" data-act="walletConvertEdit" aria-haspopup="dialog">Edit</button>'}
           </section>
           ${draft.payment ? '' : `<div class="wr-swap-balance"><small>${esc(balance)}</small>
             <button type="button" data-act="walletConvertMax">Max</button></div>`}
@@ -1972,6 +2014,7 @@
 
   document.addEventListener('input', event => {
     const draft = S.walletConvertDraft;
+    if (event.target.id === 'wr-swap-entry') return swapEntryChanged(event.target);
     if (event.target.dataset.convertField !== 'amount' || !draft) return;
     draft.amount = event.target.value;
     draft.error = '';
@@ -2006,6 +2049,11 @@
   });
 
   document.addEventListener('keydown', event => {
+    if (S.sheet === 'walletConvertAmount' && ['Escape','Enter'].includes(event.key)) {
+      if (event.key === 'Enter' && event.target.id !== 'wr-swap-entry') return;
+      event.preventDefault();
+      return event.key === 'Escape' ? dismissSwapAmount() : A.walletAmountDone();
+    }
     if (event.key !== 'Escape' || S.sheet !== 'walletConvertTokens') return;
     event.preventDefault();
     A.walletConvertPickerClose();
@@ -2059,9 +2107,54 @@
       go('scan', {replace:true});
     },
     walletConvertEdit: () => {
-      const input = document.getElementById('wr-convert-amount');
-      input?.focus();
-      input?.select();
+      if (!S.walletConvertDraft || S.walletConvertDraft.payment) return;
+      S.sheet = 'walletConvertAmount';
+      render();
+      const input = document.getElementById('wr-swap-entry');
+      input.closest('.sheet').setAttribute('aria-labelledby', 'wr-swap-amount-title');
+      document.querySelector('.wr-convert').inert = true;
+      document.querySelector('.scrim').dataset.act = 'walletAmountCancel';
+      input.focus({preventScroll:true});
+      input.setSelectionRange(input.value.length, input.value.length);
+    },
+    walletAmountCancel: dismissSwapAmount,
+    walletAmountKey: el => {
+      const input = document.getElementById('wr-swap-entry');
+      const key = el.dataset.key;
+      let start = input.selectionStart;
+      let end = input.selectionEnd;
+      let insert = key;
+      if (key === 'clear') {
+        input.value = '';
+      } else {
+        if (key === 'delete') {
+          if (start === end) start = Math.max(0, start - 1);
+          insert = '';
+        } else if (key === '.' && start === 0) insert = '0.';
+        const next = input.value.slice(0, start) + insert + input.value.slice(end);
+        if (next.length > input.maxLength || !/^\d*\.?\d*$/.test(next)) return;
+        input.setRangeText(insert, start, end, 'end');
+      }
+      input.focus({preventScroll:true});
+      swapEntryChanged(input);
+    },
+    walletAmountDone: () => {
+      const draft = S.walletConvertDraft;
+      const input = document.getElementById('wr-swap-entry');
+      const amount = input.value.trim().replace(',', '.');
+      if (!amount) return;
+      const error = conversionError({...draft, amount});
+      if (error) {
+        const warning = input.closest('.wr-amount-editor').querySelector('[role=alert]');
+        warning.textContent = error;
+        warning.hidden = false;
+        input.focus({preventScroll:true});
+        return;
+      }
+      const refresh = draft.amount !== amount || !draft.quote || swapQuoteExpired(draft);
+      draft.amount = amount;
+      if (refresh) requestSwapQuote(draft);
+      dismissSwapAmount();
     },
     walletConvertPicker: el => {
       if (S.walletConvertDraft.topUp) return;
