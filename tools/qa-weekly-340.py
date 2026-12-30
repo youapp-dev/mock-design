@@ -39,10 +39,10 @@ def review(page, root):
 
 
 def check_top_up_methods(phone, multi=False):
-    assert phone.locator('.wr-local-funding .ttl').inner_text() == 'Top up'
+    assert phone.locator('.wr-funding .ttl').inner_text() == 'Top up'
     assert phone.locator('.ccs button').count() == (5 if multi else 0)
     assert phone.locator('.mr .fee').count() == 0
-    assert phone.locator('.mr b').all_inner_texts() == ['DuitNow transfer', 'Debit or credit card', 'E-wallet', 'Stablecoins']
+    assert phone.locator('.mr b').all_inner_texts() == ['Card', 'E-wallet', 'Online Banking', 'Stablecoin']
 
 
 def check_screen(page, phone, feature, name):

@@ -33,11 +33,15 @@ def review(page):
     wallet.locator('[data-act="walletReferenceTopUp"]').first.click()
     expect(wallet.locator(".ccs, .mr .fee")).to_have_count(0)
     expect(wallet.locator(".wr-funding .ttl")).to_have_text("Top up")
-    methods = ["DuitNow transfer", "Debit or credit card", "E-wallet", "Stablecoins"]
+    methods = ["Card", "E-wallet", "Online Banking", "Stablecoin"]
     expect(wallet.locator(".mr b")).to_have_text(methods)
     expect(wallet.locator(".mr small")).to_have_text([
-        "Any Malaysian bank · instant", "Visa, Mastercard", "TNG, Boost, GrabPay, ShopeePay", "Powered by"
+        "Visa, Mastercard", "DuitNow QR, Boost, Touch ’n Go, ShopeePay", "FPX, FPX B2B", "Powered by"
     ])
+    for method, logo in [("card", "cards"), ("ewallet", "boost"), ("fpx", "fpx")]:
+        icon = wallet.locator(f'[data-method="{method}"] .si img')
+        expect(icon).to_have_attribute("src", f"assets/funding-{logo}.svg")
+        expect(icon).to_be_visible()
     provider = wallet.locator('[data-method="stable"] .pw img')
     expect(provider).to_have_attribute("alt", "sera.cx")
     expect(provider).to_be_visible()
@@ -47,9 +51,9 @@ def review(page):
     coin = wallet.locator(".wr-deposit-picker summary").first
     expect(coin).to_contain_text("1 MYRT = RM1.00")
     expect(wallet.locator(".warn")).to_contain_text("Ethereum only")
-    expect(wallet.locator(".wr-stablecoin-deposit .alt")).to_be_visible()
-    expect(wallet.locator(".wr-deposit-picker")).to_have_count(1)
-    wallet.locator(".alt").click()
+    expect(wallet.locator(".wr-stablecoin-deposit .alt")).to_have_count(0)
+    expect(wallet.locator(".wr-deposit-picker")).to_have_count(2)
+    wallet.locator('.wr-stablecoin-deposit .top [data-act="back"]').click()
     expect(wallet.locator(".mr b")).to_have_text(methods)
     wallet.locator('[data-method="stable"]').click()
     def stable_case(name):
@@ -118,21 +122,18 @@ def review(page):
         if method == "card":
             for key in "100":
                 wallet.locator(f'[data-act="walletTopUpKey"][data-k="{key}"]').click()
-            expect(wallet.locator(".tcs")).to_contain_text("RM100.00")
+            expect(wallet.locator(".tcs, .sel")).to_have_count(0)
             expect(wallet.locator(".sum b")).to_have_text(["RM100.00", "RM2.00", "RM102.00"])
-            wallet.locator(".sel").click()
-            wallet.locator('[data-act="walletFundingCard"][data-index="1"]').click()
-            expect(wallet.locator(".sel b")).to_contain_text("Mastercard")
             expect(wallet.locator(".paybtn")).to_have_text("Pay RM102.00")
         jump("topup")
-    wallet.locator('[data-method="bank"]').click()
+    wallet.locator('[data-method="fpx"]').click()
     for key in "20":
         wallet.locator(f'[data-act="walletTopUpKey"][data-k="{key}"]').click()
     expect(wallet.locator(".paybtn")).to_contain_text("RM20.10")
     wallet.locator(".paybtn").click()
     wallet.locator('[data-act="walletTopUpConfirm"]').click()
     expect(wallet.locator('[data-act="walletReferenceTopUpDone"]')).to_be_visible()
-    print("PASS automatic MYR, five currencies, funding methods and simulated DuitNow payment")
+    print("PASS automatic MYR, five currencies, funding methods and simulated FPX payment")
 
     jump("discover")
     app.locator('.bnav [data-act="feedSearch"]').click()
@@ -207,7 +208,7 @@ def review(page):
     wallet.locator('[data-method="stable"]').click()
     expect(coin).to_contain_text("1 MYRT = RM1.00")
     expect(wallet.locator(".wr-stable-sources .wr-stable-row").first).to_be_visible()
-    wallet.locator(".wr-local-deposit .alt").click()
+    wallet.locator('.wr-stablecoin-deposit .top [data-act="back"]').click()
     expect(wallet.locator(".mr b")).to_have_text(methods)
     page.locator('[data-funding="multi"]').click()
     expect(wallet.locator(".ccs button")).to_have_count(5)
