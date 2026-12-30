@@ -1695,7 +1695,7 @@
 
 /* Ringgit top up, 3.5.0 */
 .wr-local-amount :is(.ttl,.bigamt,.bigamt span,.sel *,.sum *,.paybtn,.keys div),
-.wr-local-deposit :is(.ttl,.warn,.qrc small,.two div) { font-family: Inter, sans-serif; }
+.wr-local-deposit :is(.ttl,.warn,.qrc small,.alt b,.alt small,.two div) { font-family: Inter, sans-serif; }
 .wr-local-amount .sel { margin-top: 14px; }
 .wr-local-amount .sel b { font-size: 14px; }
 .wr-local-amount .sel .cardi { font-size: 12px; }
@@ -1799,7 +1799,13 @@
 .wr-deposit-menu [data-act="walletDepositConnect"] { color: var(--deep); font-weight: 700; }
 .wr-local-deposit .warn { margin-top: 10px; }
 .wr-local-deposit .qrc { margin: 10px 16px 12px; padding: 12px 16px; }
-.wr-local-deposit .qr { width: min(226px,100%); margin-inline: auto; padding: 0; }
+.wr-local-deposit .qr { width: min(226px,100%); margin-inline: auto; padding: 0; box-shadow: 0 6px 20px rgba(75,42,158,.12); }
+.wr-local-deposit .qr::after { inset: 37%; }
+.wr-local-deposit .qrc small { font-weight: 500; }
+.wallet-reference [data-reference].wr-local-deposit .alt { margin: auto 16px 0; padding-block: 7px; }
+.wr-local-deposit .alt small { display: block; margin-top: 3px; }
+.wr-deposit-wallet-options button[data-method] { display: grid; grid-template-columns: 1fr auto 18px; }
+.wr-deposit-wallet-options [data-method] span { color: var(--ink-secondary); }
 .wr-local-deposit .ad { font-size: clamp(12px, 3.6vw, 14px); letter-spacing: 0; }
 .wr-local-deposit .two { margin-top: 10px; }
 .wr-local-deposit .pw { font-family: Inter, sans-serif; }

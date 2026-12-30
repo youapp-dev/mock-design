@@ -2609,7 +2609,7 @@
       if (S.screen === 'walletTopUpStable' && canTopUpFromBalance()) return 'balances';
       if (S.screen === 'walletConvert' && S.walletConvertDraft?.topUp) return 'quote';
     },
-    selected: () => swapPreview?.id || 'stable-default',
+    selected: () => swapPreview?.id || (S.walletTopUp?.showBalances ? 'stable-default' : 'stable-deposit'),
     select(id) {
       if (S.busy || transactionPreview?.session === S) return;
       if (this.screen() === 'quote') {
@@ -2626,13 +2626,15 @@
         return;
       }
       if (this.screen() !== 'balances') return;
-      if (id === 'stable-default') {
+      if (id === 'stable-default' || id === 'stable-deposit') {
         clearSwapPreview();
+        topUp().showBalances = id === 'stable-default';
         render();
         return;
       }
       if (!convertAccess('ya')) return toast('Connect YouApp Wallet to preview balances.');
       startSwapPreview(id);
+      topUp().showBalances = true;
       topUp().receivingWallet = 'ya';
       if (id === 'stable-error') topUp().balanceError = 'ya';
       else {
@@ -2749,7 +2751,12 @@
     const card = $(frame, '.qrc');
     const warning = $(frame, '.warn');
     $(frame, '.info').remove();
-    $(frame, '.alt').remove();
+    const alternative = $(frame, '.alt');
+    const showBalances = guided && t.showBalances && canTopUpFromBalance();
+    if (guided && !showBalances) {
+      bind(alternative, 'sheet', {s:'walletDepositMethods'});
+      alternative.setAttribute('aria-haspopup', 'dialog');
+    } else alternative.remove();
     if (guided) {
       frame.classList.add('wr-local-deposit');
       set(frame, '.ttl', 'Stablecoin top up');
@@ -2762,7 +2769,7 @@
         card.insertAdjacentHTML('beforebegin', depositFields(t, wallet, wallets));
         setHTML(warning, 'span', "<b>Send on Ethereum only.</b> Stablecoins sent on other networks can't be recovered.");
         card.before(warning);
-        if (canTopUpFromBalance()) {
+        if (showBalances) {
           frame.classList.add('wr-stable-sources');
           card.insertAdjacentHTML('afterend', stableSources(wallet));
         }
@@ -2771,10 +2778,10 @@
         warning.remove();
         card.insertAdjacentHTML('beforebegin', `<p class="wr-deposit-network">${esc(t.token)} · Ethereum (ERC-20)</p>`);
       }
-      setHTML(card, '.qr', `<svg viewBox="-4 -4 45 45" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
-        <path fill="var(--deep)" d="${stablecoinDemoQrPaths[addr]}"/>
+      setHTML(card, '.qr', `<svg viewBox="${guided ? '-2 -2 41 41' : '-4 -4 45 45'}" role="img" aria-label="Demo QR for ${esc(moneyWalletName(wallet))}" shape-rendering="crispEdges">
+        <path fill="${guided ? 'var(--ink)' : 'var(--deep)'}" d="${stablecoinDemoQrPaths[addr]}"/>
         <rect x="13" y="13" width="11" height="11" rx="2" fill="white" shape-rendering="geometricPrecision"/></svg>`);
-      set(card, 'small', guided ? `Your Ethereum address · ${t.token} (demo)` : `Demo deposit address · ${t.token}`);
+      set(card, 'small', guided ? 'Your Ethereum address' : `Demo deposit address · ${t.token}`);
       if (guided) {
         const groups = addr.slice(2).match(/.{1,4}/g);
         setHTML(card, '.ad', `0x${esc(groups.slice(0, 5).join(' '))}<br>${esc(groups.slice(5).join(' '))}`);
@@ -2792,6 +2799,14 @@
     }
     return screen(frame);
   };
+
+  const depositMethods = ['bank', 'card'];
+  SHEETS.walletDepositMethods = () => `<div class="grab"></div><h2 class="t-title wr-deposit-sheet-title">Choose a payment method</h2>
+    <div class="wr-deposit-wallet-options">${depositMethods.map(key => {
+      const [, name, , fee] = methods.find(([id]) => id === key);
+      return `<button type="button" data-act="walletTopUpMethod" data-method="${key}">
+        <b>${name}</b><span>${fee}</span>${ic('chev')}</button>`;
+    }).join('')}</div>${btn('Cancel', 'closeSheet', {kind:'btn-tertiary'})}`;
 
   SHEETS.walletTopUpWallet = () => {
     const wallets = receivingWallets();
@@ -2849,14 +2864,16 @@
     walletTopUpCurrency: el => selectTopUpOption(el, 'currency'),
     walletTopUpMethod: el => {
       const t = topUp();
-      if (!fundingChoices(t).includes(el.dataset.method)) return;
+      const alternative = S.screen === 'walletTopUpStable' && S.sheet === 'walletDepositMethods';
+      if (!(alternative ? depositMethods : fundingChoices(t)).includes(el.dataset.method)) return;
       delete t.transferReview;
+      delete t.showBalances;
       t.method = el.dataset.method;
       t.token = topUpAssets[t.currency];
       t.amount = t.payment && t.payment === S.pay
         ? sourceUnits(Math.max(20, paymentShortfall() - (t.token === 'MYRT' ? 0 : walletAvailable(t.token) * RATE[t.token])), RATE[t.token]).toFixed(2)
         : '';
-      go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount');
+      go(t.method === 'stable' ? 'walletTopUpStable' : 'walletTopUpAmount', {replace:alternative});
     },
     walletDepositConnect: () => go('walletConnect'),
     walletTopUpToken: el => selectTopUpOption(el, 'token'),
