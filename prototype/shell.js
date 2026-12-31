@@ -823,6 +823,14 @@
     };
     const app = F.a30.contentDocument;
     const wallet = F.w2.contentDocument;
+    function openBusinessTab(role) {
+      activeWallet('home', () => {
+        const business = win('w2');
+        if (role === 'elite' && ctxOf('w2').sh !== 'none') business.__set('sh', 'none');
+        business.__open('business', {merchant: role === 'merchant'});
+        if (role === 'elite') wallet.querySelector('#phone [data-act="bizRole"][data-k="elite"]').click();
+      });
+    }
     function openFunding(mode) {
       activeWallet('topup');
       win('w2').__fundingPreview.select(mode);
@@ -833,6 +841,8 @@
         activeWallet('invite');
         tap(directRates, 'directTier', ['vip', 'svip'].includes(scenario) ? scenario : 'free');
       },
+      'elite-tab': () => openBusinessTab('elite'),
+      'merchant-tab': () => openBusinessTab('merchant'),
       'wallet-top-up': () => openFunding(['multi','fpx'].includes(scenario) ? scenario : 'myr'),
       'merchant-listings': () => openListingSearch(['add','empty','search','status','detail','managed','multiple'].includes(scenario) ? scenario : 'claim'),
       'festive-red-packets': () => {
@@ -873,6 +883,7 @@
       'duitnow-transfer':fundingModes,
       deeplink:document.getElementById('deeplinkCases'),
     }[name];
+    if (!controls) return;
     // Keep controls within reach in both the desktop panel and mobile drawer.
     const features = weeklyFeatures.closest('section');
     features.querySelector('h2').after(controls);
@@ -1204,7 +1215,8 @@
     document.querySelector('.stage').classList.toggle('has-preview-dock', active==='w2' || st.screen==='apform' || st.screen==='activate' || Boolean(invitationPanel && !invitationPanel.hidden));
     document.getElementById('nowTag').textContent = active==='a30' ? '3.0' : 'Wallet 2.0';
     document.getElementById('nowTag').classList.toggle('w2', active==='w2');
-    document.getElementById('nowName').textContent = st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : st.screen === 'chats' && tripsTabEnabled ? 'Chat' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
+    const businessTab = st.screen === 'business' && F.w2.contentDocument.querySelector('#phone [data-act="bizRole"][aria-selected="true"]');
+    document.getElementById('nowName').textContent = businessTab ? `YouPage · ${businessTab.textContent}` : st.screen==='activate' && st.wallet==='reconnect' ? 'Reconnect Wallet' : st.screen === 'chats' && tripsTabEnabled ? 'Chat' : YouAppPrototypeRoutes.label(st.screen, st.tripsEnabled);
     const a = ctxOf('a30'), w = ctxOf('w2');
     const cur = {transactionHistory:w.transactionHistory||'populated', txb:w.txb||'none', ew:w.ew||'off', ewMarket:w.ewMarket||'eligible', ewBalance:w.ewBalance, ewMyrtActivity:w.ewMyrtActivity||'none', bal:w.bal||'enough', actMine:a.actMine||'has', tpList:a.tpList||'has', tpLb:a.tpLb||'friends', mxLb:a.mxLb||'has', gList:a.gList||'empty', mreq:w.mreq||'none', fph:w.fph||'1', lvl:w.lvl||'0', elChk:w.elChk||'first90', kyc:a.kyc, wallet:a.wallet, host:a.hostSt, tier:w.tier, vipEnd:w.vipEnd, sh:w.sh, ref:w.ref==='none'?'none':'scarlette', paid:w.paid||'no', criteria:w.criteria, biz:w.biz, merch:w.merch||'has', pz:w.pz||'won'};
     cur.pplLiked = a.pplLiked || 'live';

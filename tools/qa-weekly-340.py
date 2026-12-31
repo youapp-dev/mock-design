@@ -35,6 +35,17 @@ def review(page, root):
         assert page.locator("#nowName").inner_text() not in ("", "Splash"), url
         check_screen(page, phone, feature, scenario)
         assert not errors, (url, errors)
+    for role in ("elite", "merchant"):
+        page.goto(root + "3.4.0/?feature=" + role + "-tab", wait_until="domcontentloaded")
+        page.locator("#loading").wait_for(state="detached")
+        phone = page.frame_locator("#w2.on").locator("#phone")
+        phone.locator(f'[data-act="bizRole"][data-k="{role}"][aria-selected="true"]').wait_for()
+        if role == "elite":
+            assert "Become an Elite" in phone.inner_text()
+        assert page.locator("#weeklyFeatures a[aria-current]").inner_text() == role.title() + " tab"
+        assert page.locator("#nowName").inner_text().endswith(role.title())
+        assert not errors, (role, errors)
+    print("PASS Elite and Merchant business links")
     print(f"PASS {len(links)} weekly entry points")
 
 
@@ -86,6 +97,8 @@ def check_screen(page, phone, feature, name):
             form = phone.locator('#ownerForm')
             assert form.locator('[name=role]').count() == 0
             assert form.locator('input[readonly]').input_value().startswith('@')
+            form.locator('[name=ssm]').fill('202301012345')
+            form.locator('input[type=file]').set_input_files('prototype/wallet2/assets/scan-duitnow.png')
             form.locator('[name=cashback]').fill('5.5')
             form.locator('[name=consent]').check()
             for key, value in [('name', 'Elsa Lee'), ('email', 'demo@example.com'), ('phone', '+60123456789')]:
