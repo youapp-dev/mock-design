@@ -394,7 +394,7 @@ let ws;
     await jump('home');
     await act('nav', '[data-to="scan"]');
     await frame('scan');
-    for (const [width, height] of [[390,844], [375,812], [320,667]]) {
+    for (const [width, height] of [[439,927], [390,844], [375,812], [320,667]]) {
       await cdp('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:true});
       await until(() => wallet(`innerWidth === ${width} && [...document.querySelectorAll('.wr-scan-brands img')].every(img => img.complete && img.naturalWidth > 0)`), 'Scan to Pay viewport and logos');
       assert.ok(await wallet(`(() => {
@@ -403,15 +403,21 @@ let ws;
         const guidance = document.querySelector('.wr-scan-stage .scap').getBoundingClientRect();
         return logos.length === 2 && logos[0].right < logos[1].left && logos[0].top === logos[1].top &&
           buttons.length === 3 && buttons.every(rect => rect.top === buttons[0].top && rect.bottom <= innerHeight && rect.height >= 44) &&
-          guidance.bottom <= buttons[0].top && Boolean(document.querySelector('[aria-label="Show QR"] svg'));
+          guidance.bottom <= buttons[0].top && buttons[0].right < buttons[1].left && buttons[1].right < buttons[2].left &&
+          Boolean(document.querySelector('.sbtm button:first-child[aria-label="Show QR"] svg')) &&
+          Boolean(document.querySelector('.sbtm button:last-child[data-s="gallery"] svg circle'));
       })()`), `Scanner layout at ${width} × ${height}`);
       await screenshot(`scan-pay-actions-${width}.png`);
     }
-    await act('sheet', '[aria-label="Upload from photos"]');
+    await act('sheet', '[aria-label="Choose QR from gallery"]');
     assert.equal(await wallet('S.sheet'), 'gallery');
     await act('galBad');
-    assert.equal(await wallet('S.sheet'), 'badQr');
-    await act('closeSheet');
+    await until(() => evaluate(`document.querySelector('#webErrorScreen')?.dataset.errorState === 'qr'`), 'Unreadable QR');
+    await until(() => evaluate(`document.querySelector('#webErrorScreen [data-result="secondary"]').getBoundingClientRect().bottom <= innerHeight`), 'Photo retry visible');
+    await click('#webErrorScreen [data-result="secondary"]', 'shell');
+    assert.equal(await wallet('S.sheet'), 'gallery');
+    await wallet(`Promise.allSettled(document.querySelector('.sp-gal').closest('.sheet').getAnimations().map(animation => animation.finished))`);
+    await click('button[data-act="closeSheet"]');
     await act('xsRecv', '[aria-label="Show QR"]');
     await state('xsRecv');
     await act('back');
@@ -423,7 +429,7 @@ let ws;
     await state('confirm');
     assert.equal(await wallet('S.pay.id'), 'kopi');
     assert.deepEqual(errors, []);
-    console.log('PASS Scan to Pay logos and footer, sample photo recovery, Show QR and Pay from YouPage at 390/375/320px.', temp);
+    console.log('PASS Scan to Pay logos and footer, sample photo recovery, Show QR and Pay from YouPage at 439/390/375/320px.', temp);
     return;
   }
   if (process.argv.includes('--lucky-recipient-limit')) {

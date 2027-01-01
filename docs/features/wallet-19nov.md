@@ -227,7 +227,11 @@ The first batch made Scan to Pay easier to reach and aligned amounts across Pay 
 
 ### Stablecoin Top Up and existing balances in 3.5.0
 
-**Coin picker, 3.5.0.** The selected Coin row shows the coin icon, symbol and indicative rate on one line. The open list excludes the selected coin. Each alternative shows its currency name and amount below the rate, for example US dollar &middot; 57.00. When balances are hidden or unavailable, keep the name alone. Selecting another coin returns the previous one to the list.
+**Coin picker, 3.5.0.** The selected Coin row shows the coin icon, symbol and indicative rate on one line. The open list excludes the selected coin. Each alternative shows its currency name and amount below the rate, for example US dollar &middot; 57.00. When balances are hidden or unavailable, keep the name alone. Selecting a new deposit coin returns the previous one to the list.
+
+**30 December 2026 · Product decision for the MYR Coin picker.** From YouPage → Top Up → Stablecoin, choose a coin with a visible positive balance in the receiving wallet to open Convert. Prefill the full available coin amount, start the simulated quote and allow edits. Use the existing MYRT destination for other stablecoins. For MYRT itself, use the standard editable MYRT to USDC pair. Only Confirm Swap submits the simulated transaction. Back restores the original deposit coin and wallet. A zero, hidden or unavailable balance keeps the deposit flow with the selected coin and QR. The separate In your wallet list still starts with an empty amount.
+
+**Picker QA · Windows Chrome 159, headless.** The 3.5.0 Top Up entry and 3.5.0 Changes feature shortcut passed EURC 12.40, XSGD 30.00, USDT 57.00, MYRT 1,240.50 and deposit selection for USDC, JPYC and TGBP. Checked picker overflow at 320, 390 and 430 px. In the 3.5.0 single-balance scenario, edited 3.35 USDT to 1.25, confirmed the demo swap and reopened the picker after the receipt. The next quote used the remaining 2.10 USDT. Zero and unavailable balance presets kept deposit selection available.
 
 **Browser QA.** Windows Chrome, 3.5.0. Checked all seven coins at widths of 320, 375, 390 and 430 px. Each selection left six distinct alternatives. Keyboard selection restored focus to the header. Checked for overflow, hidden amounts and currency names on rows without an amount.
 
@@ -269,6 +273,10 @@ The prototype uses fixture addresses. The QR encodes demo text with the selected
 **Prototype QA passed** in headless Chrome on Windows for release 3.4.0 at 390, 375, and 320 CSS px. Checks covered the normal Top Up entry, single and multiple wallets, cancel, token and wallet changes, simulated Clipboard and Share calls, the unavailable-wallet state, and return to the method picker. QR codes decoded to the expected demo addresses for YouApp Wallet and MetaMask. The Fiat Wallet regression suite also passed. Native builds and live deposits remain untested.
 
 ### Scan to Pay camera controls
+
+**Product decision.** The upload arrow was hard to identify as a way to select a saved QR. Place **Show QR** on the left, **Pay** in the center and the gallery icon on the right. Label the gallery action **Choose QR from gallery** for screen readers.
+
+**Browser QA.** Passed in the 3.4.0 prototype from YouPage in Windows Chrome at 439, 390, 375 and 320 px. Checked footer order, gallery access, retry after an unreadable sample photo, My QR and Pay. The gallery uses simulated photos.
 
 The scanner shows the DuitNow and PayNow logos side by side below the title. The bottom row has icon buttons for **Upload from photos** and **Show QR**, with a **Pay** button and wallet balance between them. Upload opens the existing sample photo picker, Pay opens the sample QR chooser, and Show QR opens **My QR**. PayNow artwork appears in the scanner. In 3.5.0, the camera prompt covers YouApp, local-payment, and merchant QR types. The sample chooser covers merchant and personal DuitNow QR codes, a local-payment QR, and a YouApp wallet QR for Send.
 
