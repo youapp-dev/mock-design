@@ -274,6 +274,10 @@ The prototype uses fixture addresses. The QR encodes demo text with the selected
 
 ### Scan to Pay camera controls
 
+**Product decision.** The upload arrow was hard to identify as a way to select a saved QR. Place **Show QR** on the left, **Pay** in the center and the gallery icon on the right. Label the gallery action **Choose QR from gallery** for screen readers.
+
+**Browser QA.** Passed in the 3.4.0 prototype from YouPage in Windows Chrome at 439, 390, 375 and 320 px. Checked footer order, gallery access, retry after an unreadable sample photo, My QR and Pay. The gallery uses simulated photos.
+
 The scanner shows the DuitNow and PayNow logos side by side below the title. The bottom row has icon buttons for **Upload from photos** and **Show QR**, with a **Pay** button and wallet balance between them. Upload opens the existing sample photo picker, Pay opens the sample QR chooser, and Show QR opens **My QR**. PayNow artwork appears in the scanner. In 3.5.0, the camera prompt covers YouApp, local-payment, and merchant QR types. The sample chooser covers merchant and personal DuitNow QR codes, a local-payment QR, and a YouApp wallet QR for Send.
 
 ### Recipient labels by QR type in 3.5.0

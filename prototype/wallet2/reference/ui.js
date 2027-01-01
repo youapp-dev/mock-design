@@ -1292,12 +1292,12 @@
     click(frame, '.frame', 'sheet', {s:'scanSim'}, 'Scan a sample QR code');
     const flags = currencies(wList()).slice(0, 3).map(group => `<i>${flag(group.key)}</i>`).join('');
     setHTML(frame, '.sbtm', `
-      <button class="sb1" type="button" data-act="sheet" data-s="gallery" aria-label="Upload from photos">${ic('upload')}</button>
+      <button class="sb1" type="button" data-act="xsRecv" aria-label="Show QR">${ic('qr')}</button>
       <button class="sb2" type="button" data-act="sheet" data-s="scanSim">
         <span class="stk" aria-hidden="true">${flags}</span>
         <span class="wr-scan-pay-label">Pay<small>${esc(ringgit(allBalance()))}</small></span>
       </button>
-      <button class="sb1" type="button" data-act="xsRecv" aria-label="Show QR">${ic('qr')}</button>`);
+      <button class="sb1" type="button" data-act="sheet" data-s="gallery" aria-label="Choose QR from gallery">${ic('image')}</button>`);
     return screen(frame);
   };
 
