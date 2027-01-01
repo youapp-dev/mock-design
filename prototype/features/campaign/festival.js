@@ -53,9 +53,26 @@ function saveProgress(s) {
     else [l, b] = [`${rm(x.win)} now`, x.ok ? "See the leaderboard" : "See how to reach " + rm(S.min, 0)];
     return `<button class="promo" data-a="open">${art()}<div><span>${c.name} · ${sh(0)} to ${sh(c.end)}</span><strong>${l}</strong><em>${b}</em></div></button>`;
   }, ramb = () => S.c == "cny" && over() ? `<button class="promo" style="background:linear-gradient(125deg,#17956f,#063f38)" data-a="next"><svg class="scn" viewBox="0 0 390 262" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART.ram}</svg><div><span>Ramadan · 4 Mar to 2 Apr</span><strong>Share up to RM100,000</strong><em>Opt in now</em></div></button>` : "", popup2 = function() {
-    const c = cam(), e = c.pio ? PAY[S.who].filter((p) => p[0] < 0).reduce((a, p) => a + p[2], 0) : 0;
-    return `<div class="pop" role="dialog" aria-modal="true" aria-label="${c.name} campaign"><div>${art().replace('class="scn"', 'class="scn a"')}<button class="x" data-a="unpop" aria-label="Close">${ic("no")}</button><div class="t"><span class="kk">${c.name}</span><h2>Spend your way to win up to</h2><div class="big num">${rm(c.prize, 0)}</div><span class="dp">${dt(0)} to ${dt(c.end, 1)}</span>
-${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending since 1 December counts too</b>, if you opt in by 11:59 pm on ${dt(0)}. After that, it’s lost.</p>` : ""}<button class="btn" data-a="popin">See how it works</button></div></div></div>`;
+    const close = `<button class="x" data-a="unpop" aria-label="Close">${ic("no")}</button>`;
+    const date = (iso, year) => new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',
+      {day:'numeric',month:'long',year:year?'numeric':undefined,timeZone:'UTC'});
+    const card = offer => {
+      const type = offer?.type || S.c;
+      const name = offer ? Campaign350.esc(offer.title) : cam().name;
+      const start = offer ? date(offer.start) : dt(0);
+      const end = offer ? date(offer.end,true) : dt(cam().end,1);
+      const joined = offer?.joined ?? Z.joined;
+      const cta = joined ? 'See your campaign' : offer?.cta || 'See how it works';
+      const e = !joined && C[type].pio ? PAY[S.who].filter(p => p[0] < 0).reduce((a,p) => a+p[2],0) : 0;
+      return `<div${offer ? ` class="cp-card ${type}" data-title="${name}"` : ''}>
+        ${art(262,type).replace('class="scn"', 'class="scn a"')}${offer ? '' : close}
+        <div class="t"><span class="kk">${name}</span><h2>${Campaign350.esc(offer?.popup || 'Spend your way to win up to')}</h2>
+        <div class="big num">${rm(Number(offer?.prize || cam().prize), 0)}</div><span class="dp">${start} to ${end}</span>
+        ${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending since 1 December counts too</b>, if you opt in by 11:59 pm on ${start}. After that, it’s lost.</p>` : ""}
+        <button class="btn" data-a="popin" data-id="${Campaign350.esc(offer?.id)}">${Campaign350.esc(cta)}</button></div></div>`;
+    };
+    const content = Z.offers ? `<campaign-slider><div class="cp-track">${Z.offers.map(card).join('')}</div>${close}</campaign-slider>` : card();
+    return `<div class="pop" role="dialog" aria-modal="true" aria-label="${Z.offers ? 'Campaigns' : cam().name+' campaign'}">${content}</div>`;
   }, preview2 = function(a) {
     S.pays.push([today(), S.pick, a]);
     const r = calc2().raw, p = r[r.length - 1];
@@ -231,7 +248,7 @@ ${e && (notYet() || S.m == "d1") ? `<p class="due"><b>Your ${r0(e)} of spending 
   const from = Campaign350.multiplierStart;
   const shop = (i) => i < 0 ? "Personal QR" : i < 10 ? cam().shops[i] : i===20 ? "Mydin Mart" : free[i - 10];
   const ART = { cny: `<circle cx="195" cy="134" r="122" fill="#ffd3e4" opacity=".5"/><circle cx="195" cy="134" r="92" fill="#ffc6dc"/><g fill="#fff"><path  transform="translate(26 70) scale(0.38)" d="M28 80a28 28 0 0 1 0-56A46 46 0 0 1 82 14a48 48 0 0 1 80 24a21 21 0 0 1 0 42Z"/><path  transform="translate(292 78) scale(0.36)" d="M28 80a28 28 0 0 1 0-56A46 46 0 0 1 82 14a48 48 0 0 1 80 24a21 21 0 0 1 0 42Z"/></g><use href="#palm" x="322" y="100" width="104" height="135"/><use href="#houses" x="-34" y="131" width="176" height="101"/><use href="#houses" x="248" y="131" width="176" height="101"/><path d="M0 230Q195 214 390 230V262H0Z" fill="#d9caf8"/><path d="M-6 6Q66 30 140 2M250 2Q324 30 396 6" fill="none" stroke="#E2A21B" stroke-width="1.6"/><g transform="translate(0 12)"><g class="lsw"><use href="#lant" x="11.0" y="-4" width="34" height="66"/></g></g><g transform="translate(0 17)"><g class="lsw b"><use href="#lant" x="50.0" y="-4" width="44" height="85"/></g></g><g transform="translate(0 8)"><g class="lsw"><use href="#lant" x="103.0" y="-4" width="26" height="50"/></g></g><g transform="translate(0 9)"><g class="lsw b"><use href="#lant" x="263.0" y="-4" width="26" height="50"/></g></g><g transform="translate(0 17)"><g class="lsw"><use href="#lant" x="298.0" y="-4" width="44" height="85"/></g></g><g transform="translate(0 10)"><g class="lsw b"><use href="#lant" x="348.0" y="-4" width="32" height="62"/></g></g><use href="#stC" x="-14" y="148" width="136" height="105"/><use href="#ph" x="133" y="30" width="124" height="218"/><use href="#pE" x="104" y="159" width="47" height="96"/><use href="#pB" x="253" y="161" width="46" height="94"/><use href="#pA" x="295" y="160" width="45" height="92"/><use href="#pF" x="335" y="163" width="45" height="92"/><g class="bob"><use href="#coin" x="112" y="112" width="24" height="25"/></g><g class="bob b"><use href="#coin" x="258" y="78" width="28" height="29"/></g><g class="bob"><use href="#coin" x="246" y="150" width="17" height="18"/></g><path transform="translate(150 30)" d="M0 -7Q1.1 -1.1 7 0Q1.1 1.1 0 7Q-1.1 1.1 -7 0Q-1.1 -1.1 0 -7" fill="#C05CA8"/><path transform="translate(248 40)" d="M0 -9Q1.3 -1.3 9 0Q1.3 1.3 0 9Q-1.3 1.3 -9 0Q-1.3 -1.3 0 -9" fill="#7B4AD6"/><path transform="translate(120 74)" d="M0 -6Q0.9 -0.9 6 0Q0.9 0.9 0 6Q-0.9 0.9 -6 0Q-0.9 -0.9 0 -6" fill="#F5B82E"/><path transform="translate(276 112)" d="M0 -6Q0.9 -0.9 6 0Q0.9 0.9 0 6Q-0.9 0.9 -6 0Q-0.9 -0.9 0 -6" fill="#7B4AD6"/>`, ram: `<circle cx="195" cy="134" r="122" fill="#ffd3e4" opacity=".5"/><circle cx="195" cy="134" r="92" fill="#ffc6dc"/><g fill="#fff"><path  transform="translate(26 70) scale(0.38)" d="M28 80a28 28 0 0 1 0-56A46 46 0 0 1 82 14a48 48 0 0 1 80 24a21 21 0 0 1 0 42Z"/><path  transform="translate(292 78) scale(0.36)" d="M28 80a28 28 0 0 1 0-56A46 46 0 0 1 82 14a48 48 0 0 1 80 24a21 21 0 0 1 0 42Z"/></g><path d="M262 14a24 24 0 1 0 15 41 28 28 0 1 1-15-41Z" fill="#F5B82E"/><use href="#palm" x="-30" y="100" width="104" height="135"/><use href="#houses" x="-34" y="131" width="176" height="101"/><use href="#houses" x="248" y="131" width="176" height="101"/><path d="M0 230Q195 214 390 230V262H0Z" fill="#d9caf8"/><path d="M-6 6Q66 30 140 2M250 2Q324 30 396 6" fill="none" stroke="#E2A21B" stroke-width="1.6"/><g transform="translate(0 12)"><g class="lsw"><use href="#fan" x="12.0" y="-4" width="32" height="64"/></g></g><g transform="translate(0 17)"><g class="lsw b"><use href="#fan" x="51.0" y="-4" width="42" height="84"/></g></g><g transform="translate(0 8)"><g class="lsw"><use href="#fan" x="104.0" y="-4" width="24" height="48"/></g></g><g transform="translate(0 12)"><g class="lsw b"><use href="#ket" x="286.0" y="-4" width="28" height="58"/></g></g><g transform="translate(0 14)"><g class="lsw"><use href="#fan" x="314.0" y="-4" width="40" height="80"/></g></g><g transform="translate(0 8)"><g class="lsw b"><use href="#fan" x="359.0" y="-4" width="26" height="52"/></g></g><use href="#stR" x="268" y="148" width="136" height="105"/><use href="#ph" x="133" y="30" width="124" height="218"/><use href="#pC" x="238" y="159" width="47" height="96"/><use href="#pD" x="91" y="161" width="46" height="94"/><use href="#pA" x="49" y="160" width="45" height="92"/><use href="#pG" x="9" y="163" width="45" height="92"/><g class="bob"><use href="#coin" x="112" y="112" width="24" height="25"/></g><g class="bob b"><use href="#coin" x="258" y="92" width="26" height="27"/></g><g class="bob"><use href="#coin" x="246" y="152" width="17" height="18"/></g><path transform="translate(150 30)" d="M0 -7Q1.1 -1.1 7 0Q1.1 1.1 0 7Q-1.1 1.1 -7 0Q-1.1 -1.1 0 -7" fill="#C05CA8"/><path transform="translate(248 40)" d="M0 -9Q1.3 -1.3 9 0Q1.3 1.3 0 9Q-1.3 1.3 -9 0Q-1.3 -1.3 0 -9" fill="#7B4AD6"/><path transform="translate(120 74)" d="M0 -6Q0.9 -0.9 6 0Q0.9 0.9 0 6Q-0.9 0.9 -6 0Q-0.9 -0.9 0 -6" fill="#F5B82E"/><path transform="translate(276 112)" d="M0 -6Q0.9 -0.9 6 0Q0.9 0.9 0 6Q-0.9 0.9 -6 0Q-0.9 -0.9 0 -6" fill="#7B4AD6"/>` };
-  const art = (h = 262) => `<svg class="scn" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART[S.c]}</svg>`;
+  const art = (h = 262, type = S.c) => `<svg class="scn" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART[type]}</svg>`;
   const bar = (t, b = 1, r = "") => `<div class="bar">${b ? `<button data-a="back" aria-label="Back">${ic("arrow")}</button>` : "<span></span>"}<span>${t}</span>${r || "<span></span>"}</div>`;
   const navf = (d) => `<nav class="nav" aria-label="App"><button data-go="discover" ${d ? 'style="color:#3c1b94;font-weight:600"' : ""}>${ic("compass")}Discover</button><button class="mid" data-go="scan"><span>${ic("scan")}</span>Scan</button><button data-a="locals">${ic("chat")}Locals</button></nav>`, nav = navf(0);
   const tabs = (t) => `<div class="tabs" role="tablist">${[["leaderboard", "Leaderboard"], ["spending", "My spending"], ["friends", "Friends"], ["shops", "Shops"]].map(([k, l]) => `<button role="tab" aria-selected="${t == k}" data-tab="${k}">${l}</button>`).join("")}</div>`;
@@ -504,7 +521,9 @@ ${ramb()}${promo2(x, 118)}
       S.pop = false;
       draw2(1);
     },
-    popin() {
+    popin(button) {
+      const id = button.dataset.id || Z.id;
+      if (Z.offers || Z.joined || Z.selectOnOpen) return window.frameElement.dispatchEvent(new CustomEvent('campaign-open', {detail:id}));
       S.pop = false;
       go2("campaign");
     },
@@ -759,7 +778,8 @@ function direction(){
   function decorate(s){
     let handle=(q,v)=>{const e=qs(q);if(e&&v)e.textContent=v};
     if(S.c===Z.type){
-      handle('.pop h2',Z.popup); handle('.pop .btn',Z.cta);handle('.sky h1',Z.hero);handle('.sky p',Z.desc);
+      if (!Z.offers) {handle('.pop h2',Z.popup); if (!Z.joined) handle('.pop .btn',Z.cta)}
+      handle('.sky h1',Z.hero);handle('.sky p',Z.desc);
       if(Z.banner && S.opt==null)handle('.promo[data-a=open] strong',Z.banner);
       if(Z.agree)handle('#tlab span',Z.agree);
       if(Z.disabled && s==='discover'){qs('.pop')?.remove();S.pop=false}
@@ -792,7 +812,8 @@ function direction(){
     else {direction();enhance();buildExperience(s)}
     const termsBox=qs('#tbox');if(termsBox&&!S.read)requestAnimationFrame(()=>{if(termsBox.isConnected&&termsBox.clientHeight>0&&termsBox.scrollHeight<=termsBox.clientHeight+1){S.read=true;qs('#tick').disabled=false;qs('#tlab').classList.remove('off');qs('#thint').textContent='You’ve finished reading the Campaign Terms.'}});
   }
-  S={...init,c:Z.type,who:['new','newopt','kyc'].includes(state)?'new':'early',m:state==='ended'?'chk':'pre'};
+  const newUser = ['new','newopt','newGuide'].includes(state);
+  S={...init,c:Z.type,who:newUser || state==='kyc'?'new':'early',m:state==='ended'?'chk':'pre'};
   if(Z.title)C[S.c].name=Campaign350.esc(Z.title);
   const c0=C[S.c];if(Z.start&&Z.end){c0.start=Z.start;c0.end=Math.round((Date.parse(Z.end)-Date.parse(Z.start))/D);c0.res=c0.end+14;c0.chk=c0.end+3}
   if(Z.prize)c0.prize=+Z.prize;
@@ -830,7 +851,7 @@ function direction(){
   if (Z.member && ['wallet','discover'].includes(state)) S.scr=state==='wallet'?'home':'discover';
   if (integrated) {
     // Reconcile returning members with the host even if they joined before verification.
-    if (!Z.fixture && !['new','newopt'].includes(state)) S.kyc = !Z.unverified;
+    if (!Z.fixture && !newUser) S.kyc = !Z.unverified;
     window.addEventListener('campaign-identity', event => {
       if (S.kyc === event.detail) return;
       S.kyc = event.detail;
