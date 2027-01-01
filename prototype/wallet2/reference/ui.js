@@ -1245,6 +1245,8 @@
       if (S.wUseMain) { scen.mainW = wallet.id; saveScen(); }
       S.walletProviderId = null;
       S.hist = S.hist.filter(name => !['walletConnect', 'mwWait', 'wVerify', 'wConnected'].includes(name));
+      // When the app opened the provider picker directly, return to its wallet sheet.
+      if (S.hist.at(-1) === '__back') return back();
       if (S.hist.at(-1) === 'walletTopUpStable') {
         topUp().receivingWallet = wallet.id;
         back();

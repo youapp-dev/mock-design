@@ -738,6 +738,7 @@ overlayHTML = () => { let h = _ovAp();
         <img class="rp20-wallet-flag" src="../features/red-packet/art/wallet-flag.svg" alt="">
         <span><b>YouWallet</b><small>${RM(apBal() / 100)} available</small></span><span class="apst ok">Selected</span>
       </button>${otherWallets}
+      ${connected.length < 5 ? `<button class="rp20-wallet-add" type="button" data-act="apAddWallet">${ic('plus')}Add wallet</button>` : ''}
       <p class="t-caption muted">Red packets are paid from YouWallet.</p>
       <button class="rp20-secondary rp20-wallet-topup" type="button" data-act="apTopUp">Top up YouWallet</button>`, 'Change wallet', 'apWalletDone');
   }
@@ -1218,15 +1219,21 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
   const MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
   const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>';
 
+  const refreshApp = window.__refresh;
+  window.__refresh = () => {
+    if (S.screen !== 'apform' || S.sheet !== 'apWallet') return refreshApp();
+    A.apChangeWallet();
+  };
+
   function updateCreationControl(selector, change) {
     const scrollTop = document.getElementById('apScroll')?.scrollTop || 0;
-    const themesLeft = document.querySelector('.rp-theme-options')?.scrollLeft || 0;
+    const themesLeft = document.querySelector('.rp20-themes')?.scrollLeft || 0;
     const focus = document.activeElement?.matches(':focus-visible');
     change();
     render();
     const scroll = document.getElementById('apScroll');
     if (scroll) scroll.scrollTop = scrollTop;
-    const themes = scroll?.querySelector('.rp-theme-options');
+    const themes = scroll?.querySelector('.rp20-themes');
     if (themes) themes.scrollLeft = themesLeft;
     if (focus) scroll?.querySelector(selector)?.focus({preventScroll:true});
   }
@@ -1564,8 +1571,16 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
         {duration:240, easing:'ease-out'}
       );
     },
+    apAddWallet: () => {
+      if (!window.parent.__bridge) return toast('Open the full prototype to connect a wallet.');
+      // Keep the picker open behind the wallet flow so Back and Done resume the same draft.
+      window.parent.__bridge('a30', 'walletConnect', {kyc:scen.kyc, wallet:scen.wallet, host:scen.host});
+    },
     apChangeWallet: () => {
-      updateCreationControl('[data-act="apChangeWallet"]', () => { S.sheet = 'apWallet'; S.sheetAnim = true; });
+      updateCreationControl('[data-act="apChangeWallet"]', () => {
+        S.sheetAnim = S.sheet !== 'apWallet';
+        S.sheet = 'apWallet';
+      });
       document.querySelector('[data-act="apWalletDone"].rp20-wallet-option')?.focus({preventScroll:true});
     },
     apWalletDone: () => {
@@ -1620,6 +1635,7 @@ A.apDemoGo = el => { const t = apDemo(el.dataset.v); S.session = 'user'; S.hist 
     if (festivePackets && META.apform) META.apform.rules = [
       'Random amounts gives each person one amount while the budget lasts, with an optional recipient cap.',
       'Random split and Equal split require a recipient count. The minimum is RM1 per person.',
+      'Change → Add wallet opens Connect a wallet. Done or Back returns to the same draft. Only YouWallet funds Red Packets.',
       'An empty message uses the selected theme’s greeting. A custom note is preserved when switching themes.'
     ];
     if (META.aprecv) META.aprecv.rules = festivePackets ? [

@@ -65,6 +65,13 @@
 .rp20-wallet-heading { margin:0 0 8px; }
 .rp20-wallet-option { min-height:48px; }
 .rp20-wallet-option:disabled { opacity:.65; cursor:default; }
+.rp20-wallet-add {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 4px;
+  background:transparent; border:0; color:var(--gx-pu,#5e35b8); font:700 14px Inter,sans-serif;
+}
+.rp20-wallet-add .ico { width:20px; height:20px; }
+.rp20-wallet-add:active { background:var(--gx-lav,#f4efff); }
+.rp20-wallet-add:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 .rp20-wallet-topup { width:100%; }
 .rp20-help { color:var(--rp-muted); font-size:12px; margin:0 3px; line-height:1.4; }
 .rp20-error { color:#a71231; font-size:12px; display:block; margin:7px 0 0; }
