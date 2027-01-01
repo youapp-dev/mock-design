@@ -4,6 +4,116 @@ from playwright.sync_api import expect, sync_playwright
 URL = "http://127.0.0.1:8080/"
 
 
+def review_sliders(browser):
+    context = browser.new_context(viewport={"width": 1440, "height": 960}, has_touch=True)
+    context.route("https://**/*", lambda route: route.abort())
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(7500)
+    page.goto(URL + "3.5.0/")
+    page.locator("#loading").wait_for(state="detached", timeout=25000)
+    app = page.frame_locator("#a30")
+    popup = app.frame_locator(".cp-host iframe")
+    phone = app.locator("#phone")
+    start = page.locator("#openCampaign")
+    start.click()
+    client = context.new_cdp_session(page)
+
+    def current(frame):
+        return frame.locator(".cp-track > :not([inert])")
+
+    def swipe(frame, distance):
+        box = frame.locator(".cp-track").bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + 115
+        for i in range(7):
+            client.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if i else "touchStart",
+                "touchPoints": [{"x": x + distance * i / 6, "y": y}]
+            })
+        client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+    for surface in (popup, app):
+        expect(surface.locator(".cp-dot")).to_have_count(2)
+        expect(current(surface)).to_contain_text("Chinese New Year")
+        expect(current(surface)).to_contain_text("Ramadan", timeout=3200)
+        expect(surface.locator(".cp-dot").last).to_have_attribute("aria-current", "true")
+        expect(surface.locator(".cp-controls > :not(.cp-dot)")).to_have_count(0)
+        assert surface.locator("campaign-slider").evaluate("""slider => {
+            const dots = slider.querySelectorAll('.cp-dot');
+            const left = dots[0].getBoundingClientRect().left;
+            const right = dots[1].getBoundingClientRect().right;
+            const rect = slider.getBoundingClientRect();
+            return Math.abs(left + right - rect.left - rect.right) < 1;
+        }""")
+        swipe(surface, 115)
+        expect(current(surface)).to_contain_text("Chinese New Year")
+        swipe(surface, -115)
+        expect(current(surface)).to_contain_text("Ramadan")
+        assert phone.evaluate("() => Campaign350.read().selected") == "cny"
+        if surface is popup:
+            popup.locator("[data-a=unpop]").click()
+    current(app).click()
+    expect(popup.locator(".gd")).to_be_visible()
+    assert phone.evaluate("() => Campaign350.read().selected") == "ram"
+    popup.locator("[data-a=back]").first.click()
+
+    new_user = page.locator('[data-campaign="new"]')
+    new_user.evaluate('button => button.closest("details").open = true')
+    new_user.click()
+    expect(popup.locator(".cp-dot")).to_have_count(2)
+    expect(current(popup)).to_contain_text("Ramadan")
+    expect(current(popup)).to_contain_text("Chinese New Year", timeout=3200)
+    current(popup).locator("[data-a=popin]").click()
+    expect(popup.locator(".gd")).to_be_visible()
+    popup.locator("[data-a=back]").first.click()
+
+    # Model a third published campaign that reuses an existing illustration.
+    phone.evaluate("""() => Campaign350.update(data => {
+        data.selected = 'ram';
+        data.prefs.third = {...data.prefs.cny, title:'Third festival', prize:12345};
+    })""")
+    page.emulate_media(reduced_motion="reduce")
+    start.click()
+    expect(popup.locator(".cp-dot")).to_have_count(3)
+    page.wait_for_timeout(2200)
+    expect(current(popup)).to_contain_text("Ramadan")
+    popup.locator(".cp-dot").last.click()
+    expect(current(popup)).to_contain_text("RM12,345")
+    current(popup).locator("[data-a=popin]").click()
+    expect(popup.locator(".gd")).to_be_visible()
+    assert phone.evaluate("() => Campaign350.read().selected") == "third"
+    popup.locator("[data-a=back]").first.click()
+    expect(app.locator(".cp-dot")).to_have_count(3)
+    expect(current(app)).to_contain_text("Third festival")
+    phone.evaluate("""() => Campaign350.update(data => {
+        for (const key of ['cny','ram']) {
+            data.prefs[key].disabled = true;
+            data.prefs[key].noDiscover = true;
+        }
+    })""")
+    start.click()
+    expect(popup.locator(".pop")).to_contain_text("Third festival")
+    expect(popup.locator("campaign-slider")).to_have_count(0)
+    popup.locator("[data-a=unpop]").click()
+    expect(app.locator("campaign-slider")).to_have_count(0)
+    expect(app.locator(".cp-douglas")).to_contain_text("Third festival")
+    phone.evaluate("""() => Campaign350.update(data => {
+        data.prefs.ram.disabled = false;
+        data.members.third = {m:'pre'};
+    })""")
+    start.click()
+    expect(popup.locator(".cp-dot")).to_have_count(2)
+    expect(current(popup)).to_contain_text("Ramadan")
+    expect(popup.locator(".cp-card.cny .btn")).to_have_text("See your campaign")
+    current(popup).locator("[data-a=popin]").click()
+    expect(popup.locator(".gd")).to_be_visible()
+    assert phone.evaluate("() => Campaign350.read().selected") == "ram"
+    assert not errors, errors
+    context.close()
+    print("PASS Discover invitations and banners, centered dots, autoplay, touch, three campaigns, reduced motion and single offer")
+
+
 def review(browser):
     context = browser.new_context(viewport={"width": 1440, "height": 960})
     context.route("https://**/*", lambda route: route.abort())
@@ -34,10 +144,10 @@ def review(browser):
     expect(campaign.locator(".pop")).to_contain_text("RM88,888")
     expect(campaign.locator("#phone[data-art]")).to_have_count(0)
     expect(campaign.locator(".disc,.nav")).to_have_count(0)
-    expect(app.locator(".service-feed-categories + .cp-douglas")).to_have_count(1)
+    expect(app.locator(".service-feed-categories + campaign-slider .cp-douglas")).to_have_count(2)
     campaign.locator("[data-a=unpop]").click()
     expect(app.locator(".cp-host")).to_have_count(0)
-    app.locator(".cp-douglas").click()
+    app.locator('.cp-douglas.cny').click()
     expect(campaign.locator(".gd")).to_contain_text("How to take part")
     campaign.locator("[data-a=optin]").click()
     expect(campaign.locator("#tick")).to_be_disabled()
@@ -48,7 +158,16 @@ def review(browser):
     expect(campaign.locator(".win")).to_contain_text("You’re in")
     expect(app.locator(".cp-host .bnav")).to_be_visible()
     campaign.locator("[data-a=back]").click()
-    expect(app.locator(".cp-douglas")).to_contain_text("See your campaign")
+    expect(app.locator(".cp-douglas.cny")).to_contain_text("See your campaign")
+    page.locator("#openCampaign").click()
+    expect(campaign.locator(".cp-dot")).to_have_count(2)
+    expect(campaign.locator(".cp-card:not([inert])")).to_contain_text("Ramadan")
+    expect(campaign.locator(".cp-card:not([inert])")).to_contain_text("Chinese New Year", timeout=3200)
+    expect(campaign.locator(".cp-card.cny .due")).to_have_count(0)
+    campaign.get_by_role("button", name="See your campaign").click()
+    expect(campaign.locator(".win")).to_be_visible()
+    campaign.locator("[data-a=back]").click()
+    assert app.locator("#phone").evaluate("() => Campaign350.read().records.cny.length") == 1
     scenario("wallet")
     wallet.locator(".cp-douglas").click()
     original_member = wallet.frame_locator(".cp-host iframe")
@@ -240,7 +359,7 @@ def review(browser):
         assert campaign.locator(".gd").evaluate("e=>e.scrollWidth<=e.clientWidth+1"), width
     page.set_viewport_size({"width": 1440, "height": 960})
     page.locator(".version-current a[href$='?scenario=campaign']").click()
-    expect(app.locator(".cp-douglas")).to_contain_text("See your campaign")
+    expect(app.locator(".cp-douglas.cny")).to_contain_text("See your campaign")
     expect(app.locator(".cp-pass")).to_have_count(0)
     scenario("reset")
     expect(campaign.locator(".pop")).to_contain_text("RM88,888")
@@ -258,5 +377,6 @@ def review(browser):
 if __name__ == "__main__":
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(channel="chrome", headless=True)
+        review_sliders(chrome)
         review(chrome)
         chrome.close()

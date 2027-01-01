@@ -23,8 +23,25 @@ Douglas’s immediate priority remains explicit consent. The other screens let s
 - Run `node tools/preview-server.cjs` and open [3.5.0](http://127.0.0.1:8080/3.5.0/). Select **Features → Campaign** or use [the Campaign shortcut](http://127.0.0.1:8080/3.5.0/?scenario=campaign). The selected campaign opens on Discover. The default is Chinese New Year.
 - **Campaign admin** opens [Retentions → Campaigns](http://127.0.0.1:8080/admin-panel/#campaigns). Use the demo sign-in or Quick Scenarios. Use the same browser profile and origin to share the published settings and registrations.
 - Current campaign data lives under `youapp.campaign.350.douglas.v1` in local storage. Admin previews and sample participant states do not register a real demo participant. Reset festival demo restores the two samples and clears the active design’s festival drafts, changes and registrations in that profile.
-- Publish selects the campaign for the app. Changing festival in the scenario panel switches the selected campaign and retains separate registrations. Opening the feature again restores the selected participant. The scenario clock supplies opening, day one and mid-campaign dates. It does not run a background scheduler.
+- Publish puts the campaign first in Discover. Other published campaigns remain available in the carousel. Changing festival in the scenario panel switches the selected campaign and retains separate registrations. The scenario clock supplies opening, day one and mid-campaign dates. It does not run a background scheduler.
 - Capture the campaign, source, demo participant, verification state, MYT timestamp, terms version and accepted text once. A later edit must leave the accepted snapshot unchanged.
+
+## Discover campaign carousel
+
+**1 January 2027 · Product decision · Douglas Original**
+
+Discover can present several campaigns at once without stacking banners or opening multiple dialogs. Open **3.5.0 → Features → Campaign** for the invitation. Close it to see the banner below the category row in **Discover → Everything**. Each placement rotates independently. The Wallet banner, individual admin previews and Jade Pass backup retain one campaign.
+
+| Setup | Expected behavior and recovery |
+| --- | --- |
+| Chinese New Year and Ramadan | Show campaigns the user can still join first in the popup. Advance every two seconds and wrap to the first slide. Swipe horizontally, drag with a mouse, select a dot or use the arrow keys. Vertical swipes still scroll the feed. |
+| Indicators and timing | Center the dots below both cards. The active dot is elongated. Show no separate playback icon. Holding a slide pauses movement. Releasing it or tapping a dot restarts the two-second interval. Keyboard focus and reduced motion pause automatic rotation. Hidden or offscreen placements wait until visible. |
+| Third campaign | Publish another campaign from Campaign admin with its Discover banner and popup enabled. It has its own indicator and entry even when it uses the same illustration as an existing campaign. Drafts stay out of the feed. |
+| Placement settings | Banner visibility follows the Discover setting. Popup slides follow the popup switch, opening window and frequency. A single eligible campaign has no carousel controls. Skip the automatic invitation when the user has joined every eligible campaign. |
+| Already joined Chinese New Year | Reopen Campaign. Ramadan appears first with two dots. Chinese New Year follows after two seconds. Its **See your campaign** button opens the participant view without repeating consent. Omit the early spending prompt on joined slides. |
+| Tap or dismiss | Swiping and autoplay leave the selected campaign and enrollment unchanged. Tapping the CTA opens the displayed campaign. Back or Close returns to the feed. Each campaign requires separate consent. Joined users can return through that campaign's banner and still receive invitations for other campaigns. |
+
+**Windows Chrome prototype QA · 1 January 2027.** Tested the Discover popup and banner at 320, 375, 390 and 430 px. Verified touch swipes, mouse drag, centered dots, autoplay, reduced motion, correct CTA routing, and the single-campaign fallback. The third campaign used an isolated test record with existing artwork. Also checked opt-in, Wallet re-entry, Jade Pass and release isolation. Native builds and live campaigns remain untested.
 
 ## Current campaign experience
 
